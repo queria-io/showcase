@@ -152,7 +152,7 @@ SELECT *, (('' || regexp_replace(CAST("pct" AS VARCHAR), '\.0$', '')) || '') AS 
       "fill": "pct",
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {
@@ -369,7 +369,11 @@ SELECT *, CASE "__series" WHEN 'ts_pct' THEN 0 WHEN 'fl_pct' THEN 1 WHEN 'ls_pct
         "fx": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "津波の碑 × 津波浸水想定区域",
+        "洪水の碑 × 洪水浸水想定区域",
+        "土砂災害の碑 × 土砂災害警戒区域"
+      ],
       "fx": "era",
       "tip": true
     },

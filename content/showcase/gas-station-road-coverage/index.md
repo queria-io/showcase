@@ -161,74 +161,95 @@ socialAnnounce: |-
 
 ```spec
 {
-  "plot": [
+  "vconcat": [
     {
-      "mark": "line",
-      "data": {
-        "from": "load"
-      },
-      "x": "year",
-      "y": "km_per_st",
-      "stroke": {
-        "sql": "'1か所あたりの道路（km）'"
-      },
-      "tip": true
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "load"
+          },
+          "x": "year",
+          "y": "km_per_st",
+          "stroke": {
+            "sql": "'1か所あたりの道路（km）'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "load"
+          },
+          "x": "year",
+          "y": "km_per_st",
+          "tip": true,
+          "fill": {
+            "sql": "'1か所あたりの道路（km）'"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "1か所あたりの道路（km）"
+      ],
+      "colorRange": [
+        "#3b82f6"
+      ],
+      "colorLabel": null,
+      "xLabel": "年度",
+      "xTickFormat": "d",
+      "yLabel": "1か所あたりの道路（km）",
+      "yGrid": true,
+      "yZero": true,
+      "height": 300
     },
     {
-      "mark": "dot",
-      "data": {
-        "from": "load"
-      },
-      "x": "year",
-      "y": "km_per_st",
-      "tip": true,
-      "fill": {
-        "sql": "'1か所あたりの道路（km）'"
-      }
-    },
-    {
-      "mark": "line",
-      "data": {
-        "from": "load"
-      },
-      "x": "year",
-      "y": "kl_per_st",
-      "stroke": {
-        "sql": "'1か所あたりに割り戻した販売量（kl）'"
-      },
-      "tip": true
-    },
-    {
-      "mark": "dot",
-      "data": {
-        "from": "load"
-      },
-      "x": "year",
-      "y": "kl_per_st",
-      "tip": true,
-      "fill": {
-        "sql": "'1か所あたりに割り戻した販売量（kl）'"
-      }
-    },
-    {
-      "legend": "color"
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "load"
+          },
+          "x": "year",
+          "y": "kl_per_st",
+          "stroke": {
+            "sql": "'1か所あたりに割り戻した販売量（kl）'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "load"
+          },
+          "x": "year",
+          "y": "kl_per_st",
+          "tip": true,
+          "fill": {
+            "sql": "'1か所あたりに割り戻した販売量（kl）'"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "1か所あたりに割り戻した販売量（kl）"
+      ],
+      "colorRange": [
+        "#f97316"
+      ],
+      "colorLabel": null,
+      "xLabel": "年度",
+      "xTickFormat": "d",
+      "yLabel": "1か所あたりに割り戻した販売量（kl）",
+      "yZero": true,
+      "height": 300
     }
-  ],
-  "colorDomain": [
-    "1か所あたりの道路（km）",
-    "1か所あたりに割り戻した販売量（kl）"
-  ],
-  "colorRange": [
-    "#3b82f6",
-    "#f97316"
-  ],
-  "colorLabel": null,
-  "xLabel": "年度",
-  "xTickFormat": "d",
-  "yLabel": "1か所あたりの道路（km）",
-  "yGrid": true,
-  "yZero": true,
-  "height": 300
+  ]
 }
 ```
 

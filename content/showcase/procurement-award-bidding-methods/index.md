@@ -102,7 +102,10 @@ SELECT *, CASE "__series" WHEN 'cnt_share' THEN 0 WHEN 'amt_share' THEN 1 ELSE -
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "件数シェア",
+        "金額シェア"
+      ],
       "fy": "method",
       "tip": true
     },

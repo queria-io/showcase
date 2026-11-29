@@ -59,6 +59,10 @@ SELECT * FROM data_coverage
 {
   "plot": [
     {
+      "mark": "axisX",
+      "interval": 5
+    },
+    {
       "mark": "line",
       "data": {
         "from": "city_registry"
@@ -90,11 +94,13 @@ SELECT * FROM data_coverage
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "TX開業"
+        }
       ],
       "x": 2005,
       "fill": "#e11d48",
-      "text": "TX開業",
+      "text": "text_value",
       "fontSize": 10,
       "textAnchor": "middle"
     }
@@ -125,67 +131,77 @@ SELECT *, list_extract(['#2563eb', '#60a5fa', '#f87171', '#ef4444'], (("__i" - 1
 
 ```spec
 {
-  "plot": [
+  "vconcat": [
     {
-      "mark": "barY",
-      "data": {
-        "from": "area_change_summary_v"
-      },
-      "x": "category",
-      "y": "change",
-      "sort": {
-        "x": "data"
-      },
-      "fill": "__color",
-      "tip": true
+      "plot": [
+        {
+          "mark": "barY",
+          "data": {
+            "from": "area_change_summary_v"
+          },
+          "x": "category",
+          "y": "change",
+          "sort": {
+            "x": "data"
+          },
+          "fill": "__color",
+          "tip": true
+        }
+      ],
+      "xLabel": "",
+      "yLabel": "2005年10月からの増減（人）",
+      "yGrid": true,
+      "yZero": true
     },
     {
-      "mark": "dot",
-      "data": {
-        "from": "area_change_summary"
-      },
-      "x": "category",
-      "y": "areas",
-      "sort": {
-        "x": "data"
-      },
-      "fill": {
-        "sql": "'地区数'"
-      },
-      "r": 5.6,
-      "tip": true
-    },
-    {
-      "mark": "text",
-      "data": {
-        "from": "area_change_summary"
-      },
-      "x": "category",
-      "y": "areas",
-      "sort": {
-        "x": "data"
-      },
-      "text": "areas",
-      "dy": -6,
-      "lineAnchor": "bottom"
-    },
-    {
-      "legend": "color"
+      "plot": [
+        {
+          "mark": "dot",
+          "data": {
+            "from": "area_change_summary"
+          },
+          "x": "category",
+          "y": "areas",
+          "sort": {
+            "x": "data"
+          },
+          "fill": {
+            "sql": "'地区数'"
+          },
+          "r": 5.6,
+          "tip": true
+        },
+        {
+          "mark": "text",
+          "data": {
+            "from": "area_change_summary"
+          },
+          "x": "category",
+          "y": "areas",
+          "sort": {
+            "x": "data"
+          },
+          "text": "areas",
+          "dy": -6,
+          "lineAnchor": "bottom"
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "地区数"
+      ],
+      "colorRange": [
+        "#111827"
+      ],
+      "colorLabel": null,
+      "xLabel": "",
+      "yLabel": "地区数",
+      "yZero": true,
+      "xScale": "point"
     }
-  ],
-  "xLabel": "",
-  "yLabel": "2005年10月からの増減（人）",
-  "yGrid": true,
-  "yZero": true,
-  "colorDomain": [
-    "増減（人）",
-    "地区数"
-  ],
-  "colorRange": [
-    "#3b82f6",
-    "#111827"
-  ],
-  "colorLabel": null
+  ]
 }
 ```
 
@@ -276,79 +292,98 @@ SELECT * FROM growth_concentration
 
 ```spec
 {
-  "plot": [
+  "vconcat": [
     {
-      "mark": "barY",
-      "data": {
-        "from": "farmland_housing"
-      },
-      "x": "year",
-      "y": "new_houses",
-      "sort": {
-        "x": "data"
-      },
-      "fill": {
-        "sql": "'着工新設住宅戸数'"
-      },
-      "tip": true
-    },
-    {
-      "mark": "ruleX",
-      "data": [
-        {}
+      "plot": [
+        {
+          "mark": "barY",
+          "data": {
+            "from": "farmland_housing"
+          },
+          "x": "year",
+          "y": "new_houses",
+          "sort": {
+            "x": "data"
+          },
+          "fill": {
+            "sql": "'着工新設住宅戸数'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "ruleX",
+          "data": [
+            {}
+          ],
+          "x": 2005,
+          "stroke": "#e11d48",
+          "strokeDasharray": "6,4"
+        },
+        {
+          "legend": "color"
+        }
       ],
-      "x": 2005,
-      "stroke": "#e11d48",
-      "strokeDasharray": "6,4"
+      "colorDomain": [
+        "着工新設住宅戸数"
+      ],
+      "colorRange": [
+        "#f59e0b"
+      ],
+      "colorLabel": null,
+      "xLabel": "年度",
+      "yLabel": "着工新設住宅（戸）",
+      "yGrid": true,
+      "yZero": true,
+      "xZero": true
     },
     {
-      "mark": "line",
-      "data": {
-        "from": "farmland_housing"
-      },
-      "x": "year",
-      "y": "farmland_ha",
-      "sort": {
-        "x": "data"
-      },
-      "stroke": {
-        "sql": "'耕地面積'"
-      },
-      "tip": true
-    },
-    {
-      "mark": "dot",
-      "data": {
-        "from": "farmland_housing"
-      },
-      "x": "year",
-      "y": "farmland_ha",
-      "sort": {
-        "x": "data"
-      },
-      "tip": true,
-      "fill": {
-        "sql": "'耕地面積'"
-      }
-    },
-    {
-      "legend": "color"
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "farmland_housing"
+          },
+          "x": "year",
+          "y": "farmland_ha",
+          "sort": {
+            "x": "data"
+          },
+          "stroke": {
+            "sql": "'耕地面積'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "farmland_housing"
+          },
+          "x": "year",
+          "y": "farmland_ha",
+          "sort": {
+            "x": "data"
+          },
+          "tip": true,
+          "fill": {
+            "sql": "'耕地面積'"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "耕地面積"
+      ],
+      "colorRange": [
+        "#16a34a"
+      ],
+      "colorLabel": null,
+      "xLabel": "年度",
+      "yLabel": "耕地面積（ha）",
+      "xScale": "point"
     }
-  ],
-  "colorDomain": [
-    "着工新設住宅戸数",
-    "耕地面積"
-  ],
-  "colorRange": [
-    "#f59e0b",
-    "#16a34a"
-  ],
-  "colorLabel": null,
-  "xLabel": "年度",
-  "yLabel": "着工新設住宅（戸）",
-  "yGrid": true,
-  "yZero": true,
-  "xZero": true
+  ]
 }
 ```
 
@@ -382,7 +417,10 @@ SELECT *, CASE "__series" WHEN 'under15_pct' THEN 0 WHEN 'over65_pct' THEN 1 ELS
         "fx": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "15歳未満",
+        "65歳以上"
+      ],
       "fx": "category",
       "tip": true
     },

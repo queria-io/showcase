@@ -275,7 +275,10 @@ SELECT *, CASE "__series" WHEN 'elem_free' THEN 0 WHEN 'jhs_free' THEN 1 ELSE -1
         "fx": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "小学校",
+        "中学校"
+      ],
       "fx": "year",
       "tip": true
     },

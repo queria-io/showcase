@@ -78,7 +78,10 @@ SELECT * FROM (SELECT *, "__value" AS "__text" FROM (SELECT *, CASE "__series" W
         "fx": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "事業所の割合",
+        "従業者の割合"
+      ],
       "fx": "organization",
       "tip": true
     },
@@ -154,7 +157,11 @@ SELECT *, CASE "__series" WHEN 'corp_pct' THEN 0 WHEN 'npo_pct' THEN 1 WHEN 'sol
         "y": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "会社",
+        "会社以外の法人",
+        "個人"
+      ],
       "tip": true
     },
     {
@@ -239,7 +246,11 @@ SELECT *, CASE "__series" WHEN 'corp_pct' THEN 0 WHEN 'npo_pct' THEN 1 WHEN 'sol
         "y": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "会社",
+        "会社以外の法人",
+        "個人"
+      ],
       "tip": true
     },
     {

@@ -165,7 +165,7 @@ e-Statの[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200
       "r": 5.1,
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {

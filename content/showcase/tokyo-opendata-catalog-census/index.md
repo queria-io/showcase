@@ -55,6 +55,10 @@ SELECT 'データセット数' AS 項目, COUNT(*) AS 件数 FROM metro_tokyo.ca
 {
   "plot": [
     {
+      "mark": "axisX",
+      "interval": 1
+    },
+    {
       "mark": "line",
       "data": {
         "from": "yearly"

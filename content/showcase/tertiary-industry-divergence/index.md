@@ -83,6 +83,10 @@ SELECT item_name AS 業種, ROUND(AVG(CASE WHEN year = 2019 THEN index_value END
 {
   "plot": [
     {
+      "mark": "axisX",
+      "interval": 1
+    },
+    {
       "mark": "line",
       "data": {
         "from": "total_monthly"
@@ -153,6 +157,10 @@ WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.main.tertiary_in
 ```spec
 {
   "plot": [
+    {
+      "mark": "axisX",
+      "interval": 1
+    },
     {
       "mark": "line",
       "data": {
@@ -268,6 +276,10 @@ WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.main.tertiary_in
 ```spec
 {
   "plot": [
+    {
+      "mark": "axisX",
+      "interval": 1
+    },
     {
       "mark": "line",
       "data": {

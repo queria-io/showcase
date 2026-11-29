@@ -66,11 +66,13 @@ agentHint: 流山市の出生数と15歳未満人口の推移を並べて、TX�
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "TX開業"
+        }
       ],
       "x": 2005,
       "fill": "#e11d48",
-      "text": "TX開業",
+      "text": "text_value",
       "fontSize": 10,
       "textAnchor": "middle"
     }
@@ -328,31 +330,37 @@ TX沿線の柏市、近隣の松戸市・船橋市・野田市と比較しまし
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "転入"
+        }
       ],
       "fill": "#2563eb",
-      "text": "転入",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "middle"
     },
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "転出"
+        }
       ],
       "fill": "#f97316",
-      "text": "転出",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "middle"
     },
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "TX開業"
+        }
       ],
       "x": 2005,
       "fill": "#e11d48",
-      "text": "TX開業",
+      "text": "text_value",
       "fontSize": 10,
       "textAnchor": "middle"
     }
@@ -408,11 +416,13 @@ TX開業前の2004年度は、転出者が転入者を1,328人上回る転出超
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "TX開業"
+        }
       ],
       "x": 2005,
       "fill": "#e11d48",
-      "text": "TX開業",
+      "text": "text_value",
       "fontSize": 10,
       "textAnchor": "middle"
     }
@@ -570,11 +580,13 @@ SELECT *, ("__below" + "population") AS "__top" FROM (SELECT *, ("__b0" + "__b1"
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "TX開業"
+        }
       ],
       "x": 2005,
       "fill": "#e11d48",
-      "text": "TX開業",
+      "text": "text_value",
       "fontSize": 10,
       "textAnchor": "middle"
     }
@@ -626,11 +638,13 @@ SELECT *, ("__below" + "population") AS "__top" FROM (SELECT *, ("__b0" + "__b1"
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "TX開業"
+        }
       ],
       "x": 2005,
       "fill": "#e11d48",
-      "text": "TX開業",
+      "text": "text_value",
       "fontSize": 10,
       "textAnchor": "middle"
     }
@@ -693,22 +707,26 @@ SELECT *, ("__below" + "population") AS "__top" FROM (SELECT *, ("__b0" + "__b1"
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "TX開業"
+        }
       ],
       "x": 2005,
       "fill": "#e11d48",
-      "text": "TX開業",
+      "text": "text_value",
       "fontSize": 10,
       "textAnchor": "middle"
     },
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "1982年度 14,042人"
+        }
       ],
       "y": 14042,
       "fill": "#94a3b8",
-      "text": "1982年度 14,042人",
+      "text": "text_value",
       "fontSize": 10,
       "textAnchor": "start"
     }
@@ -937,11 +955,13 @@ SELECT *, ("__below" + "commuters") AS "__top" FROM (SELECT *, ("__b0" + "__b1")
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "TX開業"
+        }
       ],
       "x": 2005,
       "fill": "#e11d48",
-      "text": "TX開業",
+      "text": "text_value",
       "fontSize": 10,
       "textAnchor": "middle"
     },

@@ -121,6 +121,7 @@ SELECT *, ("decade" || '年代') AS "label" FROM (SELECT *, (("deep" / "total") 
   "xLabel": "建った年代",
   "yLabel": "3m以上浸かる想定の場所に建つ割合（%）",
   "yZero": true,
+  "xScale": "point",
   "height": 320
 }
 ```
@@ -208,6 +209,7 @@ SELECT * FROM "buildings_v_2" ORDER BY "new" DESC
   "xLabel": "3m以上浸かる想定の場所に建つ割合（%）",
   "xZero": true,
   "yLabel": null,
+  "yScale": "point",
   "height": 640
 }
 ```

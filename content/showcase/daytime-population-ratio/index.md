@@ -102,7 +102,10 @@ SELECT *, CASE "__series" WHEN 'inflow' THEN 0 WHEN 'outflow' THEN 1 ELSE -1 END
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "流入人口",
+        "流出人口"
+      ],
       "fy": "area_name",
       "tip": true
     },
@@ -292,7 +295,10 @@ SELECT *, CASE "__series" WHEN 'day_chg' THEN 0 WHEN 'night_chg' THEN 1 ELSE -1 
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "昼間人口",
+        "常住人口"
+      ],
       "fy": "area_name",
       "tip": true
     },

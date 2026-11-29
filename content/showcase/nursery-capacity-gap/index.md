@@ -125,6 +125,10 @@ socialAnnounce: |-
 {
   "plot": [
     {
+      "mark": "axisX",
+      "interval": 1
+    },
+    {
       "mark": "line",
       "data": {
         "from": "enrollment_basis"
@@ -297,11 +301,13 @@ socialAnnounce: |-
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "最多（2003年度）"
+        }
       ],
       "x": 2003,
       "fill": "#94a3b8",
-      "text": "最多（2003年度）",
+      "text": "text_value",
       "fontSize": 10,
       "textAnchor": "middle"
     }

@@ -70,7 +70,10 @@ SELECT *, CASE "__series" WHEN 'hosp' THEN 0 WHEN 'clinic' THEN 1 ELSE -1 END AS
         "x": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "一般病院",
+        "一般診療所"
+      ],
       "tip": true
     },
     {

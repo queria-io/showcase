@@ -551,7 +551,12 @@ SELECT *, CASE "__series" WHEN 'p_u30' THEN 0 WHEN 'p_3060' THEN 1 WHEN 'p_6090'
         "y": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "30分未満",
+        "30分〜1時間",
+        "1時間〜1時間30分",
+        "1時間30分以上"
+      ],
       "tip": true
     },
     {

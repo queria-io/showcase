@@ -248,11 +248,13 @@ socialAnnounce: |-
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "リーマンショック"
+        }
       ],
       "x": 2008,
       "fill": "#64748b",
-      "text": "リーマンショック",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "middle"
     }

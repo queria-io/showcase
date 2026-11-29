@@ -72,7 +72,10 @@ SELECT *, CASE "__series" WHEN 'core_med' THEN 0 WHEN 'rest_med' THEN 1 ELSE -1 
         "fx": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "主力業種",
+        "それ以外の業種"
+      ],
       "fx": "qt",
       "tip": true
     },
@@ -194,7 +197,10 @@ SELECT *, CASE "__series" WHEN 'core_pct' THEN 0 WHEN 'rest_pct' THEN 1 ELSE -1 
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "主力業種",
+        "それ以外の業種"
+      ],
       "fy": "top_ind",
       "tip": true
     },
@@ -258,7 +264,10 @@ SELECT *, CASE "__series" WHEN 'core_pct' THEN 0 WHEN 'rest_pct' THEN 1 ELSE -1 
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "主力業種",
+        "それ以外の業種"
+      ],
       "fy": "nm",
       "tip": true
     },

@@ -44,6 +44,10 @@ socialAnnounce: |-
 {
   "plot": [
     {
+      "mark": "axisX",
+      "interval": 1
+    },
+    {
       "mark": "line",
       "data": {
         "from": "drug_store"
@@ -196,63 +200,88 @@ socialAnnounce: |-
       "data": {
         "from": "rolling"
       },
-      "x": "ym",
+      "x": {
+        "sql": "CAST(\"ym\" AS TIMESTAMP)"
+      },
       "y": "drug",
       "stroke": {
         "sql": "'ドラッグストア'"
       },
       "strokeWidth": 3,
-      "tip": true
+      "tip": true,
+      "channels": {
+        "ym": "ym"
+      }
     },
     {
       "mark": "line",
       "data": {
         "from": "rolling"
       },
-      "x": "ym",
+      "x": {
+        "sql": "CAST(\"ym\" AS TIMESTAMP)"
+      },
       "y": "sup",
       "stroke": {
         "sql": "'スーパー'"
       },
-      "tip": true
+      "tip": true,
+      "channels": {
+        "ym": "ym"
+      }
     },
     {
       "mark": "line",
       "data": {
         "from": "rolling"
       },
-      "x": "ym",
+      "x": {
+        "sql": "CAST(\"ym\" AS TIMESTAMP)"
+      },
       "y": "cvs",
       "stroke": {
         "sql": "'コンビニ'"
       },
-      "tip": true
+      "tip": true,
+      "channels": {
+        "ym": "ym"
+      }
     },
     {
       "mark": "line",
       "data": {
         "from": "rolling"
       },
-      "x": "ym",
+      "x": {
+        "sql": "CAST(\"ym\" AS TIMESTAMP)"
+      },
       "y": "dept",
       "stroke": {
         "sql": "'百貨店'"
       },
-      "tip": true
+      "tip": true,
+      "channels": {
+        "ym": "ym"
+      }
     },
     {
       "mark": "line",
       "data": {
         "from": "rolling"
       },
-      "x": "ym",
+      "x": {
+        "sql": "CAST(\"ym\" AS TIMESTAMP)"
+      },
       "y": "cpi",
       "stroke": {
         "sql": "'食料の物価'"
       },
       "strokeWidth": 2,
       "strokeDasharray": "6,4",
-      "tip": true
+      "tip": true,
+      "channels": {
+        "ym": "ym"
+      }
     },
     {
       "legend": "color"
@@ -306,7 +335,10 @@ SELECT *, CASE "__series" WHEN 'nominal_pct' THEN 0 WHEN 'real_pct' THEN 1 ELSE 
         "fx": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "販売額の伸び",
+        "値上がり分を除いた伸び"
+      ],
       "fx": "fmt",
       "tip": true
     },

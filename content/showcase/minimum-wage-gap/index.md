@@ -55,7 +55,11 @@ SELECT *, CASE "__series" WHEN 'n_below' THEN 0 WHEN 'n_equal' THEN 1 WHEN 'n_ab
         "x": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "東京都より少ない",
+        "東京都と同じ",
+        "東京都より多い"
+      ],
       "tip": true
     },
     {
@@ -184,71 +188,94 @@ SELECT * FROM period_summary
 
 ```spec
 {
-  "plot": [
+  "vconcat": [
     {
-      "mark": "barY",
-      "data": {
-        "from": "gap_trend"
-      },
-      "x": "year",
-      "y": "gap",
-      "sort": {
-        "x": "data"
-      },
-      "fill": {
-        "sql": "'最高と最低の差（円）'"
-      },
-      "tip": true
+      "plot": [
+        {
+          "mark": "barY",
+          "data": {
+            "from": "gap_trend"
+          },
+          "x": "year",
+          "y": "gap",
+          "sort": {
+            "x": "data"
+          },
+          "fill": {
+            "sql": "'最高と最低の差（円）'"
+          },
+          "tip": true
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "最高と最低の差（円）"
+      ],
+      "colorRange": [
+        "#93c5fd"
+      ],
+      "colorLabel": null,
+      "xLabel": "年度",
+      "yLabel": "差（円）",
+      "yGrid": true,
+      "yDomain": [
+        0,
+        250
+      ]
     },
     {
-      "mark": "line",
-      "data": {
-        "from": "gap_trend"
-      },
-      "x": "year",
-      "y": "ratio",
-      "sort": {
-        "x": "data"
-      },
-      "stroke": {
-        "sql": "'最高÷最低（倍）'"
-      },
-      "tip": true
-    },
-    {
-      "mark": "dot",
-      "data": {
-        "from": "gap_trend"
-      },
-      "x": "year",
-      "y": "ratio",
-      "sort": {
-        "x": "data"
-      },
-      "tip": true,
-      "fill": {
-        "sql": "'最高÷最低（倍）'"
-      }
-    },
-    {
-      "legend": "color"
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "gap_trend"
+          },
+          "x": "year",
+          "y": "ratio",
+          "sort": {
+            "x": "data"
+          },
+          "stroke": {
+            "sql": "'最高÷最低（倍）'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "gap_trend"
+          },
+          "x": "year",
+          "y": "ratio",
+          "sort": {
+            "x": "data"
+          },
+          "tip": true,
+          "fill": {
+            "sql": "'最高÷最低（倍）'"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "最高÷最低（倍）"
+      ],
+      "colorRange": [
+        "#ef4444"
+      ],
+      "colorLabel": null,
+      "xLabel": "年度",
+      "yLabel": "倍率",
+      "yDomain": [
+        1.2,
+        1.32
+      ],
+      "xScale": "point"
     }
-  ],
-  "colorDomain": [
-    "最高と最低の差（円）",
-    "最高÷最低（倍）"
-  ],
-  "colorRange": [
-    "#93c5fd",
-    "#ef4444"
-  ],
-  "colorLabel": null,
-  "xLabel": "年度",
-  "yLabel": "差（円）",
-  "yGrid": true,
-  "yDomain": [
-    0,
-    250
   ]
 }
 ```

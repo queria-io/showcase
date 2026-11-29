@@ -47,86 +47,107 @@ socialAnnounce: |-
 
 ```spec
 {
-  "plot": [
+  "vconcat": [
     {
-      "mark": "barY",
-      "data": {
-        "from": "by_size"
-      },
-      "x": "size_band",
-      "y": "zero_pct",
-      "sort": {
-        "x": "data"
-      },
-      "fill": {
-        "sql": "'女性管理職ゼロの会社の割合'"
-      },
-      "tip": true
+      "plot": [
+        {
+          "mark": "barY",
+          "data": {
+            "from": "by_size"
+          },
+          "x": "size_band",
+          "y": "zero_pct",
+          "sort": {
+            "x": "data"
+          },
+          "fill": {
+            "sql": "'女性管理職ゼロの会社の割合'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "text",
+          "data": {
+            "from": "by_size"
+          },
+          "x": "size_band",
+          "y": "zero_pct",
+          "sort": {
+            "x": "data"
+          },
+          "text": "zero_pct",
+          "dx": 0,
+          "dy": -4,
+          "textAnchor": "middle",
+          "lineAnchor": "bottom"
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "女性管理職ゼロの会社の割合"
+      ],
+      "colorRange": [
+        "#7c3aed"
+      ],
+      "colorLabel": null,
+      "xLabel": "従業員規模",
+      "yLabel": "ゼロの会社の割合（%）",
+      "yGrid": true,
+      "yZero": true,
+      "height": 320
     },
     {
-      "mark": "text",
-      "data": {
-        "from": "by_size"
-      },
-      "x": "size_band",
-      "y": "zero_pct",
-      "sort": {
-        "x": "data"
-      },
-      "text": "zero_pct",
-      "dx": 0,
-      "dy": -4,
-      "textAnchor": "middle",
-      "lineAnchor": "bottom"
-    },
-    {
-      "mark": "line",
-      "data": {
-        "from": "by_size"
-      },
-      "x": "size_band",
-      "y": "median_pct",
-      "sort": {
-        "x": "data"
-      },
-      "stroke": {
-        "sql": "'女性管理職比率の中央値'"
-      },
-      "tip": true
-    },
-    {
-      "mark": "dot",
-      "data": {
-        "from": "by_size"
-      },
-      "x": "size_band",
-      "y": "median_pct",
-      "sort": {
-        "x": "data"
-      },
-      "tip": true,
-      "fill": {
-        "sql": "'女性管理職比率の中央値'"
-      }
-    },
-    {
-      "legend": "color"
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "by_size"
+          },
+          "x": "size_band",
+          "y": "median_pct",
+          "sort": {
+            "x": "data"
+          },
+          "stroke": {
+            "sql": "'女性管理職比率の中央値'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "by_size"
+          },
+          "x": "size_band",
+          "y": "median_pct",
+          "sort": {
+            "x": "data"
+          },
+          "tip": true,
+          "fill": {
+            "sql": "'女性管理職比率の中央値'"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "女性管理職比率の中央値"
+      ],
+      "colorRange": [
+        "#f97316"
+      ],
+      "colorLabel": null,
+      "xLabel": "従業員規模",
+      "yLabel": "中央値（%）",
+      "yZero": true,
+      "xScale": "point",
+      "height": 320
     }
-  ],
-  "colorDomain": [
-    "女性管理職ゼロの会社の割合",
-    "女性管理職比率の中央値"
-  ],
-  "colorRange": [
-    "#7c3aed",
-    "#f97316"
-  ],
-  "colorLabel": null,
-  "xLabel": "従業員規模",
-  "yLabel": "ゼロの会社の割合（%）",
-  "yGrid": true,
-  "yZero": true,
-  "height": 320
+  ]
 }
 ```
 

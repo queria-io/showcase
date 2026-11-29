@@ -72,7 +72,10 @@ SELECT *, CASE "__series" WHEN 'acc_share' THEN 0 WHEN 'fatal_share' THEN 1 ELSE
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "事故件数の構成比",
+        "死亡事故件数の構成比"
+      ],
       "fy": "accident_pattern",
       "tip": true
     },
@@ -112,69 +115,89 @@ SELECT *, CASE "__series" WHEN 'acc_share' THEN 0 WHEN 'fatal_share' THEN 1 ELSE
 
 ```spec
 {
-  "plot": [
+  "vconcat": [
     {
-      "mark": "barY",
-      "data": {
-        "from": "hourly"
-      },
-      "x": "hour",
-      "y": "accidents",
-      "sort": {
-        "x": "data"
-      },
-      "fill": {
-        "sql": "'事故件数'"
-      },
-      "tip": true
+      "plot": [
+        {
+          "mark": "barY",
+          "data": {
+            "from": "hourly"
+          },
+          "x": "hour",
+          "y": "accidents",
+          "sort": {
+            "x": "data"
+          },
+          "fill": {
+            "sql": "'事故件数'"
+          },
+          "tip": true
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "事故件数"
+      ],
+      "colorRange": [
+        "#93c5fd"
+      ],
+      "colorLabel": null,
+      "xLabel": "発生時刻（時）",
+      "yLabel": "事故件数（件）",
+      "yGrid": true,
+      "yZero": true
     },
     {
-      "mark": "line",
-      "data": {
-        "from": "hourly"
-      },
-      "x": "hour",
-      "y": "fatal_rate",
-      "sort": {
-        "x": "data"
-      },
-      "stroke": {
-        "sql": "'死亡率'"
-      },
-      "tip": true
-    },
-    {
-      "mark": "dot",
-      "data": {
-        "from": "hourly"
-      },
-      "x": "hour",
-      "y": "fatal_rate",
-      "sort": {
-        "x": "data"
-      },
-      "tip": true,
-      "fill": {
-        "sql": "'死亡率'"
-      }
-    },
-    {
-      "legend": "color"
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "hourly"
+          },
+          "x": "hour",
+          "y": "fatal_rate",
+          "sort": {
+            "x": "data"
+          },
+          "stroke": {
+            "sql": "'死亡率'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "hourly"
+          },
+          "x": "hour",
+          "y": "fatal_rate",
+          "sort": {
+            "x": "data"
+          },
+          "tip": true,
+          "fill": {
+            "sql": "'死亡率'"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "死亡率"
+      ],
+      "colorRange": [
+        "#ef4444"
+      ],
+      "colorLabel": null,
+      "xLabel": "発生時刻（時）",
+      "yLabel": "死亡率（%）",
+      "yZero": true,
+      "xScale": "point"
     }
-  ],
-  "colorDomain": [
-    "事故件数",
-    "死亡率"
-  ],
-  "colorRange": [
-    "#93c5fd",
-    "#ef4444"
-  ],
-  "colorLabel": null,
-  "xLabel": "発生時刻（時）",
-  "yLabel": "事故件数（件）",
-  "yGrid": true,
-  "yZero": true
+  ]
 }
 ```
 

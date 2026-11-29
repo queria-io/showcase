@@ -275,6 +275,7 @@ BMIの検査件数は男女合わせて約3,094万件です。受診者全体で
   "xLabel": "年齢階級",
   "yLabel": "基準以上の割合（%）",
   "yGrid": true,
+  "xScale": "point",
   "height": 360
 }
 ```

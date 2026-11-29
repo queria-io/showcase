@@ -81,7 +81,11 @@ SELECT *, CASE "__series" WHEN 'yes_n' THEN 0 WHEN 'no_n' THEN 1 WHEN 'blank_n' 
         "y": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "有",
+        "無",
+        "空欄"
+      ],
       "tip": true
     },
     {
@@ -140,7 +144,11 @@ SELECT *, CASE "__series" WHEN 'wc_rate' THEN 0 WHEN 'baby_rate' THEN 1 WHEN 'os
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "車椅子対応",
+        "ベビーシート等",
+        "オストメイト対応"
+      ],
       "fy": "org_title",
       "tip": true
     },

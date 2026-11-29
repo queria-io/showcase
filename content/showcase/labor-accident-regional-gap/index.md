@@ -87,11 +87,13 @@ socialAnnounce: |-
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "2013年 1.58（49年で最低）"
+        }
       ],
       "x": 2013,
       "fill": "#64748b",
-      "text": "2013年 1.58（49年で最低）",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "end"
     }

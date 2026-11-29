@@ -140,7 +140,10 @@ SELECT * FROM "dest_rank" ORDER BY "total" DESC
         "y": "data"
       },
       "fill": "kind",
-      "order": "kind_order",
+      "order": [
+        "同じ都道府県の市区町村",
+        "ほかの都道府県の市区町村"
+      ],
       "tip": true
     },
     {
@@ -322,7 +325,12 @@ SELECT * FROM "pref_mix" ORDER BY "pref_code"
         "y": "data"
       },
       "fill": "kind",
-      "order": "kind_order",
+      "order": [
+        "同じ都道府県の市区町村",
+        "東京23区",
+        "ほかの都道府県の市区町村"
+      ],
+      "offset": "normalize",
       "tip": true
     },
     {

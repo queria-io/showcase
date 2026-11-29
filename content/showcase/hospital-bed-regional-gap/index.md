@@ -177,7 +177,7 @@ SELECT medical_class AS 施設種別, COUNT(*) AS 施設数, SUM(bed_count) AS �
       "r": 4.5,
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {

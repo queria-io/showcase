@@ -202,6 +202,7 @@ SELECT * FROM "groups" ORDER BY "grp"
   "colorLabel": "転入超過の割合",
   "xLabel": "年",
   "yLabel": "2015〜17年平均＝100",
+  "xScale": "point",
   "height": 300
 }
 ```

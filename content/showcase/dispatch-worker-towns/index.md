@@ -218,70 +218,91 @@ SELECT * FROM status_mix
 
 ```spec
 {
-  "plot": [
+  "vconcat": [
     {
-      "mark": "barY",
-      "data": {
-        "from": "mfg_group"
-      },
-      "x": "band",
-      "y": "dispatch_pct",
-      "sort": {
-        "x": "data"
-      },
-      "fill": {
-        "sql": "'派遣社員の割合'"
-      },
-      "tip": true
+      "plot": [
+        {
+          "mark": "barY",
+          "data": {
+            "from": "mfg_group"
+          },
+          "x": "band",
+          "y": "dispatch_pct",
+          "sort": {
+            "x": "data"
+          },
+          "fill": {
+            "sql": "'派遣社員の割合'"
+          },
+          "tip": true
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "派遣社員の割合"
+      ],
+      "colorRange": [
+        "#93c5fd"
+      ],
+      "colorLabel": null,
+      "xLabel": "人口100人あたりの製造業従業者数",
+      "yLabel": "派遣社員の割合（%）",
+      "yGrid": true,
+      "yZero": true,
+      "height": 310
     },
     {
-      "mark": "line",
-      "data": {
-        "from": "mfg_group"
-      },
-      "x": "band",
-      "y": "female_pct",
-      "sort": {
-        "x": "data"
-      },
-      "stroke": {
-        "sql": "'派遣社員の女性割合'"
-      },
-      "tip": true
-    },
-    {
-      "mark": "dot",
-      "data": {
-        "from": "mfg_group"
-      },
-      "x": "band",
-      "y": "female_pct",
-      "sort": {
-        "x": "data"
-      },
-      "tip": true,
-      "fill": {
-        "sql": "'派遣社員の女性割合'"
-      }
-    },
-    {
-      "legend": "color"
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "mfg_group"
+          },
+          "x": "band",
+          "y": "female_pct",
+          "sort": {
+            "x": "data"
+          },
+          "stroke": {
+            "sql": "'派遣社員の女性割合'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "mfg_group"
+          },
+          "x": "band",
+          "y": "female_pct",
+          "sort": {
+            "x": "data"
+          },
+          "tip": true,
+          "fill": {
+            "sql": "'派遣社員の女性割合'"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "派遣社員の女性割合"
+      ],
+      "colorRange": [
+        "#ec4899"
+      ],
+      "colorLabel": null,
+      "xLabel": "人口100人あたりの製造業従業者数",
+      "yLabel": "派遣社員の女性割合（%）",
+      "yZero": true,
+      "xScale": "point",
+      "height": 310
     }
-  ],
-  "colorDomain": [
-    "派遣社員の割合",
-    "派遣社員の女性割合"
-  ],
-  "colorRange": [
-    "#93c5fd",
-    "#ec4899"
-  ],
-  "colorLabel": null,
-  "xLabel": "人口100人あたりの製造業従業者数",
-  "yLabel": "派遣社員の割合（%）",
-  "yGrid": true,
-  "yZero": true,
-  "height": 310
+  ]
 }
 ```
 

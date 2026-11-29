@@ -243,6 +243,7 @@ SELECT * FROM "kyoto_v_2" ORDER BY "ratio"
     "#7c3aed"
   ],
   "colorLabel": null,
+  "yScale": "point",
   "height": 340
 }
 ```

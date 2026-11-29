@@ -76,7 +76,10 @@ SELECT *, CASE "__series" WHEN 'muni_pt' THEN 0 WHEN 'shudan_pt' THEN 1 ELSE -1 
         "x": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "市町村の分",
+        "集団回収の分"
+      ],
       "tip": true
     },
     {
@@ -130,7 +133,11 @@ SELECT *, CASE "__series" WHEN 'shudan_change' THEN 0 WHEN 'muni_change' THEN 1 
         "y": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "集団回収の分の増減",
+        "市町村の分の増減",
+        "リサイクル率の増減"
+      ],
       "tip": true
     },
     {

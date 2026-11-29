@@ -94,6 +94,10 @@ SELECT source_prefecture AS '府県', COUNT(*) AS '件数' FROM npa.crime.theft 
 {
   "plot": [
     {
+      "mark": "axisX",
+      "interval": 2
+    },
+    {
       "mark": "line",
       "data": {
         "from": "hourly_share"

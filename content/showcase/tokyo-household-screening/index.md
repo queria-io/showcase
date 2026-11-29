@@ -124,11 +124,13 @@ SELECT * FROM foreign_step
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "← 人口の条件で落ちる20自治体"
+        }
       ],
       "x": -1,
       "fill": "#64748b",
-      "text": "← 人口の条件で落ちる20自治体",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "end"
     },
@@ -224,7 +226,10 @@ SELECT *, CASE "__series" WHEN 'hh_g' THEN 0 WHEN 'pop_g' THEN 1 ELSE -1 END AS 
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "世帯数",
+        "人口"
+      ],
       "fy": "area_name",
       "tip": true
     },

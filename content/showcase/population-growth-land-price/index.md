@@ -107,10 +107,12 @@ socialAnnounce: |-
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "トレンド線より上＝伸びの割に割安（出遅れ）"
+        }
       ],
       "fill": "#7c3aed",
-      "text": "トレンド線より上＝伸びの割に割安（出遅れ）",
+      "text": "text_value",
       "fontSize": 12,
       "textAnchor": "start"
     },

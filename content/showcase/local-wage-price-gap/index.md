@@ -67,18 +67,18 @@ socialAnnounce: |-
       "data": [
         {
           "x": 90,
-          "y": 90
+          "y": 90,
+          "stroke_value": "物価の差と同じだけ給与が低い線"
         },
         {
           "x": 100,
-          "y": 100
+          "y": 100,
+          "stroke_value": "物価の差と同じだけ給与が低い線"
         }
       ],
       "x": "x",
       "y": "y",
-      "stroke": {
-        "sql": "'物価の差と同じだけ給与が低い線'"
-      },
+      "stroke": "stroke_value",
       "strokeDasharray": "6,4"
     },
     {
@@ -235,7 +235,10 @@ SELECT *, CASE "__series" WHEN 'wage_idx' THEN 0 WHEN 'adjusted_idx' THEN 1 ELSE
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "給与",
+        "物価で割り戻した給与"
+      ],
       "fy": "industry_label",
       "tip": true
     },

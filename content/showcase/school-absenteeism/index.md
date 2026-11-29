@@ -285,7 +285,10 @@ SELECT *, CASE "__series" WHEN 'rate_2003' THEN 0 WHEN 'rate_change' THEN 1 ELSE
         "y": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "2003年度",
+        "2023年度増加分"
+      ],
       "tip": true
     },
     {

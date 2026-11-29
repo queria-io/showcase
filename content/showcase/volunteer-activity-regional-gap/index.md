@@ -118,6 +118,7 @@ socialAnnounce: |-
   "xLabel": "災害に関係した活動の行動者率（%）",
   "xZero": true,
   "yLabel": null,
+  "yScale": "point",
   "height": 260
 }
 ```
@@ -225,7 +226,8 @@ SELECT * FROM "by_pref" ORDER BY "area"
   "colorLabel": null,
   "xLabel": "調査年",
   "yLabel": "災害に関係した活動の行動者率（%）",
-  "yZero": true
+  "yZero": true,
+  "xScale": "point"
 }
 ```
 

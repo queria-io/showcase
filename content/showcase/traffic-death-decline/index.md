@@ -87,11 +87,13 @@ socialAnnounce: |-
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "1992年 11,452人"
+        }
       ],
       "x": 1992,
       "y": 11452,
-      "text": "1992年 11,452人",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "start"
     }
@@ -311,7 +313,11 @@ SELECT *, CASE "__series" WHEN 'hi_acc_per_100k' THEN 0 WHEN 'all_acc_per_100k' 
         "fx": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "2022〜24年に死者が多い10県",
+        "全国",
+        "2022〜24年に死者が少ない10都府県"
+      ],
       "fx": "period",
       "tip": true
     },

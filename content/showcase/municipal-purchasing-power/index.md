@@ -153,7 +153,7 @@ socialAnnounce: |-
       "r": 5.6,
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {

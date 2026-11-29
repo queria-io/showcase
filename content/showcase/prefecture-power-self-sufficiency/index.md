@@ -296,69 +296,89 @@ socialAnnounce: |-
 
 ```spec
 {
-  "plot": [
+  "vconcat": [
     {
-      "mark": "barY",
-      "data": {
-        "from": "agg"
-      },
-      "x": "fy",
-      "y": "over100",
-      "sort": {
-        "x": "data"
-      },
-      "fill": {
-        "sql": "'100%以上の県の数'"
-      },
-      "tip": true
+      "plot": [
+        {
+          "mark": "barY",
+          "data": {
+            "from": "agg"
+          },
+          "x": "fy",
+          "y": "over100",
+          "sort": {
+            "x": "data"
+          },
+          "fill": {
+            "sql": "'100%以上の県の数'"
+          },
+          "tip": true
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "100%以上の県の数"
+      ],
+      "colorRange": [
+        "#93c5fd"
+      ],
+      "colorLabel": null,
+      "xLabel": "年度",
+      "yLabel": "100%以上の県の数",
+      "yGrid": true,
+      "yZero": true
     },
     {
-      "mark": "line",
-      "data": {
-        "from": "agg"
-      },
-      "x": "fy",
-      "y": "median_pct",
-      "sort": {
-        "x": "data"
-      },
-      "stroke": {
-        "sql": "'47県の中央値（%）'"
-      },
-      "tip": true
-    },
-    {
-      "mark": "dot",
-      "data": {
-        "from": "agg"
-      },
-      "x": "fy",
-      "y": "median_pct",
-      "sort": {
-        "x": "data"
-      },
-      "tip": true,
-      "fill": {
-        "sql": "'47県の中央値（%）'"
-      }
-    },
-    {
-      "legend": "color"
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "agg"
+          },
+          "x": "fy",
+          "y": "median_pct",
+          "sort": {
+            "x": "data"
+          },
+          "stroke": {
+            "sql": "'47県の中央値（%）'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "agg"
+          },
+          "x": "fy",
+          "y": "median_pct",
+          "sort": {
+            "x": "data"
+          },
+          "tip": true,
+          "fill": {
+            "sql": "'47県の中央値（%）'"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "47県の中央値（%）"
+      ],
+      "colorRange": [
+        "#7c3aed"
+      ],
+      "colorLabel": null,
+      "xLabel": "年度",
+      "yLabel": "中央値（%）",
+      "yZero": true,
+      "xScale": "point"
     }
-  ],
-  "colorDomain": [
-    "100%以上の県の数",
-    "47県の中央値（%）"
-  ],
-  "colorRange": [
-    "#93c5fd",
-    "#7c3aed"
-  ],
-  "colorLabel": null,
-  "xLabel": "年度",
-  "yLabel": "100%以上の県の数",
-  "yGrid": true,
-  "yZero": true
+  ]
 }
 ```
 

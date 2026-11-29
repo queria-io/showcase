@@ -125,7 +125,10 @@ SELECT * FROM (SELECT *, "__value" AS "__text" FROM (SELECT *, CASE "__series" W
         "fx": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "送り出しが上回る市区町村",
+        "うち再生可能エネルギーが最大の電源"
+      ],
       "fx": "fiscal_year",
       "tip": true
     },

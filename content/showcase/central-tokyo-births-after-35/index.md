@@ -164,7 +164,8 @@ socialAnnounce: |-
   "colorLabel": null,
   "xLabel": "母の年齢",
   "yLabel": "女性1,000人あたりの出生数（人）",
-  "yGrid": true
+  "yGrid": true,
+  "xScale": "point"
 }
 ```
 
@@ -193,7 +194,7 @@ socialAnnounce: |-
       "opacity": 0.5,
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {
@@ -209,7 +210,7 @@ socialAnnounce: |-
       "r": 5.1,
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {
@@ -225,7 +226,7 @@ socialAnnounce: |-
       "r": 6.2,
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {

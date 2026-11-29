@@ -142,12 +142,14 @@ agentHint: 農業産出額(C3101)を1990年と2023年で都道府県別に比べ
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "全国平均"
+        }
       ],
       "x": 500000,
       "y": 1100000,
       "fill": "#94a3b8",
-      "text": "全国平均",
+      "text": "text_value",
       "fontSize": 10,
       "textAnchor": "middle"
     },

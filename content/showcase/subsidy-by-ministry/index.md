@@ -47,6 +47,10 @@ gBizINFOは、政府が保有する法人情報を法人番号で名寄せして
 {
   "plot": [
     {
+      "mark": "axisX",
+      "interval": 1
+    },
+    {
       "mark": "line",
       "data": {
         "from": "trend"

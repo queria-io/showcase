@@ -69,7 +69,8 @@ socialAnnounce: |-
   "colorLabel": null,
   "xLabel": "年（各年5月時点）",
   "yLabel": "園数",
-  "yZero": true
+  "yZero": true,
+  "xScale": "point"
 }
 ```
 
@@ -97,6 +98,7 @@ socialAnnounce: |-
       "x": "n",
       "y": "establishment",
       "fill": "successor",
+      "offset": "normalize",
       "tip": true
     },
     {
