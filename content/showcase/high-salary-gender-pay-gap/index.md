@@ -68,7 +68,7 @@ SELECT *, CASE "__series" WHEN 'wage_regular' THEN 0 WHEN 'wage_all' THEN 1 ELSE
 ```
 
 ```sql id=by_band_v_2
-SELECT * FROM (SELECT *, CASE "__series" WHEN 'wage_regular' THEN "wage_regular" WHEN 'wage_all' THEN "wage_all" END AS "__text" FROM (SELECT *, CASE "__series" WHEN 'wage_regular' THEN 0 WHEN 'wage_all' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'wage_regular' THEN '正規雇用労働者' WHEN 'wage_all' THEN '全労働者' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "by_band") ON "wage_regular", "wage_all" INTO NAME "__series" VALUE "__value"))))) WHERE ("__text" IS NOT NULL AND coalesce(NOT isnan(TRY_CAST("__text" AS DOUBLE)), TRUE))
+SELECT * FROM (SELECT *, "__value" AS "__text" FROM (SELECT *, CASE "__series" WHEN 'wage_regular' THEN 0 WHEN 'wage_all' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'wage_regular' THEN '正規雇用労働者' WHEN 'wage_all' THEN '全労働者' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "by_band") ON "wage_regular", "wage_all" INTO NAME "__series" VALUE "__value"))))) WHERE ("__text" IS NOT NULL AND coalesce(NOT isnan(TRY_CAST("__text" AS DOUBLE)), TRUE))
 ```
 
 ```spec

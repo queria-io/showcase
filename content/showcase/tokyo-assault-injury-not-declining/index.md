@@ -284,7 +284,7 @@ SELECT *, CASE "__series" WHEN 'ai_idx' THEN 0 WHEN 'total_idx' THEN 1 ELSE -1 E
 ```
 
 ```sql id=groups_v_2
-SELECT * FROM (SELECT *, CASE "__series" WHEN 'ai_idx' THEN "ai_idx" WHEN 'total_idx' THEN "total_idx" END AS "__text" FROM (SELECT *, CASE "__series" WHEN 'ai_idx' THEN 0 WHEN 'total_idx' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'ai_idx' THEN '暴行・傷害' WHEN 'total_idx' THEN '刑法犯全体' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "groups") ON "ai_idx", "total_idx" INTO NAME "__series" VALUE "__value"))))) WHERE ("__text" IS NOT NULL AND coalesce(NOT isnan(TRY_CAST("__text" AS DOUBLE)), TRUE))
+SELECT * FROM (SELECT *, "__value" AS "__text" FROM (SELECT *, CASE "__series" WHEN 'ai_idx' THEN 0 WHEN 'total_idx' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'ai_idx' THEN '暴行・傷害' WHEN 'total_idx' THEN '刑法犯全体' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "groups") ON "ai_idx", "total_idx" INTO NAME "__series" VALUE "__value"))))) WHERE ("__text" IS NOT NULL AND coalesce(NOT isnan(TRY_CAST("__text" AS DOUBLE)), TRUE))
 ```
 
 ```spec title="住民数で分けた町丁目の認知件数（2025年、2009年=100）"

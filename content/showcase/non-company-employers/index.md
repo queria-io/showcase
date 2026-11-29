@@ -61,7 +61,7 @@ SELECT *, CASE "__series" WHEN 'est_pct' THEN 0 WHEN 'emp_pct' THEN 1 ELSE -1 EN
 ```
 
 ```sql id=org_national_v_2
-SELECT * FROM (SELECT *, CASE "__series" WHEN 'est_pct' THEN "est_pct" WHEN 'emp_pct' THEN "emp_pct" END AS "__text" FROM (SELECT *, CASE "__series" WHEN 'est_pct' THEN 0 WHEN 'emp_pct' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'est_pct' THEN '事業所の割合' WHEN 'emp_pct' THEN '従業者の割合' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "org_national") ON "est_pct", "emp_pct" INTO NAME "__series" VALUE "__value"))))) WHERE ("__text" IS NOT NULL AND coalesce(NOT isnan(TRY_CAST("__text" AS DOUBLE)), TRUE))
+SELECT * FROM (SELECT *, "__value" AS "__text" FROM (SELECT *, CASE "__series" WHEN 'est_pct' THEN 0 WHEN 'emp_pct' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'est_pct' THEN '事業所の割合' WHEN 'emp_pct' THEN '従業者の割合' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "org_national") ON "est_pct", "emp_pct" INTO NAME "__series" VALUE "__value"))))) WHERE ("__text" IS NOT NULL AND coalesce(NOT isnan(TRY_CAST("__text" AS DOUBLE)), TRUE))
 ```
 
 ```spec
