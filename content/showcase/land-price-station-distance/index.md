@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 商業地の地価は、駅から200m以内が2km超の約7倍
 description: 2026年の地価公示で、商業地の地価の中央値は駅から200m以内が38万7,000円で、2km超の約7倍でした。住宅地は駅から200〜500mが最も高く、都道府県別の商業地の中央値は東京都が秋田県の約45倍です
 publishedAt: 2026-07-01
@@ -43,133 +44,100 @@ socialAnnounce: |-
 
 用途（`use_category`）は住宅地・商業地・工業地・準工業地などに分かれます。この記事では、評価時点が1月1日に統一されている地価公示（`land_price_type = 0`）だけを使い、価格が入っていない地点は除きます。代表値には中央値を使います。地価は都心の少数の地点が極端に高く、平均では多くの地点の水準から離れるためです。住宅地・商業地・工業地の中央値を2010年から2026年まで並べました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend_com"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"med\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "trend_com"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "med", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "med",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "地価の中央値（円/㎡）", "grid": true}
-        },
-        "color": {
-          "datum": "商業地",
-          "type": "nominal",
-          "scale": {"domain": ["商業地", "住宅地", "工業地"], "range": ["#ef4444", "#3b82f6", "#f97316"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "med",
+      "stroke": {
+        "sql": "'商業地'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend_com"
+      },
+      "x": "year",
+      "y": "med",
+      "tip": true,
+      "fill": {
+        "sql": "'商業地'"
       }
     },
     {
-      "data": {"name": "trend_res"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"med\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "trend_res"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "med", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "med",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "地価の中央値（円/㎡）", "grid": true}
-        },
-        "color": {
-          "datum": "住宅地",
-          "type": "nominal",
-          "scale": {"domain": ["商業地", "住宅地", "工業地"], "range": ["#ef4444", "#3b82f6", "#f97316"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "med",
+      "stroke": {
+        "sql": "'住宅地'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend_res"
+      },
+      "x": "year",
+      "y": "med",
+      "tip": true,
+      "fill": {
+        "sql": "'住宅地'"
       }
     },
     {
-      "data": {"name": "trend_ind"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"med\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "trend_ind"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "med", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "med",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "地価の中央値（円/㎡）", "grid": true}
-        },
-        "color": {
-          "datum": "工業地",
-          "type": "nominal",
-          "scale": {"domain": ["商業地", "住宅地", "工業地"], "range": ["#ef4444", "#3b82f6", "#f97316"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "med",
+      "stroke": {
+        "sql": "'工業地'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend_ind"
+      },
+      "x": "year",
+      "y": "med",
+      "tip": true,
+      "fill": {
+        "sql": "'工業地'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "商業地",
+    "住宅地",
+    "工業地"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "地価の中央値（円/㎡）",
+  "yGrid": true
 }
 ```
 
@@ -179,62 +147,62 @@ socialAnnounce: |-
 
 最寄駅からの距離（`station_distance`、「1,200m」のような文字列で収録）を200m以下・200〜500m・500m〜1km・1〜2km・2km超の5つの帯に分け、2026年の地価公示で、商業地と住宅地それぞれの地価の中央値を比較しました。距離が記載されていない地点は除いています。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "decay_com"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "band", "type": "nominal"}, {"field": "med", "type": "quantitative"}],
-        "x": {
-          "field": "band",
-          "type": "nominal",
-          "axis": {"title": "最寄駅からの距離", "labelAngle": 0},
-          "sort": ["0-200m", "200-500m", "500m-1km", "1-2km", "2km+"]
-        },
-        "y": {
-          "field": "med",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "地価の中央値（円/㎡）", "grid": true}
-        },
-        "xOffset": {"datum": "商業地", "scale": {"domain": ["商業地", "住宅地"]}},
-        "color": {
-          "datum": "商業地",
-          "type": "nominal",
-          "scale": {"domain": ["商業地", "住宅地"], "range": ["#ef4444", "#3b82f6"]},
-          "title": null
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "decay_com"
+      },
+      "x": {
+        "sql": "'商業地'"
+      },
+      "y": "med",
+      "fill": {
+        "sql": "'商業地'"
+      },
+      "fx": "band",
+      "tip": true
     },
     {
-      "data": {"name": "decay_res"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "band", "type": "nominal"}, {"field": "med", "type": "quantitative"}],
-        "x": {
-          "field": "band",
-          "type": "nominal",
-          "axis": {"title": "最寄駅からの距離", "labelAngle": 0},
-          "sort": ["0-200m", "200-500m", "500m-1km", "1-2km", "2km+"]
-        },
-        "y": {
-          "field": "med",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "地価の中央値（円/㎡）", "grid": true}
-        },
-        "xOffset": {"datum": "住宅地", "scale": {"domain": ["商業地", "住宅地"]}},
-        "color": {
-          "datum": "住宅地",
-          "type": "nominal",
-          "scale": {"domain": ["商業地", "住宅地"], "range": ["#ef4444", "#3b82f6"]},
-          "title": null
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "decay_res"
+      },
+      "x": {
+        "sql": "'住宅地'"
+      },
+      "y": "med",
+      "fill": {
+        "sql": "'住宅地'"
+      },
+      "fx": "band",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "商業地",
+    "住宅地"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xAxis": null,
+  "xDomain": [
+    "商業地",
+    "住宅地"
+  ],
+  "xLabel": "最寄駅からの距離",
+  "yLabel": "地価の中央値（円/㎡）",
+  "yGrid": true,
+  "yZero": true,
+  "fxLabel": "最寄駅からの距離"
 }
 ```
 
@@ -246,80 +214,74 @@ socialAnnounce: |-
 
 2026年の地価公示の商業地について、都道府県ごとの中央値を47都道府県で比較しました（上位10・中間・下位10で色分け）。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "med", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "med",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "商業地の地価中央値（円/㎡）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "med",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "med", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "med",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "商業地の地価中央値（円/㎡）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_mid"
+      },
+      "x": "med",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "med", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "med",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "商業地の地価中央値（円/㎡）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_bottom"
+      },
+      "x": "med",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#fca5a5",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "商業地の地価中央値（円/㎡）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 

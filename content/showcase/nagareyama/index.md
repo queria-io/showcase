@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 流山市の転入超過は2018年度の3分の1に縮み、小学校児童数は2024年度に最多の14,205人になった
 description: 千葉県流山市の人口は2005年度から2024年度に約36%増えました。転入超過は2018年度の4,121人から2024年度は1,423人へ縮み、小学校児童数は2024年度に14,205人と、収録が始まった1980年度以降で最も多くなりました
 publishedAt: 2026-02-22
@@ -30,72 +31,55 @@ agentHint: 流山市の出生数と15歳未満人口の推移を並べて、TX�
 
 住民基本台帳に基づく人口の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "population"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"population\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "line",
+      "data": {
+        "from": "population"
+      },
+      "x": "year",
+      "y": "population",
+      "stroke": "#2563eb",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "population"
+      },
+      "x": "year",
+      "y": "population",
+      "tip": true,
+      "fill": "#2563eb"
+    },
+    {
+      "mark": "ruleX",
+      "data": [
+        {}
       ],
-      "mark": {
-        "type": "line",
-        "color": "#2563eb",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25, "color": "#2563eb"}
-      },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "population", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "population",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口（人）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": 2005,
+      "stroke": "#e11d48",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#e11d48", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "center",
-        "fontSize": 10,
-        "color": "#e11d48"
-      },
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 1)"}},
-        "text": {"value": "TX開業"}
-      }
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 2005,
+      "fill": "#e11d48",
+      "text": "TX開業",
+      "fontSize": 10,
+      "textAnchor": "middle"
     }
-  ]
+  ],
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "人口（人）",
+  "yGrid": true,
+  "xZero": true
 }
 ```
 
@@ -105,258 +89,172 @@ agentHint: 流山市の出生数と15歳未満人口の推移を並べて、TX�
 
 TX沿線の柏市、近隣の松戸市・船橋市・野田市と比較しました。2005年度の住民基本台帳人口を100とした指数で示しています。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "idx_nagareyama"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"pop_index\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 9}
+      "mark": "line",
+      "data": {
+        "from": "idx_nagareyama"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "pop_index", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "pop_index",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口指数（2005年度=100）", "grid": true}
-        },
-        "color": {
-          "datum": "流山市",
-          "type": "nominal",
-          "scale": {
-            "domain": ["流山市", "柏市", "松戸市", "船橋市", "野田市"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
-    },
-    {
-      "data": {"name": "idx_kashiwa"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"pop_index\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 9}
+      "x": "year",
+      "y": "pop_index",
+      "stroke": {
+        "sql": "'流山市'"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "pop_index", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "pop_index",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口指数（2005年度=100）", "grid": true}
-        },
-        "color": {
-          "datum": "柏市",
-          "type": "nominal",
-          "scale": {
-            "domain": ["流山市", "柏市", "松戸市", "船橋市", "野田市"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "tip": true
     },
     {
-      "data": {"name": "idx_matsudo"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"pop_index\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 9}
+      "mark": "dot",
+      "data": {
+        "from": "idx_nagareyama"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "pop_index", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "pop_index",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口指数（2005年度=100）", "grid": true}
-        },
-        "color": {
-          "datum": "松戸市",
-          "type": "nominal",
-          "scale": {
-            "domain": ["流山市", "柏市", "松戸市", "船橋市", "野田市"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "pop_index",
+      "tip": true,
+      "fill": {
+        "sql": "'流山市'"
       }
     },
     {
-      "data": {"name": "idx_funabashi"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"pop_index\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 9}
+      "mark": "line",
+      "data": {
+        "from": "idx_kashiwa"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "pop_index", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "pop_index",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口指数（2005年度=100）", "grid": true}
-        },
-        "color": {
-          "datum": "船橋市",
-          "type": "nominal",
-          "scale": {
-            "domain": ["流山市", "柏市", "松戸市", "船橋市", "野田市"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
-    },
-    {
-      "data": {"name": "idx_noda"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"pop_index\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 9}
+      "x": "year",
+      "y": "pop_index",
+      "stroke": {
+        "sql": "'柏市'"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "pop_index", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "pop_index",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口指数（2005年度=100）", "grid": true}
-        },
-        "color": {
-          "datum": "野田市",
-          "type": "nominal",
-          "scale": {
-            "domain": ["流山市", "柏市", "松戸市", "船橋市", "野田市"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "idx_kashiwa"
+      },
+      "x": "year",
+      "y": "pop_index",
+      "tip": true,
+      "fill": {
+        "sql": "'柏市'"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#e11d48", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
+      "mark": "line",
+      "data": {
+        "from": "idx_matsudo"
+      },
+      "x": "year",
+      "y": "pop_index",
+      "stroke": {
+        "sql": "'松戸市'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "idx_matsudo"
+      },
+      "x": "year",
+      "y": "pop_index",
+      "tip": true,
+      "fill": {
+        "sql": "'松戸市'"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [2, 3]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 100, "type": "quantitative"}
+      "mark": "line",
+      "data": {
+        "from": "idx_funabashi"
+      },
+      "x": "year",
+      "y": "pop_index",
+      "stroke": {
+        "sql": "'船橋市'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "idx_funabashi"
+      },
+      "x": "year",
+      "y": "pop_index",
+      "tip": true,
+      "fill": {
+        "sql": "'船橋市'"
       }
+    },
+    {
+      "mark": "line",
+      "data": {
+        "from": "idx_noda"
+      },
+      "x": "year",
+      "y": "pop_index",
+      "stroke": {
+        "sql": "'野田市'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "idx_noda"
+      },
+      "x": "year",
+      "y": "pop_index",
+      "tip": true,
+      "fill": {
+        "sql": "'野田市'"
+      }
+    },
+    {
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 2005,
+      "stroke": "#e11d48",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 100,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "2,3"
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "流山市",
+    "柏市",
+    "松戸市",
+    "船橋市",
+    "野田市"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#ef4444",
+    "#10b981",
+    "#f59e0b",
+    "#8b5cf6"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "人口指数（2005年度=100）",
+  "yGrid": true,
+  "xZero": true,
+  "yZero": true
 }
 ```
 
@@ -366,199 +264,104 @@ TX沿線の柏市、近隣の松戸市・船橋市・野田市と比較しまし
 
 転入者数と転出者数の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "migration"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"transfers_out\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "line",
+      "data": {
+        "from": "migration"
+      },
+      "x": "year",
+      "y": "transfers_out",
+      "stroke": "transparent"
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "migration"
+      },
+      "x": "year",
+      "y": "transfers_out",
+      "fill": "transparent"
+    },
+    {
+      "mark": "areaY",
+      "data": {
+        "from": "migration"
+      },
+      "x": "year",
+      "y1": "transfers_in",
+      "y2": "transfers_out",
+      "fill": "rgba(37,99,235,0.15)",
+      "opacity": 1
+    },
+    {
+      "mark": "line",
+      "data": {
+        "from": "migration"
+      },
+      "x": "year",
+      "y": "transfers_in",
+      "stroke": "#2563eb",
+      "tip": true
+    },
+    {
+      "mark": "line",
+      "data": {
+        "from": "migration"
+      },
+      "x": "year",
+      "y": "transfers_out",
+      "stroke": "#f97316",
+      "tip": true
+    },
+    {
+      "mark": "ruleX",
+      "data": [
+        {}
       ],
-      "mark": {
-        "type": "line",
-        "color": "transparent",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36, "color": "transparent"}
-      },
-      "encoding": {
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "transfers_out",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人数（人）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": 2005,
+      "stroke": "#e11d48",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"name": "migration"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"transfers_in\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "text",
+      "data": [
+        {}
       ],
-      "mark": {
-        "type": "area",
-        "color": "rgba(37,99,235,0.15)",
-        "invalid": "break-paths-show-domains",
-        "opacity": 1
-      },
-      "encoding": {
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "transfers_in",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人数（人）", "grid": true}
-        },
-        "y2": {"field": "transfers_out"},
-        "detail": {"field": "__segment"}
-      }
+      "fill": "#2563eb",
+      "text": "転入",
+      "fontSize": 11,
+      "textAnchor": "middle"
     },
     {
-      "data": {"name": "migration"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"transfers_in\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "text",
+      "data": [
+        {}
       ],
-      "mark": {"type": "line", "color": "#2563eb", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "transfers_in", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "transfers_in",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人数（人）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "fill": "#f97316",
+      "text": "転出",
+      "fontSize": 11,
+      "textAnchor": "middle"
     },
     {
-      "data": {"name": "migration"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"transfers_out\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "text",
+      "data": [
+        {}
       ],
-      "mark": {"type": "line", "color": "#f97316", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "transfers_out", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "transfers_out",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人数（人）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#e11d48", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "center",
-        "fontSize": 11,
-        "color": "#2563eb"
-      },
-      "encoding": {
-        "x": {"value": {"expr": "width * 1"}},
-        "y": {"value": {"expr": "height * (1 - 0.8)"}},
-        "text": {"value": "転入"}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "center",
-        "fontSize": 11,
-        "color": "#f97316"
-      },
-      "encoding": {
-        "x": {"value": {"expr": "width * 1"}},
-        "y": {"value": {"expr": "height * (1 - 0.5)"}},
-        "text": {"value": "転出"}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "center",
-        "fontSize": 10,
-        "color": "#e11d48"
-      },
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 1)"}},
-        "text": {"value": "TX開業"}
-      }
+      "x": 2005,
+      "fill": "#e11d48",
+      "text": "TX開業",
+      "fontSize": 10,
+      "textAnchor": "middle"
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "人数（人）",
+  "yGrid": true,
+  "xZero": true
 }
 ```
 
@@ -570,72 +373,55 @@ TX開業前の2004年度は、転出者が転入者を1,328人上回る転出超
 
 出生数の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "births"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"births\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "line",
+      "data": {
+        "from": "births"
+      },
+      "x": "year",
+      "y": "births",
+      "stroke": "#ec4899",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "births"
+      },
+      "x": "year",
+      "y": "births",
+      "tip": true,
+      "fill": "#ec4899"
+    },
+    {
+      "mark": "ruleX",
+      "data": [
+        {}
       ],
-      "mark": {
-        "type": "line",
-        "color": "#ec4899",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25, "color": "#ec4899"}
-      },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "births", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "births",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "出生数（人）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": 2005,
+      "stroke": "#e11d48",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#e11d48", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "center",
-        "fontSize": 10,
-        "color": "#e11d48"
-      },
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 1)"}},
-        "text": {"value": "TX開業"}
-      }
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 2005,
+      "fill": "#e11d48",
+      "text": "TX開業",
+      "fontSize": 10,
+      "textAnchor": "middle"
     }
-  ]
+  ],
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "出生数（人）",
+  "yGrid": true,
+  "xZero": true
 }
 ```
 
@@ -645,116 +431,101 @@ TX開業前の2004年度は、転出者が転入者を1,328人上回る転出超
 
 年齢3区分の人口の推移です。この3つの値は国勢調査をもとにした5年ごとの値なので、最新は2020年度で、2021年度以降の変化は含まれていません。
 
-```chart
+```sql id=age_under15
+SELECT year, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.ssds.a_municipal_population WHERE area = '12220' AND cat01 = 'A1301' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2020 ORDER BY year
+```
+
+```sql id=age_working
+SELECT year, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.ssds.a_municipal_population WHERE area = '12220' AND cat01 = 'A1302' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2020 ORDER BY year
+```
+
+```sql id=age_working_v
+SELECT *, ("__below" + "population") AS "__top" FROM (SELECT *, "__b0" AS "__below" FROM (SELECT t.*, l."population" AS "__b0" FROM (SELECT * FROM "age_working") t LEFT JOIN "age_under15" l ON t."year" = l."year"))
+```
+
+```sql id=age_over65
+SELECT year, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.ssds.a_municipal_population WHERE area = '12220' AND cat01 = 'A1303' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2020 ORDER BY year
+```
+
+```sql id=age_over65_v
+SELECT *, ("__below" + "population") AS "__top" FROM (SELECT *, ("__b0" + "__b1") AS "__below" FROM (SELECT t.*, l."population" AS "__b1" FROM (SELECT t.*, l."population" AS "__b0" FROM (SELECT * FROM "age_over65") t LEFT JOIN "age_under15" l ON t."year" = l."year") t LEFT JOIN "age_working" l ON t."year" = l."year"))
+```
+
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "age_under15"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "population", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "population",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口（人）", "grid": true}
-        },
-        "color": {
-          "datum": "15歳未満",
-          "type": "nominal",
-          "scale": {
-            "domain": ["15歳未満", "15〜64歳", "65歳以上"],
-            "range": ["#22c55e", "#3b82f6", "#f97316"]
-          },
-          "title": null
-        }
+      "mark": "barY",
+      "data": {
+        "from": "age_under15"
+      },
+      "x": "year",
+      "y": "population",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'15歳未満'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "barY",
+      "data": {
+        "from": "age_working_v"
+      },
+      "y1": "__top",
+      "y2": "__below",
+      "x": "year",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'15〜64歳'"
+      },
+      "tip": true,
+      "channels": {
+        "population": "population"
       }
     },
     {
-      "data": {"name": "age_working"},
-      "transform": [
-        {"lookup": "year", "from": {"data": {"name": "age_under15"}, "key": "year", "fields": ["population"]}, "as": ["__b0"]},
-        {"calculate": "datum.__b0", "as": "__below"},
-        {"calculate": "datum.__below + datum.population", "as": "__top"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "population", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "__top",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口（人）", "grid": true}
-        },
-        "y2": {"field": "__below"},
-        "color": {
-          "datum": "15〜64歳",
-          "type": "nominal",
-          "scale": {
-            "domain": ["15歳未満", "15〜64歳", "65歳以上"],
-            "range": ["#22c55e", "#3b82f6", "#f97316"]
-          },
-          "title": null
-        }
+      "mark": "barY",
+      "data": {
+        "from": "age_over65_v"
+      },
+      "y1": "__top",
+      "y2": "__below",
+      "x": "year",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'65歳以上'"
+      },
+      "tip": true,
+      "channels": {
+        "population": "population"
       }
     },
     {
-      "data": {"name": "age_over65"},
-      "transform": [
-        {"lookup": "year", "from": {"data": {"name": "age_under15"}, "key": "year", "fields": ["population"]}, "as": ["__b0"]},
-        {"lookup": "year", "from": {"data": {"name": "age_working"}, "key": "year", "fields": ["population"]}, "as": ["__b1"]},
-        {"calculate": "datum.__b0 + datum.__b1", "as": "__below"},
-        {"calculate": "datum.__below + datum.population", "as": "__top"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "population", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "__top",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口（人）", "grid": true}
-        },
-        "y2": {"field": "__below"},
-        "color": {
-          "datum": "65歳以上",
-          "type": "nominal",
-          "scale": {
-            "domain": ["15歳未満", "15〜64歳", "65歳以上"],
-            "range": ["#22c55e", "#3b82f6", "#f97316"]
-          },
-          "title": null
-        }
-      }
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "15歳未満",
+    "15〜64歳",
+    "65歳以上"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#3b82f6",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "yLabel": "人口（人）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -764,72 +535,55 @@ TX開業前の2004年度は、転出者が転入者を1,328人上回る転出超
 
 保育所等の数の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "nurseries"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"nurseries\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "line",
+      "data": {
+        "from": "nurseries"
+      },
+      "x": "year",
+      "y": "nurseries",
+      "stroke": "#8b5cf6",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "nurseries"
+      },
+      "x": "year",
+      "y": "nurseries",
+      "tip": true,
+      "fill": "#8b5cf6"
+    },
+    {
+      "mark": "ruleX",
+      "data": [
+        {}
       ],
-      "mark": {
-        "type": "line",
-        "color": "#8b5cf6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25, "color": "#8b5cf6"}
-      },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "nurseries", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "nurseries",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "保育所等数", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": 2005,
+      "stroke": "#e11d48",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#e11d48", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "center",
-        "fontSize": 10,
-        "color": "#e11d48"
-      },
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 1)"}},
-        "text": {"value": "TX開業"}
-      }
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 2005,
+      "fill": "#e11d48",
+      "text": "TX開業",
+      "fontSize": 10,
+      "textAnchor": "middle"
     }
-  ]
+  ],
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "保育所等数",
+  "yGrid": true,
+  "xZero": true
 }
 ```
 
@@ -837,72 +591,55 @@ TX開業前の2004年度は、転出者が転入者を1,328人上回る転出超
 
 在所児数の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "enrolled"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"enrolled\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "line",
+      "data": {
+        "from": "enrolled"
+      },
+      "x": "year",
+      "y": "enrolled",
+      "stroke": "#8b5cf6",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "enrolled"
+      },
+      "x": "year",
+      "y": "enrolled",
+      "tip": true,
+      "fill": "#8b5cf6"
+    },
+    {
+      "mark": "ruleX",
+      "data": [
+        {}
       ],
-      "mark": {
-        "type": "line",
-        "color": "#8b5cf6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16, "color": "#8b5cf6"}
-      },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "enrolled", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "enrolled",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "保育所等在所児数（人）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": 2005,
+      "stroke": "#e11d48",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#e11d48", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "center",
-        "fontSize": 10,
-        "color": "#e11d48"
-      },
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 1)"}},
-        "text": {"value": "TX開業"}
-      }
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 2005,
+      "fill": "#e11d48",
+      "text": "TX開業",
+      "fontSize": 10,
+      "textAnchor": "middle"
     }
-  ]
+  ],
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "保育所等在所児数（人）",
+  "yGrid": true,
+  "xZero": true
 }
 ```
 
@@ -912,96 +649,76 @@ TX開業前の2004年度は、転出者が転入者を1,328人上回る転出超
 
 小学校の児童数の推移です。灰色の点線は1982年度の水準です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "students"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"students\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "line",
+      "data": {
+        "from": "students"
+      },
+      "x": "year",
+      "y": "students",
+      "stroke": "#16a34a",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "students"
+      },
+      "x": "year",
+      "y": "students",
+      "tip": true,
+      "fill": "#16a34a"
+    },
+    {
+      "mark": "ruleX",
+      "data": [
+        {}
       ],
-      "mark": {
-        "type": "line",
-        "color": "#16a34a",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16, "color": "#16a34a"}
-      },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "students", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "students",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "小学校児童数（人）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": 2005,
+      "stroke": "#e11d48",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#e11d48", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 14042,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "2,3"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [2, 3]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 14042, "type": "quantitative"}
-      }
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 2005,
+      "fill": "#e11d48",
+      "text": "TX開業",
+      "fontSize": 10,
+      "textAnchor": "middle"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "center",
-        "fontSize": 10,
-        "color": "#e11d48"
-      },
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 1)"}},
-        "text": {"value": "TX開業"}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "left",
-        "fontSize": 10,
-        "color": "#94a3b8"
-      },
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "y": {"datum": 14042, "type": "quantitative"},
-        "text": {"value": "1982年度 14,042人"}
-      }
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "y": 14042,
+      "fill": "#94a3b8",
+      "text": "1982年度 14,042人",
+      "fontSize": 10,
+      "textAnchor": "start"
     }
-  ]
+  ],
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "小学校児童数（人）",
+  "yGrid": true,
+  "xZero": true,
+  "yZero": true
 }
 ```
 
@@ -1013,41 +730,37 @@ TX開業前の2004年度は、転出者が転入者を1,328人上回る転出超
 
 着工新設住宅の戸数の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "housing"},
-      "mark": {"type": "bar", "color": "#f59e0b"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "houses", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "houses",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "着工新設住宅（戸）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "housing"
+      },
+      "x": "year",
+      "y": "houses",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#f59e0b",
+      "tip": true
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#e11d48", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 2005, "type": "ordinal"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 2005,
+      "stroke": "#e11d48",
+      "strokeDasharray": "6,4"
     }
-  ]
+  ],
+  "xLabel": "年度",
+  "yLabel": "着工新設住宅（戸）",
+  "yGrid": true,
+  "yZero": true,
+  "xZero": true
 }
 ```
 
@@ -1057,116 +770,101 @@ TX開業の2005年度に2,789戸が着工され、その後も着工が続いて
 
 通勤・通学先別の人数です。この3つの値は国勢調査をもとにしており、市内の値が2010年度から収録されているので、2010年度と2020年度を比較しました。
 
-```chart
+```sql id=commute_local
+SELECT year, TRY_CAST(value AS DOUBLE) AS commuters FROM e_stat.ssds.h_municipal_housing WHERE area = '12220' AND cat01 = 'H7302' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2020 ORDER BY year
+```
+
+```sql id=commute_pref
+SELECT year, TRY_CAST(value AS DOUBLE) AS commuters FROM e_stat.ssds.h_municipal_housing WHERE area = '12220' AND cat01 = 'H7303' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2010 AND 2020 ORDER BY year
+```
+
+```sql id=commute_pref_v
+SELECT *, ("__below" + "commuters") AS "__top" FROM (SELECT *, "__b0" AS "__below" FROM (SELECT t.*, l."commuters" AS "__b0" FROM (SELECT * FROM "commute_pref") t LEFT JOIN "commute_local" l ON t."year" = l."year"))
+```
+
+```sql id=commute_other
+SELECT year, TRY_CAST(value AS DOUBLE) AS commuters FROM e_stat.ssds.h_municipal_housing WHERE area = '12220' AND cat01 = 'H7304' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2010 AND 2020 ORDER BY year
+```
+
+```sql id=commute_other_v
+SELECT *, ("__below" + "commuters") AS "__top" FROM (SELECT *, ("__b0" + "__b1") AS "__below" FROM (SELECT t.*, l."commuters" AS "__b1" FROM (SELECT t.*, l."commuters" AS "__b0" FROM (SELECT * FROM "commute_other") t LEFT JOIN "commute_local" l ON t."year" = l."year") t LEFT JOIN "commute_pref" l ON t."year" = l."year"))
+```
+
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "commute_local"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "commuters", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "commuters",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "通勤・通学者数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "市内",
-          "type": "nominal",
-          "scale": {
-            "domain": ["市内", "県内他市", "他県（主に東京）"],
-            "range": ["#22c55e", "#3b82f6", "#f97316"]
-          },
-          "title": null
-        }
+      "mark": "barY",
+      "data": {
+        "from": "commute_local"
+      },
+      "x": "year",
+      "y": "commuters",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'市内'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "barY",
+      "data": {
+        "from": "commute_pref_v"
+      },
+      "y1": "__top",
+      "y2": "__below",
+      "x": "year",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'県内他市'"
+      },
+      "tip": true,
+      "channels": {
+        "commuters": "commuters"
       }
     },
     {
-      "data": {"name": "commute_pref"},
-      "transform": [
-        {"lookup": "year", "from": {"data": {"name": "commute_local"}, "key": "year", "fields": ["commuters"]}, "as": ["__b0"]},
-        {"calculate": "datum.__b0", "as": "__below"},
-        {"calculate": "datum.__below + datum.commuters", "as": "__top"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "commuters", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "__top",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "通勤・通学者数（人）", "grid": true}
-        },
-        "y2": {"field": "__below"},
-        "color": {
-          "datum": "県内他市",
-          "type": "nominal",
-          "scale": {
-            "domain": ["市内", "県内他市", "他県（主に東京）"],
-            "range": ["#22c55e", "#3b82f6", "#f97316"]
-          },
-          "title": null
-        }
+      "mark": "barY",
+      "data": {
+        "from": "commute_other_v"
+      },
+      "y1": "__top",
+      "y2": "__below",
+      "x": "year",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'他県（主に東京）'"
+      },
+      "tip": true,
+      "channels": {
+        "commuters": "commuters"
       }
     },
     {
-      "data": {"name": "commute_other"},
-      "transform": [
-        {"lookup": "year", "from": {"data": {"name": "commute_local"}, "key": "year", "fields": ["commuters"]}, "as": ["__b0"]},
-        {"lookup": "year", "from": {"data": {"name": "commute_pref"}, "key": "year", "fields": ["commuters"]}, "as": ["__b1"]},
-        {"calculate": "datum.__b0 + datum.__b1", "as": "__below"},
-        {"calculate": "datum.__below + datum.commuters", "as": "__top"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "commuters", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "__top",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "通勤・通学者数（人）", "grid": true}
-        },
-        "y2": {"field": "__below"},
-        "color": {
-          "datum": "他県（主に東京）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["市内", "県内他市", "他県（主に東京）"],
-            "range": ["#22c55e", "#3b82f6", "#f97316"]
-          },
-          "title": null
-        }
-      }
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "市内",
+    "県内他市",
+    "他県（主に東京）"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#3b82f6",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "yLabel": "通勤・通学者数（人）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -1176,122 +874,95 @@ TX開業の2005年度に2,789戸が着工され、その後も着工が続いて
 
 児童福祉費と地方税収の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "fiscal"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"tax_revenue\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "line",
+      "data": {
+        "from": "fiscal"
+      },
+      "x": "year",
+      "y": "tax_revenue",
+      "stroke": {
+        "sql": "'地方税収'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "fiscal"
+      },
+      "x": "year",
+      "y": "tax_revenue",
+      "tip": true,
+      "fill": {
+        "sql": "'地方税収'"
+      }
+    },
+    {
+      "mark": "line",
+      "data": {
+        "from": "fiscal"
+      },
+      "x": "year",
+      "y": "child_welfare",
+      "stroke": {
+        "sql": "'児童福祉費'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "fiscal"
+      },
+      "x": "year",
+      "y": "child_welfare",
+      "tip": true,
+      "fill": {
+        "sql": "'児童福祉費'"
+      }
+    },
+    {
+      "mark": "ruleX",
+      "data": [
+        {}
       ],
-      "mark": {
-        "type": "line",
-        "color": "#2563eb",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
-      },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "tax_revenue", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "tax_revenue",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "金額（億円）", "grid": true}
-        },
-        "color": {
-          "datum": "地方税収",
-          "type": "nominal",
-          "scale": {"domain": ["地方税収", "児童福祉費"], "range": ["#2563eb", "#ec4899"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": 2005,
+      "stroke": "#e11d48",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"name": "fiscal"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"child_welfare\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "text",
+      "data": [
+        {}
       ],
-      "mark": {
-        "type": "line",
-        "color": "#ec4899",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
-      },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "child_welfare", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "child_welfare",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "金額（億円）", "grid": true}
-        },
-        "color": {
-          "datum": "児童福祉費",
-          "type": "nominal",
-          "scale": {"domain": ["地方税収", "児童福祉費"], "range": ["#2563eb", "#ec4899"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": 2005,
+      "fill": "#e11d48",
+      "text": "TX開業",
+      "fontSize": 10,
+      "textAnchor": "middle"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#e11d48", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "center",
-        "fontSize": 10,
-        "color": "#e11d48"
-      },
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 1)"}},
-        "text": {"value": "TX開業"}
-      }
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "地方税収",
+    "児童福祉費"
+  ],
+  "colorRange": [
+    "#2563eb",
+    "#ec4899"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "金額（億円）",
+  "yGrid": true,
+  "xZero": true
 }
 ```
 
@@ -1347,18 +1018,6 @@ SELECT TRY_CAST(regexp_extract(t1.time_name, '(\d{4})', 1) AS INTEGER) AS year, 
 SELECT year, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.ssds.a_municipal_population WHERE area = '12220' AND cat01 = 'A4101' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
 ```
 
-```sql id=age_under15
-SELECT year, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.ssds.a_municipal_population WHERE area = '12220' AND cat01 = 'A1301' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2020 ORDER BY year
-```
-
-```sql id=age_working
-SELECT year, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.ssds.a_municipal_population WHERE area = '12220' AND cat01 = 'A1302' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2020 ORDER BY year
-```
-
-```sql id=age_over65
-SELECT year, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.ssds.a_municipal_population WHERE area = '12220' AND cat01 = 'A1303' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2020 ORDER BY year
-```
-
 ```sql id=nurseries
 SELECT year, TRY_CAST(value AS DOUBLE) AS nurseries FROM e_stat.ssds.j_municipal_welfare WHERE area = '12220' AND cat01 = 'J2503' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2017 ORDER BY year
 ```
@@ -1373,18 +1032,6 @@ SELECT year, TRY_CAST(value AS DOUBLE) AS students FROM e_stat.ssds.e_municipal_
 
 ```sql id=housing
 SELECT year, TRY_CAST(value AS DOUBLE) AS houses FROM e_stat.ssds.h_municipal_housing WHERE area = '12220' AND cat01 = 'H1800' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024 ORDER BY year
-```
-
-```sql id=commute_local
-SELECT year, TRY_CAST(value AS DOUBLE) AS commuters FROM e_stat.ssds.h_municipal_housing WHERE area = '12220' AND cat01 = 'H7302' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2020 ORDER BY year
-```
-
-```sql id=commute_pref
-SELECT year, TRY_CAST(value AS DOUBLE) AS commuters FROM e_stat.ssds.h_municipal_housing WHERE area = '12220' AND cat01 = 'H7303' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2010 AND 2020 ORDER BY year
-```
-
-```sql id=commute_other
-SELECT year, TRY_CAST(value AS DOUBLE) AS commuters FROM e_stat.ssds.h_municipal_housing WHERE area = '12220' AND cat01 = 'H7304' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2010 AND 2020 ORDER BY year
 ```
 
 ```sql id=fiscal

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 民営借家率は大阪市浪速区が70.7%で最も高く、東京23区でも1.7倍の差
 description: 2023年の住宅・土地統計調査で民営借家率を市区町村・区ごとに計算しました。大阪市浪速区が70.7%、福岡市博多区が62.7%で、東京23区の中でも豊島区の54.9%から江東区の32.7%まで約1.7倍の差があります
 publishedAt: 2026-05-31
@@ -48,34 +49,29 @@ socialAnnounce: |-
 
 全国の市区町村・区を2023年の民営借家率で並べた上位20です。居住世帯あり住宅数が2万戸未満の市区町村は除いています。住宅数が少ない町村では標本調査の誤差で比率が大きく変わり、上位が小規模な自治体で埋まってしまうためです。
 
-```chart
+```spec
 {
-  "height": 640,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar", "color": "#ef4444"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "民営借家率（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#ef4444",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "民営借家率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 640
 }
 ```
 
@@ -87,31 +83,29 @@ socialAnnounce: |-
 
 東京23区について、2023年の区ごとの民営借家率を集計しました。この節と次の地図では、住宅数2万戸以上の条件は使っていません。
 
-```chart
+```spec
 {
-  "height": 600,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "tokyo_ku"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [{"field": "rate", "type": "quantitative"}, {"field": "ku", "type": "nominal"}],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "民営借家率（%）", "grid": true}
-        },
-        "y": {
-          "field": "ku",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "tokyo_ku"
+      },
+      "x": "rate",
+      "y": "ku",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "民営借家率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 600
 }
 ```
 
@@ -121,17 +115,24 @@ socialAnnounce: |-
 
 東京都の市区町村別の2023年の民営借家率を地図にしました。
 
-```map
-type: map
-layers:
-  - from: tokyo_map
-    geojson: geojson
-    color: value
-    label: pref_name
-    name: "民営借家率（%）"
-lng: 139.45
-lat: 35.71
-zoom: 8.5
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "tokyo_map"
+      },
+      "geometry": "geojson",
+      "fill": "value",
+      "label": "pref_name",
+      "name": "民営借家率（%）"
+    }
+  ],
+  "lng": 139.45,
+  "lat": 35.71,
+  "zoom": 8.5
+}
 ```
 
 豊島区・中野区・新宿区など山手線沿線の区の色が濃く、多摩地域の市部に向かうほど民営借家率は下がり、持ち家が多くなります。都市の中のこうした違いは、単身者向けとファミリー向けのどちらの物件にするかを判断する材料になります。

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 津波の浸水が想定される場所に住む65歳以上は、25年で大阪市・横浜市では2万人超増え、地方の沿岸24市町村で4割以上減る
 description: 津波浸水想定区域と500m四方の将来推計人口を重ねました。28道府県の区域内に住む人は2050年までに17.6%減り、65歳以上は4.6%増えます。
 publishedAt: 2026-10-09
@@ -49,199 +50,6 @@ socialAnnounce: |-
 津波浸水想定は、提供元が商用利用と再配布を認めている28道府県だけを収録しています。宮城県・千葉県・東京都・三重県・愛媛県・大分県・宮崎県などは含まれていないので、以下の数字は28道府県の合計です。
 
 この28道府県で、浸水が想定される場所に住む人は2025年に約605万人で、そのうち65歳以上は約180万人です。2050年には人口が約499万人まで減る一方、65歳以上は約188万人に増えます。
-
-```chart
-{
-  "layer": [
-    {
-      "data": {"name": "zone_total"},
-      "transform": [
-        {"fold": ["under65", "elderly"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"under65\": \"65歳未満\", \"elderly\": \"65歳以上\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"under65\",\"elderly\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "x": {
-          "field": "year_label",
-          "type": "nominal",
-          "axis": {"title": "", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "津波浸水想定区域に住む人（人）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["65歳未満", "65歳以上"], "range": ["#93c5fd", "#ef4444"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "tooltip": [
-          {"field": "year_label", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
-    }
-  ]
-}
-```
-
-人口が減るのは65歳未満です。65歳未満は約425万人から約310万人へ27.0%減り、65歳以上は4.6%増えます。区域内の65歳以上1人に対する65歳未満の人数は、2.36人から1.65人になります。避難の声かけや付き添いをする側の人数が、支援を受ける側の人数に対して3割ほど少なくなります。
-
-同じ28道府県の区域の外でも、人口は17.7%減り、65歳以上は3.5%増えます。区域の中でも、地域全体とほぼ同じ変化が起きます。
-
-## 区域内の65歳以上は、神奈川県で29.7%増え、石川県で37.5%減る
-
-浸水が想定される場所に住む人について、2025年から2050年までの人口と65歳以上の増減率を道府県ごとに並べました。
-
-```chart
-{
-  "height": 780,
-  "layer": [
-    {
-      "data": {"name": "pref_change"},
-      "transform": [
-        {"fold": ["pop_change_pct", "elderly_change_pct"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"pop_change_pct\": \"人口\", \"elderly_change_pct\": \"65歳以上\"}[datum.__series]",
-          "as": "__name"
-        },
-        {
-          "calculate": "indexof([\"pop_change_pct\",\"elderly_change_pct\"], datum.__series)",
-          "as": "__order"
-        }
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {"field": "pref_name", "type": "nominal", "axis": {"title": ""}, "sort": null},
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2025年から2050年の増減率（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["人口", "65歳以上"], "range": ["#94a3b8", "#ef4444"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "yOffset": {"field": "__name", "sort": ["65歳以上", "人口"]},
-        "tooltip": [
-          {"field": "pref_name", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
-    }
-  ]
-}
-```
-
-人口はすべての道府県で減りますが、65歳以上が増えるのは8府県です。神奈川県が29.7%増、沖縄県が28.6%増、広島県が20.8%増と大きく、大阪府・兵庫県・愛知県も1割前後増えます。石川県は37.5%減、富山県は24.7%減で、区域内の人口の減少率に近い割合で65歳以上も減ります。
-
-増える8府県のうち、神奈川県・大阪府・愛知県・兵庫県・広島県は、横浜市・大阪市・名古屋市・神戸市・広島市といった大都市の市街地を区域に含みます。
-
-## 区域内の65歳以上は、大都市で増え、地方の沿岸の市町村で減る
-
-政令指定都市の行政区を市にまとめ、2025年に浸水が想定される場所に1,000人以上が住む280市区町村を比較しました。複数の市区町村にまたがる区画は、どの市区町村にも割り当てずに除いています。福島県の沿岸部は将来推計が浜通りの市町村をまとめた1つの単位で作られているので、市区町村別の比較には含めていません。
-
-280市区町村のうち、区域内の65歳以上が2050年までに増えるのは80、減るのは200です。増える人数が多い10市区町村は次のとおりです。
-
-```chart
-{
-  "height": 340,
-  "layer": [
-    {
-      "data": {"name": "city_rank"},
-      "mark": {"type": "bar", "color": "#ef4444"},
-      "encoding": {
-        "tooltip": [
-          {"field": "up_elderly_change_pct", "type": "quantitative"},
-          {"field": "up_elderly_increase", "type": "quantitative"},
-          {"field": "up_label", "type": "nominal"}
-        ],
-        "x": {
-          "field": "up_elderly_increase",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "浸水想定区域に住む65歳以上の増加数（人、2025→2050年）", "grid": true}
-        },
-        "y": {"field": "up_label", "type": "nominal", "axis": {"title": ""}, "sort": null}
-      }
-    },
-    {
-      "data": {"name": "city_rank"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "up_elderly_increase",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "浸水想定区域に住む65歳以上の増加数（人、2025→2050年）", "grid": true}
-        },
-        "y": {"field": "up_label", "type": "nominal", "axis": {"title": ""}, "sort": null},
-        "text": {"field": "up_elderly_change_pct"}
-      }
-    }
-  ]
-}
-```
-
-大阪市（25,146人増）、横浜市（24,700人増）、広島市（21,901人増）、川崎市（18,156人増）の4市は、区域内の65歳以上がそれぞれ2万人前後増えます。川崎市は区域内の人口も2050年まで増える推計で、65歳以上は34.7%増えます。ほかの市は区域内の人口が減るので、避難する人の総数は減りますが、そのうち手助けが必要になりうる人の数は増えます。
-
-区域内の65歳以上の減少率が大きい10市町村は次のとおりです。推計は2020年の国勢調査をもとにしており、2024年の能登半島地震の後の人口の変化は含みません。人数の少ない区画の65歳以上は秘匿のため隣の区画に合算して公表されているので、区域内の人口が千人台の町ほど、増減率は区域の範囲の影響を受けやすくなります。
-
-```chart
-{
-  "height": 340,
-  "layer": [
-    {
-      "data": {"name": "city_rank"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "down_elderly_change_pct", "type": "quantitative"},
-          {"field": "down_label", "type": "nominal"}
-        ],
-        "x": {
-          "field": "down_elderly_change_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "浸水想定区域に住む65歳以上の増減率（%、2025→2050年）", "grid": true}
-        },
-        "y": {"field": "down_label", "type": "nominal", "axis": {"title": ""}, "sort": null}
-      }
-    }
-  ]
-}
-```
-
-高知県室戸市では区域内の65歳以上が55.2%減り、ほかの9市町も4割台の減少です。4割以上減る市町村は280のうち24あり、いずれも地方の沿岸の市町村です。人数が減るので支援の対象は少なくなりますが、上の10市町村では2050年に区域内の住民の5割から7割が65歳以上になります。
-
-65歳以上が減る200市区町村のうち195では、65歳未満がそれより大きい割合で減ります。280市区町村のうち、区域内で65歳以上が65歳未満より多い市区町村は、2025年の15から2050年には87に増えます。支援の対象者が減る町でも、地域で支援できる人はそれ以上に減ります。
-
-## 業務での活用
-
-- 自分の市区町村の区域内の65歳以上が、2050年までに増えるか減るかを確認する。個別避難計画で支援者を割り当てるとき、いまの名簿の人数に加えて、25年後に対象となりうる人の規模を見込む材料になります
-- 65歳以上1人あたりの65歳未満の人数を区域単位で確認し、地域で支援できる人数の見通しを立てる。65歳未満が減っていく町では、自主防災組織以外の支援の方法を早めに検討する材料になります
-- 同じ県の中でも増減の向きが分かれるので、県単位の推計でなく、市区町村や区画の単位で避難計画の前提を見直す
-
-## データの出典
-
-本記事は国土交通省の国土数値情報から、[津波浸水想定データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A40-2024.html)と[500mメッシュ別将来推計人口データ（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh500r6.html)を、2026年10月9日時点で集計しています。将来推計人口は総務省「令和2年国勢調査」と国立社会保障・人口問題研究所「日本の地域別将来推計人口（令和5年推計）」に基づく推計値です。
-
-Queriaは、国土数値情報を、列名と座標系を統一し、各列の意味をメタデータとして付けて公開しています。本記事で使った[津波浸水想定のテーブル](/datasets/queria/nlftp/hazard/tsunami_inundation)と[500mメッシュの将来推計人口のテーブル](/datasets/queria/nlftp/population/future_population_mesh_500m)を空間結合すると、自分の市区町村の区域に住む人の将来の人数と年齢構成を確認できます。
 
 ```sql id=zone_city
 -- 500mメッシュの中心点が津波浸水想定区域に入るかで区域の内外を分け、市区町村コードごとに合計する
@@ -317,6 +125,55 @@ SELECT
 FROM s
 ```
 
+```sql id=zone_total_v
+SELECT *, CASE "__series" WHEN 'under65' THEN 0 WHEN 'elderly' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'under65' THEN '65歳未満' WHEN 'elderly' THEN '65歳以上' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "zone_total") ON "under65", "elderly" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
+{
+  "plot": [
+    {
+      "mark": "barY",
+      "data": {
+        "from": "zone_total_v"
+      },
+      "x": "year_label",
+      "y": "__value",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "tip": true
+    },
+    {
+      "legend": "color"
+    }
+  ],
+  "colorDomain": [
+    "65歳未満",
+    "65歳以上"
+  ],
+  "colorRange": [
+    "#93c5fd",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "",
+  "yLabel": "津波浸水想定区域に住む人（人）",
+  "yGrid": true,
+  "yZero": true
+}
+```
+
+人口が減るのは65歳未満です。65歳未満は約425万人から約310万人へ27.0%減り、65歳以上は4.6%増えます。区域内の65歳以上1人に対する65歳未満の人数は、2.36人から1.65人になります。避難の声かけや付き添いをする側の人数が、支援を受ける側の人数に対して3割ほど少なくなります。
+
+同じ28道府県の区域の外でも、人口は17.7%減り、65歳以上は3.5%増えます。区域の中でも、地域全体とほぼ同じ変化が起きます。
+
+## 区域内の65歳以上は、神奈川県で29.7%増え、石川県で37.5%減る
+
+浸水が想定される場所に住む人について、2025年から2050年までの人口と65歳以上の増減率を道府県ごとに並べました。
+
 ```sql id=pref_change
 -- 道府県ごとの区域内の人口と65歳以上の増減率（2025→2050年）
 SELECT
@@ -330,6 +187,152 @@ WHERE z.in_zone
 GROUP BY p.pref_name
 ORDER BY elderly_change_pct DESC, p.pref_name
 ```
+
+```sql id=pref_change_v
+SELECT *, CASE "__series" WHEN 'pop_change_pct' THEN 0 WHEN 'elderly_change_pct' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'pop_change_pct' THEN '人口' WHEN 'elderly_change_pct' THEN '65歳以上' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "pref_change") ON "pop_change_pct", "elderly_change_pct" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
+{
+  "plot": [
+    {
+      "mark": "barX",
+      "data": {
+        "from": "pref_change_v"
+      },
+      "x": "__value",
+      "y": "__name",
+      "sort": {
+        "fy": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fy": "pref_name",
+      "tip": true
+    },
+    {
+      "legend": "color"
+    }
+  ],
+  "colorDomain": [
+    "人口",
+    "65歳以上"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "yAxis": null,
+  "yDomain": [
+    "65歳以上",
+    "人口"
+  ],
+  "xLabel": "2025年から2050年の増減率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "fyLabel": "",
+  "height": 780
+}
+```
+
+人口はすべての道府県で減りますが、65歳以上が増えるのは8府県です。神奈川県が29.7%増、沖縄県が28.6%増、広島県が20.8%増と大きく、大阪府・兵庫県・愛知県も1割前後増えます。石川県は37.5%減、富山県は24.7%減で、区域内の人口の減少率に近い割合で65歳以上も減ります。
+
+増える8府県のうち、神奈川県・大阪府・愛知県・兵庫県・広島県は、横浜市・大阪市・名古屋市・神戸市・広島市といった大都市の市街地を区域に含みます。
+
+## 区域内の65歳以上は、大都市で増え、地方の沿岸の市町村で減る
+
+政令指定都市の行政区を市にまとめ、2025年に浸水が想定される場所に1,000人以上が住む280市区町村を比較しました。複数の市区町村にまたがる区画は、どの市区町村にも割り当てずに除いています。福島県の沿岸部は将来推計が浜通りの市町村をまとめた1つの単位で作られているので、市区町村別の比較には含めていません。
+
+280市区町村のうち、区域内の65歳以上が2050年までに増えるのは80、減るのは200です。増える人数が多い10市区町村は次のとおりです。
+
+```spec
+{
+  "plot": [
+    {
+      "mark": "barX",
+      "data": {
+        "from": "city_rank"
+      },
+      "x": "up_elderly_increase",
+      "y": "up_label",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#ef4444",
+      "tip": true,
+      "channels": {
+        "up_elderly_change_pct": "up_elderly_change_pct"
+      }
+    },
+    {
+      "mark": "text",
+      "data": {
+        "from": "city_rank"
+      },
+      "x": "up_elderly_increase",
+      "y": "up_label",
+      "sort": {
+        "y": "data"
+      },
+      "text": "up_elderly_change_pct",
+      "dx": 4,
+      "textAnchor": "start"
+    }
+  ],
+  "xLabel": "浸水想定区域に住む65歳以上の増加数（人、2025→2050年）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "height": 340
+}
+```
+
+大阪市（25,146人増）、横浜市（24,700人増）、広島市（21,901人増）、川崎市（18,156人増）の4市は、区域内の65歳以上がそれぞれ2万人前後増えます。川崎市は区域内の人口も2050年まで増える推計で、65歳以上は34.7%増えます。ほかの市は区域内の人口が減るので、避難する人の総数は減りますが、そのうち手助けが必要になりうる人の数は増えます。
+
+区域内の65歳以上の減少率が大きい10市町村は次のとおりです。推計は2020年の国勢調査をもとにしており、2024年の能登半島地震の後の人口の変化は含みません。人数の少ない区画の65歳以上は秘匿のため隣の区画に合算して公表されているので、区域内の人口が千人台の町ほど、増減率は区域の範囲の影響を受けやすくなります。
+
+```spec
+{
+  "plot": [
+    {
+      "mark": "barX",
+      "data": {
+        "from": "city_rank"
+      },
+      "x": "down_elderly_change_pct",
+      "y": "down_label",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
+    }
+  ],
+  "xLabel": "浸水想定区域に住む65歳以上の増減率（%、2025→2050年）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "height": 340
+}
+```
+
+高知県室戸市では区域内の65歳以上が55.2%減り、ほかの9市町も4割台の減少です。4割以上減る市町村は280のうち24あり、いずれも地方の沿岸の市町村です。人数が減るので支援の対象は少なくなりますが、上の10市町村では2050年に区域内の住民の5割から7割が65歳以上になります。
+
+65歳以上が減る200市区町村のうち195では、65歳未満がそれより大きい割合で減ります。280市区町村のうち、区域内で65歳以上が65歳未満より多い市区町村は、2025年の15から2050年には87に増えます。支援の対象者が減る町でも、地域で支援できる人はそれ以上に減ります。
+
+## 業務での活用
+
+- 自分の市区町村の区域内の65歳以上が、2050年までに増えるか減るかを確認する。個別避難計画で支援者を割り当てるとき、いまの名簿の人数に加えて、25年後に対象となりうる人の規模を見込む材料になります
+- 65歳以上1人あたりの65歳未満の人数を区域単位で確認し、地域で支援できる人数の見通しを立てる。65歳未満が減っていく町では、自主防災組織以外の支援の方法を早めに検討する材料になります
+- 同じ県の中でも増減の向きが分かれるので、県単位の推計でなく、市区町村や区画の単位で避難計画の前提を見直す
+
+## データの出典
+
+本記事は国土交通省の国土数値情報から、[津波浸水想定データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A40-2024.html)と[500mメッシュ別将来推計人口データ（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh500r6.html)を、2026年10月9日時点で集計しています。将来推計人口は総務省「令和2年国勢調査」と国立社会保障・人口問題研究所「日本の地域別将来推計人口（令和5年推計）」に基づく推計値です。
+
+Queriaは、国土数値情報を、列名と座標系を統一し、各列の意味をメタデータとして付けて公開しています。本記事で使った[津波浸水想定のテーブル](/datasets/queria/nlftp/hazard/tsunami_inundation)と[500mメッシュの将来推計人口のテーブル](/datasets/queria/nlftp/population/future_population_mesh_500m)を空間結合すると、自分の市区町村の区域に住む人の将来の人数と年齢構成を確認できます。
 
 ```sql id=city_rank
 -- 区域内に2025年に1,000人以上が住む市区町村について、65歳以上の増加数の上位10（up_*）と減少率の上位10（down_*）を横に並べる

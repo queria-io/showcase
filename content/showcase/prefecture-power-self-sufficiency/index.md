@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 県内需要に対する発電量の割合は、佐賀県が10年で10.6%から251.0%に上がり、29都道府県では下がった
 description: 都道府県別の発電実績と電力需要実績から、県内の発電量を県内の需要量で割った割合を2016年度から2025年度まで集計しました。2025年度は福井県の761.6%が最も高く、滋賀県の1.5%が最も低く、10年で割合が下がったのは29都道府県です。
 ogDescription: 県内の発電量を県内の需要量で割った割合を2016年度から2025年度まで集計しました。佐賀県は10.6%から251.0%に上がり、29都道府県では下がりました。
@@ -36,89 +37,75 @@ socialAnnounce: |-
 
 2025年度（2025年4月〜2026年3月）の1年分を合計して、47都道府県を並べました。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "pct", "type": "quantitative"}, {"field": "pref", "type": "nominal"}],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "県内でまかなえている割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県", "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "top"
+      },
+      "x": "pct",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "pct", "type": "quantitative"}, {"field": "pref", "type": "nominal"}],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "県内でまかなえている割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県", "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "mid"
+      },
+      "x": "pct",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "pct", "type": "quantitative"}, {"field": "pref", "type": "nominal"}],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "県内でまかなえている割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県", "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "bottom"
+      },
+      "x": "pct",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "県内でまかなえている割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -134,69 +121,58 @@ socialAnnounce: |-
 
 2016年度と2025年度の割合を比較し、上がった10県と下がった10県を並べました。2つの年度だけで比較しているので、後で取り上げる佐賀県の2022年度のように1年だけ大きく変わった年度を比較の起点や終点にすると、差は大きく変わります。
 
-```chart
+```spec
 {
-  "height": 500,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "fall"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "diff", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "diff",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2016年度からの変化（ポイント）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "低下",
-          "type": "nominal",
-          "scale": {"domain": ["低下", "上昇"], "range": ["#ef4444", "#22c55e"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "fall"
+      },
+      "x": "diff",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'低下'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rise"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "diff", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "diff",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2016年度からの変化（ポイント）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上昇",
-          "type": "nominal",
-          "scale": {"domain": ["低下", "上昇"], "range": ["#ef4444", "#22c55e"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rise"
+      },
+      "x": "diff",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上昇'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "低下",
+    "上昇"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#22c55e"
+  ],
+  "colorLabel": null,
+  "xLabel": "2016年度からの変化（ポイント）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 500
 }
 ```
 
@@ -208,142 +184,101 @@ socialAnnounce: |-
 
 大きく上がった佐賀県、大きく下がった和歌山県、10年を通じて低い東京都の3つを、年度ごとに並べました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "traj"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"fy\"]) && isValid(datum[\"saga_pct\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "traj"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "fy", "type": "quantitative"},
-          {"field": "saga_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fy",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "saga_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "県内でまかなえている割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "佐賀県",
-          "type": "nominal",
-          "scale": {"domain": ["佐賀県", "和歌山県", "東京都"], "range": ["#3b82f6", "#ef4444", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "fy",
+      "y": "saga_pct",
+      "stroke": {
+        "sql": "'佐賀県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "traj"
+      },
+      "x": "fy",
+      "y": "saga_pct",
+      "tip": true,
+      "fill": {
+        "sql": "'佐賀県'"
       }
     },
     {
-      "data": {"name": "traj"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"fy\"]) && isValid(datum[\"wakayama_pct\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "traj"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "fy", "type": "quantitative"},
-          {"field": "wakayama_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fy",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "wakayama_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "県内でまかなえている割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "和歌山県",
-          "type": "nominal",
-          "scale": {"domain": ["佐賀県", "和歌山県", "東京都"], "range": ["#3b82f6", "#ef4444", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "fy",
+      "y": "wakayama_pct",
+      "stroke": {
+        "sql": "'和歌山県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "traj"
+      },
+      "x": "fy",
+      "y": "wakayama_pct",
+      "tip": true,
+      "fill": {
+        "sql": "'和歌山県'"
       }
     },
     {
-      "data": {"name": "traj"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"fy\"]) && isValid(datum[\"tokyo_pct\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "traj"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "fy", "type": "quantitative"},
-          {"field": "tokyo_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fy",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "tokyo_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "県内でまかなえている割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "東京都",
-          "type": "nominal",
-          "scale": {"domain": ["佐賀県", "和歌山県", "東京都"], "range": ["#3b82f6", "#ef4444", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "fy",
+      "y": "tokyo_pct",
+      "stroke": {
+        "sql": "'東京都'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "traj"
+      },
+      "x": "fy",
+      "y": "tokyo_pct",
+      "tip": true,
+      "fill": {
+        "sql": "'東京都'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "佐賀県",
+    "和歌山県",
+    "東京都"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#ef4444",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "県内でまかなえている割合（%）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -359,92 +294,71 @@ socialAnnounce: |-
 
 県内でまかなえている割合が100%以上の県の数と、47都道府県の中央値を年度ごとに並べました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "layer": [
-        {
-          "data": {"name": "agg"},
-          "mark": {"type": "bar"},
-          "encoding": {
-            "tooltip": [
-              {"field": "fy", "type": "quantitative"},
-              {"field": "over100", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "fy",
-              "type": "ordinal",
-              "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-              "sort": null
-            },
-            "y": {
-              "field": "over100",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "100%以上の県の数", "grid": true}
-            },
-            "color": {
-              "datum": "100%以上の県の数",
-              "type": "nominal",
-              "scale": {"domain": ["100%以上の県の数", "47県の中央値（%）"], "range": ["#93c5fd", "#7c3aed"]},
-              "title": null
-            }
-          }
-        }
-      ]
+      "mark": "barY",
+      "data": {
+        "from": "agg"
+      },
+      "x": "fy",
+      "y": "over100",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'100%以上の県の数'"
+      },
+      "tip": true
     },
     {
-      "layer": [
-        {
-          "data": {"name": "agg"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"fy\"]) && isValid(datum[\"median_pct\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {
-            "type": "line",
-            "color": "#7c3aed",
-            "invalid": "break-paths-show-domains",
-            "point": {"filled": true, "size": 36}
-          },
-          "encoding": {
-            "tooltip": [
-              {"field": "fy", "type": "quantitative"},
-              {"field": "median_pct", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "fy",
-              "type": "ordinal",
-              "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-              "sort": null
-            },
-            "y": {
-              "field": "median_pct",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "中央値（%）", "orient": "right"}
-            },
-            "color": {
-              "datum": "47県の中央値（%）",
-              "type": "nominal",
-              "scale": {"domain": ["100%以上の県の数", "47県の中央値（%）"], "range": ["#93c5fd", "#7c3aed"]},
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "line",
+      "data": {
+        "from": "agg"
+      },
+      "x": "fy",
+      "y": "median_pct",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'47県の中央値（%）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "agg"
+      },
+      "x": "fy",
+      "y": "median_pct",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'47県の中央値（%）'"
+      }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "resolve": {"scale": {"y": "independent"}},
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "100%以上の県の数",
+    "47県の中央値（%）"
+  ],
+  "colorRange": [
+    "#93c5fd",
+    "#7c3aed"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "yLabel": "100%以上の県の数",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 

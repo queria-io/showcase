@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 人口が増えた256市区町村の122は日本人が減っています
 description: 住民基本台帳の市区町村別人口を2014年から2026年まで日本人と外国人に分けて集計しました。2026年1月1日時点で人口が増えていたのは1,898市区町村のうち256で、そのうち122は日本人が減り、外国人の増加が日本人の減少を上回った市区町村です。出生数が死亡数を上回ったのは21で、2014年の261から減りました。
 ogDescription: 住民基本台帳の市区町村別人口を2014年から2026年まで日本人と外国人に分けて集計しました。人口が増えた256市区町村のうち、出生数が死亡数を上回ったのは21、日本人が減りながら増えたのは122です。
@@ -44,153 +45,102 @@ socialAnnounce: |-
 
 人口が増えた市区町村の数と、そのうち出生数が死亡数を上回った数、日本人が減りながら人口が増えた数を重ねました。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "composition"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"grew\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#64748b",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "composition"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "grew", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "時点（年）", "format": "d"}
-        },
-        "y": {
-          "field": "grew",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "市区町村数", "grid": true}
-        },
-        "color": {
-          "datum": "人口が増えた",
-          "type": "nominal",
-          "scale": {
-            "domain": ["人口が増えた", "うち出生数が死亡数を上回った", "うち日本人が減った"],
-            "range": ["#64748b", "#22c55e", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "grew",
+      "stroke": {
+        "sql": "'人口が増えた'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "composition"
+      },
+      "x": "year",
+      "y": "grew",
+      "tip": true,
+      "fill": {
+        "sql": "'人口が増えた'"
       }
     },
     {
-      "data": {"name": "composition"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"grew_with_births\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "composition"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "grew_with_births", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "時点（年）", "format": "d"}
-        },
-        "y": {
-          "field": "grew_with_births",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "市区町村数", "grid": true}
-        },
-        "color": {
-          "datum": "うち出生数が死亡数を上回った",
-          "type": "nominal",
-          "scale": {
-            "domain": ["人口が増えた", "うち出生数が死亡数を上回った", "うち日本人が減った"],
-            "range": ["#64748b", "#22c55e", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "grew_with_births",
+      "stroke": {
+        "sql": "'うち出生数が死亡数を上回った'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "composition"
+      },
+      "x": "year",
+      "y": "grew_with_births",
+      "tip": true,
+      "fill": {
+        "sql": "'うち出生数が死亡数を上回った'"
       }
     },
     {
-      "data": {"name": "composition"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"grew_as_japanese_fell\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "composition"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "grew_as_japanese_fell", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "時点（年）", "format": "d"}
-        },
-        "y": {
-          "field": "grew_as_japanese_fell",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "市区町村数", "grid": true}
-        },
-        "color": {
-          "datum": "うち日本人が減った",
-          "type": "nominal",
-          "scale": {
-            "domain": ["人口が増えた", "うち出生数が死亡数を上回った", "うち日本人が減った"],
-            "range": ["#64748b", "#22c55e", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "grew_as_japanese_fell",
+      "stroke": {
+        "sql": "'うち日本人が減った'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "composition"
+      },
+      "x": "year",
+      "y": "grew_as_japanese_fell",
+      "tip": true,
+      "fill": {
+        "sql": "'うち日本人が減った'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "人口が増えた",
+    "うち出生数が死亡数を上回った",
+    "うち日本人が減った"
+  ],
+  "colorRange": [
+    "#64748b",
+    "#22c55e",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "時点（年）",
+  "xTickFormat": "d",
+  "yLabel": "市区町村数",
+  "yGrid": true,
+  "yZero": true,
+  "height": 300
 }
 ```
 
@@ -206,53 +156,57 @@ socialAnnounce: |-
 
 増加数の上位12市区町村を、日本人と外国人に分けて並べました。
 
-```chart
+```sql id=jp_fell_top
+WITH m AS (SELECT area_code, municipality_name, resident_kind, net_change FROM e_stat.resident_registry.population WHERE area_level = 'municipality' AND year = 2026), leaf AS (SELECT DISTINCT a.area_code FROM m a WHERE a.municipality_name <> '島しょ' AND NOT EXISTS (SELECT 1 FROM m b WHERE b.municipality_name <> a.municipality_name AND starts_with(b.municipality_name, a.municipality_name))), t AS (SELECT m.* FROM m JOIN leaf USING (area_code) WHERE m.resident_kind = 'total'), j AS (SELECT m.* FROM m JOIN leaf USING (area_code) WHERE m.resident_kind = 'japanese'), f AS (SELECT m.* FROM m JOIN leaf USING (area_code) WHERE m.resident_kind = 'foreign') SELECT t.municipality_name AS name, t.net_change AS total_change, j.net_change AS japanese_change, f.net_change AS foreign_change FROM t JOIN j USING (area_code) JOIN f USING (area_code) WHERE t.net_change > 0 AND j.net_change < 0 ORDER BY t.net_change DESC, t.municipality_name LIMIT 12
+```
+
+```sql id=jp_fell_top_v
+SELECT *, CASE "__series" WHEN 'japanese_change' THEN 0 WHEN 'foreign_change' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'japanese_change' THEN '日本人' WHEN 'foreign_change' THEN '外国人' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "jp_fell_top") ON "japanese_change", "foreign_change" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 360,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "jp_fell_top"},
-      "transform": [
-        {"fold": ["japanese_change", "foreign_change"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"japanese_change\": \"日本人\", \"foreign_change\": \"外国人\"}[datum.__series]",
-          "as": "__name"
-        },
-        {
-          "calculate": "indexof([\"japanese_change\",\"foreign_change\"], datum.__series)",
-          "as": "__order"
-        }
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "x": {
-          "field": "name",
-          "type": "nominal",
-          "axis": {"title": "", "labelAngle": -45},
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "増減数（人）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["日本人", "外国人"], "range": ["#94a3b8", "#2563eb"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "xOffset": {"field": "__name", "sort": ["日本人", "外国人"]},
-        "tooltip": [
-          {"field": "name", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barY",
+      "data": {
+        "from": "jp_fell_top_v"
+      },
+      "x": "__name",
+      "y": "__value",
+      "sort": {
+        "fx": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fx": "name",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "日本人",
+    "外国人"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#2563eb"
+  ],
+  "colorLabel": null,
+  "xAxis": null,
+  "xDomain": [
+    "日本人",
+    "外国人"
+  ],
+  "xLabel": "",
+  "xTickRotate": -45,
+  "yLabel": "増減数（人）",
+  "yGrid": true,
+  "yZero": true,
+  "fxLabel": "",
+  "height": 360
 }
 ```
 
@@ -268,8 +222,19 @@ socialAnnounce: |-
 
 人口が増えた256のうち、出生数が死亡数を上回った21市区町村です。
 
-```sql
+```sql id=birth_gain
+WITH m AS (SELECT area_code, pref_name, municipality_name, resident_kind, births, deaths, natural_change, social_change, net_change FROM e_stat.resident_registry.population WHERE area_level = 'municipality' AND year = 2026), leaf AS (SELECT DISTINCT a.area_code FROM m a WHERE a.municipality_name <> '島しょ' AND NOT EXISTS (SELECT 1 FROM m b WHERE b.municipality_name <> a.municipality_name AND starts_with(b.municipality_name, a.municipality_name))), t AS (SELECT m.* FROM m JOIN leaf USING (area_code) WHERE m.resident_kind = 'total') SELECT t.pref_name AS pref, t.municipality_name AS name, t.births AS births, t.deaths AS deaths, t.natural_change AS natural_gain, t.social_change AS social_change, t.net_change AS total_change FROM t WHERE t.net_change > 0 AND t.natural_change > 0 ORDER BY t.natural_change DESC, t.municipality_name
+```
+
+```sql id=table_1
 SELECT pref AS 都道府県, name AS 市区町村, births AS 出生数, deaths AS 死亡数, natural_gain AS 自然増減, social_change AS 社会増減, total_change AS 増減数 FROM birth_gain
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 21市区町村は3つに分かれます。東京都の中央区・港区・千代田区、大阪市の中央区・西区・北区・福島区・天王寺区、川崎市中原区、福岡市博多区の10は大都市の区です。つくば市・長久手市・日進市・和光市・野々市市・菊陽町・川越町の7は大都市に隣接する市町です。残る4は沖縄県の南風原町・豊見城市・中城村・宜野座村です。
@@ -282,33 +247,29 @@ SELECT pref AS 都道府県, name AS 市区町村, births AS 出生数, deaths A
 
 減少率の下位20を並べました。増加率と同じく、1年前の人口が1万人以上の市区町村に絞っています。この条件を外すと下位20のうち18が1万人未満の町村になりますが、最も減少率が大きいのは、条件の有無にかかわらず珠洲市です。
 
-```chart
+```spec
 {
-  "height": 380,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "decline_rate_top"},
-      "mark": {"type": "bar", "color": "#ef4444"},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "change_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "label",
-          "type": "nominal",
-          "axis": {"title": "", "labelAngle": -45},
-          "sort": null
-        },
-        "y": {
-          "field": "change_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "増減率（%）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "decline_rate_top"
+      },
+      "x": "label",
+      "y": "change_pct",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#ef4444",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "",
+  "xTickRotate": -45,
+  "yLabel": "増減率（%）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 380
 }
 ```
 
@@ -322,8 +283,19 @@ SELECT pref AS 都道府県, name AS 市区町村, births AS 出生数, deaths A
 
 増加率の上位20を並べました。1年前の人口が1万人以上の市区町村に絞っています。
 
-```sql
+```sql id=growth_rate_top
+WITH m AS (SELECT area_code, pref_name, municipality_name, resident_kind, population_total, net_change FROM e_stat.resident_registry.population WHERE area_level = 'municipality' AND year = 2026), leaf AS (SELECT DISTINCT a.area_code FROM m a WHERE a.municipality_name <> '島しょ' AND NOT EXISTS (SELECT 1 FROM m b WHERE b.municipality_name <> a.municipality_name AND starts_with(b.municipality_name, a.municipality_name))), t AS (SELECT m.* FROM m JOIN leaf USING (area_code) WHERE m.resident_kind = 'total') SELECT t.pref_name AS pref, t.municipality_name AS name, t.population_total AS population, t.net_change AS total_change, ROUND(100.0 * t.net_change / (t.population_total - t.net_change), 2) AS change_pct FROM t WHERE t.population_total - t.net_change >= 10000 ORDER BY change_pct DESC, t.municipality_name LIMIT 20
+```
+
+```sql id=table_2
 SELECT pref AS 都道府県, name AS 市区町村, population AS 人口, total_change AS 増減数, change_pct AS 増減率 FROM growth_rate_top
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 愛知県名古屋市中区の3.38%と大阪府三島郡島本町の3.06%が特に高く、3位の東京都中央区は1.93%です。20位は福岡県福岡市東区の1.28%です。
@@ -368,24 +340,12 @@ WITH m AS (SELECT area_code, municipality_name, resident_kind, net_change FROM e
 WITH m AS (SELECT area_code, municipality_name, resident_kind, net_change FROM e_stat.resident_registry.population WHERE area_level = 'municipality' AND year = 2026), leaf AS (SELECT DISTINCT a.area_code FROM m a WHERE a.municipality_name <> '島しょ' AND NOT EXISTS (SELECT 1 FROM m b WHERE b.municipality_name <> a.municipality_name AND starts_with(b.municipality_name, a.municipality_name))), t AS (SELECT m.* FROM m JOIN leaf USING (area_code) WHERE m.resident_kind = 'total'), j AS (SELECT m.* FROM m JOIN leaf USING (area_code) WHERE m.resident_kind = 'japanese'), f AS (SELECT m.* FROM m JOIN leaf USING (area_code) WHERE m.resident_kind = 'foreign') SELECT COUNT(*) AS municipalities, SUM(CASE WHEN t.net_change < 100 THEN 1 ELSE 0 END) AS gain_under_100, SUM(CASE WHEN t.net_change >= 1000 THEN 1 ELSE 0 END) AS gain_over_1000, CAST(MEDIAN(t.net_change) AS BIGINT) AS median_gain, SUM(t.net_change) AS total_gain, SUM(j.net_change) AS japanese_loss, SUM(f.net_change) AS foreign_gain FROM t JOIN j USING (area_code) JOIN f USING (area_code) WHERE t.net_change > 0 AND j.net_change < 0
 ```
 
-```sql id=jp_fell_top
-WITH m AS (SELECT area_code, municipality_name, resident_kind, net_change FROM e_stat.resident_registry.population WHERE area_level = 'municipality' AND year = 2026), leaf AS (SELECT DISTINCT a.area_code FROM m a WHERE a.municipality_name <> '島しょ' AND NOT EXISTS (SELECT 1 FROM m b WHERE b.municipality_name <> a.municipality_name AND starts_with(b.municipality_name, a.municipality_name))), t AS (SELECT m.* FROM m JOIN leaf USING (area_code) WHERE m.resident_kind = 'total'), j AS (SELECT m.* FROM m JOIN leaf USING (area_code) WHERE m.resident_kind = 'japanese'), f AS (SELECT m.* FROM m JOIN leaf USING (area_code) WHERE m.resident_kind = 'foreign') SELECT t.municipality_name AS name, t.net_change AS total_change, j.net_change AS japanese_change, f.net_change AS foreign_change FROM t JOIN j USING (area_code) JOIN f USING (area_code) WHERE t.net_change > 0 AND j.net_change < 0 ORDER BY t.net_change DESC, t.municipality_name LIMIT 12
-```
-
 ```sql id=jp_fell_pref
 WITH m AS (SELECT area_code, pref_name, municipality_name, resident_kind, net_change FROM e_stat.resident_registry.population WHERE area_level = 'municipality' AND year = 2026), leaf AS (SELECT DISTINCT a.area_code FROM m a WHERE a.municipality_name <> '島しょ' AND NOT EXISTS (SELECT 1 FROM m b WHERE b.municipality_name <> a.municipality_name AND starts_with(b.municipality_name, a.municipality_name))), t AS (SELECT m.* FROM m JOIN leaf USING (area_code) WHERE m.resident_kind = 'total'), j AS (SELECT m.* FROM m JOIN leaf USING (area_code) WHERE m.resident_kind = 'japanese') SELECT t.pref_name AS pref, COUNT(*) AS municipalities FROM t JOIN j USING (area_code) WHERE t.net_change > 0 AND j.net_change < 0 GROUP BY t.pref_name ORDER BY municipalities DESC, t.pref_name
 ```
 
 ```sql id=kawaguchi
 SELECT resident_kind AS kind, moved_in_total AS moved_in, moved_out_total AS moved_out, other_added AS other_in, other_removed AS other_out, social_change AS social_change, births AS births, deaths AS deaths, natural_change AS natural_change, net_change AS net_change FROM e_stat.resident_registry.population WHERE area_level = 'municipality' AND year = 2026 AND municipality_name = '川口市' ORDER BY resident_kind
-```
-
-```sql id=birth_gain
-WITH m AS (SELECT area_code, pref_name, municipality_name, resident_kind, births, deaths, natural_change, social_change, net_change FROM e_stat.resident_registry.population WHERE area_level = 'municipality' AND year = 2026), leaf AS (SELECT DISTINCT a.area_code FROM m a WHERE a.municipality_name <> '島しょ' AND NOT EXISTS (SELECT 1 FROM m b WHERE b.municipality_name <> a.municipality_name AND starts_with(b.municipality_name, a.municipality_name))), t AS (SELECT m.* FROM m JOIN leaf USING (area_code) WHERE m.resident_kind = 'total') SELECT t.pref_name AS pref, t.municipality_name AS name, t.births AS births, t.deaths AS deaths, t.natural_change AS natural_gain, t.social_change AS social_change, t.net_change AS total_change FROM t WHERE t.net_change > 0 AND t.natural_change > 0 ORDER BY t.natural_change DESC, t.municipality_name
-```
-
-```sql id=growth_rate_top
-WITH m AS (SELECT area_code, pref_name, municipality_name, resident_kind, population_total, net_change FROM e_stat.resident_registry.population WHERE area_level = 'municipality' AND year = 2026), leaf AS (SELECT DISTINCT a.area_code FROM m a WHERE a.municipality_name <> '島しょ' AND NOT EXISTS (SELECT 1 FROM m b WHERE b.municipality_name <> a.municipality_name AND starts_with(b.municipality_name, a.municipality_name))), t AS (SELECT m.* FROM m JOIN leaf USING (area_code) WHERE m.resident_kind = 'total') SELECT t.pref_name AS pref, t.municipality_name AS name, t.population_total AS population, t.net_change AS total_change, ROUND(100.0 * t.net_change / (t.population_total - t.net_change), 2) AS change_pct FROM t WHERE t.population_total - t.net_change >= 10000 ORDER BY change_pct DESC, t.municipality_name LIMIT 20
 ```
 
 ```sql id=decline_rate_top

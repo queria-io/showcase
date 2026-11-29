@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 公民館が1館も無い市区町村は16年で172から341に増え、人口が増えた市区町村でも公民館は14.1%減った
 description: 市区町村別の公民館数を2005年度から2021年度まで集計しました。1館も無い市区町村は172から341に増え、人口が増えた351市区町村でも14.1%減っています。
 ogDescription: 市区町村別の公民館数を2005年度から2021年度まで集計しました。1館も無い市区町村は172から341に増えています。
@@ -52,100 +53,76 @@ socialAnnounce: |-
 
 都道府県別のテーブル（`g_pref_culture`）は同じ2つを1975年度から持ち、2005年度からの公民館類似施設数（`G1301`）をはじめ、この分野の指標をより幅広く収録しています。全国の推移は、こちらのテーブルから集計しました。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"kominkan\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "national"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "kominkan", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "kominkan",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "施設数（館）", "grid": true}
-        },
-        "color": {
-          "datum": "公民館",
-          "type": "nominal",
-          "scale": {"domain": ["公民館", "図書館"], "range": ["#f97316", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "kominkan",
+      "stroke": {
+        "sql": "'公民館'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national"
+      },
+      "x": "year",
+      "y": "kominkan",
+      "tip": true,
+      "fill": {
+        "sql": "'公民館'"
       }
     },
     {
-      "data": {"name": "national"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"library\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "national"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "library", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "library",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "施設数（館）", "grid": true}
-        },
-        "color": {
-          "datum": "図書館",
-          "type": "nominal",
-          "scale": {"domain": ["公民館", "図書館"], "range": ["#f97316", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "library",
+      "stroke": {
+        "sql": "'図書館'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national"
+      },
+      "x": "year",
+      "y": "library",
+      "tip": true,
+      "fill": {
+        "sql": "'図書館'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "公民館",
+    "図書館"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "施設数（館）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 300
 }
 ```
 
@@ -161,52 +138,44 @@ socialAnnounce: |-
 
 対象は東京23区を含む1,741市区町村です。このテーブルには政令指定都市の市の合計と行政区の両方、それに東京都の「特別区部」という合計行も入っていて、そのまま合計すると二重に集計することになります。標準地域コードのテーブル（`soumu.code.municipality`）の `is_municipality` で市区町村の行だけに絞っています。市区町村の数は2005年度から2021年度まで1,741で変わらないので、平成の大合併の前後を同じ単位で比較できます。
 
-```chart
+```spec
 {
-  "height": 260,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "zero_trend"},
-      "mark": {"type": "bar", "color": "#f97316"},
-      "encoding": {
-        "tooltip": [
-          {"field": "zero_munis", "type": "quantitative"},
-          {"field": "year", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "zero_munis",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "公民館が1館も無い市区町村（団体）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "zero_trend"
+      },
+      "x": "year",
+      "y": "zero_munis",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#f97316",
+      "tip": true
     },
     {
-      "data": {"name": "zero_trend"},
-      "mark": {"type": "text", "align": "center", "dx": 0, "baseline": "bottom", "dy": -4},
-      "encoding": {
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "zero_munis",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "公民館が1館も無い市区町村（団体）", "grid": true}
-        },
-        "text": {"field": "zero_munis"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "zero_trend"
+      },
+      "x": "year",
+      "y": "zero_munis",
+      "sort": {
+        "x": "data"
+      },
+      "text": "zero_munis",
+      "dx": 0,
+      "dy": -4,
+      "textAnchor": "middle",
+      "lineAnchor": "bottom"
     }
-  ]
+  ],
+  "xLabel": "年度",
+  "yLabel": "公民館が1館も無い市区町村（団体）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 260
 }
 ```
 
@@ -220,54 +189,56 @@ socialAnnounce: |-
 
 市区町村を人口の増減で2つに分けて、公民館の増減を比較しました。人口は国勢調査の2005年と2020年、公民館と図書館は社会教育調査の2005年度と2021年度の値で、どちらも10月1日現在です。
 
-```chart
+```sql id=pop_split
+WITH fac AS (SELECT g.area, MAX(CASE WHEN g.cat01 = 'G1201' AND g.year = 2005 THEN TRY_CAST(g.value AS DOUBLE) END) AS k05, MAX(CASE WHEN g.cat01 = 'G1201' AND g.year = 2021 THEN TRY_CAST(g.value AS DOUBLE) END) AS k21, MAX(CASE WHEN g.cat01 = 'G1401' AND g.year = 2005 THEN TRY_CAST(g.value AS DOUBLE) END) AS l05, MAX(CASE WHEN g.cat01 = 'G1401' AND g.year = 2021 THEN TRY_CAST(g.value AS DOUBLE) END) AS l21 FROM e_stat.ssds.g_municipal_culture g JOIN soumu.code.municipality m ON g.area = m.area_code AND m.is_municipality WHERE g.year IN (2005, 2021) GROUP BY g.area), pop AS (SELECT p.area, MAX(CASE WHEN p.year = 2005 THEN TRY_CAST(p.value AS DOUBLE) END) AS p05, MAX(CASE WHEN p.year = 2020 THEN TRY_CAST(p.value AS DOUBLE) END) AS p20 FROM e_stat.ssds.a_municipal_population p JOIN soumu.code.municipality m ON p.area = m.area_code AND m.is_municipality WHERE p.cat01 = 'A1101' AND p.year IN (2005, 2020) GROUP BY p.area) SELECT CASE WHEN pop.p20 > pop.p05 THEN '人口が増えた市区町村' ELSE '人口が減った市区町村' END AS grp, COUNT(*) AS munis, ROUND((SUM(fac.k21) - SUM(fac.k05)) * 100.0 / SUM(fac.k05), 1) AS kominkan_pct, ROUND((SUM(fac.l21) - SUM(fac.l05)) * 100.0 / SUM(fac.l05), 1) AS library_pct FROM fac JOIN pop ON fac.area = pop.area WHERE fac.k05 IS NOT NULL AND fac.k21 IS NOT NULL AND fac.l05 IS NOT NULL AND fac.l21 IS NOT NULL AND pop.p05 IS NOT NULL AND pop.p20 IS NOT NULL GROUP BY 1 ORDER BY 1
+```
+
+```sql id=pop_split_v
+SELECT *, CASE "__series" WHEN 'kominkan_pct' THEN 0 WHEN 'library_pct' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'kominkan_pct' THEN '公民館' WHEN 'library_pct' THEN '図書館' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "pop_split") ON "kominkan_pct", "library_pct" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 280,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pop_split"},
-      "transform": [
-        {"fold": ["kominkan_pct", "library_pct"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"kominkan_pct\": \"公民館\", \"library_pct\": \"図書館\"}[datum.__series]",
-          "as": "__name"
-        },
-        {
-          "calculate": "indexof([\"kominkan_pct\",\"library_pct\"], datum.__series)",
-          "as": "__order"
-        }
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "x": {
-          "field": "grp",
-          "type": "nominal",
-          "axis": {"title": "", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2005年度から2021年度の変化率（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["公民館", "図書館"], "range": ["#f97316", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "xOffset": {"field": "__name", "sort": ["公民館", "図書館"]},
-        "tooltip": [
-          {"field": "grp", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barY",
+      "data": {
+        "from": "pop_split_v"
+      },
+      "x": "__name",
+      "y": "__value",
+      "sort": {
+        "fx": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fx": "grp",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "公民館",
+    "図書館"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xAxis": null,
+  "xDomain": [
+    "公民館",
+    "図書館"
+  ],
+  "xLabel": "",
+  "yLabel": "2005年度から2021年度の変化率（%）",
+  "yGrid": true,
+  "yZero": true,
+  "fxLabel": "",
+  "height": 280
 }
 ```
 
@@ -279,107 +250,75 @@ socialAnnounce: |-
 
 47都道府県を、2005年度から2021年度の公民館数の変化率の順に並べました。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_high"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2005年度から2021年度の公民館数の変化率（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "減少が小さい10",
-          "type": "nominal",
-          "scale": {
-            "domain": ["減少が小さい10", "中間27", "減少が大きい10"],
-            "range": ["#3b82f6", "#93c5fd", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_high"
+      },
+      "x": "pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'減少が小さい10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2005年度から2021年度の公民館数の変化率（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間27",
-          "type": "nominal",
-          "scale": {
-            "domain": ["減少が小さい10", "中間27", "減少が大きい10"],
-            "range": ["#3b82f6", "#93c5fd", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_mid"
+      },
+      "x": "pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間27'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_low"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2005年度から2021年度の公民館数の変化率（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "減少が大きい10",
-          "type": "nominal",
-          "scale": {
-            "domain": ["減少が小さい10", "中間27", "減少が大きい10"],
-            "range": ["#3b82f6", "#93c5fd", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_low"
+      },
+      "x": "pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'減少が大きい10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "減少が小さい10",
+    "中間27",
+    "減少が大きい10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "2005年度から2021年度の公民館数の変化率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -418,10 +357,6 @@ SELECT year, CAST(SUM(CASE WHEN TRY_CAST(g.value AS DOUBLE) = 0 THEN 1 ELSE 0 EN
 
 ```sql id=change_mix
 WITH fac AS (SELECT g.area, MAX(CASE WHEN g.cat01 = 'G1201' AND g.year = 2005 THEN TRY_CAST(g.value AS DOUBLE) END) AS k05, MAX(CASE WHEN g.cat01 = 'G1201' AND g.year = 2021 THEN TRY_CAST(g.value AS DOUBLE) END) AS k21, MAX(CASE WHEN g.cat01 = 'G1401' AND g.year = 2005 THEN TRY_CAST(g.value AS DOUBLE) END) AS l05, MAX(CASE WHEN g.cat01 = 'G1401' AND g.year = 2021 THEN TRY_CAST(g.value AS DOUBLE) END) AS l21 FROM e_stat.ssds.g_municipal_culture g JOIN soumu.code.municipality m ON g.area = m.area_code AND m.is_municipality WHERE g.year IN (2005, 2021) GROUP BY g.area) SELECT COUNT(*) AS munis, CAST(SUM(CASE WHEN k21 < k05 THEN 1 ELSE 0 END) AS INTEGER) AS kominkan_decreased, CAST(SUM(CASE WHEN k21 > k05 THEN 1 ELSE 0 END) AS INTEGER) AS kominkan_increased, CAST(SUM(CASE WHEN k21 = k05 THEN 1 ELSE 0 END) AS INTEGER) AS kominkan_unchanged, SUM(CASE WHEN k21 < k05 THEN k05 - k21 ELSE 0 END) AS halls_lost, SUM(CASE WHEN k21 > k05 THEN k21 - k05 ELSE 0 END) AS halls_added, CAST(SUM(CASE WHEN k05 > 0 AND k21 = 0 THEN 1 ELSE 0 END) AS INTEGER) AS became_zero, CAST(SUM(CASE WHEN k21 < k05 AND l21 > l05 THEN 1 ELSE 0 END) AS INTEGER) AS kominkan_down_library_up, CAST(SUM(CASE WHEN k21 = 0 AND l21 = 0 THEN 1 ELSE 0 END) AS INTEGER) AS neither_2021 FROM fac
-```
-
-```sql id=pop_split
-WITH fac AS (SELECT g.area, MAX(CASE WHEN g.cat01 = 'G1201' AND g.year = 2005 THEN TRY_CAST(g.value AS DOUBLE) END) AS k05, MAX(CASE WHEN g.cat01 = 'G1201' AND g.year = 2021 THEN TRY_CAST(g.value AS DOUBLE) END) AS k21, MAX(CASE WHEN g.cat01 = 'G1401' AND g.year = 2005 THEN TRY_CAST(g.value AS DOUBLE) END) AS l05, MAX(CASE WHEN g.cat01 = 'G1401' AND g.year = 2021 THEN TRY_CAST(g.value AS DOUBLE) END) AS l21 FROM e_stat.ssds.g_municipal_culture g JOIN soumu.code.municipality m ON g.area = m.area_code AND m.is_municipality WHERE g.year IN (2005, 2021) GROUP BY g.area), pop AS (SELECT p.area, MAX(CASE WHEN p.year = 2005 THEN TRY_CAST(p.value AS DOUBLE) END) AS p05, MAX(CASE WHEN p.year = 2020 THEN TRY_CAST(p.value AS DOUBLE) END) AS p20 FROM e_stat.ssds.a_municipal_population p JOIN soumu.code.municipality m ON p.area = m.area_code AND m.is_municipality WHERE p.cat01 = 'A1101' AND p.year IN (2005, 2020) GROUP BY p.area) SELECT CASE WHEN pop.p20 > pop.p05 THEN '人口が増えた市区町村' ELSE '人口が減った市区町村' END AS grp, COUNT(*) AS munis, ROUND((SUM(fac.k21) - SUM(fac.k05)) * 100.0 / SUM(fac.k05), 1) AS kominkan_pct, ROUND((SUM(fac.l21) - SUM(fac.l05)) * 100.0 / SUM(fac.l05), 1) AS library_pct FROM fac JOIN pop ON fac.area = pop.area WHERE fac.k05 IS NOT NULL AND fac.k21 IS NOT NULL AND fac.l05 IS NOT NULL AND fac.l21 IS NOT NULL AND pop.p05 IS NOT NULL AND pop.p20 IS NOT NULL GROUP BY 1 ORDER BY 1
 ```
 
 ```sql id=pref_high

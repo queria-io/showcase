@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 新しく建つ家100戸に対して、取り壊される家は12.5戸
 description: 2000年度から2024年度の25年間に取り壊された住宅は、新しく着工された住宅100戸あたり全国で12.5戸でした。都道府県別では福岡県の7.0戸から島根県の33.0戸まで差があります。全国の空き家は2023年に900万戸を超えています。
 ogDescription: 2000年度から2024年度に取り壊された住宅は、新しく着工された住宅100戸あたり全国で12.5戸、都道府県別では7.0戸から33.0戸でした。
@@ -51,98 +52,75 @@ e-Stat「社会・人口統計体系」の都道府県別の居住データ（`h
 
 以下では、災害を含まない除却住宅戸数（`H1901`）を取り壊しの戸数として扱います。[項目の定義](https://www.e-stat.go.jp/koumoku/koumoku_teigi/H)によれば、除却の届出は建築基準法第15条にもとづくもので、床面積が10平方メートル以内の工事では届け出が要らないので、そうした小さな取り壊しはこの戸数に含まれません。着工・除却とも年度の値で、除却の収録は2000年度から始まります。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "flow"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"starts_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "flow"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "starts_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "starts_man",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "戸数（万戸）", "grid": true}
-        },
-        "color": {
-          "datum": "着工新設住宅戸数",
-          "type": "nominal",
-          "scale": {"domain": ["着工新設住宅戸数", "除却住宅戸数"], "range": ["#3b82f6", "#ef4444"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "starts_man",
+      "stroke": {
+        "sql": "'着工新設住宅戸数'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "flow"
+      },
+      "x": "year",
+      "y": "starts_man",
+      "tip": true,
+      "fill": {
+        "sql": "'着工新設住宅戸数'"
       }
     },
     {
-      "data": {"name": "flow"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"removed_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "flow"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "removed_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "removed_man",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "戸数（万戸）", "grid": true}
-        },
-        "color": {
-          "datum": "除却住宅戸数",
-          "type": "nominal",
-          "scale": {"domain": ["着工新設住宅戸数", "除却住宅戸数"], "range": ["#3b82f6", "#ef4444"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "removed_man",
+      "stroke": {
+        "sql": "'除却住宅戸数'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "flow"
+      },
+      "x": "year",
+      "y": "removed_man",
+      "tip": true,
+      "fill": {
+        "sql": "'除却住宅戸数'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "着工新設住宅戸数",
+    "除却住宅戸数"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "戸数（万戸）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -156,32 +134,27 @@ e-Stat「社会・人口統計体系」の都道府県別の居住データ（`h
 
 空き家の数を1978年から並べました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "vacancy"},
-      "mark": {"type": "bar", "color": "#7c3aed"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "vacant_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "調査年", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "vacant_man",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "空き家数（万戸）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "vacancy"
+      },
+      "x": "year",
+      "y": "vacant_man",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#7c3aed",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "調査年",
+  "yLabel": "空き家数（万戸）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -191,98 +164,75 @@ e-Stat「社会・人口統計体系」の都道府県別の居住データ（`h
 
 2000年度から2024年度までの累計で、着工100戸あたりの除却戸数を47都道府県について計算しました。上位10県を濃い赤、中間の27都道府県を薄い赤、下位10都府県をグレーで示しています。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "ratio", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "着工100戸あたりの除却戸数（戸）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_top"
+      },
+      "x": "ratio",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "ratio", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "着工100戸あたりの除却戸数（戸）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_mid"
+      },
+      "x": "ratio",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "ratio", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "着工100戸あたりの除却戸数（戸）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_bottom"
+      },
+      "x": "ratio",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#fca5a5",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "着工100戸あたりの除却戸数（戸）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -294,39 +244,33 @@ e-Stat「社会・人口統計体系」の都道府県別の居住データ（`h
 
 横軸に2023年の空き家率、縦軸に着工100戸あたりの除却戸数を取り、点の色を2000年から2024年の人口の増減で塗り分けました。赤いほど人口が減った県です。
 
-```chart
+```spec
 {
-  "height": 360,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "scatter"},
-      "mark": {"type": "point", "filled": true, "size": 121},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "vacancy_rate", "type": "quantitative"},
-          {"field": "ratio", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "vacancy_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "空き家率（2023年・%）", "grid": true}
-        },
-        "y": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "着工100戸あたりの除却戸数（戸）", "grid": true}
-        },
-        "color": {
-          "field": "pop_change",
-          "type": "quantitative",
-          "scale": {"scheme": "redyellowblue"}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "scatter"
+      },
+      "x": "vacancy_rate",
+      "y": "ratio",
+      "fill": "pop_change",
+      "r": 6.2,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorScheme": "redyellowblue",
+  "xLabel": "空き家率（2023年・%）",
+  "xGrid": true,
+  "yLabel": "着工100戸あたりの除却戸数（戸）",
+  "yGrid": true,
+  "height": 360
 }
 ```
 

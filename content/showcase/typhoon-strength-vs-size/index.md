@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 上陸する台風の最大風速は北ほど3分の1下がるが、強い風が吹く範囲の広さはほとんど変わらない
 description: 気象庁のベストトラックから、日本に上陸・通過した台風258地点の強さと大きさを分けて集計しました。強さの階級がつかない152地点のうち59地点は大型以上で、最大風速の中央値は北ほど下がる一方、強風域の半径の中央値は緯度帯によらず460〜490km台でした。
 publishedAt: 2026-08-01
@@ -55,82 +56,71 @@ socialAnnounce: |-
 
 258地点を、中心気圧と強風域の半径で並べました。破線は、気象庁が大きさの階級を分ける500kmと800kmです。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "landfall_points"},
-      "mark": {"type": "point", "color": "#3b82f6", "opacity": 0.6, "filled": true, "size": 49},
-      "encoding": {
-        "tooltip": [
-          {"field": "storm", "type": "nominal"},
-          {"field": "p", "type": "quantitative"},
-          {"field": "r30_km", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "p",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "上陸・通過時の中心気圧（hPa）", "grid": true}
-        },
-        "y": {
-          "field": "r30_km",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "強風域の半径（km）", "grid": true}
-        }
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 500, "type": "quantitative"}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 800, "type": "quantitative"}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "right",
-        "fontSize": 11,
-        "color": "#64748b"
+      "mark": "dot",
+      "data": {
+        "from": "landfall_points"
       },
-      "encoding": {
-        "x": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 500, "type": "quantitative"},
-        "text": {"value": "大型（500km）"}
+      "x": "p",
+      "y": "r30_km",
+      "fill": "#3b82f6",
+      "r": 3.9,
+      "opacity": 0.6,
+      "tip": true,
+      "channels": {
+        "storm": "storm"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "right",
-        "fontSize": 11,
-        "color": "#64748b"
-      },
-      "encoding": {
-        "x": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 800, "type": "quantitative"},
-        "text": {"value": "超大型（800km）"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 500,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 800,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "y": 500,
+      "fill": "#64748b",
+      "text": "大型（500km）",
+      "fontSize": 11,
+      "textAnchor": "end"
+    },
+    {
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "y": 800,
+      "fill": "#64748b",
+      "text": "超大型（800km）",
+      "fontSize": 11,
+      "textAnchor": "end"
     }
-  ]
+  ],
+  "xLabel": "上陸・通過時の中心気圧（hPa）",
+  "xGrid": true,
+  "yLabel": "強風域の半径（km）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 300
 }
 ```
 
@@ -155,57 +145,52 @@ socialAnnounce: |-
 
 258地点をこの2つの階級で分類しました。強風域の半径は方向によって長さが違うので、長径（最も広い方向の半径）で判定しています。
 
-```chart
+```sql id=size_by_strength
+WITH c AS (SELECT CASE WHEN max_wind_speed_ms >= 54 THEN '猛烈な' WHEN max_wind_speed_ms >= 44 THEN '非常に強い' WHEN max_wind_speed_ms >= 33 THEN '強い' ELSE '階級なし' END AS strength, CASE WHEN max_wind_speed_ms >= 54 THEN 3 WHEN max_wind_speed_ms >= 44 THEN 2 WHEN max_wind_speed_ms >= 33 THEN 1 ELSE 0 END AS ord, CAST(wind30_longest_radius_nm AS DOUBLE) * 1.852 AS r30_km FROM jma.main.mart_jma_typhoon_tracks WHERE is_landfall AND wind30_longest_radius_nm IS NOT NULL AND max_wind_speed_ms IS NOT NULL) SELECT strength, CAST(SUM(CASE WHEN r30_km < 500 THEN 1 ELSE 0 END) AS INTEGER) AS none_n, CAST(SUM(CASE WHEN r30_km >= 500 AND r30_km < 800 THEN 1 ELSE 0 END) AS INTEGER) AS large_n, CAST(SUM(CASE WHEN r30_km >= 800 THEN 1 ELSE 0 END) AS INTEGER) AS xlarge_n FROM c GROUP BY strength, ord ORDER BY ord
+```
+
+```sql id=size_by_strength_v
+SELECT *, CASE "__series" WHEN 'none_n' THEN 0 WHEN 'large_n' THEN 1 WHEN 'xlarge_n' THEN 2 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'none_n' THEN '階級なし（500km未満）' WHEN 'large_n' THEN '大型（500〜800km）' WHEN 'xlarge_n' THEN '超大型（800km以上）' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "size_by_strength") ON "none_n", "large_n", "xlarge_n" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 240,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "size_by_strength"},
-      "transform": [
-        {"fold": ["none_n", "large_n", "xlarge_n"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"none_n\": \"階級なし（500km未満）\", \"large_n\": \"大型（500〜800km）\", \"xlarge_n\": \"超大型（800km以上）\"}[datum.__series]",
-          "as": "__name"
-        },
-        {
-          "calculate": "indexof([\"none_n\",\"large_n\",\"xlarge_n\"], datum.__series)",
-          "as": "__order"
-        }
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "strength",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "強さの階級"},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "地点数", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {
-            "domain": ["階級なし（500km未満）", "大型（500〜800km）", "超大型（800km以上）"],
-            "range": ["#94a3b8", "#3b82f6", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "tooltip": [
-          {"field": "strength", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "size_by_strength_v"
+      },
+      "x": "__value",
+      "y": "strength",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "階級なし（500km未満）",
+    "大型（500〜800km）",
+    "超大型（800km以上）"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#3b82f6",
+    "#7c3aed"
+  ],
+  "colorLabel": null,
+  "xLabel": "地点数",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "強さの階級",
+  "yReverse": true,
+  "height": 240
 }
 ```
 
@@ -217,115 +202,87 @@ socialAnnounce: |-
 
 台風は北上すると海水温の低い海域に入り、勢力が弱まります。上陸・通過地点の緯度を4つの帯に分け、最大風速と強風域の半径の中央値を並べました。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "layer": [
-        {
-          "data": {"name": "lat_band"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"lat_band\"]) && isValid(datum[\"med_wind\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {
-            "type": "line",
-            "color": "#ef4444",
-            "invalid": "break-paths-show-domains",
-            "point": {"filled": true, "size": 81}
-          },
-          "encoding": {
-            "tooltip": [
-              {"field": "lat_band", "type": "nominal"},
-              {"field": "med_wind", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "lat_band",
-              "type": "nominal",
-              "axis": {"title": "上陸・通過地点の緯度帯", "labelAngle": 0},
-              "sort": null
-            },
-            "y": {
-              "field": "med_wind",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "最大風速の中央値（m/s）", "grid": true}
-            },
-            "color": {
-              "datum": "最大風速の中央値（m/s）",
-              "type": "nominal",
-              "scale": {
-                "domain": ["最大風速の中央値（m/s）", "強風域の半径の中央値（km）"],
-                "range": ["#ef4444", "#3b82f6"]
-              },
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "line",
+      "data": {
+        "from": "lat_band"
+      },
+      "x": "lat_band",
+      "y": "med_wind",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'最大風速の中央値（m/s）'"
+      },
+      "tip": true
     },
     {
-      "layer": [
-        {
-          "data": {"name": "lat_band"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"lat_band\"]) && isValid(datum[\"med_r30\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {
-            "type": "line",
-            "color": "#3b82f6",
-            "invalid": "break-paths-show-domains",
-            "point": {"filled": true, "size": 81}
-          },
-          "encoding": {
-            "tooltip": [
-              {"field": "lat_band", "type": "nominal"},
-              {"field": "med_r30", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "lat_band",
-              "type": "nominal",
-              "axis": {"title": "上陸・通過地点の緯度帯", "labelAngle": 0},
-              "sort": null
-            },
-            "y": {
-              "field": "med_r30",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "強風域の半径の中央値（km）", "orient": "right"}
-            },
-            "color": {
-              "datum": "強風域の半径の中央値（km）",
-              "type": "nominal",
-              "scale": {
-                "domain": ["最大風速の中央値（m/s）", "強風域の半径の中央値（km）"],
-                "range": ["#ef4444", "#3b82f6"]
-              },
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "dot",
+      "data": {
+        "from": "lat_band"
+      },
+      "x": "lat_band",
+      "y": "med_wind",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'最大風速の中央値（m/s）'"
+      }
+    },
+    {
+      "mark": "line",
+      "data": {
+        "from": "lat_band"
+      },
+      "x": "lat_band",
+      "y": "med_r30",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'強風域の半径の中央値（km）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "lat_band"
+      },
+      "x": "lat_band",
+      "y": "med_r30",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'強風域の半径の中央値（km）'"
+      }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "resolve": {"scale": {"y": "independent"}},
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "最大風速の中央値（m/s）",
+    "強風域の半径の中央値（km）"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "上陸・通過地点の緯度帯",
+  "yLabel": "最大風速の中央値（m/s）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 300
 }
 ```
 
@@ -337,52 +294,57 @@ socialAnnounce: |-
 
 上陸・通過地点の座標に最も近い都道府県を割り当て、7地点以上ある16都道府県について、「強い」以上だった割合と「大型」以上だった割合を並べました。解析時刻の中心位置は上陸の直前で海上にあることが多いので、県境の内側にあるかどうかではなく、最も近い県で割り当てています。
 
-```chart
+```sql id=pref_share
+WITH lf AS (SELECT international_id, analysis_time, longitude, latitude, max_wind_speed_ms, CAST(wind30_longest_radius_nm AS DOUBLE) * 1.852 AS r30_km FROM jma.main.mart_jma_typhoon_tracks WHERE is_landfall AND wind30_longest_radius_nm IS NOT NULL), j AS (SELECT lf.*, p.prefecture_name, ROW_NUMBER() OVER (PARTITION BY lf.international_id, lf.analysis_time ORDER BY ST_Distance(p.geometry, ST_Point(lf.longitude, lf.latitude)), p.prefecture_name) AS rn FROM lf CROSS JOIN nlftp.boundary.prefecture p) SELECT prefecture_name, CAST(COUNT(*) AS INTEGER) AS n, ROUND(100.0 * SUM(CASE WHEN max_wind_speed_ms >= 33 THEN 1 ELSE 0 END) / COUNT(*), 0) AS pct_strong, ROUND(100.0 * SUM(CASE WHEN r30_km >= 500 THEN 1 ELSE 0 END) / COUNT(*), 0) AS pct_large FROM j WHERE rn = 1 GROUP BY prefecture_name HAVING COUNT(*) >= 7 ORDER BY pct_strong, prefecture_name
+```
+
+```sql id=pref_share_v
+SELECT *, CASE "__series" WHEN 'pct_strong' THEN 0 WHEN 'pct_large' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'pct_strong' THEN '「強い」以上だった割合' WHEN 'pct_large' THEN '「大型」以上だった割合' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "pref_share") ON "pct_strong", "pct_large" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 580,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_share"},
-      "transform": [
-        {"fold": ["pct_strong", "pct_large"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"pct_strong\": \"「強い」以上だった割合\", \"pct_large\": \"「大型」以上だった割合\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"pct_strong\",\"pct_large\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "prefecture_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "割合（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["「強い」以上だった割合", "「大型」以上だった割合"], "range": ["#ef4444", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "yOffset": {"field": "__name", "sort": ["「大型」以上だった割合", "「強い」以上だった割合"]},
-        "tooltip": [
-          {"field": "prefecture_name", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_share_v"
+      },
+      "x": "__value",
+      "y": "__name",
+      "sort": {
+        "fy": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fy": "prefecture_name",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "「強い」以上だった割合",
+    "「大型」以上だった割合"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "yAxis": null,
+  "yDomain": [
+    "「大型」以上だった割合",
+    "「強い」以上だった割合"
+  ],
+  "xLabel": "割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "fyLabel": "都道府県",
+  "height": 580
 }
 ```
 
@@ -409,14 +371,8 @@ Queria は、気象庁のベストトラックを、列名・単位・文字コ�
 SELECT CAST(central_pressure_hpa AS DOUBLE) AS p, ROUND(CAST(wind30_longest_radius_nm AS DOUBLE) * 1.852, 0) AS r30_km, ROUND(max_wind_speed_ms, 1) AS wind_ms, season || '年台風' || serial_number || '号' AS storm FROM jma.main.mart_jma_typhoon_tracks WHERE is_landfall AND wind30_longest_radius_nm IS NOT NULL ORDER BY central_pressure_hpa
 ```
 
-```sql id=size_by_strength
-WITH c AS (SELECT CASE WHEN max_wind_speed_ms >= 54 THEN '猛烈な' WHEN max_wind_speed_ms >= 44 THEN '非常に強い' WHEN max_wind_speed_ms >= 33 THEN '強い' ELSE '階級なし' END AS strength, CASE WHEN max_wind_speed_ms >= 54 THEN 3 WHEN max_wind_speed_ms >= 44 THEN 2 WHEN max_wind_speed_ms >= 33 THEN 1 ELSE 0 END AS ord, CAST(wind30_longest_radius_nm AS DOUBLE) * 1.852 AS r30_km FROM jma.main.mart_jma_typhoon_tracks WHERE is_landfall AND wind30_longest_radius_nm IS NOT NULL AND max_wind_speed_ms IS NOT NULL) SELECT strength, CAST(SUM(CASE WHEN r30_km < 500 THEN 1 ELSE 0 END) AS INTEGER) AS none_n, CAST(SUM(CASE WHEN r30_km >= 500 AND r30_km < 800 THEN 1 ELSE 0 END) AS INTEGER) AS large_n, CAST(SUM(CASE WHEN r30_km >= 800 THEN 1 ELSE 0 END) AS INTEGER) AS xlarge_n FROM c GROUP BY strength, ord ORDER BY ord
-```
-
 ```sql id=lat_band
 WITH b AS (SELECT CASE WHEN latitude < 31 THEN 0 WHEN latitude < 34 THEN 1 WHEN latitude < 37 THEN 2 ELSE 3 END AS ord, central_pressure_hpa, max_wind_speed_ms, CAST(wind30_longest_radius_nm AS DOUBLE) * 1.852 AS r30_km FROM jma.main.mart_jma_typhoon_tracks WHERE is_landfall AND wind30_longest_radius_nm IS NOT NULL) SELECT CASE ord WHEN 0 THEN '北緯31度未満' WHEN 1 THEN '北緯31〜34度' WHEN 2 THEN '北緯34〜37度' ELSE '北緯37度以上' END AS lat_band, CAST(COUNT(*) AS INTEGER) AS n, ROUND(MEDIAN(central_pressure_hpa), 0) AS med_p, ROUND(MEDIAN(max_wind_speed_ms), 1) AS med_wind, ROUND(MEDIAN(r30_km), 0) AS med_r30 FROM b GROUP BY ord ORDER BY ord
 ```
 
-```sql id=pref_share
-WITH lf AS (SELECT international_id, analysis_time, longitude, latitude, max_wind_speed_ms, CAST(wind30_longest_radius_nm AS DOUBLE) * 1.852 AS r30_km FROM jma.main.mart_jma_typhoon_tracks WHERE is_landfall AND wind30_longest_radius_nm IS NOT NULL), j AS (SELECT lf.*, p.prefecture_name, ROW_NUMBER() OVER (PARTITION BY lf.international_id, lf.analysis_time ORDER BY ST_Distance(p.geometry, ST_Point(lf.longitude, lf.latitude)), p.prefecture_name) AS rn FROM lf CROSS JOIN nlftp.boundary.prefecture p) SELECT prefecture_name, CAST(COUNT(*) AS INTEGER) AS n, ROUND(100.0 * SUM(CASE WHEN max_wind_speed_ms >= 33 THEN 1 ELSE 0 END) / COUNT(*), 0) AS pct_strong, ROUND(100.0 * SUM(CASE WHEN r30_km >= 500 THEN 1 ELSE 0 END) / COUNT(*), 0) AS pct_large FROM j WHERE rn = 1 GROUP BY prefecture_name HAVING COUNT(*) >= 7 ORDER BY pct_strong, prefecture_name
-```
+

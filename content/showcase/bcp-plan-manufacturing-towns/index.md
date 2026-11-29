@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 事業継続力強化計画の認定は、第2次産業の割合が高い市区町村ほど多く、徳島県は沖縄県の11倍
 description: 国の認定を受けた事業継続力強化計画を法人番号と突き合わせ、会社1万社あたりの認定数を県・市区町村別に集計しました。1位の徳島県は47位の沖縄県の11倍で、第2次産業の割合が30%以上の市区町村は15%未満の3.3倍です。過去の災害被害額とは対応しませんでした。
 ogDescription: 国の認定を受けた事業継続力強化計画を法人番号と突き合わせ、会社1万社あたりの認定数を県・市区町村別に集計しました。徳島県は沖縄県の11倍です。
@@ -68,98 +69,75 @@ gBizINFOの認定・届出情報テーブル（`mart_gbizinfo_certification`）�
 
 都道府県別に、会社1万社あたりの認定数を並べました。分子はその県に本店を置く会社のうち認定を受けている会社の数、分母は同じ県の会社の総数です。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "prefecture_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "会社1万社あたりの認定数（社）", "grid": true}
-        },
-        "y": {
-          "field": "prefecture_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10県",
-          "type": "nominal",
-          "scale": {"domain": ["上位10県", "中間", "下位10県"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_top"
+      },
+      "x": "rate",
+      "y": "prefecture_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10県'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "prefecture_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "会社1万社あたりの認定数（社）", "grid": true}
-        },
-        "y": {
-          "field": "prefecture_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10県", "中間", "下位10県"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_mid"
+      },
+      "x": "rate",
+      "y": "prefecture_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "prefecture_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "会社1万社あたりの認定数（社）", "grid": true}
-        },
-        "y": {
-          "field": "prefecture_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10県",
-          "type": "nominal",
-          "scale": {"domain": ["上位10県", "中間", "下位10県"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_bottom"
+      },
+      "x": "rate",
+      "y": "prefecture_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10県'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10県",
+    "中間",
+    "下位10県"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "会社1万社あたりの認定数（社）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -173,53 +151,42 @@ gBizINFOの認定・届出情報テーブル（`mart_gbizinfo_certification`）�
 
 e-Statの[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)には、都道府県別の災害被害額（`K5112`）が1985年度から2023年度までの39年分、百万円単位で収録されています。この合計を2020年の総人口（`A1101`）で割った「住民1人あたりの累積被害額」を横軸に、認定密度を縦軸に取りました。被害額は物価を調整せずに各年度の金額を合計したもので、分母の人口も2020年の1時点なので、県の間の桁の違いを比較するための目安です。被害額は県によって3桁近く開くので、横軸は対数目盛にしています。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "damage"},
-      "mark": {"type": "point", "color": "#f97316", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "dmg_per_capita", "type": "quantitative"},
-          {"field": "rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "dmg_per_capita",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "1985〜2023年度の累積災害被害額（1人あたり・円、対数目盛）", "grid": true}
-        },
-        "y": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "会社1万社あたりの認定数（社）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "damage"
+      },
+      "x": "dmg_per_capita",
+      "y": "rate",
+      "fill": "#f97316",
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "label": "label"
       }
     },
     {
-      "data": {"name": "damage"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "dmg_per_capita",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "1985〜2023年度の累積災害被害額（1人あたり・円、対数目盛）", "grid": true}
-        },
-        "y": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "会社1万社あたりの認定数（社）", "grid": true}
-        },
-        "text": {"field": "label"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "damage"
+      },
+      "x": "dmg_per_capita",
+      "y": "rate",
+      "text": "label",
+      "dy": -6,
+      "lineAnchor": "bottom"
     }
-  ]
+  ],
+  "xLabel": "1985〜2023年度の累積災害被害額（1人あたり・円、対数目盛）",
+  "xGrid": true,
+  "xScale": "log",
+  "yLabel": "会社1万社あたりの認定数（社）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 340
 }
 ```
 
@@ -233,52 +200,44 @@ e-Statの[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200
 
 2020年の国勢調査から、その市区町村に住む就業者数（`F1102`）と、そのうち第2次産業で働く人の数（`F2211`）を取り、第2次産業の割合を出しました。第2次産業には製造業のほか建設業や鉱業が含まれます。この割合で、両方のデータがある1,740市区町村を5つのグループに分け、グループごとに認定数の合計を会社数の合計で割りました。政令指定都市の行政区は市の単位にまとめています。
 
-```chart
+```spec
 {
-  "height": 260,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "industry_band"},
-      "mark": {"type": "bar", "color": "#22c55e"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "band", "type": "nominal"}
-        ],
-        "x": {
-          "field": "band",
-          "type": "nominal",
-          "axis": {"title": "第2次産業で働く人の割合（2020年）", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "会社1万社あたりの認定数（社）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "industry_band"
+      },
+      "x": "band",
+      "y": "rate",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#22c55e",
+      "tip": true
     },
     {
-      "data": {"name": "industry_band"},
-      "mark": {"type": "text", "align": "center", "dx": 0, "baseline": "bottom", "dy": -4},
-      "encoding": {
-        "x": {
-          "field": "band",
-          "type": "nominal",
-          "axis": {"title": "第2次産業で働く人の割合（2020年）", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "会社1万社あたりの認定数（社）", "grid": true}
-        },
-        "text": {"field": "rate"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "industry_band"
+      },
+      "x": "band",
+      "y": "rate",
+      "sort": {
+        "x": "data"
+      },
+      "text": "rate",
+      "dx": 0,
+      "dy": -4,
+      "textAnchor": "middle",
+      "lineAnchor": "bottom"
     }
-  ]
+  ],
+  "xLabel": "第2次産業で働く人の割合（2020年）",
+  "yLabel": "会社1万社あたりの認定数（社）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 260
 }
 ```
 
@@ -286,34 +245,29 @@ e-Statの[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200
 
 個別の市区町村でも確認しました。会社が1,000社以上ある市区町村に絞り、認定密度の高い順に15件を並べています。
 
-```chart
+```spec
 {
-  "height": 440,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "city_top"},
-      "mark": {"type": "bar", "color": "#7c3aed"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "label", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "会社1万社あたりの認定数（社）", "grid": true}
-        },
-        "y": {
-          "field": "label",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "市区町村"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "city_top"
+      },
+      "x": "rate",
+      "y": "label",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#7c3aed",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "会社1万社あたりの認定数（社）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "市区町村",
+  "yReverse": true,
+  "height": 440
 }
 ```
 

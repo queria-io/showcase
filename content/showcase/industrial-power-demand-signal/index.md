@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 熊本県の大口の電力需要は、2023年末から2年6か月で21.1%増えた
 description: 資源エネルギー庁の都道府県別電力需要を12か月移動累計で集計しました。特別高圧の需要は全国で9年に4.8%減った一方、2016年度から2023年度に二桁増えた県が5つあり、熊本県は2023年12月から2026年6月に21.1%増えています。
 ogDescription: 資源エネルギー庁の都道府県別電力需要を12か月移動累計で集計し、2016年度から2023年度に特別高圧の需要が二桁増えた5県の推移を比較しました。
@@ -59,220 +60,109 @@ socialAnnounce: |-
 
 対象は、2016年度から2023年度にかけて特別高圧の需要が二桁増えた岩手県・長崎県・三重県・熊本県・鹿児島県の5県です。
 
-```chart
+```spec
 {
-  "height": 320,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "ramp"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"t\"]) && isValid(datum[\"iwate\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#22c55e", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "t", "type": "quantitative"},
-          {"field": "iwate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "t",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "iwate",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "特別高圧の電力需要・直近12か月の合計（GWh・対数目盛）", "grid": true}
-        },
-        "color": {
-          "datum": "岩手県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["岩手県", "熊本県", "長崎県", "鹿児島県", "三重県"],
-            "range": ["#22c55e", "#ec4899", "#3b82f6", "#f97316", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "mark": "line",
+      "data": {
+        "from": "ramp"
+      },
+      "x": "t",
+      "y": "iwate",
+      "stroke": {
+        "sql": "'岩手県'"
+      },
+      "tip": true,
+      "channels": {
+        "label": "label"
       }
     },
     {
-      "data": {"name": "ramp"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"t\"]) && isValid(datum[\"kumamoto\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#ec4899", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "t", "type": "quantitative"},
-          {"field": "kumamoto", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "t",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "kumamoto",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "特別高圧の電力需要・直近12か月の合計（GWh・対数目盛）", "grid": true}
-        },
-        "color": {
-          "datum": "熊本県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["岩手県", "熊本県", "長崎県", "鹿児島県", "三重県"],
-            "range": ["#22c55e", "#ec4899", "#3b82f6", "#f97316", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "mark": "line",
+      "data": {
+        "from": "ramp"
+      },
+      "x": "t",
+      "y": "kumamoto",
+      "stroke": {
+        "sql": "'熊本県'"
+      },
+      "tip": true,
+      "channels": {
+        "label": "label"
       }
     },
     {
-      "data": {"name": "ramp"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"t\"]) && isValid(datum[\"nagasaki\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#3b82f6", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "t", "type": "quantitative"},
-          {"field": "nagasaki", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "t",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "nagasaki",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "特別高圧の電力需要・直近12か月の合計（GWh・対数目盛）", "grid": true}
-        },
-        "color": {
-          "datum": "長崎県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["岩手県", "熊本県", "長崎県", "鹿児島県", "三重県"],
-            "range": ["#22c55e", "#ec4899", "#3b82f6", "#f97316", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "mark": "line",
+      "data": {
+        "from": "ramp"
+      },
+      "x": "t",
+      "y": "nagasaki",
+      "stroke": {
+        "sql": "'長崎県'"
+      },
+      "tip": true,
+      "channels": {
+        "label": "label"
       }
     },
     {
-      "data": {"name": "ramp"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"t\"]) && isValid(datum[\"kagoshima\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#f97316", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "t", "type": "quantitative"},
-          {"field": "kagoshima", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "t",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "kagoshima",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "特別高圧の電力需要・直近12か月の合計（GWh・対数目盛）", "grid": true}
-        },
-        "color": {
-          "datum": "鹿児島県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["岩手県", "熊本県", "長崎県", "鹿児島県", "三重県"],
-            "range": ["#22c55e", "#ec4899", "#3b82f6", "#f97316", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "mark": "line",
+      "data": {
+        "from": "ramp"
+      },
+      "x": "t",
+      "y": "kagoshima",
+      "stroke": {
+        "sql": "'鹿児島県'"
+      },
+      "tip": true,
+      "channels": {
+        "label": "label"
       }
     },
     {
-      "data": {"name": "ramp"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"t\"]) && isValid(datum[\"mie\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#7c3aed", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "t", "type": "quantitative"},
-          {"field": "mie", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "t",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "mie",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "特別高圧の電力需要・直近12か月の合計（GWh・対数目盛）", "grid": true}
-        },
-        "color": {
-          "datum": "三重県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["岩手県", "熊本県", "長崎県", "鹿児島県", "三重県"],
-            "range": ["#22c55e", "#ec4899", "#3b82f6", "#f97316", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "mark": "line",
+      "data": {
+        "from": "ramp"
+      },
+      "x": "t",
+      "y": "mie",
+      "stroke": {
+        "sql": "'三重県'"
+      },
+      "tip": true,
+      "channels": {
+        "label": "label"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "岩手県",
+    "熊本県",
+    "長崎県",
+    "鹿児島県",
+    "三重県"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#ec4899",
+    "#3b82f6",
+    "#f97316",
+    "#7c3aed"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "特別高圧の電力需要・直近12か月の合計（GWh・対数目盛）",
+  "yGrid": true,
+  "yScale": "log",
+  "height": 320
 }
 ```
 
@@ -282,151 +172,120 @@ socialAnnounce: |-
 
 5県それぞれの、直近12か月の合計が最も小さかった月と最も大きかった月、最新の月は次のとおりです。
 
-```sql
+```sql id=ramp_points
+WITH r AS (SELECT pref_name, year_month, year, month, SUM(extra_high_demand_mwh) OVER (PARTITION BY pref_name ORDER BY year_month ROWS BETWEEN 11 PRECEDING AND CURRENT ROW) / 1000 AS eh12, ROW_NUMBER() OVER (PARTITION BY pref_name ORDER BY year_month) AS seq FROM enecho.electric_power.power_demand_by_prefecture WHERE pref_name IN ('岩手県', '熊本県', '長崎県', '鹿児島県', '三重県')), s AS (SELECT *, printf('%d年%d月', year, month) AS label, ROW_NUMBER() OVER (PARTITION BY pref_name ORDER BY eh12, year_month) AS lo, ROW_NUMBER() OVER (PARTITION BY pref_name ORDER BY eh12 DESC, year_month) AS hi, ROW_NUMBER() OVER (PARTITION BY pref_name ORDER BY year_month DESC) AS last FROM r WHERE seq >= 12) SELECT pref_name AS '県', MAX(CASE WHEN lo = 1 THEN label END) AS '最小の月', ROUND(MAX(CASE WHEN lo = 1 THEN eh12 END)) AS '最小(GWh)', MAX(CASE WHEN hi = 1 THEN label END) AS '最大の月', ROUND(MAX(CASE WHEN hi = 1 THEN eh12 END)) AS '最大(GWh)', MAX(CASE WHEN last = 1 THEN label END) AS '最新の月', ROUND(MAX(CASE WHEN last = 1 THEN eh12 END)) AS '最新(GWh)' FROM s GROUP BY pref_name ORDER BY pref_name
+```
+
+```sql id=table_1
 SELECT * FROM ramp_points
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 ## 全国の特別高圧の需要は、9年で4.8%減った
 
 5県の増加と比較するため、3つの区分それぞれについて、47都道府県の合計を年度ごとに集計しました。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"fiscal_year\"]) && isValid(datum[\"extra_high_twh\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "national"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "fiscal_year", "type": "quantitative"},
-          {"field": "extra_high_twh", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fiscal_year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "extra_high_twh",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "電力需要（TWh）", "grid": true}
-        },
-        "color": {
-          "datum": "特別高圧",
-          "type": "nominal",
-          "scale": {"domain": ["特別高圧", "高圧", "低圧"], "range": ["#3b82f6", "#f97316", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "fiscal_year",
+      "y": "extra_high_twh",
+      "stroke": {
+        "sql": "'特別高圧'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national"
+      },
+      "x": "fiscal_year",
+      "y": "extra_high_twh",
+      "tip": true,
+      "fill": {
+        "sql": "'特別高圧'"
       }
     },
     {
-      "data": {"name": "national"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"fiscal_year\"]) && isValid(datum[\"high_twh\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "national"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "fiscal_year", "type": "quantitative"},
-          {"field": "high_twh", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fiscal_year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "high_twh",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "電力需要（TWh）", "grid": true}
-        },
-        "color": {
-          "datum": "高圧",
-          "type": "nominal",
-          "scale": {"domain": ["特別高圧", "高圧", "低圧"], "range": ["#3b82f6", "#f97316", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "fiscal_year",
+      "y": "high_twh",
+      "stroke": {
+        "sql": "'高圧'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national"
+      },
+      "x": "fiscal_year",
+      "y": "high_twh",
+      "tip": true,
+      "fill": {
+        "sql": "'高圧'"
       }
     },
     {
-      "data": {"name": "national"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"fiscal_year\"]) && isValid(datum[\"low_twh\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "national"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "fiscal_year", "type": "quantitative"},
-          {"field": "low_twh", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fiscal_year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "low_twh",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "電力需要（TWh）", "grid": true}
-        },
-        "color": {
-          "datum": "低圧",
-          "type": "nominal",
-          "scale": {"domain": ["特別高圧", "高圧", "低圧"], "range": ["#3b82f6", "#f97316", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "fiscal_year",
+      "y": "low_twh",
+      "stroke": {
+        "sql": "'低圧'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national"
+      },
+      "x": "fiscal_year",
+      "y": "low_twh",
+      "tip": true,
+      "fill": {
+        "sql": "'低圧'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "特別高圧",
+    "高圧",
+    "低圧"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#f97316",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "電力需要（TWh）",
+  "yGrid": true,
+  "height": 300
 }
 ```
 
@@ -440,34 +299,29 @@ SELECT * FROM ramp_points
 
 両方の値がある2016年から2023年について、都道府県ごとの変化率を散布図にしました。横軸が製造品出荷額等、縦軸が特別高圧の電力需要で、どちらも2016年からの変化率です。出荷額の2016年の値は[工業統計調査](https://www.meti.go.jp/statistics/tyo/kougyo/result-2.html)、2023年の値は[経済構造実態調査](https://www.stat.go.jp/data/kkj/gaiyo.html)によるもので、変化率にはこの調査の切り替えの影響も含まれます。
 
-```chart
+```spec
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "divergence"},
-      "mark": {"type": "point", "color": "#3b82f6", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "pref_name", "type": "nominal"},
-          {"field": "ship_pct", "type": "quantitative"},
-          {"field": "power_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "ship_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "製造品出荷額等の変化率（%）", "grid": true}
-        },
-        "y": {
-          "field": "power_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "特別高圧の電力需要の変化率（%）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "divergence"
+      },
+      "x": "ship_pct",
+      "y": "power_pct",
+      "fill": "#3b82f6",
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "pref_name": "pref_name"
       }
     }
-  ]
+  ],
+  "xLabel": "製造品出荷額等の変化率（%）",
+  "xGrid": true,
+  "yLabel": "特別高圧の電力需要の変化率（%）",
+  "yGrid": true,
+  "height": 400
 }
 ```
 
@@ -503,10 +357,6 @@ SELECT fiscal_year, ROUND(SUM(extra_high_demand_mwh) / 1000000, 1) AS extra_high
 
 ```sql id=ramp
 WITH r AS (SELECT pref_name, year, month, SUM(extra_high_demand_mwh) OVER (PARTITION BY pref_name ORDER BY year_month ROWS BETWEEN 11 PRECEDING AND CURRENT ROW) / 1000 AS eh12, ROW_NUMBER() OVER (PARTITION BY pref_name ORDER BY year_month) AS seq FROM enecho.electric_power.power_demand_by_prefecture WHERE pref_name IN ('岩手県', '熊本県', '長崎県', '鹿児島県', '三重県')) SELECT year + (month - 1) / 12.0 AS t, printf('%d年%d月', year, month) AS label, ROUND(MAX(CASE WHEN pref_name = '岩手県' THEN eh12 END), 0) AS iwate, ROUND(MAX(CASE WHEN pref_name = '熊本県' THEN eh12 END), 0) AS kumamoto, ROUND(MAX(CASE WHEN pref_name = '長崎県' THEN eh12 END), 0) AS nagasaki, ROUND(MAX(CASE WHEN pref_name = '鹿児島県' THEN eh12 END), 0) AS kagoshima, ROUND(MAX(CASE WHEN pref_name = '三重県' THEN eh12 END), 0) AS mie FROM r WHERE seq >= 12 GROUP BY t, label ORDER BY t
-```
-
-```sql id=ramp_points
-WITH r AS (SELECT pref_name, year_month, year, month, SUM(extra_high_demand_mwh) OVER (PARTITION BY pref_name ORDER BY year_month ROWS BETWEEN 11 PRECEDING AND CURRENT ROW) / 1000 AS eh12, ROW_NUMBER() OVER (PARTITION BY pref_name ORDER BY year_month) AS seq FROM enecho.electric_power.power_demand_by_prefecture WHERE pref_name IN ('岩手県', '熊本県', '長崎県', '鹿児島県', '三重県')), s AS (SELECT *, printf('%d年%d月', year, month) AS label, ROW_NUMBER() OVER (PARTITION BY pref_name ORDER BY eh12, year_month) AS lo, ROW_NUMBER() OVER (PARTITION BY pref_name ORDER BY eh12 DESC, year_month) AS hi, ROW_NUMBER() OVER (PARTITION BY pref_name ORDER BY year_month DESC) AS last FROM r WHERE seq >= 12) SELECT pref_name AS '県', MAX(CASE WHEN lo = 1 THEN label END) AS '最小の月', ROUND(MAX(CASE WHEN lo = 1 THEN eh12 END)) AS '最小(GWh)', MAX(CASE WHEN hi = 1 THEN label END) AS '最大の月', ROUND(MAX(CASE WHEN hi = 1 THEN eh12 END)) AS '最大(GWh)', MAX(CASE WHEN last = 1 THEN label END) AS '最新の月', ROUND(MAX(CASE WHEN last = 1 THEN eh12 END)) AS '最新(GWh)' FROM s GROUP BY pref_name ORDER BY pref_name
 ```
 
 ```sql id=kumamoto

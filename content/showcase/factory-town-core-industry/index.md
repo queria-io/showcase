@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 工場の街で主力の業種が崩れても伸びても、ほかの業種で働く人は同じだけ減っていました
 description: 工業統計の市区町村別データを2008年と2020年で比較しました。主力業種の従業者が半減した街も3割増えた街も、ほかの業種の減り方は中央値で4.8〜6.7%とほぼ同じでした。
 ogDescription: 工業統計で761市町村を2008年と2020年で比較しました。主力業種が半減した街も3割増えた街も、ほかの業種で働く人の減り方は同じでした。
@@ -49,55 +50,56 @@ e-Stat「工業統計調査」の市区町村別・産業中分類別統計（`e
 
 街を主力業種の変化率の順に並べて5等分し、グループごとの中央値を求めました。主力業種とそれ以外がどちらも2008年に500人以上いた647市町村が対象です。
 
-```chart
+```sql id=quintile
+WITH b AS (SELECT survey_year, area, industry_name, employees FROM e_stat.manufacture.municipality_industry WHERE survey_year IN (2008, 2020) AND area_level = 'municipality' AND industry_level = 2), pan AS (SELECT area FROM b GROUP BY area HAVING count(DISTINCT survey_year) = 2), top08 AS (SELECT area, industry_name AS top_ind FROM (SELECT area, industry_name, ROW_NUMBER() OVER (PARTITION BY area ORDER BY employees DESC, industry_name) AS rn FROM b WHERE survey_year = 2008 AND area IN (SELECT area FROM pan)) WHERE rn = 1), sp AS (SELECT b.survey_year, b.area, SUM(CASE WHEN b.industry_name = t.top_ind THEN b.employees ELSE 0 END) AS core, SUM(CASE WHEN b.industry_name = t.top_ind THEN 0 ELSE b.employees END) AS rest FROM b JOIN top08 t USING (area) GROUP BY 1, 2), p AS (SELECT a.core AS c08, z.core AS c20, a.rest AS r08, z.rest AS r20 FROM (SELECT * FROM sp WHERE survey_year = 2008) a JOIN (SELECT * FROM sp WHERE survey_year = 2020) z USING (area) WHERE a.core >= 500 AND a.rest >= 500), q AS (SELECT c20 * 100.0 / c08 - 100 AS cpct, r20 * 100.0 / r08 - 100 AS rpct, NTILE(5) OVER (ORDER BY c20 * 1.0 / c08, c08) AS qt FROM p) SELECT qt, count(*) AS towns, ROUND(MEDIAN(cpct), 1) AS core_med, ROUND(MEDIAN(rpct), 1) AS rest_med, ROUND(QUANTILE_CONT(rpct, 0.25), 1) AS rest_p25, ROUND(QUANTILE_CONT(rpct, 0.75), 1) AS rest_p75 FROM q GROUP BY qt ORDER BY qt
+```
+
+```sql id=quintile_v
+SELECT *, CASE "__series" WHEN 'core_med' THEN 0 WHEN 'rest_med' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'core_med' THEN '主力業種' WHEN 'rest_med' THEN 'それ以外の業種' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "quintile") ON "core_med", "rest_med" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 320,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "quintile"},
-      "transform": [
-        {"fold": ["core_med", "rest_med"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"core_med\": \"主力業種\", \"rest_med\": \"それ以外の業種\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"core_med\",\"rest_med\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "x": {
-          "field": "qt",
-          "type": "ordinal",
-          "axis": {
-            "title": "主力業種の変化率で5等分したグループ（1が最も減少）",
-            "labelAngle": 0,
-            "labelOverlap": "greedy"
-          },
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "従業者数の変化率の中央値（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["主力業種", "それ以外の業種"], "range": ["#ef4444", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "xOffset": {"field": "__name", "sort": ["主力業種", "それ以外の業種"]},
-        "tooltip": [
-          {"field": "qt", "type": "ordinal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barY",
+      "data": {
+        "from": "quintile_v"
+      },
+      "x": "__name",
+      "y": "__value",
+      "sort": {
+        "fx": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fx": "qt",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "主力業種",
+    "それ以外の業種"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xAxis": null,
+  "xDomain": [
+    "主力業種",
+    "それ以外の業種"
+  ],
+  "xLabel": "主力業種の変化率で5等分したグループ（1が最も減少）",
+  "yLabel": "従業者数の変化率の中央値（%）",
+  "yGrid": true,
+  "yZero": true,
+  "fxLabel": "主力業種の変化率で5等分したグループ（1が最も減少）",
+  "height": 320
 }
 ```
 
@@ -107,69 +109,58 @@ e-Stat「工業統計調査」の市区町村別・産業中分類別統計（`e
 
 主力業種の変化率の幅が大きいのは、業種ごとの増減が大きく異なるためです。761市町村を合計して、業種別に2008年から2020年の従業者数の変化を集計しました。
 
-```chart
+```spec
 {
-  "height": 700,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "ind_down"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "industry_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "従業者数の変化率（%、2008年→2020年）", "grid": true}
-        },
-        "y": {
-          "field": "industry_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "color": {
-          "datum": "減少",
-          "type": "nominal",
-          "scale": {"domain": ["減少", "増加"], "range": ["#ef4444", "#22c55e"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "ind_down"
+      },
+      "x": "pct",
+      "y": "industry_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'減少'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "ind_up"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "industry_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "従業者数の変化率（%、2008年→2020年）", "grid": true}
-        },
-        "y": {
-          "field": "industry_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "color": {
-          "datum": "増加",
-          "type": "nominal",
-          "scale": {"domain": ["減少", "増加"], "range": ["#ef4444", "#22c55e"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "ind_up"
+      },
+      "x": "pct",
+      "y": "industry_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'増加'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "減少",
+    "増加"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#22c55e"
+  ],
+  "colorLabel": null,
+  "xLabel": "従業者数の変化率（%、2008年→2020年）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 700
 }
 ```
 
@@ -181,52 +172,57 @@ e-Stat「工業統計調査」の市区町村別・産業中分類別統計（`e
 
 街を2008年時点の主力業種で分け、街が8つ以上ある16業種について、主力業種とそれ以外の変化率を並べました。
 
-```chart
+```sql id=core_rest
+WITH b AS (SELECT survey_year, area, industry_name, employees FROM e_stat.manufacture.municipality_industry WHERE survey_year IN (2008, 2020) AND area_level = 'municipality' AND industry_level = 2), pan AS (SELECT area FROM b GROUP BY area HAVING count(DISTINCT survey_year) = 2), top08 AS (SELECT area, industry_name AS top_ind FROM (SELECT area, industry_name, ROW_NUMBER() OVER (PARTITION BY area ORDER BY employees DESC, industry_name) AS rn FROM b WHERE survey_year = 2008 AND area IN (SELECT area FROM pan)) WHERE rn = 1), sp AS (SELECT b.survey_year, b.area, t.top_ind, SUM(CASE WHEN b.industry_name = t.top_ind THEN b.employees ELSE 0 END) AS core, SUM(CASE WHEN b.industry_name = t.top_ind THEN 0 ELSE b.employees END) AS rest FROM b JOIN top08 t USING (area) GROUP BY 1, 2, 3), p AS (SELECT a.top_ind, a.core AS c08, z.core AS c20, a.rest AS r08, z.rest AS r20 FROM (SELECT * FROM sp WHERE survey_year = 2008) a JOIN (SELECT * FROM sp WHERE survey_year = 2020) z USING (area)), g AS (SELECT top_ind, count(*) AS towns, SUM(c08) AS core_08, SUM(c20) AS core_20, SUM(r08) AS rest_08, SUM(r20) AS rest_20, ROUND(SUM(c20) * 100.0 / SUM(c08) - 100, 1) + 0 AS core_pct, ROUND(SUM(r20) * 100.0 / SUM(r08) - 100, 1) + 0 AS rest_pct, ROW_NUMBER() OVER (ORDER BY SUM(c20) * 1.0 / SUM(c08) DESC, top_ind) AS rn FROM p GROUP BY top_ind HAVING count(*) >= 8) SELECT top_ind, towns, core_08, core_20, rest_08, rest_20, core_pct, rest_pct FROM g ORDER BY rn DESC
+```
+
+```sql id=core_rest_v
+SELECT *, CASE "__series" WHEN 'core_pct' THEN 0 WHEN 'rest_pct' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'core_pct' THEN '主力業種' WHEN 'rest_pct' THEN 'それ以外の業種' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "core_rest") ON "core_pct", "rest_pct" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 640,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "core_rest"},
-      "transform": [
-        {"fold": ["core_pct", "rest_pct"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"core_pct\": \"主力業種\", \"rest_pct\": \"それ以外の業種\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"core_pct\",\"rest_pct\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "top_ind",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "2008年の主力業種"},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "従業者数の変化率（%、2008年→2020年）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["主力業種", "それ以外の業種"], "range": ["#ef4444", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "yOffset": {"field": "__name", "sort": ["それ以外の業種", "主力業種"]},
-        "tooltip": [
-          {"field": "top_ind", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "core_rest_v"
+      },
+      "x": "__value",
+      "y": "__name",
+      "sort": {
+        "fy": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fy": "top_ind",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "主力業種",
+    "それ以外の業種"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "yAxis": null,
+  "yDomain": [
+    "それ以外の業種",
+    "主力業種"
+  ],
+  "xLabel": "従業者数の変化率（%、2008年→2020年）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "2008年の主力業種",
+  "yReverse": true,
+  "fyLabel": "2008年の主力業種",
+  "height": 640
 }
 ```
 
@@ -240,51 +236,57 @@ e-Stat「工業統計調査」の市区町村別・産業中分類別統計（`e
 
 2008年に主力業種が製造業従業者の5割以上を占めてその業種に2,000人以上が働き、それ以外の業種にも500人以上がいた街のうち、主力業種の従業者が最も多く減った8市を集計しました。
 
-```chart
+```sql id=examples
+WITH b AS (SELECT survey_year, area, area_name, industry_name, employees FROM e_stat.manufacture.municipality_industry WHERE survey_year IN (2008, 2020) AND area_level = 'municipality' AND industry_level = 2), pan AS (SELECT area FROM b GROUP BY area HAVING count(DISTINCT survey_year) = 2), tot08 AS (SELECT area, SUM(employees) AS tot FROM b WHERE survey_year = 2008 AND area IN (SELECT area FROM pan) GROUP BY area), top08 AS (SELECT area, industry_name AS top_ind, employees * 100.0 / tot AS sh FROM (SELECT b.area, b.industry_name, b.employees, tot08.tot, ROW_NUMBER() OVER (PARTITION BY b.area ORDER BY b.employees DESC, b.industry_name) AS rn FROM b JOIN tot08 USING (area) WHERE b.survey_year = 2008) WHERE rn = 1), sp AS (SELECT b.survey_year, b.area, MAX(b.area_name) AS nm, SUM(CASE WHEN b.industry_name = t.top_ind THEN b.employees ELSE 0 END) AS core, SUM(CASE WHEN b.industry_name = t.top_ind THEN 0 ELSE b.employees END) AS rest FROM b JOIN top08 t USING (area) GROUP BY 1, 2), e AS (SELECT z.nm, t.top_ind, ROUND(t.sh, 1) AS sh08, a.core AS c08, z.core AS c20, a.rest AS r08, z.rest AS r20, ROW_NUMBER() OVER (ORDER BY z.core - a.core, z.nm) AS rn FROM top08 t JOIN (SELECT * FROM sp WHERE survey_year = 2008) a USING (area) JOIN (SELECT * FROM sp WHERE survey_year = 2020) z USING (area) WHERE t.sh >= 50 AND a.core >= 2000 AND a.rest >= 500) SELECT nm, top_ind, sh08, c08, c20, r08, r20, ROUND(c20 * 100.0 / c08 - 100, 1) AS core_pct, ROUND(r20 * 100.0 / r08 - 100, 1) AS rest_pct FROM e WHERE rn <= 8 ORDER BY rn DESC
+```
+
+```sql id=examples_v
+SELECT *, CASE "__series" WHEN 'core_pct' THEN 0 WHEN 'rest_pct' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'core_pct' THEN '主力業種' WHEN 'rest_pct' THEN 'それ以外の業種' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "examples") ON "core_pct", "rest_pct" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 380,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "examples"},
-      "transform": [
-        {"fold": ["core_pct", "rest_pct"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"core_pct\": \"主力業種\", \"rest_pct\": \"それ以外の業種\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"core_pct\",\"rest_pct\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "nm",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "従業者数の変化率（%、2008年→2020年）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["主力業種", "それ以外の業種"], "range": ["#ef4444", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "yOffset": {"field": "__name", "sort": ["それ以外の業種", "主力業種"]},
-        "tooltip": [
-          {"field": "nm", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "examples_v"
+      },
+      "x": "__value",
+      "y": "__name",
+      "sort": {
+        "fy": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fy": "nm",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "主力業種",
+    "それ以外の業種"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "yAxis": null,
+  "yDomain": [
+    "それ以外の業種",
+    "主力業種"
+  ],
+  "xLabel": "従業者数の変化率（%、2008年→2020年）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "fyLabel": "",
+  "height": 380
 }
 ```
 
@@ -327,14 +329,4 @@ WITH b AS (SELECT survey_year, area, industry_name, employees FROM e_stat.manufa
 WITH d AS (SELECT survey_year, area, SUM(CASE WHEN industry_level = 2 THEN employees ELSE 0 END) AS parts, SUM(CASE WHEN industry_level = 1 THEN employees ELSE 0 END) AS total FROM e_stat.manufacture.municipality_industry WHERE survey_year IN (2008, 2020) AND area_level = 'municipality' GROUP BY survey_year, area HAVING count(*) FILTER (WHERE industry_level = 2) > 0) SELECT survey_year AS year, count(*) AS areas, SUM(CASE WHEN parts = total THEN 1 ELSE 0 END) AS matching, SUM(CASE WHEN parts <> total THEN 1 ELSE 0 END) AS mismatching FROM d GROUP BY survey_year ORDER BY year
 ```
 
-```sql id=core_rest
-WITH b AS (SELECT survey_year, area, industry_name, employees FROM e_stat.manufacture.municipality_industry WHERE survey_year IN (2008, 2020) AND area_level = 'municipality' AND industry_level = 2), pan AS (SELECT area FROM b GROUP BY area HAVING count(DISTINCT survey_year) = 2), top08 AS (SELECT area, industry_name AS top_ind FROM (SELECT area, industry_name, ROW_NUMBER() OVER (PARTITION BY area ORDER BY employees DESC, industry_name) AS rn FROM b WHERE survey_year = 2008 AND area IN (SELECT area FROM pan)) WHERE rn = 1), sp AS (SELECT b.survey_year, b.area, t.top_ind, SUM(CASE WHEN b.industry_name = t.top_ind THEN b.employees ELSE 0 END) AS core, SUM(CASE WHEN b.industry_name = t.top_ind THEN 0 ELSE b.employees END) AS rest FROM b JOIN top08 t USING (area) GROUP BY 1, 2, 3), p AS (SELECT a.top_ind, a.core AS c08, z.core AS c20, a.rest AS r08, z.rest AS r20 FROM (SELECT * FROM sp WHERE survey_year = 2008) a JOIN (SELECT * FROM sp WHERE survey_year = 2020) z USING (area)), g AS (SELECT top_ind, count(*) AS towns, SUM(c08) AS core_08, SUM(c20) AS core_20, SUM(r08) AS rest_08, SUM(r20) AS rest_20, ROUND(SUM(c20) * 100.0 / SUM(c08) - 100, 1) + 0 AS core_pct, ROUND(SUM(r20) * 100.0 / SUM(r08) - 100, 1) + 0 AS rest_pct, ROW_NUMBER() OVER (ORDER BY SUM(c20) * 1.0 / SUM(c08) DESC, top_ind) AS rn FROM p GROUP BY top_ind HAVING count(*) >= 8) SELECT top_ind, towns, core_08, core_20, rest_08, rest_20, core_pct, rest_pct FROM g ORDER BY rn DESC
-```
 
-```sql id=quintile
-WITH b AS (SELECT survey_year, area, industry_name, employees FROM e_stat.manufacture.municipality_industry WHERE survey_year IN (2008, 2020) AND area_level = 'municipality' AND industry_level = 2), pan AS (SELECT area FROM b GROUP BY area HAVING count(DISTINCT survey_year) = 2), top08 AS (SELECT area, industry_name AS top_ind FROM (SELECT area, industry_name, ROW_NUMBER() OVER (PARTITION BY area ORDER BY employees DESC, industry_name) AS rn FROM b WHERE survey_year = 2008 AND area IN (SELECT area FROM pan)) WHERE rn = 1), sp AS (SELECT b.survey_year, b.area, SUM(CASE WHEN b.industry_name = t.top_ind THEN b.employees ELSE 0 END) AS core, SUM(CASE WHEN b.industry_name = t.top_ind THEN 0 ELSE b.employees END) AS rest FROM b JOIN top08 t USING (area) GROUP BY 1, 2), p AS (SELECT a.core AS c08, z.core AS c20, a.rest AS r08, z.rest AS r20 FROM (SELECT * FROM sp WHERE survey_year = 2008) a JOIN (SELECT * FROM sp WHERE survey_year = 2020) z USING (area) WHERE a.core >= 500 AND a.rest >= 500), q AS (SELECT c20 * 100.0 / c08 - 100 AS cpct, r20 * 100.0 / r08 - 100 AS rpct, NTILE(5) OVER (ORDER BY c20 * 1.0 / c08, c08) AS qt FROM p) SELECT qt, count(*) AS towns, ROUND(MEDIAN(cpct), 1) AS core_med, ROUND(MEDIAN(rpct), 1) AS rest_med, ROUND(QUANTILE_CONT(rpct, 0.25), 1) AS rest_p25, ROUND(QUANTILE_CONT(rpct, 0.75), 1) AS rest_p75 FROM q GROUP BY qt ORDER BY qt
-```
-
-```sql id=examples
-WITH b AS (SELECT survey_year, area, area_name, industry_name, employees FROM e_stat.manufacture.municipality_industry WHERE survey_year IN (2008, 2020) AND area_level = 'municipality' AND industry_level = 2), pan AS (SELECT area FROM b GROUP BY area HAVING count(DISTINCT survey_year) = 2), tot08 AS (SELECT area, SUM(employees) AS tot FROM b WHERE survey_year = 2008 AND area IN (SELECT area FROM pan) GROUP BY area), top08 AS (SELECT area, industry_name AS top_ind, employees * 100.0 / tot AS sh FROM (SELECT b.area, b.industry_name, b.employees, tot08.tot, ROW_NUMBER() OVER (PARTITION BY b.area ORDER BY b.employees DESC, b.industry_name) AS rn FROM b JOIN tot08 USING (area) WHERE b.survey_year = 2008) WHERE rn = 1), sp AS (SELECT b.survey_year, b.area, MAX(b.area_name) AS nm, SUM(CASE WHEN b.industry_name = t.top_ind THEN b.employees ELSE 0 END) AS core, SUM(CASE WHEN b.industry_name = t.top_ind THEN 0 ELSE b.employees END) AS rest FROM b JOIN top08 t USING (area) GROUP BY 1, 2), e AS (SELECT z.nm, t.top_ind, ROUND(t.sh, 1) AS sh08, a.core AS c08, z.core AS c20, a.rest AS r08, z.rest AS r20, ROW_NUMBER() OVER (ORDER BY z.core - a.core, z.nm) AS rn FROM top08 t JOIN (SELECT * FROM sp WHERE survey_year = 2008) a USING (area) JOIN (SELECT * FROM sp WHERE survey_year = 2020) z USING (area) WHERE t.sh >= 50 AND a.core >= 2000 AND a.rest >= 500) SELECT nm, top_ind, sh08, c08, c20, r08, r20, ROUND(c20 * 100.0 / c08 - 100, 1) AS core_pct, ROUND(r20 * 100.0 / r08 - 100, 1) AS rest_pct FROM e WHERE rn <= 8 ORDER BY rn DESC
-```

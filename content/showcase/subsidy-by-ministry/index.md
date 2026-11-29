@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 補助金1件あたりの平均額は、経済産業省が約9.4億円、農林水産省が約3,300万円
 description: gBizINFOの補助金交付実績で2017〜2023年の交付を省庁別に集計しました。1件あたりの平均額は経済産業省が約9.4億円、農林水産省が約3,300万円で30倍近い差があり、交付総額は2021年の約18.4兆円が最大です
 publishedAt: 2026-06-08
@@ -42,48 +43,34 @@ gBizINFOは、政府が保有する法人情報を法人番号で名寄せして
 
 2017〜2023年の交付総額を年ごとに集計しました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"total_cho\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36, "color": "#3b82f6"}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "total_cho", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "total_cho",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "交付総額（兆円）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "total_cho",
+      "stroke": "#3b82f6",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "total_cho",
+      "tip": true,
+      "fill": "#3b82f6"
     }
-  ]
+  ],
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "交付総額（兆円）",
+  "yGrid": true
 }
 ```
 
@@ -93,34 +80,29 @@ gBizINFOは、政府が保有する法人情報を法人番号で名寄せして
 
 2017〜2023年の累計交付額を省庁別に集計し、上位14の支援機関を金額順に並べました。
 
-```chart
+```spec
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "amt_rank"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "total_cho", "type": "quantitative"},
-          {"field": "issuer", "type": "nominal"}
-        ],
-        "x": {
-          "field": "total_cho",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "交付総額（兆円）", "grid": true}
-        },
-        "y": {
-          "field": "issuer",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "支援機関"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "amt_rank"
+      },
+      "x": "total_cho",
+      "y": "issuer",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "交付総額（兆円）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "支援機関",
+  "yReverse": true,
+  "height": 400
 }
 ```
 
@@ -130,34 +112,29 @@ gBizINFOは、政府が保有する法人情報を法人番号で名寄せして
 
 同じ期間の交付件数を省庁別に集計し、上位14の支援機関を並べました。
 
-```chart
+```spec
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "cnt_rank"},
-      "mark": {"type": "bar", "color": "#f97316"},
-      "encoding": {
-        "tooltip": [
-          {"field": "cnt", "type": "quantitative"},
-          {"field": "issuer", "type": "nominal"}
-        ],
-        "x": {
-          "field": "cnt",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "交付件数", "grid": true}
-        },
-        "y": {
-          "field": "issuer",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "支援機関"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "cnt_rank"
+      },
+      "x": "cnt",
+      "y": "issuer",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#f97316",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "交付件数",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "支援機関",
+  "yReverse": true,
+  "height": 400
 }
 ```
 

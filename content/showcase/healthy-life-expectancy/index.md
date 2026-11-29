@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 男性の健康寿命は、最も長い大分県と最も短い岩手県で2.33歳違う
 description: 平均寿命と健康寿命の差（不健康な期間）は、男性で約8.9年、女性で約12.3年です。2019年の男性の健康寿命は大分県73.72歳、岩手県71.39歳で2.33歳の差があり、健康寿命と平均寿命の都道府県の相関は0.471でした。
 publishedAt: 2026-02-25
@@ -33,198 +34,126 @@ agentHint: 女性の健康寿命（cat01=I1602）の2019年の都道府県ラン
 
 全国の平均寿命（0歳の平均余命）と健康寿命を、男女別に重ねました。上の線が平均寿命、下の線が健康寿命で、その間が「不健康な期間」です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "le_male"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"years\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "le_male"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "years", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "years",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年齢（歳）", "grid": true}
-        },
-        "color": {
-          "datum": "平均寿命（男性）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["平均寿命（男性）", "平均寿命（女性）", "健康寿命（男性）", "健康寿命（女性）"],
-            "range": ["#3b82f6", "#ec4899", "#22c55e", "#f97316"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "years",
+      "stroke": {
+        "sql": "'平均寿命（男性）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "le_male"
+      },
+      "x": "year",
+      "y": "years",
+      "tip": true,
+      "fill": {
+        "sql": "'平均寿命（男性）'"
       }
     },
     {
-      "data": {"name": "le_female"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"years\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ec4899",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "le_female"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "years", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "years",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年齢（歳）", "grid": true}
-        },
-        "color": {
-          "datum": "平均寿命（女性）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["平均寿命（男性）", "平均寿命（女性）", "健康寿命（男性）", "健康寿命（女性）"],
-            "range": ["#3b82f6", "#ec4899", "#22c55e", "#f97316"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "years",
+      "stroke": {
+        "sql": "'平均寿命（女性）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "le_female"
+      },
+      "x": "year",
+      "y": "years",
+      "tip": true,
+      "fill": {
+        "sql": "'平均寿命（女性）'"
       }
     },
     {
-      "data": {"name": "hle_male"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"years\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "hle_male"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "years", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "years",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年齢（歳）", "grid": true}
-        },
-        "color": {
-          "datum": "健康寿命（男性）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["平均寿命（男性）", "平均寿命（女性）", "健康寿命（男性）", "健康寿命（女性）"],
-            "range": ["#3b82f6", "#ec4899", "#22c55e", "#f97316"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "years",
+      "stroke": {
+        "sql": "'健康寿命（男性）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "hle_male"
+      },
+      "x": "year",
+      "y": "years",
+      "tip": true,
+      "fill": {
+        "sql": "'健康寿命（男性）'"
       }
     },
     {
-      "data": {"name": "hle_female"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"years\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "hle_female"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "years", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "years",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年齢（歳）", "grid": true}
-        },
-        "color": {
-          "datum": "健康寿命（女性）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["平均寿命（男性）", "平均寿命（女性）", "健康寿命（男性）", "健康寿命（女性）"],
-            "range": ["#3b82f6", "#ec4899", "#22c55e", "#f97316"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "years",
+      "stroke": {
+        "sql": "'健康寿命（女性）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "hle_female"
+      },
+      "x": "year",
+      "y": "years",
+      "tip": true,
+      "fill": {
+        "sql": "'健康寿命（女性）'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "平均寿命（男性）",
+    "平均寿命（女性）",
+    "健康寿命（男性）",
+    "健康寿命（女性）"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#ec4899",
+    "#22c55e",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "年齢（歳）",
+  "yGrid": true
 }
 ```
 
@@ -236,98 +165,75 @@ agentHint: 女性の健康寿命（cat01=I1602）の2019年の都道府県ラン
 
 2019年の男性の健康寿命を、都道府県ごとに並べました。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "hle_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "healthy_years", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "healthy_years",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "健康寿命（歳）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "hle_top"
+      },
+      "x": "healthy_years",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "hle_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "healthy_years", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "healthy_years",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "健康寿命（歳）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "hle_mid"
+      },
+      "x": "healthy_years",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "hle_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "healthy_years", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "healthy_years",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "健康寿命（歳）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "hle_bottom"
+      },
+      "x": "healthy_years",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#86efac",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "健康寿命（歳）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -339,35 +245,29 @@ agentHint: 女性の健康寿命（cat01=I1602）の2019年の都道府県ラン
 
 2019年の男性の健康寿命を横軸、2020年の男性の平均寿命を縦軸にして、47都道府県を並べました。2つの指標の相関は0.471です。どちらも死亡の記録から作った生命表をもとにしていますが、都道府県の順位は一致しない部分が多くあります。
 
-```chart
+```spec
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "le_hle"},
-      "mark": {"type": "point", "color": "#3b82f6", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "hle", "type": "quantitative"},
-          {"field": "le", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "hle",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "健康寿命（2019年・男性、歳）", "grid": true}
-        },
-        "y": {
-          "field": "le",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "平均寿命（2020年・男性、歳）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "le_hle"
+      },
+      "x": "hle",
+      "y": "le",
+      "fill": "#3b82f6",
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "健康寿命（2019年・男性、歳）",
+  "xGrid": true,
+  "yLabel": "平均寿命（2020年・男性、歳）",
+  "yGrid": true,
+  "height": 400
 }
 ```
 
@@ -379,107 +279,75 @@ agentHint: 女性の健康寿命（cat01=I1602）の2019年の都道府県ラン
 
 平均寿命と健康寿命の差を「不健康な期間」と呼びます。この記事では、それぞれの最新値である2019年の健康寿命と2020年の平均寿命の差として計算しています。健康寿命は3年ごと、平均寿命は5年ごとの値で、同じ年がそろうのは2010年が最後だからです。平均寿命は年々延びているので、この差は同じ年どうしで計算した場合よりわずかに大きくなります。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "gap_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "unhealthy_years", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "unhealthy_years",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "不健康な期間（年）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10（長い）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["上位10（長い）", "中間", "下位10（短い）"],
-            "range": ["#ef4444", "#fca5a5", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "gap_top"
+      },
+      "x": "unhealthy_years",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10（長い）'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "gap_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "unhealthy_years", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "unhealthy_years",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "不健康な期間（年）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {
-            "domain": ["上位10（長い）", "中間", "下位10（短い）"],
-            "range": ["#ef4444", "#fca5a5", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "gap_mid"
+      },
+      "x": "unhealthy_years",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "gap_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "unhealthy_years", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "unhealthy_years",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "不健康な期間（年）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10（短い）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["上位10（長い）", "中間", "下位10（短い）"],
-            "range": ["#ef4444", "#fca5a5", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "gap_bottom"
+      },
+      "x": "unhealthy_years",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10（短い）'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10（長い）",
+    "中間",
+    "下位10（短い）"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#fca5a5",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "不健康な期間（年）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -491,107 +359,75 @@ agentHint: 女性の健康寿命（cat01=I1602）の2019年の都道府県ラン
 
 2010年から2019年にかけての男性の健康寿命の延びを、延びの大きい10県と小さい10県で比較します。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "imp_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "improvement", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "improvement",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "健康寿命の変化（歳）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10（改善大）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["上位10（改善大）", "中間", "下位10（改善小）"],
-            "range": ["#22c55e", "#86efac", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "imp_top"
+      },
+      "x": "improvement",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10（改善大）'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "imp_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "improvement", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "improvement",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "健康寿命の変化（歳）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {
-            "domain": ["上位10（改善大）", "中間", "下位10（改善小）"],
-            "range": ["#22c55e", "#86efac", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "imp_mid"
+      },
+      "x": "improvement",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "imp_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "improvement", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "improvement",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "健康寿命の変化（歳）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10（改善小）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["上位10（改善大）", "中間", "下位10（改善小）"],
-            "range": ["#22c55e", "#86efac", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "imp_bottom"
+      },
+      "x": "improvement",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10（改善小）'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10（改善大）",
+    "中間",
+    "下位10（改善小）"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#86efac",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "健康寿命の変化（歳）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 

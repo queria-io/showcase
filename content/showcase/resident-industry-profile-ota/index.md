@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 知識産業で働く住民の割合は、大田区の町丁・字の間で最大6倍違う
 description: 令和2年国勢調査の小地域データで、住民が働く産業の構成を集計しました。情報通信業・金融業・保険業・学術研究などの知識産業で働く住民の割合は、東京23区で最大2.3倍、大田区の町丁・字では5.1%から30.3%まで6倍近い差があります
 ogDescription: 令和2年国勢調査の小地域データで、知識産業で働く住民の割合を集計しました。東京23区で最大2.3倍、大田区の町丁・字では6倍近い差があります
@@ -38,8 +39,15 @@ e-Stat「[令和2年国勢調査](https://www.e-stat.go.jp/gis)」の小地域�
 
 大田区全体（就業者約35万人）の産業構成を集計しました。
 
-```sql
+```sql id=table_1
 WITH a AS (SELECT cat01, industry, value FROM e_stat.census.census_small_area_industry WHERE cat02 = '1' AND area = '13111'), t AS (SELECT value AS total FROM a WHERE cat01 = '0010') SELECT a.industry AS 産業大分類, CAST(a.value AS BIGINT) AS 就業者数, ROUND(a.value / t.total * 100, 1) AS 構成比 FROM a, t WHERE a.cat01 IN ('0110', '0070', '0090', '0180', '0100', '0200', '0140', '0060', '0120') ORDER BY a.value DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 大田区では卸売業・小売業（15.2%）と製造業（11.6%）が多く、情報通信業（10.5%）も1割を占めます。以降では、所得や職種の傾向が表れやすい情報通信業（`0090`）、金融業・保険業（`0120`）、学術研究・専門技術サービス業（`0140`）の3分類を「知識産業」としてまとめ、就業者に占める割合を指標に使います。この区分は本記事で設けたもので、統計上の分類ではありません。
@@ -48,80 +56,74 @@ WITH a AS (SELECT cat01, industry, value FROM e_stat.census.census_small_area_in
 
 23区それぞれで、知識産業で働く住民が就業者に占める割合を比較しました。上位を青、中位を薄い青、下位をグレーで色分けしています。
 
-```chart
+```spec
 {
-  "height": 580,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "ku_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "知識産業の就業者比率（%）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "区"}, "sort": null},
-        "color": {
-          "datum": "上位7区",
-          "type": "nominal",
-          "scale": {"domain": ["上位7区", "中位", "下位7区"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "ku_top"
+      },
+      "x": "pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位7区'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "ku_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "知識産業の就業者比率（%）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "区"}, "sort": null},
-        "color": {
-          "datum": "中位",
-          "type": "nominal",
-          "scale": {"domain": ["上位7区", "中位", "下位7区"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "ku_mid"
+      },
+      "x": "pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中位'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "ku_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "知識産業の就業者比率（%）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "区"}, "sort": null},
-        "color": {
-          "datum": "下位7区",
-          "type": "nominal",
-          "scale": {"domain": ["上位7区", "中位", "下位7区"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "ku_bottom"
+      },
+      "x": "pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位7区'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位7区",
+    "中位",
+    "下位7区"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "知識産業の就業者比率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "区",
+  "height": 580
 }
 ```
 
@@ -133,25 +135,39 @@ WITH a AS (SELECT cat01, industry, value FROM e_stat.census.census_small_area_in
 
 大田区の町丁・字ごとの知識産業の就業者比率を地図にしました。色が濃いほど比率が高い地区です。就業者が100人未満の地区は、1人の増減で比率が数ポイント変わるので除いており、地図に載っているのは180地区です。
 
-```map
-type: map
-layers:
-  - from: ota_map
-    geojson: geojson
-    color: rate
-    label: town
-    name: "知識産業比率（%）"
-lng: 139.72
-lat: 35.565
-zoom: 11.4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "ota_map"
+      },
+      "geometry": "geojson",
+      "fill": "rate",
+      "label": "town",
+      "name": "知識産業比率（%）"
+    }
+  ],
+  "lng": 139.72,
+  "lat": 35.565,
+  "zoom": 11.4
+}
 ```
 
 区全体では19.4%ですが、町丁・字ごとでは最も低い地区で5.1%、最も高い地区で30.3%です。比率の高い地区は北千束・南千束・田園調布・上池台といった区の西側の高台に多く、比率の低い地区は羽田・糀谷・大森南など東側の臨海部に多くあります。同じ大田区でも、丘陵の住宅地と臨海の工業地帯では、住民の働く産業がはっきり異なります。
 
 比率の高い町丁・字と低い町丁・字を5つずつ並べました。
 
-```sql
+```sql id=table_2
 WITH c AS (SELECT area_name, MAX(CASE WHEN cat01 = '0010' THEN value END) AS total, SUM(CASE WHEN cat01 IN ('0090', '0120', '0140') THEN value END) AS knowledge FROM e_stat.census.census_small_area_industry WHERE cat02 = '1' AND area LIKE '13111%' AND LENGTH(area) = 11 GROUP BY area_name), r AS (SELECT REPLACE(area_name, '大田区', '') AS 町丁字, CAST(total AS BIGINT) AS 就業者数, ROUND(100.0 * knowledge / total, 1) AS 知識産業比率, ROW_NUMBER() OVER (ORDER BY 100.0 * knowledge / total DESC) AS rn, COUNT(*) OVER () AS n FROM c WHERE total >= 500) SELECT 町丁字, 就業者数, 知識産業比率 FROM r WHERE rn <= 5 OR rn > n - 5 ORDER BY 知識産業比率 DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 上位は北千束三丁目（30.3%）、南千束三丁目（29.7%）、田園調布五丁目（29.5%）で、下位には大森南五丁目（5.1%）、羽田五丁目（6.4%）が入っています。区全体の平均では、こうした町丁・字ごとの差は分かりません。
@@ -160,45 +176,56 @@ WITH c AS (SELECT area_name, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot
 
 知識産業の割合が高い田園調布と低い羽田について、産業構成を比較しました。地名ごとに全丁目を合算し、主な産業大分類の構成比を集計しています。
 
-```chart
+```sql id=profile
+WITH base AS (SELECT CASE WHEN area_name LIKE '大田区田園調布%' THEN 'denen' WHEN area_name LIKE '大田区羽田%' THEN 'haneda' END AS zone, cat01, value FROM e_stat.census.census_small_area_industry WHERE cat02 = '1' AND LENGTH(area) = 11 AND (area_name LIKE '大田区田園調布%' OR area_name LIKE '大田区羽田%')), agg AS (SELECT zone, cat01, SUM(value) AS v FROM base GROUP BY zone, cat01), tot AS (SELECT zone, v AS total FROM agg WHERE cat01 = '0010'), pct AS (SELECT a.zone, a.cat01, ROUND(a.v / t.total * 100, 1) AS p FROM agg a JOIN tot t USING (zone)) SELECT ind.name AS industry, MAX(CASE WHEN pct.zone = 'denen' THEN pct.p END) AS denen_pct, MAX(CASE WHEN pct.zone = 'haneda' THEN pct.p END) AS haneda_pct FROM (VALUES ('0060', '建設業'), ('0070', '製造業'), ('0090', '情報通信業'), ('0100', '運輸・郵便業'), ('0110', '卸売・小売業'), ('0120', '金融・保険業'), ('0140', '学術・専門技術'), ('0180', '医療・福祉')) AS ind (code, name) JOIN pct ON pct.cat01 = ind.code GROUP BY ind.name, ind.code ORDER BY ind.code
+```
+
+```sql id=profile_v
+SELECT *, CASE "__series" WHEN 'denen_pct' THEN 0 WHEN 'haneda_pct' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'denen_pct' THEN '田園調布' WHEN 'haneda_pct' THEN '羽田' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "profile") ON "denen_pct", "haneda_pct" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 360,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "profile"},
-      "transform": [
-        {"fold": ["denen_pct", "haneda_pct"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"denen_pct\": \"田園調布\", \"haneda_pct\": \"羽田\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"denen_pct\",\"haneda_pct\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {"field": "industry", "type": "nominal", "axis": {"title": "産業大分類"}, "sort": null},
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "就業者に占める割合（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["田園調布", "羽田"], "range": ["#3b82f6", "#f97316"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "yOffset": {"field": "__name", "sort": ["羽田", "田園調布"]},
-        "tooltip": [
-          {"field": "industry", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "profile_v"
+      },
+      "x": "__value",
+      "y": "__name",
+      "sort": {
+        "fy": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fy": "industry",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "田園調布",
+    "羽田"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "yAxis": null,
+  "yDomain": [
+    "羽田",
+    "田園調布"
+  ],
+  "xLabel": "就業者に占める割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "産業大分類",
+  "fyLabel": "産業大分類",
+  "height": 360
 }
 ```
 
@@ -237,6 +264,4 @@ WITH w AS (SELECT area_name, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot
 WITH c AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS total, SUM(CASE WHEN cat01 IN ('0090', '0120', '0140') THEN value END) AS knowledge FROM e_stat.census.census_small_area_industry WHERE cat02 = '1' AND area LIKE '13111%' AND LENGTH(area) = 11 GROUP BY area) SELECT b.area_name AS town, ST_AsGeoJSON(ST_Simplify(b.geometry, 0.0002)) AS geojson, ROUND(100.0 * c.knowledge / c.total, 1) AS rate, ROW_NUMBER() OVER (ORDER BY b.key_code) - 1 AS row_id FROM c JOIN e_stat.boundary.small_area b ON c.area = b.key_code WHERE b.city_name = '大田区' AND c.total >= 100 AND c.knowledge IS NOT NULL
 ```
 
-```sql id=profile
-WITH base AS (SELECT CASE WHEN area_name LIKE '大田区田園調布%' THEN 'denen' WHEN area_name LIKE '大田区羽田%' THEN 'haneda' END AS zone, cat01, value FROM e_stat.census.census_small_area_industry WHERE cat02 = '1' AND LENGTH(area) = 11 AND (area_name LIKE '大田区田園調布%' OR area_name LIKE '大田区羽田%')), agg AS (SELECT zone, cat01, SUM(value) AS v FROM base GROUP BY zone, cat01), tot AS (SELECT zone, v AS total FROM agg WHERE cat01 = '0010'), pct AS (SELECT a.zone, a.cat01, ROUND(a.v / t.total * 100, 1) AS p FROM agg a JOIN tot t USING (zone)) SELECT ind.name AS industry, MAX(CASE WHEN pct.zone = 'denen' THEN pct.p END) AS denen_pct, MAX(CASE WHEN pct.zone = 'haneda' THEN pct.p END) AS haneda_pct FROM (VALUES ('0060', '建設業'), ('0070', '製造業'), ('0090', '情報通信業'), ('0100', '運輸・郵便業'), ('0110', '卸売・小売業'), ('0120', '金融・保険業'), ('0140', '学術・専門技術'), ('0180', '医療・福祉')) AS ind (code, name) JOIN pct ON pct.cat01 = ind.code GROUP BY ind.name, ind.code ORDER BY ind.code
-```
+

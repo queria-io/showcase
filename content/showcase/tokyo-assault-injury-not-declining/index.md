@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 東京の刑法犯は16年で半分以下になったが、暴行と傷害は2009年と同じ約7,900件
 description: 警視庁の町丁目別の認知件数で2009年と2025年を比較すると、刑法犯は20万5,501件から9万8,590件に減り、暴行と傷害は7,876件から7,888件でほぼ変わっていません。
 publishedAt: 2026-11-01
@@ -48,146 +49,104 @@ socialAnnounce: |-
 
 ここでは窃盗（侵入窃盗と非侵入窃盗の合計）と、粗暴犯のうち暴行と傷害の合計を、2009年を100とした指数で並べます。認知件数は警察が被害の届け出や通報で把握した件数なので、起きた数が同じでも、届け出や相談が増えれば件数は増えます。
 
-```chart caption="東京都の認知件数（2009年=100）"
+```spec title="東京都の認知件数（2009年=100）"
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"ai_idx\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "ai_idx", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d", "tickMinStep": 2}
-        },
-        "y": {
-          "field": "ai_idx",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2009年=100", "grid": true}
-        },
-        "color": {
-          "datum": "暴行・傷害",
-          "type": "nominal",
-          "scale": {"domain": ["暴行・傷害", "刑法犯全体", "窃盗"], "range": ["#ef4444", "#64748b", "#93c5fd"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "ai_idx",
+      "stroke": {
+        "sql": "'暴行・傷害'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "ai_idx",
+      "tip": true,
+      "fill": {
+        "sql": "'暴行・傷害'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"total_idx\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#64748b",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "total_idx", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d", "tickMinStep": 2}
-        },
-        "y": {
-          "field": "total_idx",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2009年=100", "grid": true}
-        },
-        "color": {
-          "datum": "刑法犯全体",
-          "type": "nominal",
-          "scale": {"domain": ["暴行・傷害", "刑法犯全体", "窃盗"], "range": ["#ef4444", "#64748b", "#93c5fd"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "total_idx",
+      "stroke": {
+        "sql": "'刑法犯全体'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "total_idx",
+      "tip": true,
+      "fill": {
+        "sql": "'刑法犯全体'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"theft_idx\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#93c5fd",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "theft_idx", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d", "tickMinStep": 2}
-        },
-        "y": {
-          "field": "theft_idx",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2009年=100", "grid": true}
-        },
-        "color": {
-          "datum": "窃盗",
-          "type": "nominal",
-          "scale": {"domain": ["暴行・傷害", "刑法犯全体", "窃盗"], "range": ["#ef4444", "#64748b", "#93c5fd"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "theft_idx",
+      "stroke": {
+        "sql": "'窃盗'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "theft_idx",
+      "tip": true,
+      "fill": {
+        "sql": "'窃盗'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "暴行・傷害",
+    "刑法犯全体",
+    "窃盗"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#64748b",
+    "#93c5fd"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "2009年=100",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -196,194 +155,6 @@ socialAnnounce: |-
 ## 16年で減った10万件のうち、粗暴犯の分は207件
 
 2009年から2025年までに減った刑法犯の件数を大分類ごとに分けると、減った分のほとんどは窃盗です。
-
-```chart caption="東京都の刑法犯の認知件数の増減（2009年→2025年、大分類別）"
-{
-  "data": {"name": "change"},
-  "transform": [
-    {"window": [{"op": "sum", "field": "delta", "as": "cum"}]},
-    {"calculate": "datum.measure === 'relative' ? datum.cum - datum.delta : 0", "as": "start"},
-    {"calculate": "datum.cum", "as": "end"},
-    {
-      "calculate": "datum.measure !== 'relative' ? '合計' : datum.delta >= 0 ? '増加' : '減少'",
-      "as": "kind"
-    },
-    {"calculate": "max(datum.start, datum.end)", "as": "top"}
-  ],
-  "encoding": {
-    "x": {
-      "field": "item",
-      "type": "nominal",
-      "sort": null,
-      "title": null,
-      "axis": {"labelAngle": -30}
-    }
-  },
-  "layer": [
-    {
-      "mark": {"type": "bar", "clip": true},
-      "encoding": {
-        "y": {"field": "start", "type": "quantitative", "title": "認知件数（件）"},
-        "y2": {"field": "end"},
-        "color": {
-          "field": "kind",
-          "type": "nominal",
-          "legend": null,
-          "scale": {"domain": ["増加", "減少", "合計"], "range": ["#ef4444", "#3b82f6", "#64748b"]}
-        },
-        "tooltip": [
-          {"field": "item", "title": "項目"},
-          {"field": "delta", "title": "件数", "format": ","}
-        ]
-      }
-    }
-  ]
-}
-```
-
-非侵入窃盗だけで8万47件減り、侵入窃盗の8,081件と合わせると、減った10万6,911件の8割を超えます。暴行・傷害のほかに脅迫や恐喝も含めた粗暴犯の大分類は207件の減少で、ほとんど変わっていません。
-
-## 住民3,000人以上の町丁目でも、暴行と傷害は2009年の96.0%
-
-繁華街の町丁目と住宅の多い町丁目を区別するため、町丁目ごとの件数に[令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)の町丁目別の住民数（e-Stat の `census_small_area_age`）を付け、住民の数で町丁目を3つに分けました。住民1,000人未満の町丁目には、新宿区の新宿３丁目・歌舞伎町１丁目や千代田区の丸の内１丁目のように、店や会社が集まり住む人の少ない場所が入ります。住民3,000人以上の町丁目は住宅の多い場所が中心ですが、北区の赤羽１丁目や中野区の中野５丁目のように、駅前の繁華街を含む町丁目も入ります。
-
-警視庁の表と国勢調査では町丁目の表記が違う（「１丁目」と「一丁目」）ので、名前を正規化してから結合しています。住民数を付けられた町丁目は2025年に5,084か所で、東京都の刑法犯の99.5%、暴行・傷害の99.6%を含みます。住民数は2009年も2025年も2020年の値を使っているので、この図は住民あたりの率ではなく、件数の変化を比較しています。
-
-```chart caption="住民数で分けた町丁目の認知件数（2025年、2009年=100）"
-{
-  "layer": [
-    {
-      "data": {"name": "groups"},
-      "transform": [
-        {"fold": ["ai_idx", "total_idx"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"ai_idx\": \"暴行・傷害\", \"total_idx\": \"刑法犯全体\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"ai_idx\",\"total_idx\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "x": {
-          "field": "label",
-          "type": "nominal",
-          "axis": {"title": "町丁目の住民数（2020年）", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"domain": [0, 125], "zero": false, "nice": false},
-          "axis": {"title": "2009年=100", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["暴行・傷害", "刑法犯全体"], "range": ["#ef4444", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "xOffset": {"field": "__name", "sort": ["暴行・傷害", "刑法犯全体"]},
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
-    },
-    {
-      "data": {"name": "groups"},
-      "transform": [
-        {"fold": ["ai_idx", "total_idx"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"ai_idx\": \"暴行・傷害\", \"total_idx\": \"刑法犯全体\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"ai_idx\",\"total_idx\"], datum.__series)", "as": "__order"},
-        {
-          "calculate": "datum[{\"ai_idx\":\"ai_idx\",\"total_idx\":\"total_idx\"}[datum.__series]]",
-          "as": "__text"
-        },
-        {"filter": "isValid(datum.__text)"}
-      ],
-      "mark": {"type": "text", "align": "center", "dx": 0, "baseline": "bottom", "dy": -4},
-      "encoding": {
-        "x": {
-          "field": "label",
-          "type": "nominal",
-          "axis": {"title": "町丁目の住民数（2020年）", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"domain": [0, 125], "zero": false, "nice": false},
-          "axis": {"title": "2009年=100", "grid": true}
-        },
-        "xOffset": {"field": "__name", "sort": ["暴行・傷害", "刑法犯全体"]},
-        "text": {"field": "__text"}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 100, "type": "quantitative"}
-      }
-    }
-  ]
-}
-```
-
-住民1,000人未満の町丁目では、暴行と傷害は2009年の109.7%に増えました。住民1,000〜3,000人の町丁目では101.1%、住民3,000人以上の町丁目でも96.0%です。同じ町丁目の刑法犯全体は、3つの群とも2009年の45.2〜58.2%まで減っています。住民3,000人以上の町丁目から、2025年の暴行・傷害が多い20か所（赤羽１丁目や中野５丁目など）を除いても、残りの暴行・傷害は2009年の96.2%です。暴行と傷害は、件数の多い一部の町丁目に限らず、住む人の多い町丁目全体でほとんど減っていません。2025年の暴行・傷害の48.5%は住民3,000人以上の町丁目で起きていて、住民1,000人未満の町丁目は21.1%です。
-
-## 2025年に暴行か傷害があった町丁目は2,596か所
-
-下の地図は、2025年に暴行か傷害が1件以上あった2,596か所の町丁目を、その町丁目の代表点に置き、円の面積を件数に比例させたものです。2,596か所のうち1,899か所が23区、697か所が23区以外の市町村にあり、23区以外の点に載る暴行・傷害は1,369件です。
-
-```map
-type: map
-caption: "2025年の暴行・傷害の認知件数（町丁目の代表点、円の面積が件数）"
-layers:
-  - from: map_2025
-    lng: lon
-    lat: lat
-    label: name
-lng: 139.55
-lat: 35.69
-zoom: 9.2
-```
-
-## 防犯計画の重点を見直すときの使い方
-
-- 自分の区市町村の町丁目について、窃盗と暴行・傷害の件数を2009年と2025年で並べると、総数の減り方と罪種ごとの減り方の違いを、担当地域の数字で確認できます
-- 住民の多い町丁目の中から暴行・傷害の件数が多い場所を抽出すると、繁華街の夜間の見回りとは別に、どんな場面で起きた暴行・傷害なのかを警察署に確認する町丁目の一覧になります
-- 防犯計画の成果指標が刑法犯の総数だけだと、総数の大半を占める窃盗が減っているために、暴行と傷害がほとんど減っていないことが分かりません。罪種を分けた指標も成果指標に加えておくと、計画を見直すときの判断材料になります
-
-## データの出典
-
-本記事は警視庁の[区市町村の町丁別、罪種別及び手口別認知件数](https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/jokyo/ninchikensu.html)（2009〜2025年）と、総務省統計局の[令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)の小地域集計（町丁・字等別人口）を、2026年11月1日時点で集計しています。件数はすべて1月から12月までの認知件数です。
-
-Queria は、警視庁が年ごとに公表している町丁目別の統計を2009年から1つのテーブルにまとめ、国勢調査の小地域集計とともに、列名を統一し、各列の説明を付けて公開しています。本記事で使った[町丁目別の犯罪認知件数テーブル](/datasets/queria/npa/crime/tokyo_town_crime)と[町丁目別の年齢別人口テーブル](/datasets/queria/e_stat/census/census_small_area_age)から、自分の区市町村の町丁目ごとに、罪種ごとの件数の変化を集計できます。
-
-```sql id=trend
--- 東京都全体の罪種別の認知件数（町丁字が不明の行も含む）
-SELECT year,
-  SUM(total) AS total,
-  SUM(burglary_total + non_burglary_total) AS theft,
-  SUM(violent_assault + violent_injury) AS ai,
-  SUM(violent_assault) AS assault,
-  SUM(violent_injury) AS injury,
-  ROUND(100.0 * SUM(total) / FIRST_VALUE(SUM(total)) OVER (ORDER BY year), 1) AS total_idx,
-  ROUND(100.0 * SUM(burglary_total + non_burglary_total) / FIRST_VALUE(SUM(burglary_total + non_burglary_total)) OVER (ORDER BY year), 1) AS theft_idx,
-  ROUND(100.0 * SUM(violent_assault + violent_injury) / FIRST_VALUE(SUM(violent_assault + violent_injury)) OVER (ORDER BY year), 1) AS ai_idx
-FROM npa.crime.tokyo_town_crime
-WHERE year BETWEEN 2009 AND 2025
-GROUP BY year
-ORDER BY year
-```
 
 ```sql id=change
 -- 2009年から2025年への増減を罪種の大分類ごとに分ける
@@ -409,6 +180,56 @@ SELECT * FROM (
 )
 ORDER BY ord
 ```
+
+```sql id=change_v
+SELECT *, greatest("start", "end") AS "top" FROM (SELECT *, CASE WHEN ("measure" <> 'relative') THEN '合計' ELSE CASE WHEN ("delta" >= 0) THEN '増加' ELSE '減少' END END AS "kind" FROM (SELECT *, "cum" AS "end" FROM (SELECT *, CASE WHEN ("measure" = 'relative') THEN ("cum" - "delta") ELSE 0 END AS "start" FROM (SELECT * EXCLUDE ("__i") FROM (SELECT *, sum("delta") OVER (ORDER BY "__i" ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS "cum" FROM (SELECT *, row_number() OVER () AS "__i" FROM (SELECT * FROM "change")))))))
+```
+
+```spec title="東京都の刑法犯の認知件数の増減（2009年→2025年、大分類別）"
+{
+  "plot": [
+    {
+      "mark": "barY",
+      "data": {
+        "from": "change_v"
+      },
+      "y1": "start",
+      "y2": "end",
+      "x": "item",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "kind",
+      "tip": true,
+      "channels": {
+        "件数": "delta"
+      }
+    }
+  ],
+  "colorDomain": [
+    "増加",
+    "減少",
+    "合計"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6",
+    "#64748b"
+  ],
+  "xLabel": null,
+  "xTickRotate": -30,
+  "yLabel": "認知件数（件）",
+  "yZero": true
+}
+```
+
+非侵入窃盗だけで8万47件減り、侵入窃盗の8,081件と合わせると、減った10万6,911件の8割を超えます。暴行・傷害のほかに脅迫や恐喝も含めた粗暴犯の大分類は207件の減少で、ほとんど変わっていません。
+
+## 住民3,000人以上の町丁目でも、暴行と傷害は2009年の96.0%
+
+繁華街の町丁目と住宅の多い町丁目を区別するため、町丁目ごとの件数に[令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)の町丁目別の住民数（e-Stat の `census_small_area_age`）を付け、住民の数で町丁目を3つに分けました。住民1,000人未満の町丁目には、新宿区の新宿３丁目・歌舞伎町１丁目や千代田区の丸の内１丁目のように、店や会社が集まり住む人の少ない場所が入ります。住民3,000人以上の町丁目は住宅の多い場所が中心ですが、北区の赤羽１丁目や中野区の中野５丁目のように、駅前の繁華街を含む町丁目も入ります。
+
+警視庁の表と国勢調査では町丁目の表記が違う（「１丁目」と「一丁目」）ので、名前を正規化してから結合しています。住民数を付けられた町丁目は2025年に5,084か所で、東京都の刑法犯の99.5%、暴行・傷害の99.6%を含みます。住民数は2009年も2025年も2020年の値を使っているので、この図は住民あたりの率ではなく、件数の変化を比較しています。
 
 ```sql id=towns
 -- 町丁目ごとの暴行・傷害と刑法犯の認知件数に、令和2年国勢調査の住民数を付ける
@@ -441,16 +262,6 @@ SELECT n.year, n.municipality, n.town, p.area, p.residents, n.ai, n.total,
 FROM named n JOIN pop p USING (nm)
 ```
 
-```sql id=coverage
--- 住民数を付けられた町丁目が、2025年の刑法犯と暴行・傷害の何%を占めるか（プロットはしない）
-SELECT
-  (SELECT SUM(total) FROM towns WHERE year = 2025) AS matched_total,
-  (SELECT SUM(ai) FROM towns WHERE year = 2025) AS matched_ai,
-  (SELECT COUNT(*) FROM towns WHERE year = 2025) AS matched_towns,
-  ROUND(100.0 * (SELECT SUM(total) FROM towns WHERE year = 2025) / (SELECT total FROM trend WHERE year = 2025), 1) AS total_pct,
-  ROUND(100.0 * (SELECT SUM(ai) FROM towns WHERE year = 2025) / (SELECT ai FROM trend WHERE year = 2025), 1) AS ai_pct
-```
-
 ```sql id=groups
 -- 住民数で町丁目を3つに分け、2009年を100とした2025年の値を出す
 SELECT grp,
@@ -466,6 +277,152 @@ SELECT grp,
 FROM towns
 GROUP BY grp
 ORDER BY grp
+```
+
+```sql id=groups_v
+SELECT *, CASE "__series" WHEN 'ai_idx' THEN 0 WHEN 'total_idx' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'ai_idx' THEN '暴行・傷害' WHEN 'total_idx' THEN '刑法犯全体' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "groups") ON "ai_idx", "total_idx" INTO NAME "__series" VALUE "__value")))
+```
+
+```sql id=groups_v_2
+SELECT * FROM (SELECT *, "__value" AS "__text" FROM (SELECT *, CASE "__series" WHEN 'ai_idx' THEN 0 WHEN 'total_idx' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'ai_idx' THEN '暴行・傷害' WHEN 'total_idx' THEN '刑法犯全体' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "groups") ON "ai_idx", "total_idx" INTO NAME "__series" VALUE "__value"))))) WHERE ("__text" IS NOT NULL AND coalesce(NOT isnan(TRY_CAST("__text" AS DOUBLE)), TRUE))
+```
+
+```spec title="住民数で分けた町丁目の認知件数（2025年、2009年=100）"
+{
+  "plot": [
+    {
+      "mark": "barY",
+      "data": {
+        "from": "groups_v"
+      },
+      "x": "__name",
+      "y": "__value",
+      "sort": {
+        "fx": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fx": "label",
+      "tip": true
+    },
+    {
+      "mark": "text",
+      "data": {
+        "from": "groups_v_2"
+      },
+      "x": "__name",
+      "y": "__value",
+      "sort": {
+        "fx": "data"
+      },
+      "text": "__text",
+      "fx": "label",
+      "dx": 0,
+      "dy": -4,
+      "textAnchor": "middle",
+      "lineAnchor": "bottom"
+    },
+    {
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 100,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "legend": "color"
+    }
+  ],
+  "colorDomain": [
+    "暴行・傷害",
+    "刑法犯全体"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xAxis": null,
+  "xDomain": [
+    "暴行・傷害",
+    "刑法犯全体"
+  ],
+  "xLabel": "町丁目の住民数（2020年）",
+  "yLabel": "2009年=100",
+  "yGrid": true,
+  "yDomain": [
+    0,
+    125
+  ],
+  "fxLabel": "町丁目の住民数（2020年）",
+  "yZero": true
+}
+```
+
+住民1,000人未満の町丁目では、暴行と傷害は2009年の109.7%に増えました。住民1,000〜3,000人の町丁目では101.1%、住民3,000人以上の町丁目でも96.0%です。同じ町丁目の刑法犯全体は、3つの群とも2009年の45.2〜58.2%まで減っています。住民3,000人以上の町丁目から、2025年の暴行・傷害が多い20か所（赤羽１丁目や中野５丁目など）を除いても、残りの暴行・傷害は2009年の96.2%です。暴行と傷害は、件数の多い一部の町丁目に限らず、住む人の多い町丁目全体でほとんど減っていません。2025年の暴行・傷害の48.5%は住民3,000人以上の町丁目で起きていて、住民1,000人未満の町丁目は21.1%です。
+
+## 2025年に暴行か傷害があった町丁目は2,596か所
+
+下の地図は、2025年に暴行か傷害が1件以上あった2,596か所の町丁目を、その町丁目の代表点に置き、円の面積を件数に比例させたものです。2,596か所のうち1,899か所が23区、697か所が23区以外の市町村にあり、23区以外の点に載る暴行・傷害は1,369件です。
+
+```spec title="2025年の暴行・傷害の認知件数（町丁目の代表点、円の面積が件数）"
+{
+  "map": [
+    {
+      "mark": "dot",
+      "data": {
+        "from": "map_2025"
+      },
+      "lng": "lon",
+      "lat": "lat",
+      "label": "name"
+    }
+  ],
+  "lng": 139.55,
+  "lat": 35.69,
+  "zoom": 9.2
+}
+```
+
+## 防犯計画の重点を見直すときの使い方
+
+- 自分の区市町村の町丁目について、窃盗と暴行・傷害の件数を2009年と2025年で並べると、総数の減り方と罪種ごとの減り方の違いを、担当地域の数字で確認できます
+- 住民の多い町丁目の中から暴行・傷害の件数が多い場所を抽出すると、繁華街の夜間の見回りとは別に、どんな場面で起きた暴行・傷害なのかを警察署に確認する町丁目の一覧になります
+- 防犯計画の成果指標が刑法犯の総数だけだと、総数の大半を占める窃盗が減っているために、暴行と傷害がほとんど減っていないことが分かりません。罪種を分けた指標も成果指標に加えておくと、計画を見直すときの判断材料になります
+
+## データの出典
+
+本記事は警視庁の[区市町村の町丁別、罪種別及び手口別認知件数](https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/jokyo/ninchikensu.html)（2009〜2025年）と、総務省統計局の[令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)の小地域集計（町丁・字等別人口）を、2026年11月1日時点で集計しています。件数はすべて1月から12月までの認知件数です。
+
+Queria は、警視庁が年ごとに公表している町丁目別の統計を2009年から1つのテーブルにまとめ、国勢調査の小地域集計とともに、列名を統一し、各列の説明を付けて公開しています。本記事で使った[町丁目別の犯罪認知件数テーブル](/datasets/queria/npa/crime/tokyo_town_crime)と[町丁目別の年齢別人口テーブル](/datasets/queria/e_stat/census/census_small_area_age)から、自分の区市町村の町丁目ごとに、罪種ごとの件数の変化を集計できます。
+
+```sql id=trend
+-- 東京都全体の罪種別の認知件数（町丁字が不明の行も含む）
+SELECT year,
+  SUM(total) AS total,
+  SUM(burglary_total + non_burglary_total) AS theft,
+  SUM(violent_assault + violent_injury) AS ai,
+  SUM(violent_assault) AS assault,
+  SUM(violent_injury) AS injury,
+  ROUND(100.0 * SUM(total) / FIRST_VALUE(SUM(total)) OVER (ORDER BY year), 1) AS total_idx,
+  ROUND(100.0 * SUM(burglary_total + non_burglary_total) / FIRST_VALUE(SUM(burglary_total + non_burglary_total)) OVER (ORDER BY year), 1) AS theft_idx,
+  ROUND(100.0 * SUM(violent_assault + violent_injury) / FIRST_VALUE(SUM(violent_assault + violent_injury)) OVER (ORDER BY year), 1) AS ai_idx
+FROM npa.crime.tokyo_town_crime
+WHERE year BETWEEN 2009 AND 2025
+GROUP BY year
+ORDER BY year
+```
+
+```sql id=coverage
+-- 住民数を付けられた町丁目が、2025年の刑法犯と暴行・傷害の何%を占めるか（プロットはしない）
+SELECT
+  (SELECT SUM(total) FROM towns WHERE year = 2025) AS matched_total,
+  (SELECT SUM(ai) FROM towns WHERE year = 2025) AS matched_ai,
+  (SELECT COUNT(*) FROM towns WHERE year = 2025) AS matched_towns,
+  ROUND(100.0 * (SELECT SUM(total) FROM towns WHERE year = 2025) / (SELECT total FROM trend WHERE year = 2025), 1) AS total_pct,
+  ROUND(100.0 * (SELECT SUM(ai) FROM towns WHERE year = 2025) / (SELECT ai FROM trend WHERE year = 2025), 1) AS ai_pct
 ```
 
 ```sql id=few_residents

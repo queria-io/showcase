@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 公立幼稚園は5年で3,101園から2,183園に減り、閉園した公立幼稚園の7割は後継の園が記録されていない
 description: 文部科学省の学校コードで2021年5月から2026年5月の園数を比較すると、公立幼稚園は918園（30%）減り、公立の認定こども園は241園の増加にとどまります。公立の幼稚園とこども園が1園もない市区町村は938から984に増えました。
 publishedAt: 2026-11-21
@@ -38,16 +39,37 @@ socialAnnounce: |-
 
 使ったのは文部科学省の学校コード（`mext.school_codes.schools`）です。1行が1つの学校コードで、学校種（`school_type_code`、A1は幼稚園、A2は幼保連携型認定こども園）、設置区分（`establishment`、公立は `public`、私立は `private`）、設定年月日（`valid_from`）、廃止年月日（`valid_to`）を持ちます。ある時点に開いている園は、設定年月日がその時点以前で、廃止年月日が空かその時点より後の学校コードです。
 
-```chart
+```spec
 {
-  "data": { "name": "trend" },
-  "mark": { "type": "line", "point": true },
-  "encoding": {
-    "x": { "field": "year", "type": "ordinal", "title": "年（各年5月時点）" },
-    "y": { "field": "n", "type": "quantitative", "title": "園数" },
-    "color": { "field": "kind", "type": "nominal", "title": null },
-    "tooltip": [{ "field": "kind" }, { "field": "year" }, { "field": "n", "format": "," }]
-  }
+  "plot": [
+    {
+      "mark": "line",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "n",
+      "stroke": "kind",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "n",
+      "tip": true,
+      "fill": "kind"
+    },
+    {
+      "legend": "color"
+    }
+  ],
+  "colorLabel": null,
+  "xLabel": "年（各年5月時点）",
+  "yLabel": "園数",
+  "yZero": true
 }
 ```
 
@@ -64,16 +86,28 @@ socialAnnounce: |-
 
 学校コードには、廃止された学校について引き継ぐ後継の学校コードが記録されます。2021年5月より後に廃止された幼稚園（期間中に新設されて廃止された園を含みます）を、後継の種類で分けました。公立は938園で、前節の純減918園との差は、同じ期間に新設された園の分です。
 
-```chart
+```spec
 {
-  "data": { "name": "successor" },
-  "mark": "bar",
-  "encoding": {
-    "y": { "field": "establishment", "type": "nominal", "title": null },
-    "x": { "field": "n", "type": "quantitative", "stack": "normalize", "title": "廃止された幼稚園の割合", "axis": { "format": "%" } },
-    "color": { "field": "successor", "type": "nominal", "title": null, "sort": ["こども園が引き継ぐ", "幼稚園が引き継ぐ", "後継の記録なし"] },
-    "tooltip": [{ "field": "establishment" }, { "field": "successor" }, { "field": "n", "format": "," }]
-  }
+  "plot": [
+    {
+      "mark": "barX",
+      "data": {
+        "from": "successor"
+      },
+      "x": "n",
+      "y": "establishment",
+      "fill": "successor",
+      "tip": true
+    },
+    {
+      "legend": "color"
+    }
+  ],
+  "colorLabel": null,
+  "xLabel": "廃止された幼稚園の割合",
+  "xTickFormat": "%",
+  "xZero": true,
+  "yLabel": null
 }
 ```
 
@@ -83,60 +117,28 @@ socialAnnounce: |-
 
 学校の住所を市区町村名と突き合わせ、2021年5月と2026年5月で、公立の幼稚園とこども園の合計園数が市区町村ごとにどう変わったかを分類しました。市区町村は、政令指定都市を市単位とし、東京23区を区単位とした1,747です。地図では政令指定都市の市の値を区に同じ色で配っています。住所を市区町村名と突き合わせられなかった公立園は、2021年5月で11園（0.3%）です。
 
-```map
-type: map
-caption: 公立の幼稚園・こども園の園数の変化（2021年5月→2026年5月、市区町村別）
-layers:
-  - from: muni_map
-    area: city
-    code: mcode
-    color: change
-    label: label
-    name: 公立園の変化
-lng: 137.5
-lat: 37.5
-zoom: 4.3
-```
-
-分類ごとの市区町村数は次のとおりです。
-
-```sql
-SELECT change AS 分類, count(*) AS 市区町村数 FROM muni_stat GROUP BY change ORDER BY 2 DESC
-```
-
-公立幼稚園を持つ市区町村は670から540に減り、130市区町村が公立幼稚園を全廃しました。そのうち57市区町村は公立のこども園もありません。公立の幼稚園とこども園が合わせて0園になった市区町村は、公立こども園だけを持っていた市区町村を含めて62です。公立の幼稚園もこども園も1園もない市区町村は、2021年5月の938から2026年5月の984に増えました。
-
-## 公立幼稚園の減少率は都道府県で大きく異なる
-
-2021年5月に公立幼稚園が10園以上あった39都道府県で、2026年5月までの公立幼稚園の減少率を比較しました。10園未満の県は、1園の閉園で減少率が大きく動くため除いています。
-
-```chart
+```spec title="公立の幼稚園・こども園の園数の変化（2021年5月→2026年5月、市区町村別）"
 {
-  "data": { "name": "pref_rank" },
-  "mark": "bar",
-  "height": 1100,
-  "encoding": {
-    "y": { "field": "pref", "type": "nominal", "sort": "-x", "title": null },
-    "x": { "field": "rate", "type": "quantitative", "title": "公立幼稚園の減少率（%）" },
-    "color": { "field": "grp", "type": "nominal", "title": null, "scale": { "domain": ["上位10", "中間", "下位10"], "range": ["#3182bd", "#9ecae1", "#94a3b8"] } },
-    "tooltip": [{ "field": "pref" }, { "field": "k21", "title": "2021年5月" }, { "field": "k26", "title": "2026年5月" }, { "field": "rate", "format": ".1f" }]
-  }
+  "map": [
+    {
+      "mark": "area",
+      "data": {
+        "from": "muni_map"
+      },
+      "area": "city",
+      "code": "mcode",
+      "fill": "change",
+      "label": "label",
+      "name": "公立園の変化"
+    }
+  ],
+  "lng": 137.5,
+  "lat": 37.5,
+  "zoom": 4.3
 }
 ```
 
-減少率が最も高いのは富山県の62.5%（16園から6園）で、新潟県の59.3%（27園から11園）、岩手県の51.6%（31園から15園）、岐阜県の50.8%、福岡県の50.0%が続きます。最も低いのは広島県の11.6%（69園から61園）で、東京都の12.3%、愛知県の17.9%、静岡県の19.8%、山形県の20.0%が下位です。
-
-## 自分の市区町村を、近隣の市区町村と比較する
-
-- 公立園の再編を担当する自治体の職員は、地図とその下の分類で、近隣の市区町村で、公立園が増えたか、減ったか、公立幼稚園が0園になったかを確認できます。市区町村ごとの後継の内訳は、記事の `agentHint` の問いで調べられます
-- 公立園の再編計画に、閉園した公立幼稚園の後継（こども園・別の幼稚園・記録なし）の内訳を添えるときは、全国の公立幼稚園で69%が記録なしという数字を比較の基準にできます
-- 私立園の経営者は、2021年5月には公立の幼稚園かこども園があり、2026年5月に0園になった62市区町村を、公立園の閉園で受け入れ先が変わった地域として把握できます。園児がどこへ移ったかは、このデータでは分かりません
-
-## データの出典
-
-本記事は文部科学省の[学校コード](https://www.mext.go.jp/b_menu/toukei/mext_01087.html)の2021年5月から2026年5月の一覧を2026-11-21時点で集計しています。市区町村の突き合わせには総務省の[標準地域コード](https://www.soumu.go.jp/toukei_toukatsu/index/seido/9-5.htm)を使いました。
-
-行政データの整備に時間を取られず、地域ごとの園の増減を判断の材料にできます。Queriaは学校コードの列名・単位を揃えて公開しているので、[学校コードのテーブル](/datasets/queria/mext/school_codes/schools)から自分の市区町村の園を確認できます。
+分類ごとの市区町村数は次のとおりです。
 
 ```sql id=sch
 WITH m AS (
@@ -153,27 +155,6 @@ SELECT s.school_code, s.school_type_code, s.establishment, s.valid_from, s.valid
 FROM mext.school_codes.schools s JOIN keys ON starts_with(regexp_replace(s.address, '^北海道[^市町村郡]{1,4}郡', '北海道'), keys.k)
 WHERE s.school_type_code IN ('A1', 'A2') AND s.establishment IN ('public', 'private')
 QUALIFY row_number() OVER (PARTITION BY s.school_code ORDER BY length(keys.k) DESC) = 1
-```
-
-```sql id=trend
-WITH d AS (SELECT unnest([DATE '2021-05-27', DATE '2022-05-01', DATE '2023-05-01', DATE '2024-05-01', DATE '2025-05-01', DATE '2026-05-01']) AS snap)
-SELECT year(snap) AS year,
-  CASE establishment WHEN 'public' THEN '公立' ELSE '私立' END || CASE school_type_code WHEN 'A1' THEN '幼稚園' ELSE 'こども園' END AS kind,
-  count(*) AS n
-FROM d JOIN mext.school_codes.schools s ON s.valid_from <= snap AND (s.valid_to IS NULL OR s.valid_to > snap)
-WHERE school_type_code IN ('A1', 'A2') AND establishment IN ('public', 'private')
-GROUP BY ALL ORDER BY year, kind
-```
-
-```sql id=successor
-SELECT CASE s.establishment WHEN 'public' THEN '公立' ELSE '私立' END AS establishment,
-  CASE WHEN EXISTS (SELECT 1 FROM mext.school_codes.schools b WHERE list_contains(s.successor_school_codes, b.school_code) AND b.school_type_code = 'A2') THEN 'こども園が引き継ぐ'
-       WHEN EXISTS (SELECT 1 FROM mext.school_codes.schools b WHERE list_contains(s.successor_school_codes, b.school_code) AND b.school_type_code = 'A1') THEN '幼稚園が引き継ぐ'
-       ELSE '後継の記録なし' END AS successor,
-  count(*) AS n
-FROM mext.school_codes.schools s
-WHERE s.school_type_code = 'A1' AND s.establishment IN ('public', 'private') AND s.valid_to > DATE '2021-05-27'
-GROUP BY ALL ORDER BY 1, 2
 ```
 
 ```sql id=muni_stat
@@ -196,6 +177,100 @@ SELECT mcode, label || '（公立 ' || pub21 || '園→' || pub26 || '園）' AS
        WHEN pub26 = 0 THEN '公立園なし（変化なし）'
        ELSE '園数は変わらない' END AS change
 FROM agg
+```
+
+```sql id=table_1
+SELECT change AS 分類, count(*) AS 市区町村数 FROM muni_stat GROUP BY change ORDER BY 2 DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
+```
+
+公立幼稚園を持つ市区町村は670から540に減り、130市区町村が公立幼稚園を全廃しました。そのうち57市区町村は公立のこども園もありません。公立の幼稚園とこども園が合わせて0園になった市区町村は、公立こども園だけを持っていた市区町村を含めて62です。公立の幼稚園もこども園も1園もない市区町村は、2021年5月の938から2026年5月の984に増えました。
+
+## 公立幼稚園の減少率は都道府県で大きく異なる
+
+2021年5月に公立幼稚園が10園以上あった39都道府県で、2026年5月までの公立幼稚園の減少率を比較しました。10園未満の県は、1園の閉園で減少率が大きく動くため除いています。
+
+```spec
+{
+  "plot": [
+    {
+      "mark": "barX",
+      "data": {
+        "from": "pref_rank"
+      },
+      "x": "rate",
+      "y": "pref",
+      "sort": {
+        "y": "-x"
+      },
+      "fill": "grp",
+      "tip": true,
+      "channels": {
+        "2021年5月": "k21",
+        "2026年5月": "k26"
+      }
+    },
+    {
+      "legend": "color"
+    }
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3182bd",
+    "#9ecae1",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "公立幼稚園の減少率（%）",
+  "xZero": true,
+  "yLabel": null,
+  "height": 1100
+}
+```
+
+減少率が最も高いのは富山県の62.5%（16園から6園）で、新潟県の59.3%（27園から11園）、岩手県の51.6%（31園から15園）、岐阜県の50.8%、福岡県の50.0%が続きます。最も低いのは広島県の11.6%（69園から61園）で、東京都の12.3%、愛知県の17.9%、静岡県の19.8%、山形県の20.0%が下位です。
+
+## 自分の市区町村を、近隣の市区町村と比較する
+
+- 公立園の再編を担当する自治体の職員は、地図とその下の分類で、近隣の市区町村で、公立園が増えたか、減ったか、公立幼稚園が0園になったかを確認できます。市区町村ごとの後継の内訳は、記事の `agentHint` の問いで調べられます
+- 公立園の再編計画に、閉園した公立幼稚園の後継（こども園・別の幼稚園・記録なし）の内訳を添えるときは、全国の公立幼稚園で69%が記録なしという数字を比較の基準にできます
+- 私立園の経営者は、2021年5月には公立の幼稚園かこども園があり、2026年5月に0園になった62市区町村を、公立園の閉園で受け入れ先が変わった地域として把握できます。園児がどこへ移ったかは、このデータでは分かりません
+
+## データの出典
+
+本記事は文部科学省の[学校コード](https://www.mext.go.jp/b_menu/toukei/mext_01087.html)の2021年5月から2026年5月の一覧を2026-11-21時点で集計しています。市区町村の突き合わせには総務省の[標準地域コード](https://www.soumu.go.jp/toukei_toukatsu/index/seido/9-5.htm)を使いました。
+
+行政データの整備に時間を取られず、地域ごとの園の増減を判断の材料にできます。Queriaは学校コードの列名・単位を揃えて公開しているので、[学校コードのテーブル](/datasets/queria/mext/school_codes/schools)から自分の市区町村の園を確認できます。
+
+```sql id=trend
+WITH d AS (SELECT unnest([DATE '2021-05-27', DATE '2022-05-01', DATE '2023-05-01', DATE '2024-05-01', DATE '2025-05-01', DATE '2026-05-01']) AS snap)
+SELECT year(snap) AS year,
+  CASE establishment WHEN 'public' THEN '公立' ELSE '私立' END || CASE school_type_code WHEN 'A1' THEN '幼稚園' ELSE 'こども園' END AS kind,
+  count(*) AS n
+FROM d JOIN mext.school_codes.schools s ON s.valid_from <= snap AND (s.valid_to IS NULL OR s.valid_to > snap)
+WHERE school_type_code IN ('A1', 'A2') AND establishment IN ('public', 'private')
+GROUP BY ALL ORDER BY year, kind
+```
+
+```sql id=successor
+SELECT CASE s.establishment WHEN 'public' THEN '公立' ELSE '私立' END AS establishment,
+  CASE WHEN EXISTS (SELECT 1 FROM mext.school_codes.schools b WHERE list_contains(s.successor_school_codes, b.school_code) AND b.school_type_code = 'A2') THEN 'こども園が引き継ぐ'
+       WHEN EXISTS (SELECT 1 FROM mext.school_codes.schools b WHERE list_contains(s.successor_school_codes, b.school_code) AND b.school_type_code = 'A1') THEN '幼稚園が引き継ぐ'
+       ELSE '後継の記録なし' END AS successor,
+  count(*) AS n
+FROM mext.school_codes.schools s
+WHERE s.school_type_code = 'A1' AND s.establishment IN ('public', 'private') AND s.valid_to > DATE '2021-05-27'
+GROUP BY ALL ORDER BY 1, 2
 ```
 
 ```sql id=pref_rank

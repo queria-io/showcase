@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 2025年の国勢調査の人口は、5年前に国が出した将来推計を、47都道府県のうち40で下回った
 description: 2020年の国勢調査をもとにした将来推計と2025年の国勢調査を比較しました。全国の人口は見通しより28万9,924人少なく、推計の2020年の人口が国勢調査と一致する1,130市区町村のうち751で見通しを下回りました。
 publishedAt: 2026-11-03
@@ -47,83 +48,67 @@ socialAnnounce: |-
 
 全国では、見通しの増減率が -2.29% だったのに対し、実際は -2.52% でした。2025年の人口は見通しの1億2,326万2,452人に対して1億2,297万2,528人です。下の図は、都道府県ごとに見通しの増減率（横軸）と実際の増減率（縦軸）を並べたもので、斜めの線より下にある県は見通しより速く減っています。
 
-```chart caption="都道府県別の人口増減率（2020→2025年）。見通しと実際"
+```spec title="都道府県別の人口増減率（2020→2025年）。見通しと実際"
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"values": [{"x": -8.5, "y": -8.5}, {"x": 1.5, "y": 1.5}]},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"x\"]) && isValid(datum[\"y\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "strokeWidth": 1,
-        "strokeDash": [6, 4],
-        "invalid": "break-paths-show-domains"
-      },
-      "encoding": {
-        "x": {
-          "field": "x",
-          "type": "quantitative",
-          "scale": {"domain": [-8.5, 1.5], "zero": false, "nice": false},
-          "axis": {"title": "見通しの増減率（%）", "grid": true}
+      "mark": "line",
+      "data": [
+        {
+          "x": -8.5,
+          "y": -8.5
         },
-        "y": {
-          "field": "y",
-          "type": "quantitative",
-          "scale": {"domain": [-8.5, 1.5], "zero": false, "nice": false},
-          "axis": {"title": "実際の増減率（%）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
-    },
-    {
-      "data": {"name": "pref"},
-      "mark": {"type": "point", "color": "#3b82f6", "opacity": 0.8, "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "projected_rate", "type": "quantitative"},
-          {"field": "actual_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "projected_rate",
-          "type": "quantitative",
-          "scale": {"domain": [-8.5, 1.5], "zero": false, "nice": false},
-          "axis": {"title": "見通しの増減率（%）", "grid": true}
-        },
-        "y": {
-          "field": "actual_rate",
-          "type": "quantitative",
-          "scale": {"domain": [-8.5, 1.5], "zero": false, "nice": false},
-          "axis": {"title": "実際の増減率（%）", "grid": true}
+        {
+          "x": 1.5,
+          "y": 1.5
         }
+      ],
+      "x": "x",
+      "y": "y",
+      "stroke": "#94a3b8",
+      "strokeWidth": 1,
+      "strokeDasharray": "6,4"
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "pref"
+      },
+      "x": "projected_rate",
+      "y": "actual_rate",
+      "fill": "#3b82f6",
+      "r": 4.5,
+      "opacity": 0.8,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "pref_label"},
-      "mark": {"type": "text", "align": "left", "dx": 6, "fontSize": 11, "color": "#64748b"},
-      "encoding": {
-        "x": {
-          "field": "projected_rate",
-          "type": "quantitative",
-          "scale": {"domain": [-8.5, 1.5], "zero": false, "nice": false},
-          "axis": {"title": "見通しの増減率（%）", "grid": true}
-        },
-        "y": {
-          "field": "actual_rate",
-          "type": "quantitative",
-          "scale": {"domain": [-8.5, 1.5], "zero": false, "nice": false},
-          "axis": {"title": "実際の増減率（%）", "grid": true}
-        },
-        "text": {"field": "area_name"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "pref_label"
+      },
+      "x": "projected_rate",
+      "y": "actual_rate",
+      "fill": "#64748b",
+      "text": "area_name",
+      "dx": 6,
+      "fontSize": 11,
+      "textAnchor": "start"
     }
+  ],
+  "xLabel": "見通しの増減率（%）",
+  "xGrid": true,
+  "xDomain": [
+    -8.5,
+    1.5
+  ],
+  "yLabel": "実際の増減率（%）",
+  "yGrid": true,
+  "yDomain": [
+    -8.5,
+    1.5
   ]
 }
 ```
@@ -133,219 +118,6 @@ socialAnnounce: |-
 ## 市区町村の3分の2は見通しを下回り、7割は差が2ポイント以内
 
 市区町村ごとに同じ比較をします。推計の表は、1kmメッシュの人口を市区町村に割り振って集計した値で、複数の市区町村にまたがるメッシュは均等に分けています。そのため推計の2020年の人口が国勢調査とずれる団体があり、ずれが2%以内に収まるのは、国勢調査と市区町村コードで照合できる1,876団体（政令指定都市は区ごと）のうち1,130団体です。以下はこの1,130団体の比較で、残る746団体は入っていません。政令指定都市の区と東京23区は合わせて191のうち57しか残りません。
-
-```chart caption="見通しと実際の人口増減率の差（2020→2025年、1,130市区町村）"
-{
-  "layer": [
-    {
-      "data": {"name": "muni_comparable"},
-      "transform": [{"filter": {"field": "gap", "range": [-8, 6]}}],
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "x": {
-          "field": "gap",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "実際 − 見通し（ポイント）"},
-          "bin": {"step": 0.5, "extent": [-8, 6]}
-        },
-        "y": {
-          "aggregate": "count",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "市区町村数", "grid": true}
-        }
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 0, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
-    }
-  ]
-}
-```
-
-1,130団体のうち751団体（66.5%）で、実際の増減率が見通しを下回りました。差の中央値は -0.67 ポイントで、差が ±2 ポイント以内の団体は803（71.1%）、9割の団体は -4.01 から +2.68 ポイントの間に収まります。図の横軸は -8 から +6 ポイントで切っていて、その外側に23団体があります。そのうち見通しから10ポイント以上外れたのは7団体です。
-
-## 大きく下回った側には奥能登の市町、上回った側には大都市の中心部と北海道・青森の町村
-
-人口5,000人以上の団体のうち、見通しを大きく下回った10団体と大きく上回った10団体を並べます。
-
-```chart caption="見通しと実際の人口増減率の差が大きい市区町村（2020年の人口5,000人以上）"
-{
-  "height": 580,
-  "layer": [
-    {
-      "data": {"name": "extremes_below"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "gap", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "gap",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "実際 − 見通し（ポイント）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": null},
-          "sort": null
-        },
-        "color": {
-          "datum": "見通しを下回った",
-          "type": "nominal",
-          "scale": {"domain": ["見通しを下回った", "見通しを上回った"], "range": ["#ef4444", "#3b82f6"]},
-          "title": null
-        }
-      }
-    },
-    {
-      "data": {"name": "extremes_above"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "gap", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "gap",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "実際 − 見通し（ポイント）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": null},
-          "sort": null
-        },
-        "color": {
-          "datum": "見通しを上回った",
-          "type": "nominal",
-          "scale": {"domain": ["見通しを下回った", "見通しを上回った"], "range": ["#ef4444", "#3b82f6"]},
-          "title": null
-        }
-      }
-    }
-  ],
-  "config": {"legend": {"orient": "bottom"}}
-}
-```
-
-最も大きく下回ったのは石川県珠洲市で、見通しは5年で -12.78% でしたが、実際は -34.57% と人口の3分の1を失い、差は -21.79 ポイントです。輪島市も -14.56 ポイント、穴水町は -7.74 ポイント、能登町は -6.30 ポイントで、下回った10団体のうち4つを、能登半島地震の被害を受けた奥能登の市町が占めます。
-
-上回った側の先頭は北海道長万部町で、見通しは -8.94% でしたが実際は +3.84% と人口が増え、差は +12.78 ポイントでした。大阪市浪速区（+11.77 ポイント）や名古屋市東区（+4.71 ポイント）のような大都市の中心部、つくば市（+5.94 ポイント）のほか、青森県六ヶ所村（+6.80 ポイント）、北海道ニセコ町（+5.16 ポイント）が並びます。
-
-## 大きく外れた町では、女性100人あたりの男性の数が大きく変わっていた
-
-国勢調査は、女性100人に対する男性の数（人口性比）も公表しています。上の20団体について、2020年と2025年の値を並べました。
-
-```chart caption="女性100人あたりの男性の数（2020年と2025年）"
-{
-  "height": 580,
-  "layer": [
-    {
-      "data": {"name": "sex_ratio_segments"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"x\"]) && isValid(datum[\"y\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#cbd5e1",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains"
-      },
-      "encoding": {
-        "x": {
-          "field": "x",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "女性100人あたりの男性の数", "grid": true}
-        },
-        "y": {"field": "y", "type": "nominal", "axis": {"title": null}, "sort": null},
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
-    },
-    {
-      "data": {"name": "extremes"},
-      "mark": {"type": "point", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "sex_ratio_2020", "type": "quantitative"},
-          {"field": "label", "type": "nominal"}
-        ],
-        "x": {
-          "field": "sex_ratio_2020",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "女性100人あたりの男性の数", "grid": true}
-        },
-        "y": {"field": "label", "type": "nominal", "axis": {"title": null}, "sort": null},
-        "color": {
-          "datum": "2020年",
-          "type": "nominal",
-          "scale": {"domain": ["2020年", "2025年"], "range": ["#94a3b8", "#7c3aed"]},
-          "title": null
-        }
-      }
-    },
-    {
-      "data": {"name": "extremes"},
-      "mark": {"type": "point", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "sex_ratio_2025", "type": "quantitative"},
-          {"field": "label", "type": "nominal"}
-        ],
-        "x": {
-          "field": "sex_ratio_2025",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "女性100人あたりの男性の数", "grid": true}
-        },
-        "y": {"field": "label", "type": "nominal", "axis": {"title": null}, "sort": null},
-        "color": {
-          "datum": "2025年",
-          "type": "nominal",
-          "scale": {"domain": ["2020年", "2025年"], "range": ["#94a3b8", "#7c3aed"]},
-          "title": null
-        }
-      }
-    }
-  ],
-  "config": {"legend": {"orient": "bottom"}}
-}
-```
-
-珠洲市は84.8から101.1へ、輪島市は90.8から102.4へ上がりました。人口が大きく減るなかで、女性の減り方が男性より大きかったことになります。長万部町は92.0から124.1へ、六ヶ所村は132.6から153.0へ上がっていて、人口が見通しを上回った分の多くは男性の転入だったと考えられます。逆に、佐賀県玄海町は120.7から108.1へ下がり、見通しを10.14ポイント下回りました。男性が多かった町から男性が減ったことになります。
-
-男女比の大きな変化は、見通しから大きく外れた団体に多く見られます。人口5,000人以上で比較できる897団体のうち、見通しとの差が4ポイント未満の860団体では、男女比が5年で3以上動いたのは39団体（4.5%）でした。見通しを4ポイント以上下回った26団体では7団体（26.9%）、4ポイント以上上回った11団体では4団体（36.4%）です。4ポイント以上外れた37団体を合わせると、男女比が3以上動いたのは11団体です。つくば市（100.4から102.6）や名古屋市東区（92.2から91.4）のように、見通しを大きく上回っても男女比の動きが3未満の団体もあります。
-
-## 人口ビジョンを見直すときの確認方法
-
-- 人口ビジョンを改定する担当者は、2030年以降の推計を使う前に、自分の市町村の見通しとの差が全国の分布のどこにあるかを確認する。9割の団体は -4.01 から +2.68 ポイントの間にあり、比較できる団体の3分の2は見通しを下回っています。自分の市町村が見通しを下回っていれば、見通しの2025年人口と実際の人口の差を、2030年以降の推計値を読み替えるときの起点にできます
-- 見通しとの差が大きい場合は、担当者が男女比の2020年から2025年への変化を一緒に見る。男性の割合が急に上がって人口が見通しを上回ったなら、工事や工場の立ち上げで働く人が一時的に住んでいることが考えられ、その増加を2030年以降の見通しにそのまま延ばすと人口を多めに見積もることになります
-
-## データの出典
-
-本記事は、総務省統計局の[令和7年国勢調査](https://www.stat.go.jp/data/kokusei/2025/index.html)人口等基本集計と[令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)人口等基本集計、国土交通省の[国土数値情報 1kmメッシュ別将来推計人口（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh1000r6.html)を市区町村別に集計した表を、2026-11-03 時点で集計しています。
-
-Queria は、国勢調査と国土数値情報の将来推計を、どちらも同じ5桁の市区町村コードで結合できる形にし、列の意味や単位の説明を付けて公開しています。本記事で使った[2025年国勢調査の市区町村別人口](/datasets/queria/e_stat/census/census_municipality_2025)と[市区町村別の将来推計人口](/datasets/queria/nlftp/population/future_population_municipality)から、自分の市町村の見通しとの差を確認できます。
 
 ```sql id=muni
 -- 推計（2020年国勢調査ベース）と2025年国勢調査を市区町村ごとに突き合わせる
@@ -368,6 +140,201 @@ JOIN e_stat.census.census_municipality_2025 c
   ON c.area = f.city_code AND c.area_level IN ('city', 'ward', 'town_village')
 JOIN e_stat.census.census_municipality o ON o.area = c.area
 ```
+
+```sql id=muni_comparable
+-- 推計の2020年人口が国勢調査と2%以内の団体
+SELECT area, area_name, pop2020, gap FROM muni WHERE base_diff <= 2
+```
+
+```sql id=muni_comparable_v
+SELECT * FROM (SELECT * FROM "muni_comparable") WHERE "gap" >= -8 AND "gap" <= 6
+```
+
+```spec title="見通しと実際の人口増減率の差（2020→2025年、1,130市区町村）"
+{
+  "plot": [
+    {
+      "mark": "barY",
+      "data": {
+        "from": "muni_comparable_v"
+      },
+      "x": {
+        "bin": "gap"
+      },
+      "y": {
+        "count": null
+      },
+      "fill": "#3b82f6"
+    },
+    {
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 0,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
+    }
+  ],
+  "xLabel": "実際 − 見通し（ポイント）",
+  "yLabel": "市区町村数",
+  "yGrid": true,
+  "yZero": true,
+  "xZero": true
+}
+```
+
+1,130団体のうち751団体（66.5%）で、実際の増減率が見通しを下回りました。差の中央値は -0.67 ポイントで、差が ±2 ポイント以内の団体は803（71.1%）、9割の団体は -4.01 から +2.68 ポイントの間に収まります。図の横軸は -8 から +6 ポイントで切っていて、その外側に23団体があります。そのうち見通しから10ポイント以上外れたのは7団体です。
+
+## 大きく下回った側には奥能登の市町、上回った側には大都市の中心部と北海道・青森の町村
+
+人口5,000人以上の団体のうち、見通しを大きく下回った10団体と大きく上回った10団体を並べます。
+
+```spec title="見通しと実際の人口増減率の差が大きい市区町村（2020年の人口5,000人以上）"
+{
+  "plot": [
+    {
+      "mark": "barX",
+      "data": {
+        "from": "extremes_below"
+      },
+      "x": "gap",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'見通しを下回った'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "barX",
+      "data": {
+        "from": "extremes_above"
+      },
+      "x": "gap",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'見通しを上回った'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
+    }
+  ],
+  "colorDomain": [
+    "見通しを下回った",
+    "見通しを上回った"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "実際 − 見通し（ポイント）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": null,
+  "yReverse": true,
+  "height": 580
+}
+```
+
+最も大きく下回ったのは石川県珠洲市で、見通しは5年で -12.78% でしたが、実際は -34.57% と人口の3分の1を失い、差は -21.79 ポイントです。輪島市も -14.56 ポイント、穴水町は -7.74 ポイント、能登町は -6.30 ポイントで、下回った10団体のうち4つを、能登半島地震の被害を受けた奥能登の市町が占めます。
+
+上回った側の先頭は北海道長万部町で、見通しは -8.94% でしたが実際は +3.84% と人口が増え、差は +12.78 ポイントでした。大阪市浪速区（+11.77 ポイント）や名古屋市東区（+4.71 ポイント）のような大都市の中心部、つくば市（+5.94 ポイント）のほか、青森県六ヶ所村（+6.80 ポイント）、北海道ニセコ町（+5.16 ポイント）が並びます。
+
+## 大きく外れた町では、女性100人あたりの男性の数が大きく変わっていた
+
+国勢調査は、女性100人に対する男性の数（人口性比）も公表しています。上の20団体について、2020年と2025年の値を並べました。
+
+```spec title="女性100人あたりの男性の数（2020年と2025年）"
+{
+  "plot": [
+    {
+      "mark": "line",
+      "data": {
+        "from": "sex_ratio_segments"
+      },
+      "x": "x",
+      "y": "y",
+      "sort": {
+        "y": "data"
+      },
+      "stroke": "#cbd5e1",
+      "strokeWidth": 3
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "extremes"
+      },
+      "x": "sex_ratio_2020",
+      "y": "label",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'2020年'"
+      },
+      "r": 5.1,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "extremes"
+      },
+      "x": "sex_ratio_2025",
+      "y": "label",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'2025年'"
+      },
+      "r": 5.1,
+      "tip": true
+    },
+    {
+      "legend": "color"
+    }
+  ],
+  "xLabel": "女性100人あたりの男性の数",
+  "xGrid": true,
+  "yLabel": null,
+  "colorDomain": [
+    "2020年",
+    "2025年"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#7c3aed"
+  ],
+  "colorLabel": null,
+  "height": 580
+}
+```
+
+珠洲市は84.8から101.1へ、輪島市は90.8から102.4へ上がりました。人口が大きく減るなかで、女性の減り方が男性より大きかったことになります。長万部町は92.0から124.1へ、六ヶ所村は132.6から153.0へ上がっていて、人口が見通しを上回った分の多くは男性の転入だったと考えられます。逆に、佐賀県玄海町は120.7から108.1へ下がり、見通しを10.14ポイント下回りました。男性が多かった町から男性が減ったことになります。
+
+男女比の大きな変化は、見通しから大きく外れた団体に多く見られます。人口5,000人以上で比較できる897団体のうち、見通しとの差が4ポイント未満の860団体では、男女比が5年で3以上動いたのは39団体（4.5%）でした。見通しを4ポイント以上下回った26団体では7団体（26.9%）、4ポイント以上上回った11団体では4団体（36.4%）です。4ポイント以上外れた37団体を合わせると、男女比が3以上動いたのは11団体です。つくば市（100.4から102.6）や名古屋市東区（92.2から91.4）のように、見通しを大きく上回っても男女比の動きが3未満の団体もあります。
+
+## 人口ビジョンを見直すときの確認方法
+
+- 人口ビジョンを改定する担当者は、2030年以降の推計を使う前に、自分の市町村の見通しとの差が全国の分布のどこにあるかを確認する。9割の団体は -4.01 から +2.68 ポイントの間にあり、比較できる団体の3分の2は見通しを下回っています。自分の市町村が見通しを下回っていれば、見通しの2025年人口と実際の人口の差を、2030年以降の推計値を読み替えるときの起点にできます
+- 見通しとの差が大きい場合は、担当者が男女比の2020年から2025年への変化を一緒に見る。男性の割合が急に上がって人口が見通しを上回ったなら、工事や工場の立ち上げで働く人が一時的に住んでいることが考えられ、その増加を2030年以降の見通しにそのまま延ばすと人口を多めに見積もることになります
+
+## データの出典
+
+本記事は、総務省統計局の[令和7年国勢調査](https://www.stat.go.jp/data/kokusei/2025/index.html)人口等基本集計と[令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)人口等基本集計、国土交通省の[国土数値情報 1kmメッシュ別将来推計人口（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh1000r6.html)を市区町村別に集計した表を、2026-11-03 時点で集計しています。
+
+Queria は、国勢調査と国土数値情報の将来推計を、どちらも同じ5桁の市区町村コードで結合できる形にし、列の意味や単位の説明を付けて公開しています。本記事で使った[2025年国勢調査の市区町村別人口](/datasets/queria/e_stat/census/census_municipality_2025)と[市区町村別の将来推計人口](/datasets/queria/nlftp/population/future_population_municipality)から、自分の市町村の見通しとの差を確認できます。
 
 ```sql id=nation
 -- 全国の見通しと実際（プロットはしない）
@@ -427,11 +394,6 @@ SELECT
   COUNT(*) FILTER (WHERE area_level = 'ward') AS wards_all,
   COUNT(*) FILTER (WHERE area_level = 'ward' AND base_diff <= 2) AS wards_comparable
 FROM muni
-```
-
-```sql id=muni_comparable
--- 推計の2020年人口が国勢調査と2%以内の団体
-SELECT area, area_name, pop2020, gap FROM muni WHERE base_diff <= 2
 ```
 
 ```sql id=muni_summary

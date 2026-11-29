@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 東京との給与の差のうち、物価の差で埋まるのは2割
 description: 東京都を100とすると、道府県の年間給与は63〜91、物価は92〜99でした。給与の差のうち物価の差で埋まるのは中央値で2割で、物価で割り戻しても業種によって9〜30ポイントの差が残ります
 publishedAt: 2026-10-13
@@ -58,77 +59,69 @@ socialAnnounce: |-
 
 給与は2020〜2024年調査、物価は2020〜2024年の5年平均を計算し、どちらも東京都を100とする指数にしました。下の図の点線は、物価が安いのと同じ割合だけ給与が低い場合の線です。点がこの線の上にあれば物価で割り戻した給与が東京都より高く、下にあれば低いことになります。
 
-```chart caption="都道府県別の年間給与と物価（東京都=100、2020〜2024年の平均）"
+```spec title="都道府県別の年間給与と物価（東京都=100、2020〜2024年の平均）"
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"values": [{"x": 90, "y": 90}, {"x": 100, "y": 100}]},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"x\"]) && isValid(datum[\"y\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "line",
+      "data": [
+        {
+          "x": 90,
+          "y": 90
+        },
+        {
+          "x": 100,
+          "y": 100
+        }
       ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "strokeDash": [6, 4],
-        "invalid": "break-paths-show-domains"
+      "x": "x",
+      "y": "y",
+      "stroke": {
+        "sql": "'物価の差と同じだけ給与が低い線'"
       },
-      "encoding": {
-        "x": {
-          "field": "x",
-          "type": "quantitative",
-          "scale": {"domain": [90, 101], "zero": false, "nice": false},
-          "axis": {"title": "物価（東京都=100）", "grid": true}
-        },
-        "y": {
-          "field": "y",
-          "type": "quantitative",
-          "scale": {"domain": [60, 102], "zero": false, "nice": false},
-          "axis": {"title": "年間給与（東京都=100）", "grid": true}
-        },
-        "color": {
-          "datum": "物価の差と同じだけ給与が低い線",
-          "type": "nominal",
-          "scale": {"domain": ["物価の差と同じだけ給与が低い線", "都道府県"], "range": ["#94a3b8", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "strokeDasharray": "6,4"
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "pref_total"
+      },
+      "x": "price_idx",
+      "y": "wage_idx",
+      "fill": {
+        "sql": "'都道府県'"
+      },
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "pref_total"},
-      "mark": {"type": "point", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "price_idx", "type": "quantitative"},
-          {"field": "wage_idx", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "price_idx",
-          "type": "quantitative",
-          "scale": {"domain": [90, 101], "zero": false, "nice": false},
-          "axis": {"title": "物価（東京都=100）", "grid": true}
-        },
-        "y": {
-          "field": "wage_idx",
-          "type": "quantitative",
-          "scale": {"domain": [60, 102], "zero": false, "nice": false},
-          "axis": {"title": "年間給与（東京都=100）", "grid": true}
-        },
-        "color": {
-          "datum": "都道府県",
-          "type": "nominal",
-          "scale": {"domain": ["物価の差と同じだけ給与が低い線", "都道府県"], "range": ["#94a3b8", "#3b82f6"]},
-          "title": null
-        }
-      }
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "物価の差と同じだけ給与が低い線",
+    "都道府県"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "物価（東京都=100）",
+  "xGrid": true,
+  "xDomain": [
+    90,
+    101
+  ],
+  "yLabel": "年間給与（東京都=100）",
+  "yGrid": true,
+  "yDomain": [
+    60,
+    102
+  ]
 }
 ```
 
@@ -138,8 +131,44 @@ socialAnnounce: |-
 
 給与の指数を物価の指数で割ると、物価の差を差し引いた給与の水準になります。青森県は62.8が66.9になり、東京都との差は37.2ポイントから33.1ポイントに縮むだけです。割り戻した後の値は、46道府県で沖縄県の66.8から大阪府の92.1までで、東京都に届く県はありません。
 
-```sql
+```sql id=pref_total
+-- 都道府県別の年間給与（産業計・男女計の所定内給与×12＋年間賞与）と消費者物価地域差指数（総合）を、2020〜2024年の5年平均にして東京都=100で表す
+WITH wage AS (
+  SELECT area_name, AVG(scheduled_earnings * 12 + annual_special_earnings) AS annual
+  FROM e_stat.wage_structure.prefecture_wage
+  WHERE year BETWEEN 2020 AND 2024 AND sex_code = '0' AND area_name <> '全国'
+  GROUP BY area_name
+), price AS (
+  SELECT area_name, AVG(TRY_CAST(value AS DOUBLE)) AS price
+  FROM e_stat.ssds.c_pref_economy
+  WHERE cat01 = 'C5701' AND year BETWEEN 2020 AND 2024
+    AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name <> '全国'
+  GROUP BY area_name
+), idx AS (
+  SELECT w.area_name, w.annual,
+    100 * w.annual / MAX(CASE WHEN w.area_name = '東京都' THEN w.annual END) OVER () AS wage_idx,
+    100 * p.price / MAX(CASE WHEN w.area_name = '東京都' THEN p.price END) OVER () AS price_idx
+  FROM wage w JOIN price p USING (area_name)
+)
+SELECT area_name,
+  ROUND(annual / 10, 1) AS annual_man_yen,
+  ROUND(wage_idx, 1) AS wage_idx,
+  ROUND(price_idx, 1) AS price_idx,
+  ROUND(100 * wage_idx / price_idx, 1) AS adjusted_idx,
+  CASE WHEN area_name <> '東京都' THEN ROUND(100 * (100 - price_idx) / (100 - wage_idx), 1) END AS covered_pct
+FROM idx
+ORDER BY wage_idx DESC, area_name
+```
+
+```sql id=table_1
 SELECT * FROM pref_total
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 ## 同じ業種どうしで比較しても、物価で割り戻した給与の中央値は東京都の80.3
@@ -150,52 +179,94 @@ SELECT * FROM pref_total
 
 業種ごとに46道府県の中央値を計算すると、物価で割り戻した後に残る差は業種によって3倍以上違います。
 
-```chart caption="業種別の年間給与（東京都=100、46道府県の中央値、2020〜2024年の平均）"
+```sql id=industry_gap
+-- 業種別に、東京都を100とした年間給与の指数と、物価の差で割り戻した指数を出し、46道府県の中央値をとる（2020〜2024年の5年平均）
+WITH wage AS (
+  SELECT industry_code, industry, area_name,
+    AVG(scheduled_earnings * 12 + annual_special_earnings) AS annual
+  FROM e_stat.wage_structure.prefecture_industry_wage
+  WHERE year BETWEEN 2020 AND 2024 AND sex_code = '0'
+    AND area_name <> '全国' AND industry_code <> 'C'
+  GROUP BY industry_code, industry, area_name
+), price AS (
+  SELECT area_name, AVG(TRY_CAST(value AS DOUBLE)) AS price
+  FROM e_stat.ssds.c_pref_economy
+  WHERE cat01 = 'C5701' AND year BETWEEN 2020 AND 2024
+    AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name <> '全国'
+  GROUP BY area_name
+), idx AS (
+  SELECT w.industry_code, w.industry, w.area_name,
+    100 * w.annual / MAX(CASE WHEN w.area_name = '東京都' THEN w.annual END) OVER (PARTITION BY w.industry_code) AS wage_idx,
+    100 * p.price / MAX(CASE WHEN w.area_name = '東京都' THEN p.price END) OVER (PARTITION BY w.industry_code) AS price_idx
+  FROM wage w JOIN price p USING (area_name)
+)
+SELECT
+  CASE industry_code
+    WHEN 'D' THEN '建設' WHEN 'E' THEN '製造' WHEN 'F' THEN '電気・ガス・水道'
+    WHEN 'G' THEN '情報通信' WHEN 'H' THEN '運輸・郵便' WHEN 'I' THEN '卸売・小売'
+    WHEN 'J' THEN '金融・保険' WHEN 'K' THEN '不動産・物品賃貸' WHEN 'L' THEN '学術研究・専門サービス'
+    WHEN 'M' THEN '宿泊・飲食' WHEN 'N' THEN '生活関連サービス・娯楽' WHEN 'O' THEN '教育・学習支援'
+    WHEN 'P' THEN '医療・福祉' WHEN 'Q' THEN '複合サービス' WHEN 'R' THEN 'その他のサービス'
+  END AS industry_label,
+  industry,
+  ROUND(MEDIAN(wage_idx), 1) AS wage_idx,
+  ROUND(MEDIAN(100 * wage_idx / price_idx), 1) AS adjusted_idx
+FROM idx
+WHERE area_name <> '東京都'
+GROUP BY industry_code, industry
+ORDER BY adjusted_idx, industry_code
+```
+
+```sql id=industry_gap_v
+SELECT *, CASE "__series" WHEN 'wage_idx' THEN 0 WHEN 'adjusted_idx' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'wage_idx' THEN '給与' WHEN 'adjusted_idx' THEN '物価で割り戻した給与' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "industry_gap") ON "wage_idx", "adjusted_idx" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec title="業種別の年間給与（東京都=100、46道府県の中央値、2020〜2024年の平均）"
 {
-  "height": 520,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "industry_gap"},
-      "transform": [
-        {"fold": ["wage_idx", "adjusted_idx"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"wage_idx\": \"給与\", \"adjusted_idx\": \"物価で割り戻した給与\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"wage_idx\",\"adjusted_idx\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "industry_label",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": null},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"domain": [50, 100], "zero": false, "nice": false},
-          "axis": {"title": "東京都=100", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["給与", "物価で割り戻した給与"], "range": ["#93c5fd", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "yOffset": {"field": "__name", "sort": ["物価で割り戻した給与", "給与"]},
-        "tooltip": [
-          {"field": "industry_label", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "industry_gap_v"
+      },
+      "x": "__value",
+      "y": "__name",
+      "sort": {
+        "fy": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fy": "industry_label",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "給与",
+    "物価で割り戻した給与"
+  ],
+  "colorRange": [
+    "#93c5fd",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "yAxis": null,
+  "yDomain": [
+    "物価で割り戻した給与",
+    "給与"
+  ],
+  "xLabel": "東京都=100",
+  "xGrid": true,
+  "xDomain": [
+    50,
+    100
+  ],
+  "yLabel": null,
+  "yReverse": true,
+  "fyLabel": null,
+  "height": 520
 }
 ```
 
@@ -203,7 +274,7 @@ SELECT * FROM pref_total
 
 690通りのうち、物価で割り戻すと東京都の同じ業種と同じかそれを上回るのは次の9通りだけです。このうち神奈川県の2つは、割り戻す前から東京都を上回っています。次の図で100.0と表示される愛知県の生活関連サービス・娯楽は、丸める前の値が100をわずかに下回るため、この9通りには入りません。
 
-```sql id=cell_above display
+```sql id=cell_above
 -- 物価の差で割り戻すと東京都と同じか上回る組み合わせ
 WITH wage AS (
   SELECT industry_code, industry, area_name,
@@ -239,67 +310,113 @@ WHERE area_name <> '東京都' AND 100 * wage_idx / price_idx >= 100
 ORDER BY 100 * wage_idx / price_idx DESC, area_name
 ```
 
+```spec
+{
+  "input": "table",
+  "from": "cell_above"
+}
+```
+
 ## 同じ県の中でも、業種によって東京都との差は中央値で23.7ポイント違う
 
 採用の現場で必要なのは、自社の所在県と業種の組み合わせでの値です。下の図は、46道府県×15業種のすべてについて、物価で割り戻した年間給与を東京都の同じ業種を100として並べたものです。行は産業計の同じ指数が高い県ほど上にあります。
 
-```chart caption="物価で割り戻した年間給与（東京都の同じ業種=100、2020〜2024年の平均）"
+```sql id=heat
+-- 都道府県×業種の、物価の差で割り戻した年間給与（東京都=100）。行は産業計の同じ指数が高い順に上から並べる
+WITH wage AS (
+  SELECT industry_code, industry, area_name,
+    AVG(scheduled_earnings * 12 + annual_special_earnings) AS annual
+  FROM e_stat.wage_structure.prefecture_industry_wage
+  WHERE year BETWEEN 2020 AND 2024 AND sex_code = '0'
+    AND area_name <> '全国' AND industry_code <> 'C'
+  GROUP BY industry_code, industry, area_name
+), price AS (
+  SELECT area_name, AVG(TRY_CAST(value AS DOUBLE)) AS price
+  FROM e_stat.ssds.c_pref_economy
+  WHERE cat01 = 'C5701' AND year BETWEEN 2020 AND 2024
+    AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name <> '全国'
+  GROUP BY area_name
+), idx AS (
+  SELECT w.industry_code, w.industry, w.area_name,
+    100 * w.annual / MAX(CASE WHEN w.area_name = '東京都' THEN w.annual END) OVER (PARTITION BY w.industry_code) AS wage_idx,
+    100 * p.price / MAX(CASE WHEN w.area_name = '東京都' THEN p.price END) OVER (PARTITION BY w.industry_code) AS price_idx
+  FROM wage w JOIN price p USING (area_name)
+), total AS (
+  SELECT w.area_name,
+    AVG(w.scheduled_earnings * 12 + w.annual_special_earnings) AS annual
+  FROM e_stat.wage_structure.prefecture_wage w
+  WHERE w.year BETWEEN 2020 AND 2024 AND w.sex_code = '0' AND w.area_name <> '全国'
+  GROUP BY w.area_name
+), total_idx AS (
+  SELECT t.area_name,
+    (t.annual / MAX(CASE WHEN t.area_name = '東京都' THEN t.annual END) OVER ())
+      / (p.price / MAX(CASE WHEN t.area_name = '東京都' THEN p.price END) OVER ()) AS total_adj
+  FROM total t JOIN price p USING (area_name)
+)
+SELECT i.area_name, CASE industry_code
+    WHEN 'D' THEN '建設' WHEN 'E' THEN '製造' WHEN 'F' THEN '電気・ガス・水道'
+    WHEN 'G' THEN '情報通信' WHEN 'H' THEN '運輸・郵便' WHEN 'I' THEN '卸売・小売'
+    WHEN 'J' THEN '金融・保険' WHEN 'K' THEN '不動産・物品賃貸' WHEN 'L' THEN '学術研究・専門サービス'
+    WHEN 'M' THEN '宿泊・飲食' WHEN 'N' THEN '生活関連サービス・娯楽' WHEN 'O' THEN '教育・学習支援'
+    WHEN 'P' THEN '医療・福祉' WHEN 'Q' THEN '複合サービス' WHEN 'R' THEN 'その他のサービス'
+  END AS industry_label,
+  ROUND(100 * i.wage_idx / i.price_idx, 1) AS adjusted_idx
+FROM idx i JOIN total_idx t USING (area_name)
+WHERE i.area_name <> '東京都'
+ORDER BY t.total_adj, i.area_name, i.industry_code
+```
+
+```sql id=heat_v
+SELECT *, (('' || printf('%.1f', "adjusted_idx")) || '') AS "__label" FROM (SELECT * FROM "heat")
+```
+
+```spec title="物価で割り戻した年間給与（東京都の同じ業種=100、2020〜2024年の平均）"
 {
-  "height": 1080,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "heat"},
-      "mark": {"type": "rect"},
-      "encoding": {
-        "tooltip": [
-          {"field": "industry_label", "type": "nominal"},
-          {"field": "area_name", "type": "nominal"},
-          {"field": "adjusted_idx", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "industry_label",
-          "type": "nominal",
-          "axis": {"title": null, "labelAngle": -45, "orient": "top"},
-          "sort": null
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": null},
-          "sort": null
-        },
-        "color": {
-          "field": "adjusted_idx",
-          "type": "quantitative",
-          "scale": {"range": ["#ef4444", "#fef3c7", "#ffffff", "#3b82f6"]}
-        }
-      }
+      "mark": "rect",
+      "data": {
+        "from": "heat"
+      },
+      "x1": "industry_label",
+      "y1": "area_name",
+      "sort": {
+        "x": "data",
+        "y": "data"
+      },
+      "fill": "adjusted_idx",
+      "tip": true
     },
     {
-      "data": {"name": "heat"},
-      "transform": [
-        {"calculate": "\"\" + format(datum[\"adjusted_idx\"], \".1f\") + \"\"", "as": "__label"}
-      ],
-      "mark": {"type": "text", "fontSize": 12},
-      "encoding": {
-        "x": {
-          "field": "industry_label",
-          "type": "nominal",
-          "axis": {"title": null, "labelAngle": -45, "orient": "top"},
-          "sort": null
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": null},
-          "sort": null
-        },
-        "text": {"field": "__label"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "heat_v"
+      },
+      "x": "industry_label",
+      "y": "area_name",
+      "sort": {
+        "x": "data",
+        "y": "data"
+      },
+      "text": "__label",
+      "fontSize": 12
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#fef3c7",
+    "#ffffff",
+    "#3b82f6"
+  ],
+  "colorScale": "linear",
+  "xLabel": null,
+  "xTickRotate": -45,
+  "yLabel": null,
+  "yReverse": true,
+  "height": 1080
 }
 ```
 
@@ -315,35 +432,6 @@ ORDER BY 100 * wage_idx / price_idx DESC, area_name
 本記事は厚生労働省の[賃金構造基本統計調査](https://www.mhlw.go.jp/toukei/list/chinginkouzou.html)の都道府県別の一般労働者の賃金（2020〜2024年調査）と、総務省の[小売物価統計調査（構造編）](https://www.stat.go.jp/data/kouri/kouzou/index.html)の消費者物価地域差指数（2020〜2024年）を、2026年10月13日時点で集計しています。
 
 Queriaは、賃金構造基本統計調査や社会・人口統計体系をはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の賃金テーブル](/datasets/queria/e_stat/wage_structure/prefecture_wage)、[都道府県・業種別の賃金テーブル](/datasets/queria/e_stat/wage_structure/prefecture_industry_wage)、[都道府県別の経済基盤データ](/datasets/queria/e_stat/ssds/c_pref_economy)から、自社の県と業種で東京都との差を確認できます。
-
-```sql id=pref_total
--- 都道府県別の年間給与（産業計・男女計の所定内給与×12＋年間賞与）と消費者物価地域差指数（総合）を、2020〜2024年の5年平均にして東京都=100で表す
-WITH wage AS (
-  SELECT area_name, AVG(scheduled_earnings * 12 + annual_special_earnings) AS annual
-  FROM e_stat.wage_structure.prefecture_wage
-  WHERE year BETWEEN 2020 AND 2024 AND sex_code = '0' AND area_name <> '全国'
-  GROUP BY area_name
-), price AS (
-  SELECT area_name, AVG(TRY_CAST(value AS DOUBLE)) AS price
-  FROM e_stat.ssds.c_pref_economy
-  WHERE cat01 = 'C5701' AND year BETWEEN 2020 AND 2024
-    AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name <> '全国'
-  GROUP BY area_name
-), idx AS (
-  SELECT w.area_name, w.annual,
-    100 * w.annual / MAX(CASE WHEN w.area_name = '東京都' THEN w.annual END) OVER () AS wage_idx,
-    100 * p.price / MAX(CASE WHEN w.area_name = '東京都' THEN p.price END) OVER () AS price_idx
-  FROM wage w JOIN price p USING (area_name)
-)
-SELECT area_name,
-  ROUND(annual / 10, 1) AS annual_man_yen,
-  ROUND(wage_idx, 1) AS wage_idx,
-  ROUND(price_idx, 1) AS price_idx,
-  ROUND(100 * wage_idx / price_idx, 1) AS adjusted_idx,
-  CASE WHEN area_name <> '東京都' THEN ROUND(100 * (100 - price_idx) / (100 - wage_idx), 1) END AS covered_pct
-FROM idx
-ORDER BY wage_idx DESC, area_name
-```
 
 ```sql id=pref_summary
 -- 東京都を除く46道府県の要約（プロットはしない）。covered_pct は東京都との給与の差のうち、物価の差と同じ大きさの分が占める割合
@@ -391,44 +479,6 @@ SELECT
   ROUND(CORR(wage_idx, price_idx), 2) AS corr_wage_price,
   COUNT(*) AS n_pref
 FROM t
-```
-
-```sql id=industry_gap
--- 業種別に、東京都を100とした年間給与の指数と、物価の差で割り戻した指数を出し、46道府県の中央値をとる（2020〜2024年の5年平均）
-WITH wage AS (
-  SELECT industry_code, industry, area_name,
-    AVG(scheduled_earnings * 12 + annual_special_earnings) AS annual
-  FROM e_stat.wage_structure.prefecture_industry_wage
-  WHERE year BETWEEN 2020 AND 2024 AND sex_code = '0'
-    AND area_name <> '全国' AND industry_code <> 'C'
-  GROUP BY industry_code, industry, area_name
-), price AS (
-  SELECT area_name, AVG(TRY_CAST(value AS DOUBLE)) AS price
-  FROM e_stat.ssds.c_pref_economy
-  WHERE cat01 = 'C5701' AND year BETWEEN 2020 AND 2024
-    AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name <> '全国'
-  GROUP BY area_name
-), idx AS (
-  SELECT w.industry_code, w.industry, w.area_name,
-    100 * w.annual / MAX(CASE WHEN w.area_name = '東京都' THEN w.annual END) OVER (PARTITION BY w.industry_code) AS wage_idx,
-    100 * p.price / MAX(CASE WHEN w.area_name = '東京都' THEN p.price END) OVER (PARTITION BY w.industry_code) AS price_idx
-  FROM wage w JOIN price p USING (area_name)
-)
-SELECT
-  CASE industry_code
-    WHEN 'D' THEN '建設' WHEN 'E' THEN '製造' WHEN 'F' THEN '電気・ガス・水道'
-    WHEN 'G' THEN '情報通信' WHEN 'H' THEN '運輸・郵便' WHEN 'I' THEN '卸売・小売'
-    WHEN 'J' THEN '金融・保険' WHEN 'K' THEN '不動産・物品賃貸' WHEN 'L' THEN '学術研究・専門サービス'
-    WHEN 'M' THEN '宿泊・飲食' WHEN 'N' THEN '生活関連サービス・娯楽' WHEN 'O' THEN '教育・学習支援'
-    WHEN 'P' THEN '医療・福祉' WHEN 'Q' THEN '複合サービス' WHEN 'R' THEN 'その他のサービス'
-  END AS industry_label,
-  industry,
-  ROUND(MEDIAN(wage_idx), 1) AS wage_idx,
-  ROUND(MEDIAN(100 * wage_idx / price_idx), 1) AS adjusted_idx
-FROM idx
-WHERE area_name <> '東京都'
-GROUP BY industry_code, industry
-ORDER BY adjusted_idx, industry_code
 ```
 
 ```sql id=cell_summary
@@ -497,47 +547,4 @@ SELECT COUNT(*) AS n_pref,
 FROM rng
 ```
 
-```sql id=heat
--- 都道府県×業種の、物価の差で割り戻した年間給与（東京都=100）。行は産業計の同じ指数が高い順に上から並べる
-WITH wage AS (
-  SELECT industry_code, industry, area_name,
-    AVG(scheduled_earnings * 12 + annual_special_earnings) AS annual
-  FROM e_stat.wage_structure.prefecture_industry_wage
-  WHERE year BETWEEN 2020 AND 2024 AND sex_code = '0'
-    AND area_name <> '全国' AND industry_code <> 'C'
-  GROUP BY industry_code, industry, area_name
-), price AS (
-  SELECT area_name, AVG(TRY_CAST(value AS DOUBLE)) AS price
-  FROM e_stat.ssds.c_pref_economy
-  WHERE cat01 = 'C5701' AND year BETWEEN 2020 AND 2024
-    AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name <> '全国'
-  GROUP BY area_name
-), idx AS (
-  SELECT w.industry_code, w.industry, w.area_name,
-    100 * w.annual / MAX(CASE WHEN w.area_name = '東京都' THEN w.annual END) OVER (PARTITION BY w.industry_code) AS wage_idx,
-    100 * p.price / MAX(CASE WHEN w.area_name = '東京都' THEN p.price END) OVER (PARTITION BY w.industry_code) AS price_idx
-  FROM wage w JOIN price p USING (area_name)
-), total AS (
-  SELECT w.area_name,
-    AVG(w.scheduled_earnings * 12 + w.annual_special_earnings) AS annual
-  FROM e_stat.wage_structure.prefecture_wage w
-  WHERE w.year BETWEEN 2020 AND 2024 AND w.sex_code = '0' AND w.area_name <> '全国'
-  GROUP BY w.area_name
-), total_idx AS (
-  SELECT t.area_name,
-    (t.annual / MAX(CASE WHEN t.area_name = '東京都' THEN t.annual END) OVER ())
-      / (p.price / MAX(CASE WHEN t.area_name = '東京都' THEN p.price END) OVER ()) AS total_adj
-  FROM total t JOIN price p USING (area_name)
-)
-SELECT i.area_name, CASE industry_code
-    WHEN 'D' THEN '建設' WHEN 'E' THEN '製造' WHEN 'F' THEN '電気・ガス・水道'
-    WHEN 'G' THEN '情報通信' WHEN 'H' THEN '運輸・郵便' WHEN 'I' THEN '卸売・小売'
-    WHEN 'J' THEN '金融・保険' WHEN 'K' THEN '不動産・物品賃貸' WHEN 'L' THEN '学術研究・専門サービス'
-    WHEN 'M' THEN '宿泊・飲食' WHEN 'N' THEN '生活関連サービス・娯楽' WHEN 'O' THEN '教育・学習支援'
-    WHEN 'P' THEN '医療・福祉' WHEN 'Q' THEN '複合サービス' WHEN 'R' THEN 'その他のサービス'
-  END AS industry_label,
-  ROUND(100 * i.wage_idx / i.price_idx, 1) AS adjusted_idx
-FROM idx i JOIN total_idx t USING (area_name)
-WHERE i.area_name <> '東京都'
-ORDER BY t.total_adj, i.area_name, i.industry_code
-```
+

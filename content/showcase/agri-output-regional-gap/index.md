@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 耕地は23%減り、1haあたりの農業産出額は38%増えた
 description: 1975年から2023年の都道府県別データで農業産出額を集計しました。全国の産出額は1984年の約11.7兆円がピークで、2023年は約9.6兆円です。耕地1haあたりの産出額は約161万円から約222万円に上がり、北海道が全国の14%超を占めています。
 publishedAt: 2026-04-06
@@ -31,32 +32,27 @@ agentHint: 農業産出額(C3101)を1990年と2023年で都道府県別に比べ
 
 全国の農業産出額の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend"},
-      "mark": {"type": "bar", "color": "#4ade80"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "agri_output", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "agri_output",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "農業産出額（百万円）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "agri_output",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#4ade80",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "年",
+  "yLabel": "農業産出額（百万円）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -66,28 +62,28 @@ agentHint: 農業産出額(C3101)を1990年と2023年で都道府県別に比べ
 
 2023年の都道府県別の農業産出額です。
 
-```chart
+```spec
 {
-  "height": 680,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "ranking"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "agri_output", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "agri_output",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "農業産出額（百万円）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null}
-      }
+      "mark": "barX",
+      "data": {
+        "from": "ranking"
+      },
+      "x": "agri_output",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "農業産出額（百万円）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 680
 }
 ```
 
@@ -97,116 +93,84 @@ agentHint: 農業産出額(C3101)を1990年と2023年で都道府県別に比べ
 
 都道府県ごとに、耕地面積と農業産出額の関係を散布図にしました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "scatter"},
-      "mark": {"type": "point", "filled": true, "size": 100},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "farmland", "type": "quantitative"},
-          {"field": "agri_output", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "farmland",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "耕地面積（ha）", "grid": true}
+      "mark": "dot",
+      "data": {
+        "from": "scatter"
+      },
+      "x": "farmland",
+      "y": "agri_output",
+      "fill": "output_per_ha_10kyen",
+      "r": 5.6,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
+      }
+    },
+    {
+      "mark": "text",
+      "data": {
+        "from": "scatter"
+      },
+      "x": "farmland",
+      "y": "agri_output",
+      "text": "area_name",
+      "dy": -6,
+      "lineAnchor": "bottom"
+    },
+    {
+      "mark": "line",
+      "data": [
+        {
+          "x": 0,
+          "y": 0
         },
-        "y": {
-          "field": "agri_output",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "農業産出額（百万円）", "grid": true}
-        },
-        "color": {
-          "field": "output_per_ha_10kyen",
-          "type": "quantitative",
-          "scale": {
-            "range": [
-              "rgb(128,0,38)",
-              "rgb(189,0,38)",
-              "rgb(227,26,28)",
-              "rgb(252,78,42)",
-              "rgb(253,141,60)",
-              "rgb(254,178,76)",
-              "rgb(254,217,118)",
-              "rgb(255,237,160)",
-              "rgb(255,255,204)"
-            ]
-          }
+        {
+          "x": 1200000,
+          "y": 2640000
         }
-      }
-    },
-    {
-      "data": {"name": "scatter"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "farmland",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "耕地面積（ha）", "grid": true}
-        },
-        "y": {
-          "field": "agri_output",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "農業産出額（百万円）", "grid": true}
-        },
-        "text": {"field": "area_name"}
-      }
-    },
-    {
-      "data": {"values": [{"x": 0, "y": 0}, {"x": 1200000, "y": 2640000}]},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"x\"]) && isValid(datum[\"y\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
       ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "strokeWidth": 1,
-        "strokeDash": [6, 4],
-        "invalid": "break-paths-show-domains"
-      },
-      "encoding": {
-        "x": {
-          "field": "x",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "耕地面積（ha）", "grid": true}
-        },
-        "y": {
-          "field": "y",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "農業産出額（百万円）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "x",
+      "y": "y",
+      "stroke": "#94a3b8",
+      "strokeWidth": 1,
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "center",
-        "fontSize": 10,
-        "color": "#94a3b8"
-      },
-      "encoding": {
-        "x": {"datum": 500000, "type": "quantitative"},
-        "y": {"datum": 1100000, "type": "quantitative"},
-        "text": {"value": "全国平均"}
-      }
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 500000,
+      "y": 1100000,
+      "fill": "#94a3b8",
+      "text": "全国平均",
+      "fontSize": 10,
+      "textAnchor": "middle"
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorRange": [
+    "rgb(128,0,38)",
+    "rgb(189,0,38)",
+    "rgb(227,26,28)",
+    "rgb(252,78,42)",
+    "rgb(253,141,60)",
+    "rgb(254,178,76)",
+    "rgb(254,217,118)",
+    "rgb(255,237,160)",
+    "rgb(255,255,204)"
+  ],
+  "colorScale": "linear",
+  "xLabel": "耕地面積（ha）",
+  "xGrid": true,
+  "yLabel": "農業産出額（百万円）",
+  "yGrid": true
 }
 ```
 
@@ -216,49 +180,35 @@ agentHint: 農業産出額(C3101)を1990年と2023年で都道府県別に比べ
 
 耕地面積と農業産出額の長期推移を比較し、耕地1haあたりの産出額を計算しました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "productivity"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"output_per_ha_10kyen\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "strokeWidth": 2,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16, "color": "#22c55e"}
+      "mark": "line",
+      "data": {
+        "from": "productivity"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "output_per_ha_10kyen", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "output_per_ha_10kyen",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "耕地1haあたり産出額（万円）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "output_per_ha_10kyen",
+      "stroke": "#22c55e",
+      "strokeWidth": 2,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "productivity"
+      },
+      "x": "year",
+      "y": "output_per_ha_10kyen",
+      "tip": true,
+      "fill": "#22c55e"
     }
-  ]
+  ],
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "耕地1haあたり産出額（万円）",
+  "yGrid": true
 }
 ```
 

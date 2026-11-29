@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 出生数の前年比は、1980年以降で最も大きく減った年でも-5.8%
 description: 全国の出生数を1980年から2023年まで43回の前年比にすると、最も大きく減ったのは2019年の-5.8%でした。2005年から2015年の10年は、全国が-5.3%だったのに対し、東京都は+17.2%増えています。
 ogDescription: 全国の出生数の前年比43回のうち、最も大きく減ったのは2019年の-5.8%です。2005年から2015年は、全国の-5.3%に対して東京都が+17.2%でした。
@@ -41,48 +42,34 @@ socialAnnounce: |-
 
 全国の出生数の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"births\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ec4899",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25, "color": "#ec4899"}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "births", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "births",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "出生数（人）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "births",
+      "stroke": "#ec4899",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "births",
+      "tip": true,
+      "fill": "#ec4899"
     }
-  ]
+  ],
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "出生数（人）",
+  "yGrid": true
 }
 ```
 
@@ -92,41 +79,35 @@ socialAnnounce: |-
 
 1981年から2023年までの43回の前年比を計算しました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "change_rate"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "change_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "change_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "変化率（%）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "change_rate"
+      },
+      "x": "year",
+      "y": "change_pct",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b"},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 0, "type": "quantitative"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 0,
+      "stroke": "#64748b"
     }
-  ]
+  ],
+  "xLabel": "年",
+  "yLabel": "変化率（%）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -142,69 +123,58 @@ socialAnnounce: |-
 
 都道府県別に見ると、全国の値より大きく、しかも反対の方向に変化した期間があります。2005年と2015年の出生数を都道府県ごとに比較し、増減率の上位10都県と下位10県を並べました。
 
-```chart
+```spec
 {
-  "height": 380,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rise_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2005年から2015年の出生数の変化率（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位（変化率が高い）",
-          "type": "nominal",
-          "scale": {"domain": ["上位（変化率が高い）", "下位（変化率が低い）"], "range": ["#ec4899", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rise_top"
+      },
+      "x": "pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位（変化率が高い）'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rise_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2005年から2015年の出生数の変化率（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位（変化率が低い）",
-          "type": "nominal",
-          "scale": {"domain": ["上位（変化率が高い）", "下位（変化率が低い）"], "range": ["#ec4899", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rise_bottom"
+      },
+      "x": "pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位（変化率が低い）'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位（変化率が高い）",
+    "下位（変化率が低い）"
+  ],
+  "colorRange": [
+    "#ec4899",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "2005年から2015年の出生数の変化率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 380
 }
 ```
 
@@ -216,240 +186,152 @@ socialAnnounce: |-
 
 東京都・大阪府・愛知県・沖縄県・秋田県の、1980年からの推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "birth_tokyo"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"births\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 9}
+      "mark": "line",
+      "data": {
+        "from": "birth_tokyo"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "births", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "births",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "出生数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "東京都",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "大阪府", "愛知県", "沖縄県", "秋田県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "births",
+      "stroke": {
+        "sql": "'東京都'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "birth_tokyo"
+      },
+      "x": "year",
+      "y": "births",
+      "tip": true,
+      "fill": {
+        "sql": "'東京都'"
       }
     },
     {
-      "data": {"name": "birth_osaka"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"births\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 9}
+      "mark": "line",
+      "data": {
+        "from": "birth_osaka"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "births", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "births",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "出生数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "大阪府",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "大阪府", "愛知県", "沖縄県", "秋田県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "births",
+      "stroke": {
+        "sql": "'大阪府'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "birth_osaka"
+      },
+      "x": "year",
+      "y": "births",
+      "tip": true,
+      "fill": {
+        "sql": "'大阪府'"
       }
     },
     {
-      "data": {"name": "birth_aichi"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"births\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 9}
+      "mark": "line",
+      "data": {
+        "from": "birth_aichi"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "births", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "births",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "出生数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "愛知県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "大阪府", "愛知県", "沖縄県", "秋田県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "births",
+      "stroke": {
+        "sql": "'愛知県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "birth_aichi"
+      },
+      "x": "year",
+      "y": "births",
+      "tip": true,
+      "fill": {
+        "sql": "'愛知県'"
       }
     },
     {
-      "data": {"name": "birth_okinawa"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"births\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 9}
+      "mark": "line",
+      "data": {
+        "from": "birth_okinawa"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "births", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "births",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "出生数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "沖縄県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "大阪府", "愛知県", "沖縄県", "秋田県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "births",
+      "stroke": {
+        "sql": "'沖縄県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "birth_okinawa"
+      },
+      "x": "year",
+      "y": "births",
+      "tip": true,
+      "fill": {
+        "sql": "'沖縄県'"
       }
     },
     {
-      "data": {"name": "birth_akita"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"births\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 9}
+      "mark": "line",
+      "data": {
+        "from": "birth_akita"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "births", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "births",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "出生数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "秋田県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "大阪府", "愛知県", "沖縄県", "秋田県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "births",
+      "stroke": {
+        "sql": "'秋田県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "birth_akita"
+      },
+      "x": "year",
+      "y": "births",
+      "tip": true,
+      "fill": {
+        "sql": "'秋田県'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "東京都",
+    "大阪府",
+    "愛知県",
+    "沖縄県",
+    "秋田県"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#ef4444",
+    "#10b981",
+    "#f59e0b",
+    "#8b5cf6"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "出生数（人）",
+  "yGrid": true
 }
 ```
 
@@ -461,69 +343,58 @@ socialAnnounce: |-
 
 普通出生率（総人口に対する出生数の割合）で2023年の都道府県を比較し、上位10県と下位10道県を並べました。出生数は日本人の出生だけを集計し、総人口は国内に常住する外国人を含むため、外国人の多い地域では出生率がやや低く出ます。女性の年齢構成を統一した合計特殊出生率とは別の指標で、高齢化が進んだ地域では低く出ます。
 
-```chart
+```spec
 {
-  "height": 380,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "birth_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "birth_rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "birth_rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "出生率（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位（出生率が高い）",
-          "type": "nominal",
-          "scale": {"domain": ["上位（出生率が高い）", "下位（出生率が低い）"], "range": ["#ec4899", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "birth_top"
+      },
+      "x": "birth_rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位（出生率が高い）'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "birth_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "birth_rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "birth_rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "出生率（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位（出生率が低い）",
-          "type": "nominal",
-          "scale": {"domain": ["上位（出生率が高い）", "下位（出生率が低い）"], "range": ["#ec4899", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "birth_bottom"
+      },
+      "x": "birth_rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位（出生率が低い）'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位（出生率が高い）",
+    "下位（出生率が低い）"
+  ],
+  "colorRange": [
+    "#ec4899",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "出生率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 380
 }
 ```
 

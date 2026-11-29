@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 東京都で2013〜2026年に人口が減った20市町村のうち、14は世帯数が増えていた
 description: 東京都で2013年6月〜2026年9月に人口が減った20市町村のうち、14は世帯数が増えていました。この14市町村の人口は29,612人減り、世帯数は64,822増えています。
 ogDescription: 東京都の62区市町村のうち、2013年6月から2026年9月に人口が減ったのは20市町村で、うち14は世帯数が増えていました。
@@ -44,135 +45,114 @@ socialAnnounce: |-
 
 2013年6月から2026年9月までの13年3か月で、62の区市町村を人口と世帯数の増減で分けました。住民基本台帳には2012年8月分から外国人の世帯が加わり、都全体の世帯数はこの月に約21万増えています。比較の起点の2013年6月は、この月より後です。
 
-```sql
+```sql id=foreign_step
+-- 外国人の世帯が住民基本台帳に加わった2012年8月分の前後の、都全体（62区市町村の合計）の人口と世帯数
+SELECT year_month AS "月", SUM(population_total) AS "人口", SUM(household_total) AS "世帯数" FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month IN ('2012-07', '2012-08') GROUP BY year_month ORDER BY year_month
+```
+
+```sql id=table_1
 SELECT * FROM foreign_step
 ```
 
-```chart
+```spec
 {
-  "height": 360,
-  "layer": [
+  "input": "table",
+  "from": "table_1"
+}
+```
+
+```spec
+{
+  "plot": [
     {
-      "data": {"name": "q_up"},
-      "mark": {"type": "point", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "pop_g", "type": "quantitative"},
-          {"field": "hh_g", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "pop_g",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口の増減率（%・2013年6月比）", "grid": true}
-        },
-        "y": {
-          "field": "hh_g",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "世帯数の増減率（%・2013年6月比）", "grid": true}
-        },
-        "color": {
-          "datum": "人口も世帯数も増加（42）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["人口も世帯数も増加（42）", "人口は減少・世帯数は増加（14）", "人口も世帯数も減少（6）"],
-            "range": ["#93c5fd", "#ef4444", "#64748b"]
-          },
-          "title": null
-        }
-      }
-    },
-    {
-      "data": {"name": "q_flip"},
-      "mark": {"type": "point", "filled": true, "size": 100},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "pop_g", "type": "quantitative"},
-          {"field": "hh_g", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "pop_g",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口の増減率（%・2013年6月比）", "grid": true}
-        },
-        "y": {
-          "field": "hh_g",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "世帯数の増減率（%・2013年6月比）", "grid": true}
-        },
-        "color": {
-          "datum": "人口は減少・世帯数は増加（14）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["人口も世帯数も増加（42）", "人口は減少・世帯数は増加（14）", "人口も世帯数も減少（6）"],
-            "range": ["#93c5fd", "#ef4444", "#64748b"]
-          },
-          "title": null
-        }
-      }
-    },
-    {
-      "data": {"name": "q_down"},
-      "mark": {"type": "point", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "pop_g", "type": "quantitative"},
-          {"field": "hh_g", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "pop_g",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口の増減率（%・2013年6月比）", "grid": true}
-        },
-        "y": {
-          "field": "hh_g",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "世帯数の増減率（%・2013年6月比）", "grid": true}
-        },
-        "color": {
-          "datum": "人口も世帯数も減少（6）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["人口も世帯数も増加（42）", "人口は減少・世帯数は増加（14）", "人口も世帯数も減少（6）"],
-            "range": ["#93c5fd", "#ef4444", "#64748b"]
-          },
-          "title": null
-        }
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 0, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "right",
-        "fontSize": 11,
-        "color": "#64748b"
+      "mark": "dot",
+      "data": {
+        "from": "q_up"
       },
-      "encoding": {
-        "x": {"datum": -1, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0.95)"}},
-        "text": {"value": "← 人口の条件で落ちる20自治体"}
+      "x": "pop_g",
+      "y": "hh_g",
+      "fill": {
+        "sql": "'人口も世帯数も増加（42）'"
+      },
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "q_flip"
+      },
+      "x": "pop_g",
+      "y": "hh_g",
+      "fill": {
+        "sql": "'人口は減少・世帯数は増加（14）'"
+      },
+      "r": 5.6,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
+      }
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "q_down"
+      },
+      "x": "pop_g",
+      "y": "hh_g",
+      "fill": {
+        "sql": "'人口も世帯数も減少（6）'"
+      },
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
+      }
+    },
+    {
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 0,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": -1,
+      "fill": "#64748b",
+      "text": "← 人口の条件で落ちる20自治体",
+      "fontSize": 11,
+      "textAnchor": "end"
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "人口も世帯数も増加（42）",
+    "人口は減少・世帯数は増加（14）",
+    "人口も世帯数も減少（6）"
+  ],
+  "colorRange": [
+    "#93c5fd",
+    "#ef4444",
+    "#64748b"
+  ],
+  "colorLabel": null,
+  "xLabel": "人口の増減率（%・2013年6月比）",
+  "xGrid": true,
+  "yLabel": "世帯数の増減率（%・2013年6月比）",
+  "yGrid": true,
+  "xZero": true,
+  "height": 360
 }
 ```
 
@@ -182,8 +162,20 @@ SELECT * FROM foreign_step
 
 14という数は起点の月によって少し変わります。起点を2012年8月から2014年12月までのどの月に置いても、人口で落ちる19〜20自治体のうち12〜14で世帯数が増えていて、本土部に限ると8〜9です。
 
-```sql
+```sql id=baseline_check
+-- 起点の月を2012年8月〜2014年12月で動かしたときの、2026年9月までの件数の幅
+WITH l AS (SELECT area_code, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09'), b AS (SELECT year_month, area_code, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month BETWEEN '2012-08' AND '2014-12'), per_month AS (SELECT b.year_month, COUNT(*) FILTER (WHERE l.p < b.p) AS pop_down, COUNT(*) FILTER (WHERE l.p < b.p AND l.h > b.h) AS flip, COUNT(*) FILTER (WHERE l.p < b.p AND l.h > b.h AND l.area_code < '13360') AS flip_mainland FROM b JOIN l ON l.area_code = b.area_code GROUP BY b.year_month) SELECT MIN(year_month) AS "起点の最初の月", MAX(year_month) AS "起点の最後の月", COUNT(*) AS "起点の月数", MIN(pop_down) || '〜' || MAX(pop_down) AS "人口が減った自治体", MIN(flip) || '〜' || MAX(flip) AS "うち世帯数が増えた自治体", MIN(flip_mainland) || '〜' || MAX(flip_mainland) AS "うち本土部" FROM per_month
+```
+
+```sql id=table_2
 SELECT * FROM baseline_check
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 候補から外れる14自治体を合計すると、この期間に人口は29,612人減り、世帯数は64,822増えています。
@@ -192,54 +184,75 @@ SELECT * FROM baseline_check
 
 住民基本台帳の世帯は住民票の届け出で数えるので、同じ住まいのまま世帯を分けた届け出も2世帯になります。住まいが実際に分かれたかは、住んでいる場所で世帯を数える国勢調査で確認できます。[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の国勢調査の値と、同じ2015年10月から2020年10月の住民基本台帳を並べると、本土部の9市町のうち瑞穂町を除く8つで国勢調査の一般世帯数も増えていて、そのうち7つは伸びが住民基本台帳より大きくなっています。2010年から2020年で見ると、9市町はすべて国勢調査でも増えています。島しょ部の5村では、2015年から2020年に国勢調査で増えたのは小笠原村と神津島村だけです。
 
-```sql
+```sql id=census_check
+-- 人口で落ちて世帯数が増えた14自治体の、住民基本台帳と国勢調査の世帯数の増減
+WITH b AS (SELECT area_code, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2013-06'), l AS (SELECT area_code, area_name, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09'), r AS (SELECT area_code, MAX(CASE WHEN year_month = '2015-10' THEN household_total END) AS h15, MAX(CASE WHEN year_month = '2020-10' THEN household_total END) AS h20 FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month IN ('2015-10', '2020-10') GROUP BY area_code), c AS (SELECT area, MAX(CASE WHEN year = 2010 THEN value END) AS h10, MAX(CASE WHEN year = 2015 THEN value END) AS h15, MAX(CASE WHEN year = 2020 THEN value END) AS h20 FROM e_stat.ssds.a_municipal_population WHERE cat01 = 'A710101' AND year IN (2010, 2015, 2020) AND area LIKE '13%' GROUP BY area) SELECT l.area_name AS "自治体", CASE WHEN l.area_code < '13360' THEN '本土部' ELSE '島しょ部' END AS "地域", l.h - b.h AS "住基の世帯の増加（2013年6月→2026年9月）", ROUND((r.h20::DOUBLE / r.h15 - 1) * 100, 1) AS "住基の世帯数増減率（%・2015年10月→2020年10月）", ROUND((c.h20 / c.h15 - 1) * 100, 1) AS "国勢調査の一般世帯数増減率（%・2015年→2020年）", ROUND((c.h20 / c.h10 - 1) * 100, 1) AS "国勢調査の一般世帯数増減率（%・2010年→2020年）" FROM l JOIN b ON b.area_code = l.area_code JOIN r ON r.area_code = l.area_code JOIN c ON c.area = l.area_code WHERE l.p < b.p AND l.h > b.h ORDER BY 2 DESC, 3 DESC
+```
+
+```sql id=table_3
 SELECT * FROM census_check
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_3"
+}
 ```
 
 ## 人口が減って世帯数が増えた本土部の9市町は、すべて多摩地域にある
 
-```chart
+```sql id=q_flip
+WITH b AS (SELECT area_code, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2013-06'), l AS (SELECT area_code, area_name, population_total AS p, household_total AS h, ROW_NUMBER() OVER (ORDER BY household_total DESC) AS hh_rank FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT l.area_name, l.area_code, l.hh_rank, b.p AS pop13, l.p AS pop26, b.h AS hh13, l.h AS hh26, ROUND((l.p::DOUBLE / b.p - 1) * 100, 2) AS pop_g, ROUND((l.h::DOUBLE / b.h - 1) * 100, 2) AS hh_g, ROUND(b.p::DOUBLE / b.h, 2) AS pph13, ROUND(l.p::DOUBLE / l.h, 2) AS pph26, ROUND(((l.p::DOUBLE / l.h) / (b.p::DOUBLE / b.h) - 1) * 100, 1) AS pph_g FROM l JOIN b ON b.area_code = l.area_code WHERE l.p < b.p AND l.h > b.h ORDER BY hh_g DESC
+```
+
+```sql id=q_flip_v
+SELECT *, CASE "__series" WHEN 'hh_g' THEN 0 WHEN 'pop_g' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'hh_g' THEN '世帯数' WHEN 'pop_g' THEN '人口' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "q_flip") ON "hh_g", "pop_g" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 500,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "q_flip"},
-      "transform": [
-        {"fold": ["hh_g", "pop_g"], "as": ["__series", "__value"]},
-        {"calculate": "{\"hh_g\": \"世帯数\", \"pop_g\": \"人口\"}[datum.__series]", "as": "__name"},
-        {"calculate": "indexof([\"hh_g\",\"pop_g\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": null},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2013年6月比の増減率（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["世帯数", "人口"], "range": ["#3b82f6", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "yOffset": {"field": "__name", "sort": ["人口", "世帯数"]},
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "q_flip_v"
+      },
+      "x": "__value",
+      "y": "__name",
+      "sort": {
+        "fy": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fy": "area_name",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "世帯数",
+    "人口"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "yAxis": null,
+  "yDomain": [
+    "人口",
+    "世帯数"
+  ],
+  "xLabel": "2013年6月比の増減率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": null,
+  "yReverse": true,
+  "fyLabel": null,
+  "height": 500
 }
 ```
 
@@ -247,16 +260,23 @@ SELECT * FROM census_check
 
 落ちる自治体がどこにあるかを、[国土数値情報の行政区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html)の境界に重ねました。地図に載るのは本土部の53区市町村で、島しょ部の9町村は載っていません。
 
-```map
-type: map
-layers:
-  - from: map
-    geojson: geojson
-    color: grp
-    label: label
-lng: 139.45
-lat: 35.71
-zoom: 8.3
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "map"
+      },
+      "geometry": "geojson",
+      "fill": "grp",
+      "label": "label"
+    }
+  ],
+  "lng": 139.45,
+  "lat": 35.71,
+  "zoom": 8.3
+}
 ```
 
 赤が人口減・世帯増、灰色が人口も世帯数も減った自治体です。赤の9つはすべて多摩地域で、区部は1つもありません。灰色の奥多摩町と檜原村は都の西端にあり、赤の青梅市・あきる野市・八王子市と境を接しています。本土部だけでは人口の条件で外れるのは11自治体で、そのうち9で世帯数が増えていました。多摩の西側では、世帯数が増えている市と、人口も世帯数も減っている町村が隣り合っています。
@@ -273,98 +293,75 @@ zoom: 8.3
 
 商圏人口を世帯数に直す係数が、この1世帯あたり人員です。2026年9月時点の値を62区市町村で並べました。
 
-```chart
+```spec
 {
-  "height": 1280,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pph", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pph",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1世帯あたり人員（人・2026年9月）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "区市町村"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "pph",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pph", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pph",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1世帯あたり人員（人・2026年9月）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "区市町村"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_mid"
+      },
+      "x": "pph",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pph", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pph",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1世帯あたり人員（人・2026年9月）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "区市町村"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_bottom"
+      },
+      "x": "pph",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "1世帯あたり人員（人・2026年9月）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "区市町村",
+  "yReverse": true,
+  "height": 1280
 }
 ```
 
@@ -376,52 +373,44 @@ zoom: 8.3
 
 [令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)の家族類型を重ね、縦軸に親族世帯以外（一般世帯から親族世帯を引いた、単身と非親族の世帯）の割合、点の色に65歳以上の世帯員がいる世帯の割合を置きました。家族類型は2020年10月の調査なので、横軸の2026年9月とは6年近い差があります。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "mix"},
-      "mark": {"type": "point", "filled": true, "size": 100},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "pph", "type": "quantitative"},
-          {"field": "nonkin_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "pph",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1世帯あたり人員（人・2026年9月）", "grid": true}
-        },
-        "y": {
-          "field": "nonkin_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "親族世帯以外の割合（%・2020年）", "grid": true}
-        },
-        "color": {
-          "field": "elderly_pct",
-          "type": "quantitative",
-          "scale": {
-            "range": [
-              "rgb(128,0,38)",
-              "rgb(189,0,38)",
-              "rgb(227,26,28)",
-              "rgb(252,78,42)",
-              "rgb(253,141,60)",
-              "rgb(254,178,76)",
-              "rgb(254,217,118)",
-              "rgb(255,237,160)",
-              "rgb(255,255,204)"
-            ],
-            "reverse": true
-          }
-        }
+      "mark": "dot",
+      "data": {
+        "from": "mix"
+      },
+      "x": "pph",
+      "y": "nonkin_pct",
+      "fill": "elderly_pct",
+      "r": 5.6,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorRange": [
+    "rgb(128,0,38)",
+    "rgb(189,0,38)",
+    "rgb(227,26,28)",
+    "rgb(252,78,42)",
+    "rgb(253,141,60)",
+    "rgb(254,178,76)",
+    "rgb(254,217,118)",
+    "rgb(255,237,160)",
+    "rgb(255,255,204)"
+  ],
+  "colorScale": "linear",
+  "xLabel": "1世帯あたり人員（人・2026年9月）",
+  "xGrid": true,
+  "yLabel": "親族世帯以外の割合（%・2020年）",
+  "yGrid": true,
+  "height": 340
 }
 ```
 
@@ -445,10 +434,6 @@ Queriaは、東京都が月ごとに分けて公表している世帯と人口�
 
 ```sql id=q_up
 WITH b AS (SELECT area_name, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2013-06'), l AS (SELECT area_name, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT l.area_name, ROUND((l.p::DOUBLE / b.p - 1) * 100, 2) AS pop_g, ROUND((l.h::DOUBLE / b.h - 1) * 100, 2) AS hh_g, ROUND(b.p::DOUBLE / b.h, 2) AS pph13, ROUND(l.p::DOUBLE / l.h, 2) AS pph26 FROM l JOIN b ON b.area_name = l.area_name WHERE l.p >= b.p ORDER BY pop_g
-```
-
-```sql id=q_flip
-WITH b AS (SELECT area_code, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2013-06'), l AS (SELECT area_code, area_name, population_total AS p, household_total AS h, ROW_NUMBER() OVER (ORDER BY household_total DESC) AS hh_rank FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT l.area_name, l.area_code, l.hh_rank, b.p AS pop13, l.p AS pop26, b.h AS hh13, l.h AS hh26, ROUND((l.p::DOUBLE / b.p - 1) * 100, 2) AS pop_g, ROUND((l.h::DOUBLE / b.h - 1) * 100, 2) AS hh_g, ROUND(b.p::DOUBLE / b.h, 2) AS pph13, ROUND(l.p::DOUBLE / l.h, 2) AS pph26, ROUND(((l.p::DOUBLE / l.h) / (b.p::DOUBLE / b.h) - 1) * 100, 1) AS pph_g FROM l JOIN b ON b.area_code = l.area_code WHERE l.p < b.p AND l.h > b.h ORDER BY hh_g DESC
 ```
 
 ```sql id=q_down
@@ -475,17 +460,4 @@ WITH ranked AS (SELECT area_name, ROUND(population_total::DOUBLE / household_tot
 WITH cen AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS total, MAX(CASE WHEN cat01 = '0020' THEN value END) AS kinship, MAX(CASE WHEN cat01 = '0090' THEN value END) AS elderly FROM e_stat.census.census_small_area_household WHERE length(area) = 5 AND area LIKE '13%' GROUP BY area), rp AS (SELECT area_code, area_name, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT rp.area_name, rp.h AS hh, ROUND(rp.p::DOUBLE / rp.h, 2) AS pph, ROUND((cen.total - cen.kinship) / cen.total * 100, 1) AS nonkin_pct, ROUND(cen.elderly / cen.total * 100, 1) AS elderly_pct FROM rp JOIN cen ON cen.area = rp.area_code ORDER BY pph
 ```
 
-```sql id=baseline_check
--- 起点の月を2012年8月〜2014年12月で動かしたときの、2026年9月までの件数の幅
-WITH l AS (SELECT area_code, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09'), b AS (SELECT year_month, area_code, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month BETWEEN '2012-08' AND '2014-12'), per_month AS (SELECT b.year_month, COUNT(*) FILTER (WHERE l.p < b.p) AS pop_down, COUNT(*) FILTER (WHERE l.p < b.p AND l.h > b.h) AS flip, COUNT(*) FILTER (WHERE l.p < b.p AND l.h > b.h AND l.area_code < '13360') AS flip_mainland FROM b JOIN l ON l.area_code = b.area_code GROUP BY b.year_month) SELECT MIN(year_month) AS "起点の最初の月", MAX(year_month) AS "起点の最後の月", COUNT(*) AS "起点の月数", MIN(pop_down) || '〜' || MAX(pop_down) AS "人口が減った自治体", MIN(flip) || '〜' || MAX(flip) AS "うち世帯数が増えた自治体", MIN(flip_mainland) || '〜' || MAX(flip_mainland) AS "うち本土部" FROM per_month
-```
 
-```sql id=census_check
--- 人口で落ちて世帯数が増えた14自治体の、住民基本台帳と国勢調査の世帯数の増減
-WITH b AS (SELECT area_code, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2013-06'), l AS (SELECT area_code, area_name, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09'), r AS (SELECT area_code, MAX(CASE WHEN year_month = '2015-10' THEN household_total END) AS h15, MAX(CASE WHEN year_month = '2020-10' THEN household_total END) AS h20 FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month IN ('2015-10', '2020-10') GROUP BY area_code), c AS (SELECT area, MAX(CASE WHEN year = 2010 THEN value END) AS h10, MAX(CASE WHEN year = 2015 THEN value END) AS h15, MAX(CASE WHEN year = 2020 THEN value END) AS h20 FROM e_stat.ssds.a_municipal_population WHERE cat01 = 'A710101' AND year IN (2010, 2015, 2020) AND area LIKE '13%' GROUP BY area) SELECT l.area_name AS "自治体", CASE WHEN l.area_code < '13360' THEN '本土部' ELSE '島しょ部' END AS "地域", l.h - b.h AS "住基の世帯の増加（2013年6月→2026年9月）", ROUND((r.h20::DOUBLE / r.h15 - 1) * 100, 1) AS "住基の世帯数増減率（%・2015年10月→2020年10月）", ROUND((c.h20 / c.h15 - 1) * 100, 1) AS "国勢調査の一般世帯数増減率（%・2015年→2020年）", ROUND((c.h20 / c.h10 - 1) * 100, 1) AS "国勢調査の一般世帯数増減率（%・2010年→2020年）" FROM l JOIN b ON b.area_code = l.area_code JOIN r ON r.area_code = l.area_code JOIN c ON c.area = l.area_code WHERE l.p < b.p AND l.h > b.h ORDER BY 2 DESC, 3 DESC
-```
-
-```sql id=foreign_step
--- 外国人の世帯が住民基本台帳に加わった2012年8月分の前後の、都全体（62区市町村の合計）の人口と世帯数
-SELECT year_month AS "月", SUM(population_total) AS "人口", SUM(household_total) AS "世帯数" FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month IN ('2012-07', '2012-08') GROUP BY year_month ORDER BY year_month
-```

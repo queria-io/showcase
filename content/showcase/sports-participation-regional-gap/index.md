@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 運動・スポーツをした人の割合は東京都の74.5%が最も高く、青森県の52.1%と22.4ポイントの差がある
 description: 都道府県別のスポーツ行動者率を2021年で比較しました。最も高い東京都は74.5%、最も低い青森県は52.1%です。1人当たり県民所得との相関係数は0.47で、栃木県・富山県・福井県は所得が高いのにスポーツ行動者率が中央値を下回っています。
 publishedAt: 2026-06-21
@@ -37,142 +38,100 @@ socialAnnounce: |-
 
 全国の推移を男女別に並べました。調査年は1996・2001・2006・2011・2016・2021年の6回です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"total\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "national_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "total", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "total",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "スポーツ行動者率（％）", "grid": true}
-        },
-        "color": {
-          "datum": "総数",
-          "type": "nominal",
-          "scale": {"domain": ["総数", "男性", "女性"], "range": ["#22c55e", "#3b82f6", "#ec4899"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "total",
+      "stroke": {
+        "sql": "'総数'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national_trend"
+      },
+      "x": "year",
+      "y": "total",
+      "tip": true,
+      "fill": {
+        "sql": "'総数'"
       }
     },
     {
-      "data": {"name": "national_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"male\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "national_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "male", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "male",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "スポーツ行動者率（％）", "grid": true}
-        },
-        "color": {
-          "datum": "男性",
-          "type": "nominal",
-          "scale": {"domain": ["総数", "男性", "女性"], "range": ["#22c55e", "#3b82f6", "#ec4899"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "male",
+      "stroke": {
+        "sql": "'男性'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national_trend"
+      },
+      "x": "year",
+      "y": "male",
+      "tip": true,
+      "fill": {
+        "sql": "'男性'"
       }
     },
     {
-      "data": {"name": "national_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"female\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ec4899",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "national_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "female", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "female",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "スポーツ行動者率（％）", "grid": true}
-        },
-        "color": {
-          "datum": "女性",
-          "type": "nominal",
-          "scale": {"domain": ["総数", "男性", "女性"], "range": ["#22c55e", "#3b82f6", "#ec4899"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "female",
+      "stroke": {
+        "sql": "'女性'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national_trend"
+      },
+      "x": "year",
+      "y": "female",
+      "tip": true,
+      "fill": {
+        "sql": "'女性'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "総数",
+    "男性",
+    "女性"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#3b82f6",
+    "#ec4899"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "スポーツ行動者率（％）",
+  "yGrid": true
 }
 ```
 
@@ -182,98 +141,75 @@ socialAnnounce: |-
 
 2021年のスポーツ行動者率を47都道府県で比較しました。上位10・中間・下位10を色分けしています。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "スポーツ行動者率（％）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "スポーツ行動者率（％）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_mid"
+      },
+      "x": "rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "スポーツ行動者率（％）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_bottom"
+      },
+      "x": "rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#86efac",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "スポーツ行動者率（％）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -283,17 +219,24 @@ socialAnnounce: |-
 
 都道府県ごとのスポーツ行動者率を地図にしました。
 
-```map
-type: map
-layers:
-  - from: map_data
-    geojson: geojson
-    color: value
-    label: pref_name
-    name: "スポーツ行動者率（％）"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "map_data"
+      },
+      "geometry": "geojson",
+      "fill": "value",
+      "label": "pref_name",
+      "name": "スポーツ行動者率（％）"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 関東・東海・近畿の三大都市圏は色が濃く、北東北や日本海側の県は色が薄くなっています。都市部で行動者率が高いのは、屋内ジムやスタジオなどの施設が身近にあり、天候に左右されずに運動を続けやすいためと考えられます。施設の数と運動習慣は互いに影響するので、行動者率の高い地域はすでに需要がある市場、低い地域は施設が少ないために運動が習慣になっていない可能性がある市場と考えられます。
@@ -302,51 +245,48 @@ zoom: 4
 
 横軸に2021年のスポーツ行動者率、縦軸に2021年度の1人当たり県民所得（`C122101`）を取り、47都道府県を散布図にしました。点線は47都道府県の中央値（スポーツ行動者率64.0%、1人当たり県民所得2,949千円）で、統計上の基準ではありません。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "scatter"},
-      "mark": {"type": "point", "color": "#22c55e", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "rate", "type": "quantitative"},
-          {"field": "income", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "スポーツ行動者率（％・2021年）", "grid": true}
-        },
-        "y": {
-          "field": "income",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1人当たり県民所得（千円・2021年度）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "scatter"
+      },
+      "x": "rate",
+      "y": "income",
+      "fill": "#22c55e",
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 64, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 64,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 2949, "type": "quantitative"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 2949,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
     }
-  ]
+  ],
+  "xLabel": "スポーツ行動者率（％・2021年）",
+  "xGrid": true,
+  "yLabel": "1人当たり県民所得（千円・2021年度）",
+  "yGrid": true,
+  "xZero": true,
+  "yZero": true
 }
 ```
 

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 練馬区で夜に使えるAEDは18台で、区民の94.3%はそれが1台も無い町丁目に住む
 description: 練馬区が公開するAED設置箇所一覧395台のうち、夜に使えるのは18台です。区の202の町丁目のうち191にはその1台も無く、70万9,750人が住んでいます。
 ogDescription: 練馬区が公開するAED設置箇所一覧395台のうち、夜に使えるのは18台でした。
@@ -43,8 +44,19 @@ socialAnnounce: |-
 
 開始時刻と終了時刻で分けると、内訳は次のとおりです。
 
-```sql
+```sql id=band
+SELECT CASE WHEN start_time IS NULL OR end_time IS NULL OR NOT regexp_matches(start_time, '^[0-9]{1,2}:[0-9]{2}$') OR NOT regexp_matches(end_time, '^[0-9]{1,2}:[0-9]{2}$') THEN '時刻として読み取れない' WHEN start_time = '0:00' AND end_time = '24:00' THEN '0時から24時まで' WHEN end_time = '22:00' THEN '22時まで' WHEN try_cast(split_part(end_time, ':', 1) AS INT) BETWEEN 20 AND 21 THEN '20時台か21時台まで' ELSE '20時より前に終わる' END AS band, count(*) AS n FROM metro_tokyo.ods.aed WHERE org_code = 't131202' GROUP BY 1 ORDER BY n DESC
+```
+
+```sql id=table_1
 SELECT band AS '使える時間帯', n AS '台数' FROM band ORDER BY 2 DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 最も多いのは20時より前に終わるもので224台、全体の半分を超えます。20時台か21時台までのものが146台で、ここまでで370台、全体の93.7%です。
@@ -53,51 +65,43 @@ SELECT band AS '使える時間帯', n AS '台数' FROM band ORDER BY 2 DESC
 
 残る2台は、開始も終了も `-` と書かれているものが1台と、`0.395833333` のような小数が入っているものが1台です。小数は、表計算ソフトが内部で持つ時刻の形のまま書き出された値です。この2台は何時まで使えるかを読み取れないので、時間帯の集計からは除いています（終了時刻の `0.75` を整数の時として読むと1時になり、「20時より前に終わる」に入ってしまうためです）。台数だけを集計する以降の表には、395台の一部として含めています。
 
-```chart
+```spec
 {
-  "height": 200,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "band"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [{"field": "n", "type": "quantitative"}, {"field": "band", "type": "nominal"}],
-        "x": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "台数", "grid": true}
-        },
-        "y": {
-          "field": "band",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "band"
+      },
+      "x": "n",
+      "y": "band",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     },
     {
-      "data": {"name": "band"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "台数", "grid": true}
-        },
-        "y": {
-          "field": "band",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "text": {"field": "n"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "band"
+      },
+      "x": "n",
+      "y": "band",
+      "sort": {
+        "y": "data"
+      },
+      "text": "n",
+      "dx": 4,
+      "textAnchor": "start"
     }
-  ]
+  ],
+  "xLabel": "台数",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 200
 }
 ```
 
@@ -105,14 +109,36 @@ SELECT band AS '使える時間帯', n AS '台数' FROM band ORDER BY 2 DESC
 
 同じ一覧には、利用可能時間の特記事項を書く欄（備考）があります。備考の内容を集計すると次のとおりです。
 
-```sql
+```sql id=notes
+SELECT count(*) AS total, count(*) FILTER (WHERE available_notes IS NOT NULL AND available_notes <> '') AS with_notes, count(*) FILTER (WHERE available_notes LIKE '%常時利用可能%') AS always, count(*) FILTER (WHERE available_notes LIKE '%時間外%') AS after_hours, count(*) FILTER (WHERE available_notes LIKE '%声掛け%') AS call_guard, count(*) FILTER (WHERE available_notes LIKE '%休館%' OR available_notes LIKE '%閉館%' OR available_notes LIKE '%改修%') AS closed_days FROM metro_tokyo.ods.aed WHERE org_code = 't131202'
+```
+
+```sql id=table_2
 SELECT total AS '台数', with_notes AS '備考の記載あり', always AS 'うち常時利用可能', after_hours AS 'うち時間外', call_guard AS 'うち声掛け', closed_days AS 'うち休館日・改修の記載' FROM notes
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 395台のうち327台に備考があり、その中に時間外の扱いを書いたものがあります。
 
-```sql
+```sql id=by_column
+SELECT CASE WHEN start_time = '0:00' AND end_time = '24:00' THEN '時刻の欄が0時〜24時' ELSE '時刻の欄はそれ以外' END AS band, CASE WHEN available_notes LIKE '%時間外%' OR available_notes LIKE '%常時利用可能%' OR available_notes LIKE '%声掛け%' THEN '備考に時間外の記載あり' ELSE '備考に記載なし' END AS note, count(*) AS n FROM metro_tokyo.ods.aed WHERE org_code = 't131202' GROUP BY 1, 2 ORDER BY 1, 3 DESC
+```
+
+```sql id=table_3
 SELECT band AS '時刻の欄', note AS '備考欄', n AS '台数' FROM by_column ORDER BY 1, 3 DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_3"
+}
 ```
 
 時刻の欄では夜まで使えないのに、備考に時間外の記載があるものが5台あります。区役所の本庁舎3か所と西庁舎、石神井庁舎で、いずれも「完全閉庁日と年末年始を除く※時間外でも、西庁舎1階夜間入口から、警備員に声掛けすると利用可能」（石神井庁舎は地下1階の警備室）と書かれています。
@@ -127,8 +153,19 @@ SELECT band AS '時刻の欄', note AS '備考欄', n AS '台数' FROM by_column
 
 この一覧には緯度・経度の欄がありますが、395台すべて空欄です。そのため、住所の欄から、デジタル庁が公開している[アドレス・ベース・レジストリ](https://www.digital.go.jp/policies/base_registry_address)を使って座標を求めました。
 
-```sql
+```sql id=geo
+SELECT count(*) AS total, count(*) FILTER (WHERE address NOT LIKE '%練馬区%') AS outside_ward, count(lat) AS source_latlon, count(geo_lat) AS with_geo, count(*) FILTER (WHERE geo_level IN ('residential_detail', 'residential_block')) AS block_or_better, count(*) FILTER (WHERE ((start_time = '0:00' AND end_time = '24:00') OR available_notes LIKE '%時間外%' OR available_notes LIKE '%常時利用可能%' OR available_notes LIKE '%声掛け%') AND geo_lat IS NOT NULL) AS night_with_geo FROM metro_tokyo.ods.aed WHERE org_code = 't131202'
+```
+
+```sql id=table_4
 SELECT total AS '台数', outside_ward AS 'うち区外', source_latlon AS '一覧に緯度がある', with_geo AS '住所から座標が付いた', block_or_better AS 'うち街区か号まで', night_with_geo AS 'うち夜に使える18台' FROM geo
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_4"
+}
 ```
 
 390台に座標が付き、390台すべてで街区（番）か、それより細かい号まで特定できています。座標は区が記録した設置位置ではなく、住所の号か街区の代表点です。
@@ -137,16 +174,38 @@ SELECT total AS '台数', outside_ward AS 'うち区外', source_latlon AS '一�
 
 夜に使える18台には、すべて座標が付きました。
 
-```sql
+```sql id=night_list
+SELECT name AS '名称', install_position AS '設置位置', CASE WHEN start_time = '0:00' AND end_time = '24:00' THEN '時刻の欄' ELSE '備考欄' END AS '夜に使えると分かる欄' FROM metro_tokyo.ods.aed WHERE org_code = 't131202' AND ((start_time = '0:00' AND end_time = '24:00') OR available_notes LIKE '%時間外%' OR available_notes LIKE '%常時利用可能%' OR available_notes LIKE '%声掛け%') ORDER BY 3, 1
+```
+
+```sql id=table_5
 SELECT * FROM night_list ORDER BY 3, 1
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_5"
+}
 ```
 
 名称で分けると、保健相談所が5か所、休日の診療所が3か所、区立の駐車場と自転車駐車場が4か所、区役所の庁舎が5か所です。残る1つは「しらゆり荘」で、この一覧には施設の種別の欄がないので、どのような施設かは分かりません。
 
 設置位置の欄も集計しました。
 
-```sql
+```sql id=outdoor
+SELECT CASE WHEN ((start_time = '0:00' AND end_time = '24:00') OR available_notes LIKE '%時間外%' OR available_notes LIKE '%常時利用可能%' OR available_notes LIKE '%声掛け%') THEN '夜に使える18台' ELSE 'それ以外の377台' END AS '区分', CASE WHEN install_position LIKE '%屋外%' THEN '敷地内の屋外' WHEN install_position IS NULL OR install_position = '' THEN '記載なし' ELSE '屋外の記載なし' END AS '設置位置の欄', count(*) AS '台数' FROM metro_tokyo.ods.aed WHERE org_code = 't131202' GROUP BY 1, 2 ORDER BY 1, 3 DESC
+```
+
+```sql id=table_6
 SELECT * FROM outdoor ORDER BY 1, 3 DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_6"
+}
 ```
 
 設置位置に「屋外」と書かれているのは5台だけで、5台とも夜に使える18台に含まれます。それ以外の377台には、屋外の記載がありません。
@@ -157,8 +216,19 @@ SELECT * FROM outdoor ORDER BY 1, 3 DESC
 
 練馬区は[町丁目ごとの人口も毎月公開しています](https://www.city.nerima.tokyo.jp/kusei/tokei/opendata/opendatasite/tokei_kusei/population.html)。国勢調査の町丁目の境界に18台の座標を重ね、町丁目ごとに集計しました。町丁目の名称は、境界データが「旭丘一丁目」、区の人口データが「旭丘１丁目」と表記が違うので、丁目の直前の文字を算用数字に統一して結合しています。境界側・人口側とも202地区で、すべて一致しました。
 
-```sql
+```sql id=coverage
+WITH area AS (SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(area_name, '一丁目$', '1丁目'), '二丁目$', '2丁目'), '三丁目$', '3丁目'), '四丁目$', '4丁目'), '五丁目$', '5丁目'), '六丁目$', '6丁目'), '七丁目$', '7丁目'), '八丁目$', '8丁目'), '九丁目$', '9丁目') AS k, geometry FROM e_stat.boundary.small_area WHERE city_name = '練馬区'), pop AS (SELECT translate(area_name, '０１２３４５６７８９', '0123456789') AS k, total_population AS pop FROM metro_tokyo.ods.population WHERE organization_name = '練馬区' AND survey_date = '2026-06-01'), aed AS (SELECT geo_lat, geo_lon FROM metro_tokyo.ods.aed WHERE org_code = 't131202' AND geo_lat IS NOT NULL AND ((start_time = '0:00' AND end_time = '24:00') OR available_notes LIKE '%時間外%' OR available_notes LIKE '%常時利用可能%' OR available_notes LIKE '%声掛け%')), j AS (SELECT p.k, p.pop, count(aed.geo_lat) AS n FROM area a JOIN pop p ON p.k = a.k LEFT JOIN aed ON ST_Contains(a.geometry, ST_Point(aed.geo_lon, aed.geo_lat)) GROUP BY p.k, p.pop) SELECT CASE WHEN n = 0 THEN '夜に使えるAEDが無い' ELSE '夜に使えるAEDがある' END AS coverage, count(*) AS areas, sum(pop) AS pop FROM j GROUP BY 1 ORDER BY pop DESC
+```
+
+```sql id=table_7
 SELECT coverage AS '町丁目', areas AS '地区数', pop AS '人口' FROM coverage ORDER BY 3 DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_7"
+}
 ```
 
 202の町丁目のうち、夜に使えるAEDがあるのは11でした。残る191の町丁目には1台もなく、そこに住んでいるのは70万9,750人、区民の94.3%です。
@@ -167,39 +237,42 @@ SELECT coverage AS '町丁目', areas AS '地区数', pop AS '人口' FROM cover
 
 人口の多い町丁目から並べると、次のとおりです。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "top"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [{"field": "pop", "type": "quantitative"}, {"field": "area", "type": "nominal"}],
-        "x": {
-          "field": "pop",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口（2026年6月1日）", "grid": true}
-        },
-        "y": {"field": "area", "type": "nominal", "axis": {"title": ""}, "sort": null}
-      }
+      "mark": "barX",
+      "data": {
+        "from": "top"
+      },
+      "x": "pop",
+      "y": "area",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     },
     {
-      "data": {"name": "top"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "pop",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口（2026年6月1日）", "grid": true}
-        },
-        "y": {"field": "area", "type": "nominal", "axis": {"title": ""}, "sort": null},
-        "text": {"field": "pop"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "top"
+      },
+      "x": "pop",
+      "y": "area",
+      "sort": {
+        "y": "data"
+      },
+      "text": "pop",
+      "dx": 4,
+      "textAnchor": "start"
     }
-  ]
+  ],
+  "xLabel": "人口（2026年6月1日）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "height": 300
 }
 ```
 
@@ -219,44 +292,16 @@ SELECT coverage AS '町丁目', areas AS '地区数', pop AS '人口' FROM cover
 
 Queriaは、自治体が公開したCSVを、施設の名称・住所・時刻などの列に整理し、住所から求めた座標を別の列として付けて、人口や境界のデータと結合できる形で公開しています。[AEDのテーブル](/datasets/queria/metro_tokyo/ods/aed)には東京都内の14の市区町村のデータが入っているので、担当している市区町村に置き換えて同じ集計ができます。時刻の書き方は自治体ごとに違い（開始と終了をどちらも `0:00` と記録したもの、秒まで記録したもの、日をまたぐものなど）、13台という数は他の自治体の数字とそのままは比較できません。
 
-```sql id=band
-SELECT CASE WHEN start_time IS NULL OR end_time IS NULL OR NOT regexp_matches(start_time, '^[0-9]{1,2}:[0-9]{2}$') OR NOT regexp_matches(end_time, '^[0-9]{1,2}:[0-9]{2}$') THEN '時刻として読み取れない' WHEN start_time = '0:00' AND end_time = '24:00' THEN '0時から24時まで' WHEN end_time = '22:00' THEN '22時まで' WHEN try_cast(split_part(end_time, ':', 1) AS INT) BETWEEN 20 AND 21 THEN '20時台か21時台まで' ELSE '20時より前に終わる' END AS band, count(*) AS n FROM metro_tokyo.ods.aed WHERE org_code = 't131202' GROUP BY 1 ORDER BY n DESC
-```
-
-```sql id=by_column
-SELECT CASE WHEN start_time = '0:00' AND end_time = '24:00' THEN '時刻の欄が0時〜24時' ELSE '時刻の欄はそれ以外' END AS band, CASE WHEN available_notes LIKE '%時間外%' OR available_notes LIKE '%常時利用可能%' OR available_notes LIKE '%声掛け%' THEN '備考に時間外の記載あり' ELSE '備考に記載なし' END AS note, count(*) AS n FROM metro_tokyo.ods.aed WHERE org_code = 't131202' GROUP BY 1, 2 ORDER BY 1, 3 DESC
-```
-
-```sql id=notes
-SELECT count(*) AS total, count(*) FILTER (WHERE available_notes IS NOT NULL AND available_notes <> '') AS with_notes, count(*) FILTER (WHERE available_notes LIKE '%常時利用可能%') AS always, count(*) FILTER (WHERE available_notes LIKE '%時間外%') AS after_hours, count(*) FILTER (WHERE available_notes LIKE '%声掛け%') AS call_guard, count(*) FILTER (WHERE available_notes LIKE '%休館%' OR available_notes LIKE '%閉館%' OR available_notes LIKE '%改修%') AS closed_days FROM metro_tokyo.ods.aed WHERE org_code = 't131202'
-```
-
 ```sql id=orgs
 SELECT count(DISTINCT org_code) AS municipalities, count(*) AS rows FROM metro_tokyo.ods.aed
-```
-
-```sql id=geo
-SELECT count(*) AS total, count(*) FILTER (WHERE address NOT LIKE '%練馬区%') AS outside_ward, count(lat) AS source_latlon, count(geo_lat) AS with_geo, count(*) FILTER (WHERE geo_level IN ('residential_detail', 'residential_block')) AS block_or_better, count(*) FILTER (WHERE ((start_time = '0:00' AND end_time = '24:00') OR available_notes LIKE '%時間外%' OR available_notes LIKE '%常時利用可能%' OR available_notes LIKE '%声掛け%') AND geo_lat IS NOT NULL) AS night_with_geo FROM metro_tokyo.ods.aed WHERE org_code = 't131202'
 ```
 
 ```sql id=areas
 SELECT (SELECT count(*) FROM e_stat.boundary.small_area WHERE city_name = '練馬区') AS boundary_areas, (SELECT count(DISTINCT area_name) FROM metro_tokyo.ods.population WHERE organization_name = '練馬区' AND survey_date = '2026-06-01') AS population_areas
 ```
 
-```sql id=coverage
-WITH area AS (SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(area_name, '一丁目$', '1丁目'), '二丁目$', '2丁目'), '三丁目$', '3丁目'), '四丁目$', '4丁目'), '五丁目$', '5丁目'), '六丁目$', '6丁目'), '七丁目$', '7丁目'), '八丁目$', '8丁目'), '九丁目$', '9丁目') AS k, geometry FROM e_stat.boundary.small_area WHERE city_name = '練馬区'), pop AS (SELECT translate(area_name, '０１２３４５６７８９', '0123456789') AS k, total_population AS pop FROM metro_tokyo.ods.population WHERE organization_name = '練馬区' AND survey_date = '2026-06-01'), aed AS (SELECT geo_lat, geo_lon FROM metro_tokyo.ods.aed WHERE org_code = 't131202' AND geo_lat IS NOT NULL AND ((start_time = '0:00' AND end_time = '24:00') OR available_notes LIKE '%時間外%' OR available_notes LIKE '%常時利用可能%' OR available_notes LIKE '%声掛け%')), j AS (SELECT p.k, p.pop, count(aed.geo_lat) AS n FROM area a JOIN pop p ON p.k = a.k LEFT JOIN aed ON ST_Contains(a.geometry, ST_Point(aed.geo_lon, aed.geo_lat)) GROUP BY p.k, p.pop) SELECT CASE WHEN n = 0 THEN '夜に使えるAEDが無い' ELSE '夜に使えるAEDがある' END AS coverage, count(*) AS areas, sum(pop) AS pop FROM j GROUP BY 1 ORDER BY pop DESC
-```
-
 ```sql id=top
 WITH area AS (SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(area_name, '一丁目$', '1丁目'), '二丁目$', '2丁目'), '三丁目$', '3丁目'), '四丁目$', '4丁目'), '五丁目$', '5丁目'), '六丁目$', '6丁目'), '七丁目$', '7丁目'), '八丁目$', '8丁目'), '九丁目$', '9丁目') AS k, geometry FROM e_stat.boundary.small_area WHERE city_name = '練馬区'), pop AS (SELECT translate(area_name, '０１２３４５６７８９', '0123456789') AS k, total_population AS pop FROM metro_tokyo.ods.population WHERE organization_name = '練馬区' AND survey_date = '2026-06-01'), aed AS (SELECT geo_lat, geo_lon FROM metro_tokyo.ods.aed WHERE org_code = 't131202' AND geo_lat IS NOT NULL AND ((start_time = '0:00' AND end_time = '24:00') OR available_notes LIKE '%時間外%' OR available_notes LIKE '%常時利用可能%' OR available_notes LIKE '%声掛け%')) SELECT p.k AS area, p.pop FROM area a JOIN pop p ON p.k = a.k LEFT JOIN aed ON ST_Contains(a.geometry, ST_Point(aed.geo_lon, aed.geo_lat)) GROUP BY p.k, p.pop HAVING count(aed.geo_lat) = 0 ORDER BY p.pop DESC LIMIT 10
-```
-
-```sql id=night_list
-SELECT name AS '名称', install_position AS '設置位置', CASE WHEN start_time = '0:00' AND end_time = '24:00' THEN '時刻の欄' ELSE '備考欄' END AS '夜に使えると分かる欄' FROM metro_tokyo.ods.aed WHERE org_code = 't131202' AND ((start_time = '0:00' AND end_time = '24:00') OR available_notes LIKE '%時間外%' OR available_notes LIKE '%常時利用可能%' OR available_notes LIKE '%声掛け%') ORDER BY 3, 1
-```
-
-```sql id=outdoor
-SELECT CASE WHEN ((start_time = '0:00' AND end_time = '24:00') OR available_notes LIKE '%時間外%' OR available_notes LIKE '%常時利用可能%' OR available_notes LIKE '%声掛け%') THEN '夜に使える18台' ELSE 'それ以外の377台' END AS '区分', CASE WHEN install_position LIKE '%屋外%' THEN '敷地内の屋外' WHEN install_position IS NULL OR install_position = '' THEN '記載なし' ELSE '屋外の記載なし' END AS '設置位置の欄', count(*) AS '台数' FROM metro_tokyo.ods.aed WHERE org_code = 't131202' GROUP BY 1, 2 ORDER BY 1, 3 DESC
 ```
 
 ```sql id=night13

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 要介護3以上の高齢者は860の市町村ですでに減っている。その8割で、10年後の85歳以上は今より多い
 description: 介護保険の要介護認定者数を市町村別に2010〜2024年度で集計しました。要介護3以上は1,521市町村のうち860で最多の年度より5%以上減っており、そのうち推計のある851市町村の82.6%で、2035年の85歳以上は2025年より多くなります。
 publishedAt: 2026-10-29
@@ -47,153 +48,102 @@ socialAnnounce: |-
 
 ここでは65歳以上（第1号被保険者）を使い、要介護度を「要支援1・2」「要介護1・2」「要介護3〜5」の3つにまとめて、全国の人数を2010年度から並べます。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"fiscal_year\"]) && isValid(datum[\"heavy\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "national"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "fiscal_year", "type": "quantitative"},
-          {"field": "heavy", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fiscal_year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "heavy",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "認定者数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "要介護3〜5",
-          "type": "nominal",
-          "scale": {
-            "domain": ["要介護3〜5", "要介護1・2", "要支援1・2"],
-            "range": ["#ef4444", "#f97316", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "fiscal_year",
+      "y": "heavy",
+      "stroke": {
+        "sql": "'要介護3〜5'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national"
+      },
+      "x": "fiscal_year",
+      "y": "heavy",
+      "tip": true,
+      "fill": {
+        "sql": "'要介護3〜5'"
       }
     },
     {
-      "data": {"name": "national"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"fiscal_year\"]) && isValid(datum[\"middle\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "national"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "fiscal_year", "type": "quantitative"},
-          {"field": "middle", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fiscal_year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "middle",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "認定者数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "要介護1・2",
-          "type": "nominal",
-          "scale": {
-            "domain": ["要介護3〜5", "要介護1・2", "要支援1・2"],
-            "range": ["#ef4444", "#f97316", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "fiscal_year",
+      "y": "middle",
+      "stroke": {
+        "sql": "'要介護1・2'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national"
+      },
+      "x": "fiscal_year",
+      "y": "middle",
+      "tip": true,
+      "fill": {
+        "sql": "'要介護1・2'"
       }
     },
     {
-      "data": {"name": "national"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"fiscal_year\"]) && isValid(datum[\"support\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "national"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "fiscal_year", "type": "quantitative"},
-          {"field": "support", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fiscal_year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "support",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "認定者数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "要支援1・2",
-          "type": "nominal",
-          "scale": {
-            "domain": ["要介護3〜5", "要介護1・2", "要支援1・2"],
-            "range": ["#ef4444", "#f97316", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "fiscal_year",
+      "y": "support",
+      "stroke": {
+        "sql": "'要支援1・2'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national"
+      },
+      "x": "fiscal_year",
+      "y": "support",
+      "tip": true,
+      "fill": {
+        "sql": "'要支援1・2'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "要介護3〜5",
+    "要介護1・2",
+    "要支援1・2"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#f97316",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "認定者数（人）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -205,67 +155,56 @@ socialAnnounce: |-
 
 全国の合計がほぼ横ばいになる前から、市町村ごとには減少が始まっていました。単独で保険者を務め、2010〜2024年度の数字がすべてそろう1,521市町村について、要介護3〜5の人数が「その年度までの最多より5%以上少ない」市町村を年度ごとに集計しました。広域連合などで共同運営している市町村は、市町村ごとの数字が無いので含みません。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "past_count"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "fiscal_year", "type": "quantitative"},
-          {"field": "below5", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fiscal_year",
-          "type": "ordinal",
-          "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "below5",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "市町村数（1,521のうち）", "grid": true}
-        },
-        "color": {
-          "datum": "最多より5%以上少ない",
-          "type": "nominal",
-          "scale": {"domain": ["最多より5%以上少ない", "最多より10%以上少ない"], "range": ["#fca5a5", "#ef4444"]},
-          "title": null
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "past_count"
+      },
+      "x": "fiscal_year",
+      "y": "below5",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'最多より5%以上少ない'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "past_count"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "fiscal_year", "type": "quantitative"},
-          {"field": "below10", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fiscal_year",
-          "type": "ordinal",
-          "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "below10",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "市町村数（1,521のうち）", "grid": true}
-        },
-        "color": {
-          "datum": "最多より10%以上少ない",
-          "type": "nominal",
-          "scale": {"domain": ["最多より5%以上少ない", "最多より10%以上少ない"], "range": ["#fca5a5", "#ef4444"]},
-          "title": null
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "past_count"
+      },
+      "x": "fiscal_year",
+      "y": "below10",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'最多より10%以上少ない'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "最多より5%以上少ない",
+    "最多より10%以上少ない"
+  ],
+  "colorRange": [
+    "#fca5a5",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "yLabel": "市町村数（1,521のうち）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -273,186 +212,229 @@ socialAnnounce: |-
 
 減り始めた市町村は、要介護3〜5の人数が少ない町村に多くなっています。最多の年度の人数で市町村を4つに分けて集計しました。
 
-```sql caption="要介護3〜5が最多の年度より5%以上少ない市町村（2024年度、規模別）"
+```sql id=heavy_by_muni
+-- 単独で保険者を務め、2010〜2024年度の数字がすべてそろう市町村の、65歳以上の要介護3〜5の認定者数
+WITH c AS (
+  SELECT area_code, fiscal_year, SUM(value) AS v
+  FROM e_stat.kaigo_insurance.certified_persons
+  WHERE insurer_kind = 'municipality' AND area_code IS NOT NULL
+    AND insured_category = '第1号被保険者' AND age_group IS NULL
+    AND care_level IN ('要介護3', '要介護4', '要介護5')
+    AND fiscal_year BETWEEN 2010 AND 2024
+  GROUP BY area_code, fiscal_year
+)
+SELECT area_code, fiscal_year, v
+FROM c
+WHERE area_code IN (SELECT area_code FROM c GROUP BY area_code HAVING COUNT(*) = 15)
+```
+
+```sql id=peak
+-- 市町村ごとの2010年度以降の最多と、その年度（同数なら早い年度）、2024年度の人数
+WITH m AS (SELECT area_code, MAX(v) AS peak FROM heavy_by_muni GROUP BY area_code)
+SELECT
+  m.area_code,
+  m.peak,
+  MIN(h.fiscal_year) FILTER (WHERE h.v = m.peak) AS peak_year,
+  MAX(h.v) FILTER (WHERE h.fiscal_year = 2024) AS v2024
+FROM m JOIN heavy_by_muni h USING (area_code)
+GROUP BY m.area_code, m.peak
+```
+
+```sql id=by_size
+-- 最多の年度の人数で4つに分け、2024年度に最多より5%以上少ない市町村を数える
+SELECT
+  CASE WHEN peak < 100 THEN '100人未満' WHEN peak < 500 THEN '100〜499人' WHEN peak < 2000 THEN '500〜1,999人' ELSE '2,000人以上' END AS "最多の年度の人数",
+  COUNT(*) AS "市町村",
+  COUNT(*) FILTER (WHERE v2024 < peak * 0.95) AS "減った市町村",
+  ROUND(100.0 * COUNT(*) FILTER (WHERE v2024 < peak * 0.95) / COUNT(*), 1) AS "割合（%）"
+FROM peak
+GROUP BY ALL
+ORDER BY MIN(peak)
+```
+
+```sql id=table_1
 SELECT * FROM by_size
+```
+
+```spec title="要介護3〜5が最多の年度より5%以上少ない市町村（2024年度、規模別）"
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 最多の年度に500人未満だった市町村では674のうち507（75.2%）が減っていますが、2,000人以上の市では254のうち53（20.9%）です。最多の年度が100人に満たない町村では、5%は数人です。15年間の最多と比較しているので、人数の少ない町村ほど、年ごとの増減だけで「減った」に入りやすくなっています。人数で見ると、減った860市町村に住む要介護3〜5の人は54.1万人で、1,521市町村の合計224.1万人の24.1%にあたります。
 
 人数の多い市にも、減り始めた市があります。減った市町村を、最多の年度の人数が多い順に並べました。
 
-```sql caption="要介護3〜5が最多の年度より5%以上少ない市町村（最多の年度の人数が多い順に12）"
+```sql id=ipss_muni
+-- 社人研の推計を、介護保険の保険者と同じ単位（市町村・政令指定都市・東京23区）でまとめる
+SELECT city_code, year,
+  SUM(population) FILTER (WHERE age_from >= 85) AS p85,
+  SUM(population) FILTER (WHERE age_from BETWEEN 75 AND 84) AS p75
+FROM ipss.regional_projection.population
+WHERE area_level IN ('city', 'designated_city', 'town_village')
+  OR (area_level = 'ward' AND designated_city_code IS NULL)
+GROUP BY city_code, year
+```
+
+```sql id=large_past
+-- 減った市町村のうち、最多の年度の人数が多い12
+SELECT
+  m.pref_name AS "都道府県",
+  COALESCE(m.municipality_name, m.designated_city_name) AS "市町村",
+  p.peak_year AS "最多の年度",
+  p.peak AS "最多の年度の人数",
+  p.v2024 AS "2024年度",
+  ROUND(100.0 * p.v2024 / p.peak - 100, 1) AS "増減（%）",
+  ROUND(100.0 * f.a35 / f.a25 - 100, 1) AS "85歳以上の増減（2025→2035年、%）"
+FROM peak p
+JOIN soumu.code.municipality m ON m.area_code = p.area_code
+LEFT JOIN (
+  SELECT city_code,
+    MAX(p85) FILTER (WHERE year = 2025) AS a25,
+    MAX(p85) FILTER (WHERE year = 2035) AS a35
+  FROM ipss_muni GROUP BY city_code
+) f ON f.city_code = p.area_code
+WHERE p.v2024 < p.peak * 0.95
+ORDER BY p.peak DESC, p.area_code
+LIMIT 12
+```
+
+```sql id=table_2
 SELECT * FROM large_past
+```
+
+```spec title="要介護3〜5が最多の年度より5%以上少ない市町村（最多の年度の人数が多い順に12）"
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 東京都大田区や静岡県浜松市のような大都市でも、要介護3〜5の人は最多の年度より5%以上少なくなっています。
 
 市町村ごとの減少率を地図にしました。色が濃いほど、2024年度の人数が最多の年度より大きく減っています（30%以上は同じ色）。色の無い市町村は、広域連合などで共同運営しているか、2010〜2024年度の数字がそろわないところです。
 
-```map
-type: map
-layers:
-  - from: muni_map
-    geojson: geojson
-    color: decline_pct
-    label: name
-    name: "減少率（%）"
-lng: 137.5
-lat: 37.5
-zoom: 4.3
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "muni_map"
+      },
+      "geometry": "geojson",
+      "fill": "decline_pct",
+      "label": "name",
+      "name": "減少率（%）"
+    }
+  ],
+  "lng": 137.5,
+  "lat": 37.5,
+  "zoom": 4.3
+}
 ```
 
 ## 860市町村では85歳以上が2022年度から減り、75〜84歳は2018年度から10.8%増えた
 
 減り始めた860市町村を合計して、要介護3〜5の人数と、介護保険に加入している65歳以上の人（第1号被保険者）の年齢別の人数を並べました。[被保険者数のテーブル](/datasets/queria/e_stat/kaigo_insurance/insured_persons)は2018年度から85歳以上を分けて集計しているので、2018年度を100とした指数で比較します。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "past_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"fiscal_year\"]) && isValid(datum[\"heavy_index\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "past_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "fiscal_year", "type": "quantitative"},
-          {"field": "heavy_index", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fiscal_year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "heavy_index",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2018年度＝100", "grid": true}
-        },
-        "color": {
-          "datum": "要介護3〜5の認定者",
-          "type": "nominal",
-          "scale": {
-            "domain": ["要介護3〜5の認定者", "85歳以上の被保険者", "75〜84歳の被保険者"],
-            "range": ["#ef4444", "#7c3aed", "#3b82f6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "fiscal_year",
+      "y": "heavy_index",
+      "stroke": {
+        "sql": "'要介護3〜5の認定者'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "past_trend"
+      },
+      "x": "fiscal_year",
+      "y": "heavy_index",
+      "tip": true,
+      "fill": {
+        "sql": "'要介護3〜5の認定者'"
       }
     },
     {
-      "data": {"name": "past_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"fiscal_year\"]) && isValid(datum[\"p85_index\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#7c3aed",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "past_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "fiscal_year", "type": "quantitative"},
-          {"field": "p85_index", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fiscal_year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "p85_index",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2018年度＝100", "grid": true}
-        },
-        "color": {
-          "datum": "85歳以上の被保険者",
-          "type": "nominal",
-          "scale": {
-            "domain": ["要介護3〜5の認定者", "85歳以上の被保険者", "75〜84歳の被保険者"],
-            "range": ["#ef4444", "#7c3aed", "#3b82f6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "fiscal_year",
+      "y": "p85_index",
+      "stroke": {
+        "sql": "'85歳以上の被保険者'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "past_trend"
+      },
+      "x": "fiscal_year",
+      "y": "p85_index",
+      "tip": true,
+      "fill": {
+        "sql": "'85歳以上の被保険者'"
       }
     },
     {
-      "data": {"name": "past_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"fiscal_year\"]) && isValid(datum[\"p75_index\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "past_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "fiscal_year", "type": "quantitative"},
-          {"field": "p75_index", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fiscal_year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "p75_index",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2018年度＝100", "grid": true}
-        },
-        "color": {
-          "datum": "75〜84歳の被保険者",
-          "type": "nominal",
-          "scale": {
-            "domain": ["要介護3〜5の認定者", "85歳以上の被保険者", "75〜84歳の被保険者"],
-            "range": ["#ef4444", "#7c3aed", "#3b82f6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "fiscal_year",
+      "y": "p75_index",
+      "stroke": {
+        "sql": "'75〜84歳の被保険者'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "past_trend"
+      },
+      "x": "fiscal_year",
+      "y": "p75_index",
+      "tip": true,
+      "fill": {
+        "sql": "'75〜84歳の被保険者'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "要介護3〜5の認定者",
+    "85歳以上の被保険者",
+    "75〜84歳の被保険者"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#7c3aed",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "2018年度＝100",
+  "yGrid": true
 }
 ```
 
@@ -466,94 +448,76 @@ zoom: 4.3
 
 社人研の[市区町村別の将来推計人口](/datasets/queria/ipss/regional_projection/population)で、同じ860市町村の85歳以上の人口の推計を集計しました。推計は2020年の国勢調査を起点に、5年ごとの10月1日時点の人口を男女・5歳階級別に出したもので、2025年以降は推計値です。市町村ごとの推計が無い福島県浜通りの9市町村を除いた851市町村を合計します。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "future_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"p85\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#7c3aed",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "future_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "p85", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "p85",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口（人）", "grid": true}
-        },
-        "color": {
-          "datum": "85歳以上",
-          "type": "nominal",
-          "scale": {"domain": ["85歳以上", "75〜84歳"], "range": ["#7c3aed", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "p85",
+      "stroke": {
+        "sql": "'85歳以上'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "future_trend"
+      },
+      "x": "year",
+      "y": "p85",
+      "tip": true,
+      "fill": {
+        "sql": "'85歳以上'"
       }
     },
     {
-      "data": {"name": "future_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"p75\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "future_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "p75", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "p75",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口（人）", "grid": true}
-        },
-        "color": {
-          "datum": "75〜84歳",
-          "type": "nominal",
-          "scale": {"domain": ["85歳以上", "75〜84歳"], "range": ["#7c3aed", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "p75",
+      "stroke": {
+        "sql": "'75〜84歳'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "future_trend"
+      },
+      "x": "year",
+      "y": "p75",
+      "tip": true,
+      "fill": {
+        "sql": "'75〜84歳'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "85歳以上",
+    "75〜84歳"
+  ],
+  "colorRange": [
+    "#7c3aed",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "人口（人）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -561,38 +525,37 @@ zoom: 4.3
 
 市町村ごとに、2025年から2035年への85歳以上の増減率の分布を示します。2025年の85歳以上が0人の1村は除き、100%を超えて増える1村は右端の棒に含めています。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "future_ratio"},
-      "mark": {"type": "bar", "color": "#7c3aed"},
-      "encoding": {
-        "x": {
-          "field": "change_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "85歳以上の人口の増減（2025年→2035年、%）"},
-          "bin": {"step": 5, "extent": [-40, 105]}
-        },
-        "y": {
-          "aggregate": "count",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "市町村数", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "future_ratio"
+      },
+      "x": {
+        "bin": "change_pct"
+      },
+      "y": {
+        "count": null
+      },
+      "fill": "#7c3aed"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 0, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 0,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
     }
-  ]
+  ],
+  "xLabel": "85歳以上の人口の増減（2025年→2035年、%）",
+  "yLabel": "市町村数",
+  "yGrid": true,
+  "yZero": true,
+  "xZero": true
 }
 ```
 
@@ -600,12 +563,28 @@ zoom: 4.3
 
 施設の周辺の年齢構成は、下の地図で確認できます。例として、上の表で要介護3〜5が12.2%減り、85歳以上が2035年に2025年より27.3%多くなる山口県下関市の、市役所から半径2kmの範囲の年齢構成を出しています。地図をクリックすると、その地点を中心に集計し直します。
 
-```map
-type: around
-lng: 130.941459
-lat: 33.957828
-radius: 2000
-caption: 下関市役所から半径2km
+```spec title="下関市役所から半径2km"
+{
+  "params": {
+    "map_2_lng": {
+      "value": 130.941459
+    },
+    "map_2_lat": {
+      "value": 33.957828
+    },
+    "map_2_radius": {
+      "value": 2000
+    }
+  },
+  "map": [
+    {
+      "select": "click",
+      "lng": "$map_2_lng",
+      "lat": "$map_2_lat",
+      "radius": "$map_2_radius"
+    }
+  ]
+}
 ```
 
 ## 施設計画での使い方
@@ -659,34 +638,6 @@ SELECT
 FROM a
 ```
 
-```sql id=heavy_by_muni
--- 単独で保険者を務め、2010〜2024年度の数字がすべてそろう市町村の、65歳以上の要介護3〜5の認定者数
-WITH c AS (
-  SELECT area_code, fiscal_year, SUM(value) AS v
-  FROM e_stat.kaigo_insurance.certified_persons
-  WHERE insurer_kind = 'municipality' AND area_code IS NOT NULL
-    AND insured_category = '第1号被保険者' AND age_group IS NULL
-    AND care_level IN ('要介護3', '要介護4', '要介護5')
-    AND fiscal_year BETWEEN 2010 AND 2024
-  GROUP BY area_code, fiscal_year
-)
-SELECT area_code, fiscal_year, v
-FROM c
-WHERE area_code IN (SELECT area_code FROM c GROUP BY area_code HAVING COUNT(*) = 15)
-```
-
-```sql id=peak
--- 市町村ごとの2010年度以降の最多と、その年度（同数なら早い年度）、2024年度の人数
-WITH m AS (SELECT area_code, MAX(v) AS peak FROM heavy_by_muni GROUP BY area_code)
-SELECT
-  m.area_code,
-  m.peak,
-  MIN(h.fiscal_year) FILTER (WHERE h.v = m.peak) AS peak_year,
-  MAX(h.v) FILTER (WHERE h.fiscal_year = 2024) AS v2024
-FROM m JOIN heavy_by_muni h USING (area_code)
-GROUP BY m.area_code, m.peak
-```
-
 ```sql id=past_count
 -- 各年度に、その年度までの最多（2010年度以降）より5%以上・10%以上少ない市町村の数
 WITH r AS (
@@ -705,18 +656,6 @@ GROUP BY fiscal_year
 ORDER BY fiscal_year
 ```
 
-```sql id=by_size
--- 最多の年度の人数で4つに分け、2024年度に最多より5%以上少ない市町村を数える
-SELECT
-  CASE WHEN peak < 100 THEN '100人未満' WHEN peak < 500 THEN '100〜499人' WHEN peak < 2000 THEN '500〜1,999人' ELSE '2,000人以上' END AS "最多の年度の人数",
-  COUNT(*) AS "市町村",
-  COUNT(*) FILTER (WHERE v2024 < peak * 0.95) AS "減った市町村",
-  ROUND(100.0 * COUNT(*) FILTER (WHERE v2024 < peak * 0.95) / COUNT(*), 1) AS "割合（%）"
-FROM peak
-GROUP BY ALL
-ORDER BY MIN(peak)
-```
-
 ```sql id=share
 -- プロットはしない。減った市町村の数と、そこに住む要介護3〜5の人の数・割合（2024年度）
 SELECT
@@ -729,40 +668,6 @@ SELECT
   SUM(v2024) AS total_people,
   ROUND(100.0 * SUM(v2024) FILTER (WHERE v2024 < peak * 0.95) / SUM(v2024), 1) AS past_people_pct
 FROM peak
-```
-
-```sql id=ipss_muni
--- 社人研の推計を、介護保険の保険者と同じ単位（市町村・政令指定都市・東京23区）でまとめる
-SELECT city_code, year,
-  SUM(population) FILTER (WHERE age_from >= 85) AS p85,
-  SUM(population) FILTER (WHERE age_from BETWEEN 75 AND 84) AS p75
-FROM ipss.regional_projection.population
-WHERE area_level IN ('city', 'designated_city', 'town_village')
-  OR (area_level = 'ward' AND designated_city_code IS NULL)
-GROUP BY city_code, year
-```
-
-```sql id=large_past
--- 減った市町村のうち、最多の年度の人数が多い12
-SELECT
-  m.pref_name AS "都道府県",
-  COALESCE(m.municipality_name, m.designated_city_name) AS "市町村",
-  p.peak_year AS "最多の年度",
-  p.peak AS "最多の年度の人数",
-  p.v2024 AS "2024年度",
-  ROUND(100.0 * p.v2024 / p.peak - 100, 1) AS "増減（%）",
-  ROUND(100.0 * f.a35 / f.a25 - 100, 1) AS "85歳以上の増減（2025→2035年、%）"
-FROM peak p
-JOIN soumu.code.municipality m ON m.area_code = p.area_code
-LEFT JOIN (
-  SELECT city_code,
-    MAX(p85) FILTER (WHERE year = 2025) AS a25,
-    MAX(p85) FILTER (WHERE year = 2035) AS a35
-  FROM ipss_muni GROUP BY city_code
-) f ON f.city_code = p.area_code
-WHERE p.v2024 < p.peak * 0.95
-ORDER BY p.peak DESC, p.area_code
-LIMIT 12
 ```
 
 ```sql id=muni_map

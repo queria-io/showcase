@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 国勢調査の町丁字等別境界データには、統計と結合できないポリゴンが87件ある
 description: e-Stat の令和2年国勢調査 町丁字等別境界データには、町丁字コードも人口もない87件のポリゴンが38市区町村にあります。塩竈市では海岸線沿いに8件あり、須崎市には約10km²のものがあります。特定する SQL と、用途ごとの扱い方を説明します。
 publishedAt: 2026-04-05
@@ -51,8 +52,15 @@ KEY_CODE は都道府県コード（2桁）と KEYCODE2 を連結した値で、
 
 HCODE=8101（町丁字等）のレコードのうち、KEY_CODE が都道府県コード（2桁）しかないものを抽出します。これらは KEYCODE2 が NULL のため、統計データと結合できません。水面調査区（HCODE=8154）は定義書に記載のある区分なので、対象に含めていません。
 
-```sql
+```sql id=table_1
 SELECT KEY_CODE, PREF_NAME, CITY_NAME, S_NAME, KEYCODE2, S_AREA, KIHON1, KIHON2, HCODE, JINKO, SETAI, ROUND(AREA) AS area_m2 FROM e_stat.boundary.raw_census_boundary WHERE HCODE = 8101 AND LENGTH(KEY_CODE) = 2 ORDER BY PREF_NAME, CITY_NAME
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 令和2年のデータでは87件が該当します。別の年次のデータでは、件数も対象の市区町村も変わります。すべてのレコードで S_NAME（町丁字名称）が NULL、JINKO（人口）と SETAI（世帯数）が0です。S_AREA・KIHON1・KIHON2 もゼロ埋め（000000・0000・00）で、町丁字への帰属情報が一切ありません。
@@ -68,27 +76,27 @@ SELECT KEY_CODE, PREF_NAME, CITY_NAME, S_NAME, KEYCODE2, S_AREA, KIHON1, KIHON2,
 
 87件を市区町村ごとに集計します。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "gap_by_muni"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "cnt", "type": "quantitative"},
-          {"field": "municipality", "type": "nominal"}
-        ],
-        "x": {
-          "field": "cnt",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "件数", "grid": true}
-        },
-        "y": {"field": "municipality", "type": "nominal", "axis": {"title": "市区町村"}, "sort": null}
-      }
+      "mark": "barX",
+      "data": {
+        "from": "gap_by_muni"
+      },
+      "x": "cnt",
+      "y": "municipality",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "件数",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "市区町村"
 }
 ```
 
@@ -98,18 +106,30 @@ SELECT KEY_CODE, PREF_NAME, CITY_NAME, S_NAME, KEYCODE2, S_AREA, KIHON1, KIHON2,
 
 8件がある宮城県塩竈市の未割当ポリゴンを地図に表示します。地図には列名を正規化した `stg_census_boundary` テーブルを使い、ほかの集計では元データの列名のままの `raw_census_boundary` テーブルを使っています。赤色が未割当ポリゴン、青色が通常の町丁字ポリゴンです。
 
-```map
-type: map
-layers:
-  - from: shiogama_normal
-    geojson: geojson
-    name: "通常"
-  - from: shiogama_gap
-    geojson: geojson
-    name: "未割当"
-lng: 141.02
-lat: 38.32
-zoom: 12
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "shiogama_normal"
+      },
+      "geometry": "geojson",
+      "name": "通常"
+    },
+    {
+      "mark": "geo",
+      "data": {
+        "from": "shiogama_gap"
+      },
+      "geometry": "geojson",
+      "name": "未割当"
+    }
+  ],
+  "lng": 141.02,
+  "lat": 38.32,
+  "zoom": 12
+}
 ```
 
 赤色の未割当ポリゴンは沿岸部に集まっていて、通常の町丁字ポリゴン（青色）がない海岸線沿いの細い領域にあります。
@@ -120,43 +140,44 @@ zoom: 12
 
 元データの AREA フィールド（図郭から算出された面積）で、87件の面積の分布を確認します。AREA の値をそのまま使っているので、ジオメトリから計算した測地面積とは一致しません。
 
-```chart
+```spec
 {
-  "height": 120,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "gap_area_dist"},
-      "mark": {"type": "point", "color": "#ef4444", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "municipality", "type": "nominal"},
-          {"field": "area_m2", "type": "quantitative"},
-          {"field": "y_val", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "area_m2",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "面積（㎡）", "grid": true}
-        },
-        "y": {
-          "field": "y_val",
-          "type": "quantitative",
-          "scale": {"domain": [-1, 1], "zero": false, "nice": false},
-          "axis": {"title": null, "labels": false, "ticks": false, "domain": false}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "gap_area_dist"
+      },
+      "x": "area_m2",
+      "y": "y_val",
+      "fill": "#ef4444",
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "municipality": "municipality"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 10000, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 10000,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
     }
-  ]
+  ],
+  "xLabel": "面積（㎡）",
+  "xGrid": true,
+  "xScale": "log",
+  "yLabel": null,
+  "yTickFormat": "",
+  "yDomain": [
+    -1,
+    1
+  ],
+  "xZero": true,
+  "height": 120
 }
 ```
 
@@ -166,7 +187,7 @@ zoom: 12
 
 未割当ポリゴンを含めるかどうかは、分析の目的によって決めます。町丁字等の統計データと結合する場合は、KEYCODE2 が NULL のレコードを除外します。
 
-```sql run=false
+```sql
 -- KEYCODE2 が存在するレコードのみ使う
 SELECT * FROM e_stat.boundary.raw_census_boundary WHERE KEYCODE2 IS NOT NULL;
 

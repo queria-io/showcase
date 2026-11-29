@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 気温は47都道府県すべてで上がったが、雪の多い10道県では雪日数が減っていない
 description: e-Stat「社会・人口統計体系」の気象データを1975〜2018年で集計しました。年平均気温は47都道府県すべてで上がり、1975〜1984年の平均で年60日以上雪が降っていた10道県の雪日数は86.0日から87.4日へ増えました。年30日未満だった28都府県では15.4日から12.7日へ約17%減っています。
 publishedAt: 2026-04-17
@@ -35,106 +36,90 @@ socialAnnounce: |-
 
 このデータは e-Stat「社会・人口統計体系」の都道府県別自然環境データ（`b_pref_land`）から取得しています。気象関連の指標と、それぞれの収録年は次のとおりです。
 
-```sql
+```sql id=table_1
 SELECT cat01 AS コード, replace(item_name, cat01 || '_', '') AS 内容, min_year AS 収録開始, max_year AS 収録終了, year_count AS 年数 FROM e_stat.ssds.series_coverage WHERE table_name = 'b_pref_land' AND cat01 LIKE 'B41%' ORDER BY cat01
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 指標によって収録が終わる年が異なり、雪日数（`B4107`）は2020年まで、最深積雪（`B4110`）は2007年まで、気温は2024年までです。この記事の集計期間は、この収録年に合わせています。
 
 年間雪日数（`B4107`）で47都道府県を比較しました。雪日数は、量にかかわらず雪・しゅう雪・ふぶき・みぞれ・霧雪・細氷のいずれかが観測された日を、前年8月から当年7月まで集計した日数です（[項目定義 B 自然環境](https://www.e-stat.go.jp/koumoku/koumoku_teigi/B)）。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "snow_days_top10"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "snow_days", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "snow_days",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "雪日数（日）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "snow_days_top10"
+      },
+      "x": "snow_days",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "snow_days_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "snow_days", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "snow_days",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "雪日数（日）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "snow_days_mid"
+      },
+      "x": "snow_days",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "snow_days_bottom10"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "snow_days", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "snow_days",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "雪日数（日）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "snow_days_bottom10"
+      },
+      "x": "snow_days",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "雪日数（日）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -150,51 +135,58 @@ SELECT cat01 AS コード, replace(item_name, cat01 || '_', '') AS 内容, min_y
 
 年平均気温（`B4101`）は、同じ期間で47都道府県すべてが上がっています。
 
-```sql
+```sql id=temp_change
+WITH t AS (SELECT area_name, ROUND(AVG(CASE WHEN year >= 2009 THEN TRY_CAST(value AS DOUBLE) END) - AVG(CASE WHEN year <= 1984 THEN TRY_CAST(value AS DOUBLE) END), 2) AS diff FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4101' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018 GROUP BY area_name) SELECT count(*) AS 都道府県数, sum(CASE WHEN diff > 0 THEN 1 ELSE 0 END) AS 上がった県数, ROUND(min(diff), 2) AS 最小の上げ幅, ROUND(max(diff), 2) AS 最大の上げ幅, ROUND(avg(diff), 2) AS 平均の上げ幅 FROM t
+```
+
+```sql id=table_2
 SELECT * FROM temp_change
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 上げ幅は0.73℃から1.59℃、平均で1.16℃です。下がった県はありません。
 
 雪日数は、下の図のように基準期の水準によって増えた県と減った県に分かれます。横軸が1975〜1984年の平均雪日数、縦軸がそこから2009〜2018年の平均までの変化日数です。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "snow_change"},
-      "mark": {"type": "point", "color": "#3b82f6", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "early", "type": "quantitative"},
-          {"field": "diff", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "early",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1975〜1984年の平均雪日数（日）", "grid": true}
-        },
-        "y": {
-          "field": "diff",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2009〜2018年までの変化（日）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "snow_change"
+      },
+      "x": "early",
+      "y": "diff",
+      "fill": "#3b82f6",
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 0, "type": "quantitative"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 0,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
     }
-  ]
+  ],
+  "xLabel": "1975〜1984年の平均雪日数（日）",
+  "xGrid": true,
+  "yLabel": "2009〜2018年までの変化（日）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 300
 }
 ```
 
@@ -202,8 +194,19 @@ SELECT * FROM temp_change
 
 1975〜1984年の平均雪日数で県を3つのグループに分けて集計しました。グループの名前はこの基準期の水準で、2018年単年の値ではありません。
 
-```sql
+```sql id=snow_change_groups
+WITH s AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS d FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4107' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018), panel AS (SELECT area_name FROM s GROUP BY area_name HAVING count(*) = 44), sa AS (SELECT area_name, AVG(CASE WHEN year <= 1984 THEN d END) AS e, AVG(CASE WHEN year >= 2009 THEN d END) AS l FROM s JOIN panel USING (area_name) GROUP BY area_name), t AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS d FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4101' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018), ta AS (SELECT area_name, AVG(CASE WHEN year <= 1984 THEN d END) AS e, AVG(CASE WHEN year >= 2009 THEN d END) AS l FROM t GROUP BY area_name) SELECT CASE WHEN sa.e >= 60 THEN '年60日以上' WHEN sa.e >= 30 THEN '年30〜60日' ELSE '年30日未満' END AS グループ, count(*) AS 県数, ROUND(AVG(sa.e), 1) AS 雪日数_1975_84, ROUND(AVG(sa.l), 1) AS 雪日数_2009_18, ROUND(AVG(sa.l - sa.e), 1) AS 雪日数の差, ROUND(AVG(ta.l - ta.e), 2) AS 年平均気温の差 FROM sa JOIN ta USING (area_name) GROUP BY 1 ORDER BY 3 DESC
+```
+
+```sql id=table_3
 SELECT * FROM snow_change_groups
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_3"
+}
 ```
 
 基準期に年60日以上だった10道県は86.0日から87.4日へ1.4日増えており、減ったのは岩手県と富山県の2県だけです。基準期に年30日未満だった28都府県は15.4日から12.7日へ2.7日、率にして約17%減り、28のうち26で減っています。年平均気温の上がり方は、3つのグループでほとんど変わりません（1.02℃〜1.16℃）。
@@ -218,240 +221,152 @@ SELECT * FROM snow_change_groups
 
 雪の多い青森県・秋田県・富山県と、少ない東京都・高知県の推移を並べました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "snow_days_aomori"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"snow_days\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 9}
+      "mark": "line",
+      "data": {
+        "from": "snow_days_aomori"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "snow_days", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "snow_days",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "雪日数（日）", "grid": true}
-        },
-        "color": {
-          "datum": "青森県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["青森県", "秋田県", "富山県", "東京都", "高知県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "snow_days",
+      "stroke": {
+        "sql": "'青森県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "snow_days_aomori"
+      },
+      "x": "year",
+      "y": "snow_days",
+      "tip": true,
+      "fill": {
+        "sql": "'青森県'"
       }
     },
     {
-      "data": {"name": "snow_days_akita"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"snow_days\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 9}
+      "mark": "line",
+      "data": {
+        "from": "snow_days_akita"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "snow_days", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "snow_days",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "雪日数（日）", "grid": true}
-        },
-        "color": {
-          "datum": "秋田県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["青森県", "秋田県", "富山県", "東京都", "高知県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "snow_days",
+      "stroke": {
+        "sql": "'秋田県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "snow_days_akita"
+      },
+      "x": "year",
+      "y": "snow_days",
+      "tip": true,
+      "fill": {
+        "sql": "'秋田県'"
       }
     },
     {
-      "data": {"name": "snow_days_toyama"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"snow_days\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 9}
+      "mark": "line",
+      "data": {
+        "from": "snow_days_toyama"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "snow_days", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "snow_days",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "雪日数（日）", "grid": true}
-        },
-        "color": {
-          "datum": "富山県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["青森県", "秋田県", "富山県", "東京都", "高知県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "snow_days",
+      "stroke": {
+        "sql": "'富山県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "snow_days_toyama"
+      },
+      "x": "year",
+      "y": "snow_days",
+      "tip": true,
+      "fill": {
+        "sql": "'富山県'"
       }
     },
     {
-      "data": {"name": "snow_days_tokyo"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"snow_days\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 9}
+      "mark": "line",
+      "data": {
+        "from": "snow_days_tokyo"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "snow_days", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "snow_days",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "雪日数（日）", "grid": true}
-        },
-        "color": {
-          "datum": "東京都",
-          "type": "nominal",
-          "scale": {
-            "domain": ["青森県", "秋田県", "富山県", "東京都", "高知県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "snow_days",
+      "stroke": {
+        "sql": "'東京都'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "snow_days_tokyo"
+      },
+      "x": "year",
+      "y": "snow_days",
+      "tip": true,
+      "fill": {
+        "sql": "'東京都'"
       }
     },
     {
-      "data": {"name": "snow_days_kochi"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"snow_days\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 9}
+      "mark": "line",
+      "data": {
+        "from": "snow_days_kochi"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "snow_days", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "snow_days",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "雪日数（日）", "grid": true}
-        },
-        "color": {
-          "datum": "高知県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["青森県", "秋田県", "富山県", "東京都", "高知県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "snow_days",
+      "stroke": {
+        "sql": "'高知県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "snow_days_kochi"
+      },
+      "x": "year",
+      "y": "snow_days",
+      "tip": true,
+      "fill": {
+        "sql": "'高知県'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "青森県",
+    "秋田県",
+    "富山県",
+    "東京都",
+    "高知県"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#ef4444",
+    "#10b981",
+    "#f59e0b",
+    "#8b5cf6"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "雪日数（日）",
+  "yGrid": true
 }
 ```
 
@@ -463,52 +378,39 @@ SELECT * FROM snow_change_groups
 
 雪が多く降る地域は積雪も深くなりますが、雪日数と積雪の深さは別の指標です。最深積雪（`B4110`、単位はcm）は寒候期に観測された積雪の深さの最大値です。収録は2007年までなので、ここでは最終年の2007年で雪日数との関係を確認します。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "max_snow_depth"},
-      "mark": {"type": "point", "color": "#3b82f6", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "snow_days", "type": "quantitative"},
-          {"field": "snow_depth", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "snow_days",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "雪日数（日）", "grid": true}
-        },
-        "y": {
-          "field": "snow_depth",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "最深積雪（cm）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "max_snow_depth"
+      },
+      "x": "snow_days",
+      "y": "snow_depth",
+      "fill": "#3b82f6",
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "max_snow_depth"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "snow_days",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "雪日数（日）", "grid": true}
-        },
-        "y": {
-          "field": "snow_depth",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "最深積雪（cm）", "grid": true}
-        },
-        "text": {"field": "area_name"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "max_snow_depth"
+      },
+      "x": "snow_days",
+      "y": "snow_depth",
+      "text": "area_name",
+      "dy": -6,
+      "lineAnchor": "bottom"
     }
-  ]
+  ],
+  "xLabel": "雪日数（日）",
+  "xGrid": true,
+  "yLabel": "最深積雪（cm）",
+  "yGrid": true
 }
 ```
 
@@ -520,33 +422,28 @@ SELECT * FROM snow_change_groups
 
 最低気温（`B4103`）は2024年まで収録されているので、最新年で集計しました。この値は日最低気温の月平均の最低値で、最も寒い月の平均です。年間で最も冷え込んだ日の気温とは異なります。水道管の凍結対策や凍結深度の目安として使われます。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "min_temp_ranking"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "min_temp", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "min_temp",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "最低気温（℃）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "min_temp_ranking"
+      },
+      "x": "min_temp",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "最低気温（℃）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true
 }
 ```
 
@@ -582,14 +479,6 @@ WITH ranked AS (SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_da
 
 ```sql id=snow_change
 WITH v AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS d FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4107' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018), panel AS (SELECT area_name FROM v GROUP BY area_name HAVING count(*) = 44) SELECT area_name, ROUND(AVG(CASE WHEN year <= 1984 THEN d END), 1) AS early, ROUND(AVG(CASE WHEN year >= 2009 THEN d END), 1) AS late, ROUND(AVG(CASE WHEN year >= 2009 THEN d END) - AVG(CASE WHEN year <= 1984 THEN d END), 1) AS diff FROM v JOIN panel USING (area_name) GROUP BY area_name ORDER BY early DESC
-```
-
-```sql id=temp_change
-WITH t AS (SELECT area_name, ROUND(AVG(CASE WHEN year >= 2009 THEN TRY_CAST(value AS DOUBLE) END) - AVG(CASE WHEN year <= 1984 THEN TRY_CAST(value AS DOUBLE) END), 2) AS diff FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4101' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018 GROUP BY area_name) SELECT count(*) AS 都道府県数, sum(CASE WHEN diff > 0 THEN 1 ELSE 0 END) AS 上がった県数, ROUND(min(diff), 2) AS 最小の上げ幅, ROUND(max(diff), 2) AS 最大の上げ幅, ROUND(avg(diff), 2) AS 平均の上げ幅 FROM t
-```
-
-```sql id=snow_change_groups
-WITH s AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS d FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4107' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018), panel AS (SELECT area_name FROM s GROUP BY area_name HAVING count(*) = 44), sa AS (SELECT area_name, AVG(CASE WHEN year <= 1984 THEN d END) AS e, AVG(CASE WHEN year >= 2009 THEN d END) AS l FROM s JOIN panel USING (area_name) GROUP BY area_name), t AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS d FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4101' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018), ta AS (SELECT area_name, AVG(CASE WHEN year <= 1984 THEN d END) AS e, AVG(CASE WHEN year >= 2009 THEN d END) AS l FROM t GROUP BY area_name) SELECT CASE WHEN sa.e >= 60 THEN '年60日以上' WHEN sa.e >= 30 THEN '年30〜60日' ELSE '年30日未満' END AS グループ, count(*) AS 県数, ROUND(AVG(sa.e), 1) AS 雪日数_1975_84, ROUND(AVG(sa.l), 1) AS 雪日数_2009_18, ROUND(AVG(sa.l - sa.e), 1) AS 雪日数の差, ROUND(AVG(ta.l - ta.e), 2) AS 年平均気温の差 FROM sa JOIN ta USING (area_name) GROUP BY 1 ORDER BY 3 DESC
 ```
 
 ```sql id=snow_days_akita

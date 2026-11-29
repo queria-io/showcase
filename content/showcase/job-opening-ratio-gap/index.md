@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 有効求人倍率が1倍前後でも、埼玉・千葉・神奈川は就職の3割が県外、北海道は4.9%
 description: 2024年度の有効求人倍率は東京都の1.76倍から神奈川県の0.91倍まで開きがあります。1倍前後の県のうち、埼玉・千葉・神奈川は就職の約3割が他県で、北海道・沖縄は1割未満です。都道府県の順位は2015年度から安定しています。
 publishedAt: 2026-06-16
@@ -45,57 +46,44 @@ socialAnnounce: |-
 
 全国の有効求人倍率の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"ratio\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36, "color": "#3b82f6"}
+      "mark": "line",
+      "data": {
+        "from": "national_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "ratio", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "有効求人倍率（倍）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "ratio",
+      "stroke": "#3b82f6",
+      "tip": true
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 1, "type": "quantitative"}
-      }
+      "mark": "dot",
+      "data": {
+        "from": "national_trend"
+      },
+      "x": "year",
+      "y": "ratio",
+      "tip": true,
+      "fill": "#3b82f6"
+    },
+    {
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 1,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
     }
-  ]
+  ],
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "有効求人倍率（倍）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -105,98 +93,75 @@ socialAnnounce: |-
 
 2024年度の有効求人倍率を47都道府県で比較します。上位10・中間・下位10を色分けしています。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "ratio", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "有効求人倍率（倍）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "ratio",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "ratio", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "有効求人倍率（倍）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_mid"
+      },
+      "x": "ratio",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "ratio", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "有効求人倍率（倍）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_bottom"
+      },
+      "x": "ratio",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "有効求人倍率（倍）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -206,17 +171,24 @@ socialAnnounce: |-
 
 同じ値を地図にしました。
 
-```map
-type: map
-layers:
-  - from: map_data
-    geojson: geojson
-    color: value
-    label: pref_name
-    name: "有効求人倍率（倍）"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "map_data"
+      },
+      "geometry": "geojson",
+      "fill": "value",
+      "label": "pref_name",
+      "name": "有効求人倍率（倍）"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 最も色が濃いのは東京都ですが、面積が小さいので地図では目立ちません。ほかに色が濃いのは北陸の福井県・石川県・新潟県と岐阜県、中国地方の山口県・岡山県・広島県・島根県、香川県です。色が薄い下位10県は、首都圏の周辺県（神奈川県・千葉県・埼玉県）、北海道・沖縄県・青森県・高知県、近畿の兵庫県・滋賀県、東海の静岡県です。地図ではこの10県が同じ色に見えますが、倍率が低い理由は県によって違います。
@@ -225,90 +197,84 @@ zoom: 4
 
 同じ統計には、その県のハローワークで職を得た人が何件で、うち何件が他県での就職だったかも収録されています。就職件数（`F3105`）に対する他県への就職件数（`F310603`）の割合を出すと、県境をまたぐ就職がどれくらいあるかが分かります。2024年度の全国の値は次のとおりです。
 
-```sql
+```sql id=national_outflow
+SELECT MAX(CASE WHEN cat01 = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) AS "就職件数（件）", MAX(CASE WHEN cat01 = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) AS "うち他県への就職（件）", ROUND(MAX(CASE WHEN cat01 = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) / MAX(CASE WHEN cat01 = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) * 100, 1) AS "割合（%）" FROM e_stat.ssds.f_pref_labor WHERE cat01 IN ('F3105', 'F310603') AND year = 2024 AND area_name = '全国'
+```
+
+```sql id=table_1
 SELECT * FROM national_outflow
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 全国では就職の13.1%が他県での就職です。下位10県について同じ割合を出し、この全国平均の上下で色分けします。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "outflow_local"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "out_pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "out_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "就職件数に占める他県への就職の割合（%・2024年度）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "県内で完結（全国平均未満）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["県内で完結（全国平均未満）", "他県への就職が多い（全国平均以上）"],
-            "range": ["#94a3b8", "#3b82f6"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "outflow_local"
+      },
+      "x": "out_pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'県内で完結（全国平均未満）'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "outflow_cross"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "out_pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "out_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "就職件数に占める他県への就職の割合（%・2024年度）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "他県への就職が多い（全国平均以上）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["県内で完結（全国平均未満）", "他県への就職が多い（全国平均以上）"],
-            "range": ["#94a3b8", "#3b82f6"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "outflow_cross"
+      },
+      "x": "out_pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'他県への就職が多い（全国平均以上）'"
+      },
+      "tip": true
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 13.1, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 13.1,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "県内で完結（全国平均未満）",
+    "他県への就職が多い（全国平均以上）"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "就職件数に占める他県への就職の割合（%・2024年度）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 300
 }
 ```
 
@@ -322,203 +288,136 @@ SELECT * FROM national_outflow
 
 年度によって順位が入れ替わるなら拠点の判断には使いにくく、地域差が安定しているなら判断材料になります。動き方の違う4都県の推移を比較します。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "ts_tokyo"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"ratio\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "ts_tokyo"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "ratio", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "有効求人倍率（倍）", "grid": true}
-        },
-        "color": {
-          "datum": "東京都",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "福井県", "神奈川県", "沖縄県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "ratio",
+      "stroke": {
+        "sql": "'東京都'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "ts_tokyo"
+      },
+      "x": "year",
+      "y": "ratio",
+      "tip": true,
+      "fill": {
+        "sql": "'東京都'"
       }
     },
     {
-      "data": {"name": "ts_fukui"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"ratio\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "ts_fukui"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "ratio", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "有効求人倍率（倍）", "grid": true}
-        },
-        "color": {
-          "datum": "福井県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "福井県", "神奈川県", "沖縄県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "ratio",
+      "stroke": {
+        "sql": "'福井県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "ts_fukui"
+      },
+      "x": "year",
+      "y": "ratio",
+      "tip": true,
+      "fill": {
+        "sql": "'福井県'"
       }
     },
     {
-      "data": {"name": "ts_kanagawa"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"ratio\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "ts_kanagawa"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "ratio", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "有効求人倍率（倍）", "grid": true}
-        },
-        "color": {
-          "datum": "神奈川県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "福井県", "神奈川県", "沖縄県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "ratio",
+      "stroke": {
+        "sql": "'神奈川県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "ts_kanagawa"
+      },
+      "x": "year",
+      "y": "ratio",
+      "tip": true,
+      "fill": {
+        "sql": "'神奈川県'"
       }
     },
     {
-      "data": {"name": "ts_okinawa"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"ratio\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "ts_okinawa"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "ratio", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "有効求人倍率（倍）", "grid": true}
-        },
-        "color": {
-          "datum": "沖縄県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "福井県", "神奈川県", "沖縄県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "ratio",
+      "stroke": {
+        "sql": "'沖縄県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "ts_okinawa"
+      },
+      "x": "year",
+      "y": "ratio",
+      "tip": true,
+      "fill": {
+        "sql": "'沖縄県'"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 1, "type": "quantitative"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 1,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "東京都",
+    "福井県",
+    "神奈川県",
+    "沖縄県"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#ef4444",
+    "#10b981",
+    "#f59e0b"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "有効求人倍率（倍）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -526,8 +425,19 @@ SELECT * FROM national_outflow
 
 各年度の47都道府県の順位と、2024年度の順位との相関は次のとおりです。
 
-```sql
+```sql id=rank_stability
+WITH d AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS ratio FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F310301' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL), rk AS (SELECT area_name, year, ROW_NUMBER() OVER (PARTITION BY year ORDER BY ratio DESC, area_name) AS rn FROM d) SELECT a.year AS "年度", ROUND(CORR(a.rn, b.rn), 2) AS "2024年度との順位相関" FROM rk a JOIN rk b ON a.area_name = b.area_name AND b.year = 2024 WHERE a.year < 2024 GROUP BY a.year ORDER BY a.year
+```
+
+```sql id=table_2
 SELECT * FROM rank_stability
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 9年前の2015年度でも0.74、直近の2023年度では0.97です。景気によって倍率の水準は上下しますが、どの県の倍率が高いかという順位は年度が変わってもあまり変わりません。
@@ -536,51 +446,48 @@ SELECT * FROM rank_stability
 
 横軸に2024年度の有効求人倍率、縦軸に[賃金構造基本統計調査](https://www.mhlw.go.jp/toukei/list/chinginkouzou.html)による2024年の所定内給与額（男性一般労働者、`F620217`）を取り、47都道府県を散布図にしました。倍率は年度平均、給与は2024年6月の1か月分で、時点の取り方が異なる指標を同じ図に置いています。点線は47都道府県の中央値（有効求人倍率1.26倍、所定内給与額326.0千円）です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "scatter"},
-      "mark": {"type": "point", "color": "#3b82f6", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "ratio", "type": "quantitative"},
-          {"field": "wage", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "有効求人倍率（倍・2024年度）", "grid": true}
-        },
-        "y": {
-          "field": "wage",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "所定内給与額（千円・2024年6月）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "scatter"
+      },
+      "x": "ratio",
+      "y": "wage",
+      "fill": "#3b82f6",
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 1.26, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 1.26,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 326, "type": "quantitative"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 326,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
     }
-  ]
+  ],
+  "xLabel": "有効求人倍率（倍・2024年度）",
+  "xGrid": true,
+  "yLabel": "所定内給与額（千円・2024年6月）",
+  "yGrid": true,
+  "xZero": true,
+  "yZero": true
 }
 ```
 
@@ -624,14 +531,6 @@ WITH r AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS ratio, ROW_NUMBER() OV
 
 ```sql id=outflow_cross
 WITH r AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS ratio, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F310301' AND year = 2024 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL), s AS (SELECT area_name, MAX(CASE WHEN cat01 = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) AS placements, MAX(CASE WHEN cat01 = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) AS outflow FROM e_stat.ssds.f_pref_labor WHERE cat01 IN ('F3105', 'F310603') AND year = 2024 AND area_name != '全国' GROUP BY area_name), nat AS (SELECT MAX(CASE WHEN cat01 = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) / MAX(CASE WHEN cat01 = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) * 100 AS pct FROM e_stat.ssds.f_pref_labor WHERE cat01 IN ('F3105', 'F310603') AND year = 2024 AND area_name = '全国'), j AS (SELECT r.area_name, r.ratio, s.outflow / s.placements * 100 AS out_pct FROM r JOIN s ON r.area_name = s.area_name WHERE r.rn > 37) SELECT area_name, ratio, ROUND(out_pct, 1) AS out_pct FROM j, nat WHERE out_pct >= nat.pct ORDER BY out_pct
-```
-
-```sql id=national_outflow
-SELECT MAX(CASE WHEN cat01 = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) AS "就職件数（件）", MAX(CASE WHEN cat01 = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) AS "うち他県への就職（件）", ROUND(MAX(CASE WHEN cat01 = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) / MAX(CASE WHEN cat01 = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) * 100, 1) AS "割合（%）" FROM e_stat.ssds.f_pref_labor WHERE cat01 IN ('F3105', 'F310603') AND year = 2024 AND area_name = '全国'
-```
-
-```sql id=rank_stability
-WITH d AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS ratio FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F310301' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL), rk AS (SELECT area_name, year, ROW_NUMBER() OVER (PARTITION BY year ORDER BY ratio DESC, area_name) AS rn FROM d) SELECT a.year AS "年度", ROUND(CORR(a.rn, b.rn), 2) AS "2024年度との順位相関" FROM rk a JOIN rk b ON a.area_name = b.area_name AND b.year = 2024 WHERE a.year < 2024 GROUP BY a.year ORDER BY a.year
 ```
 
 ```sql id=ts_tokyo

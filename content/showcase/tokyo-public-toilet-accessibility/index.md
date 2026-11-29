@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 東京都の公衆トイレのオストメイト対応率は中央値25.0%で、車椅子対応の60.0%を下回る
 description: 東京都の25自治体が自治体標準オープンデータセットで公開している公衆トイレ2,851件を集計しました。空欄の意味が自治体によって異なるため、比較できるのは13自治体です。13自治体の設置率の中央値は、車椅子対応60.0%、オストメイト対応25.0%でした
 publishedAt: 2026-07-19
@@ -35,8 +36,15 @@ socialAnnounce: |-
 
 公開件数と、各項目が記録されている件数を集計しました。
 
-```sql
+```sql id=table_1
 SELECT '公表している自治体数' AS 項目, COUNT(DISTINCT org_title) AS 件数 FROM metro_tokyo.ods.public_toilet UNION ALL SELECT '公衆トイレの件数', COUNT(*) FROM metro_tokyo.ods.public_toilet UNION ALL SELECT '緯度経度の記録あり', COUNT(lat) FROM metro_tokyo.ods.public_toilet UNION ALL SELECT '車椅子対応の記録あり', COUNT(wheelchair) FROM metro_tokyo.ods.public_toilet UNION ALL SELECT 'ベビーシート等の記録あり', COUNT(baby_facility) FROM metro_tokyo.ods.public_toilet UNION ALL SELECT 'オストメイト対応の記録あり', COUNT(ostomate) FROM metro_tokyo.ods.public_toilet
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 設備の3項目（`wheelchair`・`baby_facility`・`ostomate`）は真偽値の列なので、`COUNT()` は値が入っている行だけを数えます。
@@ -51,50 +59,52 @@ SELECT '公表している自治体数' AS 項目, COUNT(DISTINCT org_title) AS 
 
 オストメイト対応の項目について、自治体ごとに「有」「無」「空欄」の件数を集計しました。
 
-```chart
+```sql id=rec
+SELECT org_title, SUM(CASE WHEN ostomate IS TRUE THEN 1 ELSE 0 END) AS yes_n, SUM(CASE WHEN ostomate IS FALSE THEN 1 ELSE 0 END) AS no_n, SUM(CASE WHEN ostomate IS NULL THEN 1 ELSE 0 END) AS blank_n FROM metro_tokyo.ods.public_toilet GROUP BY org_title ORDER BY COUNT(*) DESC
+```
+
+```sql id=rec_v
+SELECT *, CASE "__series" WHEN 'yes_n' THEN 0 WHEN 'no_n' THEN 1 WHEN 'blank_n' THEN 2 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'yes_n' THEN '有' WHEN 'no_n' THEN '無' WHEN 'blank_n' THEN '空欄' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "rec") ON "yes_n", "no_n", "blank_n" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 600,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rec"},
-      "transform": [
-        {"fold": ["yes_n", "no_n", "blank_n"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"yes_n\": \"有\", \"no_n\": \"無\", \"blank_n\": \"空欄\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"yes_n\",\"no_n\",\"blank_n\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "org_title",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "公衆トイレ件数（件）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["有", "無", "空欄"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "tooltip": [
-          {"field": "org_title", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rec_v"
+      },
+      "x": "__value",
+      "y": "org_title",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "有",
+    "無",
+    "空欄"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "公衆トイレ件数（件）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 600
 }
 ```
 
@@ -108,57 +118,60 @@ SELECT '公表している自治体数' AS 項目, COUNT(DISTINCT org_title) AS 
 
 13自治体について、3項目の設置率を自治体別に集計しました。分母は各項目に「有」または「無」が記録されている件数です。
 
-```chart
+```sql id=rates
+WITH b AS (SELECT org_title, COUNT(*) AS n, SUM(CASE WHEN wheelchair IS TRUE THEN 1 ELSE 0 END) AS wt, SUM(CASE WHEN wheelchair IS FALSE THEN 1 ELSE 0 END) AS wf, SUM(CASE WHEN baby_facility IS TRUE THEN 1 ELSE 0 END) AS bt, SUM(CASE WHEN baby_facility IS FALSE THEN 1 ELSE 0 END) AS bf, SUM(CASE WHEN ostomate IS TRUE THEN 1 ELSE 0 END) AS ot, SUM(CASE WHEN ostomate IS FALSE THEN 1 ELSE 0 END) AS of_ FROM metro_tokyo.ods.public_toilet GROUP BY org_title) SELECT org_title, ROUND(wt * 100.0 / (wt + wf), 1) AS wc_rate, ROUND(bt * 100.0 / (bt + bf), 1) AS baby_rate, ROUND(ot * 100.0 / (ot + of_), 1) AS osto_rate FROM b WHERE wf > 0 AND bf > 0 AND of_ > 0 ORDER BY osto_rate DESC
+```
+
+```sql id=rates_v
+SELECT *, CASE "__series" WHEN 'wc_rate' THEN 0 WHEN 'baby_rate' THEN 1 WHEN 'osto_rate' THEN 2 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'wc_rate' THEN '車椅子対応' WHEN 'baby_rate' THEN 'ベビーシート等' WHEN 'osto_rate' THEN 'オストメイト対応' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "rates") ON "wc_rate", "baby_rate", "osto_rate" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 520,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rates"},
-      "transform": [
-        {"fold": ["wc_rate", "baby_rate", "osto_rate"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"wc_rate\": \"車椅子対応\", \"baby_rate\": \"ベビーシート等\", \"osto_rate\": \"オストメイト対応\"}[datum.__series]",
-          "as": "__name"
-        },
-        {
-          "calculate": "indexof([\"wc_rate\",\"baby_rate\",\"osto_rate\"], datum.__series)",
-          "as": "__order"
-        }
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "org_title",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "設置率（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {
-            "domain": ["車椅子対応", "ベビーシート等", "オストメイト対応"],
-            "range": ["#3b82f6", "#22c55e", "#f97316"]
-          },
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "yOffset": {"field": "__name", "sort": ["オストメイト対応", "ベビーシート等", "車椅子対応"]},
-        "tooltip": [
-          {"field": "org_title", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rates_v"
+      },
+      "x": "__value",
+      "y": "__name",
+      "sort": {
+        "fy": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fy": "org_title",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "車椅子対応",
+    "ベビーシート等",
+    "オストメイト対応"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#22c55e",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "yAxis": null,
+  "yDomain": [
+    "オストメイト対応",
+    "ベビーシート等",
+    "車椅子対応"
+  ],
+  "xLabel": "設置率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "fyLabel": "",
+  "height": 520
 }
 ```
 
@@ -174,53 +187,40 @@ SELECT '公表している自治体数' AS 項目, COUNT(DISTINCT org_title) AS 
 
 公衆トイレとして何を収録するかは、自治体ごとに異なります。公園の小規模なトイレまで収録する自治体もあれば、主要な施設に絞る自治体もあります。収録件数とオストメイト対応率を並べました。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "coverage"},
-      "mark": {"type": "point", "color": "#f97316", "filled": true, "size": 121},
-      "encoding": {
-        "tooltip": [
-          {"field": "org_title", "type": "nominal"},
-          {"field": "n", "type": "quantitative"},
-          {"field": "osto_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "収録件数（件）", "grid": true}
-        },
-        "y": {
-          "field": "osto_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "オストメイト対応率（%）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "coverage"
+      },
+      "x": "n",
+      "y": "osto_rate",
+      "fill": "#f97316",
+      "r": 6.2,
+      "tip": true,
+      "channels": {
+        "org_title": "org_title"
       }
     },
     {
-      "data": {"name": "coverage"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "収録件数（件）", "grid": true}
-        },
-        "y": {
-          "field": "osto_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "オストメイト対応率（%）", "grid": true}
-        },
-        "text": {"field": "org_title"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "coverage"
+      },
+      "x": "n",
+      "y": "osto_rate",
+      "text": "org_title",
+      "dy": -6,
+      "lineAnchor": "bottom"
     }
-  ]
+  ],
+  "xLabel": "収録件数（件）",
+  "xGrid": true,
+  "yLabel": "オストメイト対応率（%）",
+  "yGrid": true,
+  "height": 340
 }
 ```
 
@@ -236,22 +236,34 @@ SELECT '公表している自治体数' AS 項目, COUNT(DISTINCT org_title) AS 
 
 13自治体のオストメイト対応トイレを地図にしました。緯度経度は「有」の330件のうち313件、「無」の1,283件のうち1,229件に入っており、残りは地図に表示されません。
 
-```map
-type: map
-layers:
-  - from: map_yes
-    lng: lon
-    lat: lat
-    label: name
-    name: "オストメイト対応あり"
-  - from: map_no
-    lng: lon
-    lat: lat
-    label: name
-    name: "オストメイト対応なし"
-lng: 139.68
-lat: 35.7
-zoom: 9.2
+```spec
+{
+  "map": [
+    {
+      "mark": "dot",
+      "data": {
+        "from": "map_yes"
+      },
+      "lng": "lon",
+      "lat": "lat",
+      "label": "name",
+      "name": "オストメイト対応あり"
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "map_no"
+      },
+      "lng": "lon",
+      "lat": "lat",
+      "label": "name",
+      "name": "オストメイト対応なし"
+    }
+  ],
+  "lng": 139.68,
+  "lat": 35.7,
+  "zoom": 9.2
+}
 ```
 
 13自治体は、江東区・江戸川区・葛飾区・荒川区・板橋区の東部から北部にかけての区と、多摩市・調布市・小平市・国立市・狛江市・国分寺市・東久留米市の多摩地域の市です。
@@ -273,14 +285,6 @@ zoom: 9.2
 本記事は、デジタル庁の[自治体標準オープンデータセット](https://www.digital.go.jp/resources/data_dataset)の様式に沿って東京都内の自治体が公開した公衆トイレ一覧を、[東京都オープンデータカタログサイト](https://portal.data.metro.tokyo.lg.jp/)から2026年7月19日時点で取得して集計しています。収録されているのは公表している25自治体の2,851件です。
 
 Queriaは、東京都の自治体標準オープンデータセットを、列名・単位・文字コードを統一し、「有」「無」の表記を真偽値に変換して、テーブルと列の説明を付けて公開しています。本記事で使った[公衆トイレのテーブル](/datasets/queria/metro_tokyo/ods/public_toilet)から、自分の住む自治体の記録状況を確認したり、男女別の便房数や利用時間といったほかの項目を集計したりできます。
-
-```sql id=rec
-SELECT org_title, SUM(CASE WHEN ostomate IS TRUE THEN 1 ELSE 0 END) AS yes_n, SUM(CASE WHEN ostomate IS FALSE THEN 1 ELSE 0 END) AS no_n, SUM(CASE WHEN ostomate IS NULL THEN 1 ELSE 0 END) AS blank_n FROM metro_tokyo.ods.public_toilet GROUP BY org_title ORDER BY COUNT(*) DESC
-```
-
-```sql id=rates
-WITH b AS (SELECT org_title, COUNT(*) AS n, SUM(CASE WHEN wheelchair IS TRUE THEN 1 ELSE 0 END) AS wt, SUM(CASE WHEN wheelchair IS FALSE THEN 1 ELSE 0 END) AS wf, SUM(CASE WHEN baby_facility IS TRUE THEN 1 ELSE 0 END) AS bt, SUM(CASE WHEN baby_facility IS FALSE THEN 1 ELSE 0 END) AS bf, SUM(CASE WHEN ostomate IS TRUE THEN 1 ELSE 0 END) AS ot, SUM(CASE WHEN ostomate IS FALSE THEN 1 ELSE 0 END) AS of_ FROM metro_tokyo.ods.public_toilet GROUP BY org_title) SELECT org_title, ROUND(wt * 100.0 / (wt + wf), 1) AS wc_rate, ROUND(bt * 100.0 / (bt + bf), 1) AS baby_rate, ROUND(ot * 100.0 / (ot + of_), 1) AS osto_rate FROM b WHERE wf > 0 AND bf > 0 AND of_ > 0 ORDER BY osto_rate DESC
-```
 
 ```sql id=coverage
 WITH b AS (SELECT org_title, COUNT(*) AS n, SUM(CASE WHEN wheelchair IS FALSE THEN 1 ELSE 0 END) AS wf, SUM(CASE WHEN baby_facility IS FALSE THEN 1 ELSE 0 END) AS bf, SUM(CASE WHEN ostomate IS TRUE THEN 1 ELSE 0 END) AS ot, SUM(CASE WHEN ostomate IS FALSE THEN 1 ELSE 0 END) AS of_ FROM metro_tokyo.ods.public_toilet GROUP BY org_title) SELECT org_title, n, ROUND(ot * 100.0 / (ot + of_), 1) AS osto_rate FROM b WHERE wf > 0 AND bf > 0 AND of_ > 0 ORDER BY n

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 平均年収1000万円以上の上場企業133社では、女性の正社員の賃金は男性のおよそ3分の2
 description: 上場企業2,802社の有価証券報告書から、平均年収と男女の賃金の差異を比較しました。平均年収1000万円以上の133社では、女性の正社員の賃金は中央値で男性の66.4%でした。
 publishedAt: 2026-10-24
@@ -58,84 +59,80 @@ socialAnnounce: |-
 
 会社を平均年収の高さで6つに分け、それぞれの男女の賃金の差異の中央値を並べます。平均年収と2つの差異がすべて開示されている2,393社が対象です。
 
-```chart
+```sql id=by_band
+WITH latest AS ( SELECT h.edinet_code, c.industry, h.number_of_employees, CAST(h.average_annual_salary AS DOUBLE) AS salary, h.female_to_male_wage_ratio AS wage_all, h.female_to_male_wage_ratio_regular AS wage_regular, h.female_to_male_wage_ratio_non_regular AS wage_non_regular, h.female_manager_ratio, ROW_NUMBER() OVER (PARTITION BY h.edinet_code ORDER BY h.period_end DESC, h.submit_date DESC) AS rn FROM edinet.main.mart_human_capital h JOIN edinet.main.mart_companies c USING (edinet_code) WHERE h.submit_date >= DATE '2025-01-01' AND c.listing_status = '上場' ), f AS ( SELECT * FROM latest WHERE rn = 1 AND number_of_employees >= 100 ) SELECT CASE WHEN salary < 5000000 THEN '500万円未満' WHEN salary < 6000000 THEN '500〜600万円' WHEN salary < 7000000 THEN '600〜700万円' WHEN salary < 8000000 THEN '700〜800万円' WHEN salary < 10000000 THEN '800〜1000万円' ELSE '1000万円以上' END AS band, COUNT(*) AS n, ROUND(MEDIAN(wage_all) * 100, 1) AS wage_all, ROUND(MEDIAN(wage_regular) * 100, 1) AS wage_regular FROM f WHERE salary IS NOT NULL AND wage_all IS NOT NULL AND wage_regular IS NOT NULL GROUP BY band ORDER BY MIN(salary)
+```
+
+```sql id=by_band_v
+SELECT *, CASE "__series" WHEN 'wage_regular' THEN 0 WHEN 'wage_all' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'wage_regular' THEN '正規雇用労働者' WHEN 'wage_all' THEN '全労働者' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "by_band") ON "wage_regular", "wage_all" INTO NAME "__series" VALUE "__value")))
+```
+
+```sql id=by_band_v_2
+SELECT * FROM (SELECT *, "__value" AS "__text" FROM (SELECT *, CASE "__series" WHEN 'wage_regular' THEN 0 WHEN 'wage_all' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'wage_regular' THEN '正規雇用労働者' WHEN 'wage_all' THEN '全労働者' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "by_band") ON "wage_regular", "wage_all" INTO NAME "__series" VALUE "__value"))))) WHERE ("__text" IS NOT NULL AND coalesce(NOT isnan(TRY_CAST("__text" AS DOUBLE)), TRUE))
+```
+
+```spec
 {
-  "height": 320,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "by_band"},
-      "transform": [
-        {"fold": ["wage_regular", "wage_all"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"wage_regular\": \"正規雇用労働者\", \"wage_all\": \"全労働者\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"wage_regular\",\"wage_all\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "x": {
-          "field": "band",
-          "type": "nominal",
-          "axis": {"title": "会社の平均年間給与", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"domain": [50, 85], "zero": false, "nice": false},
-          "axis": {"title": "男性に対する女性の賃金（%、中央値）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["正規雇用労働者", "全労働者"], "range": ["#3b82f6", "#93c5fd"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "xOffset": {"field": "__name", "sort": ["正規雇用労働者", "全労働者"]},
-        "tooltip": [
-          {"field": "band", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barY",
+      "data": {
+        "from": "by_band_v"
+      },
+      "x": "__name",
+      "y": "__value",
+      "sort": {
+        "fx": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fx": "band",
+      "tip": true
     },
     {
-      "data": {"name": "by_band"},
-      "transform": [
-        {"fold": ["wage_regular", "wage_all"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"wage_regular\": \"正規雇用労働者\", \"wage_all\": \"全労働者\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"wage_regular\",\"wage_all\"], datum.__series)", "as": "__order"},
-        {
-          "calculate": "datum[{\"wage_regular\":\"wage_regular\",\"wage_all\":\"wage_all\"}[datum.__series]]",
-          "as": "__text"
-        },
-        {"filter": "isValid(datum.__text)"}
-      ],
-      "mark": {"type": "text", "align": "center", "dx": 0, "baseline": "bottom", "dy": -4},
-      "encoding": {
-        "x": {
-          "field": "band",
-          "type": "nominal",
-          "axis": {"title": "会社の平均年間給与", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"domain": [50, 85], "zero": false, "nice": false},
-          "axis": {"title": "男性に対する女性の賃金（%、中央値）", "grid": true}
-        },
-        "xOffset": {"field": "__name", "sort": ["正規雇用労働者", "全労働者"]},
-        "text": {"field": "__text"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "by_band_v_2"
+      },
+      "x": "__name",
+      "y": "__value",
+      "sort": {
+        "fx": "data"
+      },
+      "text": "__text",
+      "fx": "band",
+      "dx": 0,
+      "dy": -4,
+      "textAnchor": "middle",
+      "lineAnchor": "bottom"
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "正規雇用労働者",
+    "全労働者"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd"
+  ],
+  "colorLabel": null,
+  "xAxis": null,
+  "xDomain": [
+    "正規雇用労働者",
+    "全労働者"
+  ],
+  "xLabel": "会社の平均年間給与",
+  "yLabel": "男性に対する女性の賃金（%、中央値）",
+  "yGrid": true,
+  "yDomain": [
+    50,
+    85
+  ],
+  "fxLabel": "会社の平均年間給与",
+  "height": 320
 }
 ```
 
@@ -149,52 +146,60 @@ socialAnnounce: |-
 
 業種ごとの中央値を、全労働者の差異の値が低い順（男女の差が大きい順）に上から並べます。差異を開示した会社が15社以上ある26業種です。
 
-```chart
+```sql id=by_industry
+WITH latest AS ( SELECT h.edinet_code, c.industry, h.number_of_employees, CAST(h.average_annual_salary AS DOUBLE) AS salary, h.female_to_male_wage_ratio AS wage_all, h.female_to_male_wage_ratio_regular AS wage_regular, h.female_to_male_wage_ratio_non_regular AS wage_non_regular, h.female_manager_ratio, ROW_NUMBER() OVER (PARTITION BY h.edinet_code ORDER BY h.period_end DESC, h.submit_date DESC) AS rn FROM edinet.main.mart_human_capital h JOIN edinet.main.mart_companies c USING (edinet_code) WHERE h.submit_date >= DATE '2025-01-01' AND c.listing_status = '上場' ), f AS ( SELECT * FROM latest WHERE rn = 1 AND number_of_employees >= 100 ) SELECT industry, COUNT(*) AS n, ROUND(MEDIAN(salary) / 10000) AS salary_man, ROUND(MEDIAN(wage_all) * 100, 1) AS wage_all, ROUND(MEDIAN(wage_regular) * 100, 1) AS wage_regular, ROUND(MEDIAN(wage_non_regular) * 100, 1) AS wage_non_regular, ROUND((MEDIAN(wage_regular) - MEDIAN(wage_all)) * 100, 1) AS gap_pt FROM f WHERE wage_all IS NOT NULL AND wage_regular IS NOT NULL GROUP BY industry HAVING COUNT(*) >= 15 ORDER BY wage_all ASC, industry
+```
+
+```sql id=by_industry_v
+SELECT *, CASE "__series" WHEN 'wage_all' THEN 0 WHEN 'wage_regular' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'wage_all' THEN '全労働者' WHEN 'wage_regular' THEN '正規雇用労働者' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "by_industry") ON "wage_all", "wage_regular" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 780,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "by_industry"},
-      "transform": [
-        {"fold": ["wage_all", "wage_regular"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"wage_all\": \"全労働者\", \"wage_regular\": \"正規雇用労働者\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"wage_all\",\"wage_regular\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "industry",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"domain": [40, 85], "zero": false, "nice": false},
-          "axis": {"title": "男性に対する女性の賃金（%、中央値）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["全労働者", "正規雇用労働者"], "range": ["#93c5fd", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "yOffset": {"field": "__name", "sort": ["正規雇用労働者", "全労働者"]},
-        "tooltip": [
-          {"field": "industry", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "by_industry_v"
+      },
+      "x": "__value",
+      "y": "__name",
+      "sort": {
+        "fy": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fy": "industry",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "全労働者",
+    "正規雇用労働者"
+  ],
+  "colorRange": [
+    "#93c5fd",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "yAxis": null,
+  "yDomain": [
+    "正規雇用労働者",
+    "全労働者"
+  ],
+  "xLabel": "男性に対する女性の賃金（%、中央値）",
+  "xGrid": true,
+  "xDomain": [
+    40,
+    85
+  ],
+  "yLabel": "",
+  "yReverse": true,
+  "fyLabel": "",
+  "height": 780
 }
 ```
 
@@ -210,52 +215,47 @@ socialAnnounce: |-
 
 同じ有価証券報告書に載っている、管理職に占める女性の割合で会社を6つに分け、正社員の差異の中央値を並べます。
 
-```chart
+```spec
 {
-  "height": 280,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "by_manager"},
-      "mark": {"type": "bar", "color": "#7c3aed"},
-      "encoding": {
-        "tooltip": [
-          {"field": "wage_regular", "type": "quantitative"},
-          {"field": "band", "type": "nominal"}
-        ],
-        "x": {
-          "field": "band",
-          "type": "nominal",
-          "axis": {"title": "管理職に占める女性の割合", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "wage_regular",
-          "type": "quantitative",
-          "scale": {"domain": [50, 85], "zero": false, "nice": false},
-          "axis": {"title": "正規雇用労働者の男性に対する女性の賃金（%、中央値）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "by_manager"
+      },
+      "x": "band",
+      "y": "wage_regular",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#7c3aed",
+      "tip": true
     },
     {
-      "data": {"name": "by_manager"},
-      "mark": {"type": "text", "align": "center", "dx": 0, "baseline": "bottom", "dy": -4},
-      "encoding": {
-        "x": {
-          "field": "band",
-          "type": "nominal",
-          "axis": {"title": "管理職に占める女性の割合", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "wage_regular",
-          "type": "quantitative",
-          "scale": {"domain": [50, 85], "zero": false, "nice": false},
-          "axis": {"title": "正規雇用労働者の男性に対する女性の賃金（%、中央値）", "grid": true}
-        },
-        "text": {"field": "wage_regular"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "by_manager"
+      },
+      "x": "band",
+      "y": "wage_regular",
+      "sort": {
+        "x": "data"
+      },
+      "text": "wage_regular",
+      "dx": 0,
+      "dy": -4,
+      "textAnchor": "middle",
+      "lineAnchor": "bottom"
     }
-  ]
+  ],
+  "xLabel": "管理職に占める女性の割合",
+  "yLabel": "正規雇用労働者の男性に対する女性の賃金（%、中央値）",
+  "yGrid": true,
+  "yDomain": [
+    50,
+    85
+  ],
+  "height": 280
 }
 ```
 
@@ -281,10 +281,6 @@ Queriaは、EDINETの有価証券報告書に記載された数値を、列名�
 WITH latest AS ( SELECT h.edinet_code, c.industry, h.number_of_employees, CAST(h.average_annual_salary AS DOUBLE) AS salary, h.female_to_male_wage_ratio AS wage_all, h.female_to_male_wage_ratio_regular AS wage_regular, h.female_to_male_wage_ratio_non_regular AS wage_non_regular, h.female_manager_ratio, ROW_NUMBER() OVER (PARTITION BY h.edinet_code ORDER BY h.period_end DESC, h.submit_date DESC) AS rn FROM edinet.main.mart_human_capital h JOIN edinet.main.mart_companies c USING (edinet_code) WHERE h.submit_date >= DATE '2025-01-01' AND c.listing_status = '上場' ), f AS ( SELECT * FROM latest WHERE rn = 1 AND number_of_employees >= 100 ) SELECT COUNT(*) AS n_companies, COUNT(salary) AS n_salary, COUNT(wage_all) AS n_wage, COUNT(wage_regular) AS n_wage_regular, ROUND(MEDIAN(salary) / 10000) AS salary_man, ROUND(MEDIAN(wage_all) * 100, 1) AS wage_all, ROUND(MEDIAN(wage_regular) * 100, 1) AS wage_regular FROM f
 ```
 
-```sql id=by_band
-WITH latest AS ( SELECT h.edinet_code, c.industry, h.number_of_employees, CAST(h.average_annual_salary AS DOUBLE) AS salary, h.female_to_male_wage_ratio AS wage_all, h.female_to_male_wage_ratio_regular AS wage_regular, h.female_to_male_wage_ratio_non_regular AS wage_non_regular, h.female_manager_ratio, ROW_NUMBER() OVER (PARTITION BY h.edinet_code ORDER BY h.period_end DESC, h.submit_date DESC) AS rn FROM edinet.main.mart_human_capital h JOIN edinet.main.mart_companies c USING (edinet_code) WHERE h.submit_date >= DATE '2025-01-01' AND c.listing_status = '上場' ), f AS ( SELECT * FROM latest WHERE rn = 1 AND number_of_employees >= 100 ) SELECT CASE WHEN salary < 5000000 THEN '500万円未満' WHEN salary < 6000000 THEN '500〜600万円' WHEN salary < 7000000 THEN '600〜700万円' WHEN salary < 8000000 THEN '700〜800万円' WHEN salary < 10000000 THEN '800〜1000万円' ELSE '1000万円以上' END AS band, COUNT(*) AS n, ROUND(MEDIAN(wage_all) * 100, 1) AS wage_all, ROUND(MEDIAN(wage_regular) * 100, 1) AS wage_regular FROM f WHERE salary IS NOT NULL AND wage_all IS NOT NULL AND wage_regular IS NOT NULL GROUP BY band ORDER BY MIN(salary)
-```
-
 ```sql id=top_band_industry
 -- 平均年収1000万円以上の会社に多い業種（プロットはしない）
 WITH latest AS ( SELECT h.edinet_code, c.industry, h.number_of_employees, CAST(h.average_annual_salary AS DOUBLE) AS salary, h.female_to_male_wage_ratio AS wage_all, h.female_to_male_wage_ratio_regular AS wage_regular, h.female_to_male_wage_ratio_non_regular AS wage_non_regular, h.female_manager_ratio, ROW_NUMBER() OVER (PARTITION BY h.edinet_code ORDER BY h.period_end DESC, h.submit_date DESC) AS rn FROM edinet.main.mart_human_capital h JOIN edinet.main.mart_companies c USING (edinet_code) WHERE h.submit_date >= DATE '2025-01-01' AND c.listing_status = '上場' ), f AS ( SELECT * FROM latest WHERE rn = 1 AND number_of_employees >= 100 ) SELECT industry, COUNT(*) AS n FROM f WHERE salary >= 10000000 AND wage_all IS NOT NULL AND wage_regular IS NOT NULL GROUP BY industry ORDER BY n DESC, industry LIMIT 5
@@ -293,10 +289,6 @@ WITH latest AS ( SELECT h.edinet_code, c.industry, h.number_of_employees, CAST(h
 ```sql id=within_industry
 -- 30社以上ある業種の中で、平均年収の高い半分と低い半分の正社員の差異を比べる（プロットはしない）
 WITH latest AS ( SELECT h.edinet_code, c.industry, h.number_of_employees, CAST(h.average_annual_salary AS DOUBLE) AS salary, h.female_to_male_wage_ratio AS wage_all, h.female_to_male_wage_ratio_regular AS wage_regular, h.female_to_male_wage_ratio_non_regular AS wage_non_regular, h.female_manager_ratio, ROW_NUMBER() OVER (PARTITION BY h.edinet_code ORDER BY h.period_end DESC, h.submit_date DESC) AS rn FROM edinet.main.mart_human_capital h JOIN edinet.main.mart_companies c USING (edinet_code) WHERE h.submit_date >= DATE '2025-01-01' AND c.listing_status = '上場' ), f AS ( SELECT * FROM latest WHERE rn = 1 AND number_of_employees >= 100 ), halves AS ( SELECT industry, wage_regular, NTILE(2) OVER (PARTITION BY industry ORDER BY salary, edinet_code) AS half, COUNT(*) OVER (PARTITION BY industry) AS n FROM f WHERE salary IS NOT NULL AND wage_regular IS NOT NULL ), by_ind AS ( SELECT industry, MEDIAN(wage_regular) FILTER (WHERE half = 2) AS high_half, MEDIAN(wage_regular) FILTER (WHERE half = 1) AS low_half FROM halves WHERE n >= 30 GROUP BY industry ) SELECT COUNT(*) AS n_industries, COUNT(*) FILTER (WHERE high_half < low_half) AS n_high_lower FROM by_ind
-```
-
-```sql id=by_industry
-WITH latest AS ( SELECT h.edinet_code, c.industry, h.number_of_employees, CAST(h.average_annual_salary AS DOUBLE) AS salary, h.female_to_male_wage_ratio AS wage_all, h.female_to_male_wage_ratio_regular AS wage_regular, h.female_to_male_wage_ratio_non_regular AS wage_non_regular, h.female_manager_ratio, ROW_NUMBER() OVER (PARTITION BY h.edinet_code ORDER BY h.period_end DESC, h.submit_date DESC) AS rn FROM edinet.main.mart_human_capital h JOIN edinet.main.mart_companies c USING (edinet_code) WHERE h.submit_date >= DATE '2025-01-01' AND c.listing_status = '上場' ), f AS ( SELECT * FROM latest WHERE rn = 1 AND number_of_employees >= 100 ) SELECT industry, COUNT(*) AS n, ROUND(MEDIAN(salary) / 10000) AS salary_man, ROUND(MEDIAN(wage_all) * 100, 1) AS wage_all, ROUND(MEDIAN(wage_regular) * 100, 1) AS wage_regular, ROUND(MEDIAN(wage_non_regular) * 100, 1) AS wage_non_regular, ROUND((MEDIAN(wage_regular) - MEDIAN(wage_all)) * 100, 1) AS gap_pt FROM f WHERE wage_all IS NOT NULL AND wage_regular IS NOT NULL GROUP BY industry HAVING COUNT(*) >= 15 ORDER BY wage_all ASC, industry
 ```
 
 ```sql id=by_manager

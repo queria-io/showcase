@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 高校が1校も無い自治体は、全国1,741のうち444（25.5%）
 description: 国土数値情報の学校の位置データと市区町村境界を空間結合しました。高等学校が1校も無い自治体は1,741のうち444で、長野県では県内の49.4%の自治体に高校がありません。最寄りの高校までの直線距離の中央値は8.7kmです。
 publishedAt: 2026-06-28
@@ -38,8 +39,15 @@ socialAnnounce: |-
 
 主な学校種別ごとの施設数と、そのうち私立（設置者が民間）の数です。
 
-```sql
+```sql id=table_1
 SELECT school_class AS 種別, COUNT(*) AS 施設数, COUNT(*) FILTER (WHERE administrator = '民間') AS うち私立 FROM nlftp.facility.school WHERE school_class IN ('小学校', '中学校', '高等学校', '幼稚園', '大学', '専修学校') GROUP BY school_class ORDER BY 施設数 DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 小学校が19,330校、中学校が10,082校、高等学校が4,996校、大学が1,239校です。
@@ -50,28 +58,28 @@ SELECT school_class AS 種別, COUNT(*) AS 施設数, COUNT(*) FILTER (WHERE adm
 
 市区町村ポリゴンと学校の点を空間結合し、学校種別ごとに域内に1校も無い自治体の数を集計しました。集計単位は全国1,741自治体です。政令指定都市の行政区は市にまとめ、境界データに含まれる北方領土の6村は除いています。集計するのは小学校・中学校・高等学校・大学の4種別で、義務教育学校や中等教育学校のように複数の段階にまたがる学校、特別支援学校、幼稚園・認定こども園、専修学校・各種学校、短期大学・高等専門学校は含めません。
 
-```chart
+```spec
 {
-  "height": 240,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "blank_by_level"},
-      "mark": {"type": "bar", "color": "#7c3aed"},
-      "encoding": {
-        "tooltip": [
-          {"field": "blank", "type": "quantitative"},
-          {"field": "level", "type": "nominal"}
-        ],
-        "x": {
-          "field": "blank",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "その学校が1校も無い自治体の数", "grid": true}
-        },
-        "y": {"field": "level", "type": "nominal", "axis": {"title": "学校種別"}, "sort": null}
-      }
+      "mark": "barX",
+      "data": {
+        "from": "blank_by_level"
+      },
+      "x": "blank",
+      "y": "level",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#7c3aed",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "その学校が1校も無い自治体の数",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "学校種別",
+  "height": 240
 }
 ```
 
@@ -87,17 +95,24 @@ SELECT school_class AS 種別, COUNT(*) AS 施設数, COUNT(*) FILTER (WHERE adm
 
 都道府県ごとに、県内の自治体のうち高校が無い自治体の割合を計算し、地図にしました。色が濃い（赤い）ほど割合が高い県です。
 
-```map
-type: map
-layers:
-  - from: blank_map
-    geojson: geojson
-    color: pct
-    label: pref_name
-    name: "高校が無い自治体の割合（%）"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "blank_map"
+      },
+      "geometry": "geojson",
+      "fill": "pct",
+      "label": "pref_name",
+      "name": "高校が無い自治体の割合（%）"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 割合が最も高いのは長野県で、77自治体のうち38、49.4%に高校がありません。次いで鳥取県47.4%（19自治体中9）、高知県47.1%（34自治体中16）、熊本県46.7%（45自治体中21）、宮崎県46.2%（26自治体中12）です。県内の自治体のほぼ半分に高校が無い県が5つあります。
@@ -110,25 +125,28 @@ zoom: 4
 
 高校が無い自治体のポリゴンの重心から、全国の高等学校のうち最も近い1校までの距離を測り、遠い順に20自治体を並べました。測っているのは重心から学校までの直線距離（大圏距離）で、道路距離や通学時間とは異なります。重心が市街地や人口の中心と一致するとも限りません。
 
-```chart
+```spec
 {
-  "height": 560,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "blank_dist"},
-      "mark": {"type": "bar", "color": "#0891b2"},
-      "encoding": {
-        "tooltip": [{"field": "km", "type": "quantitative"}, {"field": "name", "type": "nominal"}],
-        "x": {
-          "field": "km",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "最寄りの高等学校までの距離（km）", "grid": true}
-        },
-        "y": {"field": "name", "type": "nominal", "axis": {"title": "自治体"}, "sort": null}
-      }
+      "mark": "barX",
+      "data": {
+        "from": "blank_dist"
+      },
+      "x": "km",
+      "y": "name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#0891b2",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "最寄りの高等学校までの距離（km）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "自治体",
+  "height": 560
 }
 ```
 
@@ -142,28 +160,28 @@ zoom: 4
 
 学校種別ごとに、施設数に占める私立（民間）の割合を出しました。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "level_mix"},
-      "mark": {"type": "bar", "color": "#7c3aed"},
-      "encoding": {
-        "tooltip": [
-          {"field": "private_pct", "type": "quantitative"},
-          {"field": "school_class", "type": "nominal"}
-        ],
-        "x": {
-          "field": "private_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "私立（民間）の割合（%）", "grid": true}
-        },
-        "y": {"field": "school_class", "type": "nominal", "axis": {"title": "学校種別"}, "sort": null}
-      }
+      "mark": "barX",
+      "data": {
+        "from": "level_mix"
+      },
+      "x": "private_pct",
+      "y": "school_class",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#7c3aed",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "私立（民間）の割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "学校種別",
+  "height": 300
 }
 ```
 
@@ -175,35 +193,30 @@ zoom: 4
 
 都道府県ごとに、高校が無い自治体の割合と、高校に占める私立の割合をとって散布図にしました。
 
-```chart
+```spec
 {
-  "height": 360,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_scatter"},
-      "mark": {"type": "point", "color": "#2563eb", "opacity": 0.75, "filled": true, "size": 100},
-      "encoding": {
-        "tooltip": [
-          {"field": "pref", "type": "nominal"},
-          {"field": "blank_pct", "type": "quantitative"},
-          {"field": "private_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "blank_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "高校が無い自治体の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "private_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "高校に占める私立の割合（%）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "pref_scatter"
+      },
+      "x": "blank_pct",
+      "y": "private_pct",
+      "fill": "#2563eb",
+      "r": 5.6,
+      "opacity": 0.75,
+      "tip": true,
+      "channels": {
+        "pref": "pref"
       }
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "高校が無い自治体の割合（%）",
+  "xGrid": true,
+  "yLabel": "高校に占める私立の割合（%）",
+  "yGrid": true,
+  "height": 360
 }
 ```
 
@@ -217,71 +230,74 @@ zoom: 4
 
 都道府県別の大学数を、上位10・中間27・下位10の3グループに色分けして並べました。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "univ_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "cnt", "type": "quantitative"}, {"field": "pref", "type": "nominal"}],
-        "x": {
-          "field": "cnt",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "大学数", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間27", "下位10"], "range": ["#2563eb", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "univ_top"
+      },
+      "x": "cnt",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "univ_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "cnt", "type": "quantitative"}, {"field": "pref", "type": "nominal"}],
-        "x": {
-          "field": "cnt",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "大学数", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "中間27",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間27", "下位10"], "range": ["#2563eb", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "univ_mid"
+      },
+      "x": "cnt",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間27'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "univ_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "cnt", "type": "quantitative"}, {"field": "pref", "type": "nominal"}],
-        "x": {
-          "field": "cnt",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "大学数", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間27", "下位10"], "range": ["#2563eb", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "univ_bottom"
+      },
+      "x": "cnt",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間27",
+    "下位10"
+  ],
+  "colorRange": [
+    "#2563eb",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "大学数",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 人口あたりの50cc原付は、和歌山市と松山市で東京都の5倍以上。125ccまでの原付も同じ地域に多い
 description: 50cc以下の原付は14年で327万台減りましたが、50cc超125cc以下の原付の増加はその6分の1です。人口あたりで多く残る地域は、50cc超の原付も多い地域でした。
 publishedAt: 2026-10-01
@@ -49,146 +50,101 @@ socialAnnounce: |-
 
 この記事では50cc以下（`H720901`）を中心に、比較のために50cc超90cc以下（`H720902`）と、125cc以下のスクーターなどが入る90cc超（`H720903`）も並べます。台数は車両を主に置いている場所（主たる定置場）の市区町村で集計され、課税されない車両や、配達などに使う事業者の車両も含みます。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"c50\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "c50", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度（4月1日時点）", "format": "d"}
-        },
-        "y": {
-          "field": "c50",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "台数", "grid": true}
-        },
-        "color": {
-          "datum": "50cc以下",
-          "type": "nominal",
-          "scale": {
-            "domain": ["50cc以下", "90cc超（125cc以下）", "50cc超90cc以下"],
-            "range": ["#ef4444", "#3b82f6", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "c50",
+      "stroke": {
+        "sql": "'50cc以下'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "c50",
+      "tip": true,
+      "fill": {
+        "sql": "'50cc以下'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"c125\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "c125", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度（4月1日時点）", "format": "d"}
-        },
-        "y": {
-          "field": "c125",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "台数", "grid": true}
-        },
-        "color": {
-          "datum": "90cc超（125cc以下）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["50cc以下", "90cc超（125cc以下）", "50cc超90cc以下"],
-            "range": ["#ef4444", "#3b82f6", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "c125",
+      "stroke": {
+        "sql": "'90cc超（125cc以下）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "c125",
+      "tip": true,
+      "fill": {
+        "sql": "'90cc超（125cc以下）'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"c90\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "c90", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度（4月1日時点）", "format": "d"}
-        },
-        "y": {
-          "field": "c90",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "台数", "grid": true}
-        },
-        "color": {
-          "datum": "50cc超90cc以下",
-          "type": "nominal",
-          "scale": {
-            "domain": ["50cc以下", "90cc超（125cc以下）", "50cc超90cc以下"],
-            "range": ["#ef4444", "#3b82f6", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "c90",
+      "stroke": {
+        "sql": "'50cc超90cc以下'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "c90",
+      "tip": true,
+      "fill": {
+        "sql": "'50cc超90cc以下'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "50cc以下",
+    "90cc超（125cc以下）",
+    "50cc超90cc以下"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度（4月1日時点）",
+  "xTickFormat": "d",
+  "yLabel": "台数",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -200,98 +156,75 @@ socialAnnounce: |-
 
 台数は人口が多いほど多くなるので、都道府県ごとに人口100人あたりの台数を計算します。分母は住民基本台帳の人口（社会・人口統計体系の `a_pref_population`、`A2301`）で、台数の時点（2024年4月1日）に最も近い2024年1月1日の値を使います。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per100", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per100",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口100人あたりの50cc以下の原付（台、2024年度）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_top"
+      },
+      "x": "per100",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per100", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per100",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口100人あたりの50cc以下の原付（台、2024年度）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_mid"
+      },
+      "x": "per100",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per100", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per100",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口100人あたりの50cc以下の原付（台、2024年度）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_bottom"
+      },
+      "x": "per100",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#fca5a5",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "人口100人あたりの50cc以下の原付（台、2024年度）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -301,53 +234,40 @@ socialAnnounce: |-
 
 50ccが少ない県で125cc以下の原付への乗り換えが進んでいるかを確認するため、都道府県ごとに、横軸に人口100人あたりの50ccの台数、縦軸に50cc超の2区分（50cc超90cc以下と90cc超で、いずれも125cc以下）を合わせた人口100人あたりの台数をとります。点にカーソルを合わせると、50ccの2010年度からの増減率も表示されます。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_scatter"},
-      "mark": {"type": "point", "color": "#ef4444", "opacity": 0.8, "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "per100", "type": "quantitative"},
-          {"field": "over50_per100", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "per100",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口100人あたりの50cc以下の原付（台、2024年度）", "grid": true}
-        },
-        "y": {
-          "field": "over50_per100",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口100人あたりの50cc超の原付（台、2024年度）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "pref_scatter"
+      },
+      "x": "per100",
+      "y": "over50_per100",
+      "fill": "#ef4444",
+      "r": 4.5,
+      "opacity": 0.8,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "pref_scatter"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "per100",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口100人あたりの50cc以下の原付（台、2024年度）", "grid": true}
-        },
-        "y": {
-          "field": "over50_per100",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口100人あたりの50cc超の原付（台、2024年度）", "grid": true}
-        },
-        "text": {"field": "area_name"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "pref_scatter"
+      },
+      "x": "per100",
+      "y": "over50_per100",
+      "text": "area_name",
+      "dy": -6,
+      "lineAnchor": "bottom"
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "人口100人あたりの50cc以下の原付（台、2024年度）",
+  "xGrid": true,
+  "yLabel": "人口100人あたりの50cc超の原付（台、2024年度）",
+  "yGrid": true
 }
 ```
 
@@ -359,34 +279,29 @@ socialAnnounce: |-
 
 市区町村別のテーブルでも人口100人あたりの台数を計算します。人口の少ない町村は台数が少し変わるだけで値が大きく動くので、人口3万人以上の市町村の上位20を並べます。
 
-```chart
+```spec
 {
-  "height": 580,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "muni_city"},
-      "mark": {"type": "bar", "color": "#ef4444"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per100", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per100",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口100人あたりの50cc以下の原付（台、2024年度）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "muni_city"
+      },
+      "x": "per100",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#ef4444",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "人口100人あたりの50cc以下の原付（台、2024年度）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 580
 }
 ```
 
@@ -394,16 +309,38 @@ socialAnnounce: |-
 
 人口の規模を問わずに並べると、上位は離島の町村です。
 
-```sql
+```sql id=muni_any
+WITH v AS (SELECT area, area_name, TRY_CAST(value AS DOUBLE) AS c50 FROM e_stat.ssds.h_municipal_housing WHERE cat01 = 'H720901' AND year = 2024 AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'), p AS (SELECT area, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.ssds.a_municipal_population WHERE cat01 = 'A2301' AND year = 2023), ranked AS (SELECT v.area_name, p.pop, v.c50, ROUND(v.c50 / p.pop * 100, 1) AS per100, ROW_NUMBER() OVER (ORDER BY v.c50 / p.pop DESC, v.area_name) AS rn FROM v JOIN p ON v.area = p.area) SELECT area_name, pop, c50, per100 FROM ranked WHERE rn <= 10 ORDER BY rn
+```
+
+```sql id=table_1
 SELECT area_name AS 市区町村, pop AS 人口, c50 AS 台数50cc以下, per100 AS 人口100人あたり FROM muni_any
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 香川県直島町（41.5台）、東京都神津島村（33.1台）、鹿児島県与論町（30.5台）が上位に入り、島以外では和歌山県湯浅町（17.4台）が10位です。
 
 14年間の増減でも、島の町村はほかと違う動きをしています。1,741市区町村のうち、50ccの台数が2010年度より減っていないのは7つだけで、市区町村ごとの増減率の中央値は−48.6%です。減っていない7つのうち4つは香川県直島町と東京都の利島村・御蔵島村・小笠原村で、ほかは沖縄県恩納村、東京都渋谷区、愛知県高浜市です。配達や貸し出しに使う事業者の車両も置き場所の市区町村で集計されるので、台数が少ない町村では、1つの事業者の動きで増減が決まることがあります。
 
-```sql
+```sql id=muni_not_decreased
+WITH v AS (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2010) AS c2010, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS c2024 FROM e_stat.ssds.h_municipal_housing WHERE cat01 = 'H720901' AND year IN (2010, 2024) AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%' GROUP BY area_name) SELECT area_name, c2010, c2024, ROUND((c2024 / c2010 - 1) * 100, 1) AS change_pct FROM v WHERE c2024 >= c2010 ORDER BY change_pct DESC, area_name
+```
+
+```sql id=table_2
 SELECT area_name AS 市区町村, c2010 AS 台数2010年度, c2024 AS 台数2024年度, change_pct AS 増減率 FROM muni_not_decreased
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 ## 販売計画での使い方
@@ -452,14 +389,8 @@ WITH v AS (SELECT area_name, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 
 WITH v AS (SELECT area, area_name, TRY_CAST(value AS DOUBLE) AS c50 FROM e_stat.ssds.h_municipal_housing WHERE cat01 = 'H720901' AND year = 2024 AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'), p AS (SELECT area, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.ssds.a_municipal_population WHERE cat01 = 'A2301' AND year = 2023), ranked AS (SELECT v.area_name, p.pop, v.c50, ROUND(v.c50 / p.pop * 100, 2) AS per100, ROW_NUMBER() OVER (ORDER BY v.c50 / p.pop DESC, v.area_name) AS rn FROM v JOIN p ON v.area = p.area WHERE p.pop >= 30000) SELECT area_name, pop, c50, per100 FROM ranked WHERE rn <= 20 ORDER BY rn
 ```
 
-```sql id=muni_any
-WITH v AS (SELECT area, area_name, TRY_CAST(value AS DOUBLE) AS c50 FROM e_stat.ssds.h_municipal_housing WHERE cat01 = 'H720901' AND year = 2024 AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'), p AS (SELECT area, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.ssds.a_municipal_population WHERE cat01 = 'A2301' AND year = 2023), ranked AS (SELECT v.area_name, p.pop, v.c50, ROUND(v.c50 / p.pop * 100, 1) AS per100, ROW_NUMBER() OVER (ORDER BY v.c50 / p.pop DESC, v.area_name) AS rn FROM v JOIN p ON v.area = p.area) SELECT area_name, pop, c50, per100 FROM ranked WHERE rn <= 10 ORDER BY rn
-```
-
 ```sql id=muni_change
 WITH v AS (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2010) AS c2010, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS c2024 FROM e_stat.ssds.h_municipal_housing WHERE cat01 = 'H720901' AND year IN (2010, 2024) AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%' GROUP BY area_name) SELECT COUNT(*) AS municipalities, COUNT(*) FILTER (WHERE c2024 >= c2010) AS not_decreased, ROUND(MEDIAN((c2024 / c2010 - 1) * 100), 1) AS median_change_pct FROM v
 ```
 
-```sql id=muni_not_decreased
-WITH v AS (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2010) AS c2010, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS c2024 FROM e_stat.ssds.h_municipal_housing WHERE cat01 = 'H720901' AND year IN (2010, 2024) AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%' GROUP BY area_name) SELECT area_name, c2010, c2024, ROUND((c2024 / c2010 - 1) * 100, 1) AS change_pct FROM v WHERE c2024 >= c2010 ORDER BY change_pct DESC, area_name
-```
+

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 外国人の宿泊はコロナ前を上回ったが、増えた分の8割余りは東京・大阪・京都に入った
 description: 従業者10人以上の施設で、2024年の外国人延べ宿泊者数は2019年の1.37倍。増えた3,722万人泊のうち3,142万人泊が東京・大阪・京都で、17県は2019年を下回ります。
 publishedAt: 2026-02-28
@@ -53,99 +54,74 @@ socialAnnounce: |-
 
 外国人延べ宿泊者数（`G7102`）を、東京都・大阪府・京都府の合計と、それ以外の44道県の合計に分けて年ごとに並べます。2010年4〜6月期の調査から、施設の名簿の基になるデータベースと調査方法が変わったので、変更をまたがない2011年から描いています。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "big3_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"big3_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "big3_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "big3_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "big3_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "外国人延べ宿泊者数（万人泊）", "grid": true}
-        },
-        "color": {
-          "datum": "東京都・大阪府・京都府",
-          "type": "nominal",
-          "scale": {"domain": ["東京都・大阪府・京都府", "それ以外の44道県"], "range": ["#ef4444", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "big3_man",
+      "stroke": {
+        "sql": "'東京都・大阪府・京都府'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "big3_trend"
+      },
+      "x": "year",
+      "y": "big3_man",
+      "tip": true,
+      "fill": {
+        "sql": "'東京都・大阪府・京都府'"
       }
     },
     {
-      "data": {"name": "big3_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"other_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "big3_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "other_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "other_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "外国人延べ宿泊者数（万人泊）", "grid": true}
-        },
-        "color": {
-          "datum": "それ以外の44道県",
-          "type": "nominal",
-          "scale": {"domain": ["東京都・大阪府・京都府", "それ以外の44道県"], "range": ["#ef4444", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "other_man",
+      "stroke": {
+        "sql": "'それ以外の44道県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "big3_trend"
+      },
+      "x": "year",
+      "y": "other_man",
+      "tip": true,
+      "fill": {
+        "sql": "'それ以外の44道県'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "東京都・大阪府・京都府",
+    "それ以外の44道県"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "外国人延べ宿泊者数（万人泊）",
+  "yGrid": true
 }
 ```
 
@@ -155,78 +131,67 @@ socialAnnounce: |-
 
 都道府県ごとに、2024年の外国人延べ宿泊者数が2019年の何%にあたるかを並べます。100%を超えた30都道府県を緑、下回った17県を灰色で描いています。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "recovery_above"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2024年の外国人延べ宿泊者数（2019年=100%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "2019年を上回った",
-          "type": "nominal",
-          "scale": {"domain": ["2019年を上回った", "2019年を下回った"], "range": ["#22c55e", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "recovery_above"
+      },
+      "x": "pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'2019年を上回った'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "recovery_below"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2024年の外国人延べ宿泊者数（2019年=100%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "2019年を下回った",
-          "type": "nominal",
-          "scale": {"domain": ["2019年を上回った", "2019年を下回った"], "range": ["#22c55e", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "recovery_below"
+      },
+      "x": "pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'2019年を下回った'"
+      },
+      "tip": true
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 100, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 100,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "2019年を上回った",
+    "2019年を下回った"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "2024年の外国人延べ宿泊者数（2019年=100%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -236,55 +201,76 @@ socialAnnounce: |-
 
 17県の2019年から2024年への増減を、中国からの宿泊（`G710202`）と、それ以外のすべての国・地域（`G7102` から `G710202` を引いた値）に分けて並べます。
 
-```chart
+```sql id=pref_values
+-- 外国人延べ宿泊者数（G7102）の都道府県別・年別の値。以下の view の土台
+SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G7102' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2011 AND 2024
+```
+
+```sql id=recovery
+WITH w AS (SELECT area_name, SUM(v) FILTER (WHERE year = 2019) AS y19, SUM(v) FILTER (WHERE year = 2024) AS y24 FROM pref_values GROUP BY area_name) SELECT area_name, ROUND(y24 / y19 * 100, 1) AS pct, ROUND(y19 / 10000) AS m19, ROUND(y24 / 10000) AS m24, ROUND((y24 - y19) / 10000) AS diff_man, ROW_NUMBER() OVER (ORDER BY y24 / y19 DESC, area_name) AS rn FROM w
+```
+
+```sql id=nationality_pref
+-- 国・地域別（G710201〜G710204）の都道府県別の2019年・2024年。全国行も含む
+SELECT area_name, cat01, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2019) AS y19, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS y24 FROM e_stat.ssds.g_pref_culture WHERE cat01 IN ('G7102', 'G710201', 'G710202', 'G710203', 'G710204') AND year IN (2019, 2024) GROUP BY area_name, cat01
+```
+
+```sql id=below_split
+WITH s AS (SELECT area_name, MAX(y19) FILTER (WHERE cat01 = 'G7102') AS t19, MAX(y24) FILTER (WHERE cat01 = 'G7102') AS t24, MAX(y19) FILTER (WHERE cat01 = 'G710202') AS c19, MAX(y24) FILTER (WHERE cat01 = 'G710202') AS c24 FROM nationality_pref GROUP BY area_name) SELECT r.area_name, r.pct, ROUND((s.t24 - s.t19) / 10000, 1) AS total_man, ROUND((s.c24 - s.c19) / 10000, 1) AS china_man, ROUND(((s.t24 - s.c24) - (s.t19 - s.c19)) / 10000, 1) AS nonchina_man, ROUND((s.t24 - s.c24) / (s.t19 - s.c19) * 100, 1) AS nonchina_pct, ROUND(s.c19 / s.t19 * 100, 1) AS china_share19, (s.t24 - s.c24) > (s.t19 - s.c19) AS nonchina_grew FROM recovery r JOIN s USING (area_name) WHERE r.pct < 100 ORDER BY nonchina_grew DESC, r.rn
+```
+
+```sql id=below_split_v
+SELECT *, CASE "__series" WHEN 'china_man' THEN 0 WHEN 'nonchina_man' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'china_man' THEN '中国' WHEN 'nonchina_man' THEN '中国以外' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "below_split") ON "china_man", "nonchina_man" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "below_split"},
-      "transform": [
-        {"fold": ["china_man", "nonchina_man"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"china_man\": \"中国\", \"nonchina_man\": \"中国以外\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"china_man\",\"nonchina_man\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2019年から2024年への増減（万人泊）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["中国", "中国以外"], "range": ["#ef4444", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "below_split_v"
+      },
+      "x": "__value",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "中国",
+    "中国以外"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "2019年から2024年への増減（万人泊）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 400
 }
 ```
 
-```sql
+```sql id=table_1
 SELECT area_name AS 都道府県, pct AS "2019年比（%）", total_man AS "増減（万人泊）", china_man AS "うち中国（万人泊）", nonchina_man AS "うち中国以外（万人泊）", nonchina_pct AS "中国以外の2019年比（%）" FROM below_split
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 愛知県・千葉県・静岡県・山梨県・奈良県の5県は、中国からの宿泊が減った分のほうが全体の減少より大きく、中国以外からの宿泊は2019年より増えています。愛知県は中国が84.4万人泊減った一方で中国以外が79.4万人泊増え、静岡県は中国以外が2019年の169.9%になりました。この5県は2019年の外国人延べ宿泊者数の40.0%〜70.6%が中国からで、全国の29.5%を上回っていました。全国の中国からの宿泊は2024年も2019年の84.4%にとどまっています。
@@ -293,199 +279,145 @@ SELECT area_name AS 都道府県, pct AS "2019年比（%）", total_man AS "増�
 
 12県の中国以外を、韓国・台湾・米国とそれ以外の国・地域に分けて、2019年比を並べます。
 
-```sql
+```sql id=below12_nat
+WITH p AS (SELECT area_name, MAX(y19) FILTER (WHERE cat01 = 'G7102') AS t19, MAX(y24) FILTER (WHERE cat01 = 'G7102') AS t24, MAX(y19) FILTER (WHERE cat01 = 'G710202') AS c19, MAX(y24) FILTER (WHERE cat01 = 'G710202') AS c24, MAX(y19) FILTER (WHERE cat01 = 'G710201') AS k19, MAX(y24) FILTER (WHERE cat01 = 'G710201') AS k24, MAX(y19) FILTER (WHERE cat01 = 'G710203') AS w19, MAX(y24) FILTER (WHERE cat01 = 'G710203') AS w24, MAX(y19) FILTER (WHERE cat01 = 'G710204') AS u19, MAX(y24) FILTER (WHERE cat01 = 'G710204') AS u24 FROM nationality_pref GROUP BY area_name) SELECT b.area_name, b.nonchina_pct, ROUND(p.k24 / p.k19 * 100, 1) AS korea_pct, ROUND(p.w24 / p.w19 * 100, 1) AS taiwan_pct, ROUND(p.u24 / p.u19 * 100, 1) AS usa_pct, ROUND((p.t24 - p.c24 - p.k24 - p.w24 - p.u24) / (p.t19 - p.c19 - p.k19 - p.w19 - p.u19) * 100, 1) AS other_pct, ROUND(p.k19 / p.t19 * 100, 1) AS korea_share19, p.k24 < p.k19 AS korea_down, p.w24 < p.w19 AS taiwan_down, p.u24 > p.u19 AS usa_up FROM below_split b JOIN p USING (area_name) WHERE NOT b.nonchina_grew ORDER BY b.nonchina_pct
+```
+
+```sql id=table_2
 SELECT area_name AS 都道府県, nonchina_pct AS "中国以外（%）", korea_pct AS "韓国（%）", taiwan_pct AS "台湾（%）", usa_pct AS "米国（%）", other_pct AS "その他（%）", korea_share19 AS "2019年の韓国の割合（%）" FROM below12_nat
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 全国では台湾からの宿泊が2019年の136.6%、韓国からが185.2%に増えました。韓国からの宿泊は2019年に前年の1,195万人泊から972万人泊へ減っていたので、韓国の2019年比は低い年を基準にしています。12県では、台湾からの宿泊が12県すべてで2019年を下回り、韓国からの宿泊も滋賀県を除く11県で下回っています。12県のうち、2019年に韓国からの宿泊が全体の35%を超えていた佐賀県（37.7%）と宮崎県（35.4%）では、韓国からの宿泊が2019年の58.2%と59.4%です。一方、米国からの宿泊は12県のうち鳥取県と三重県を除く10県で2019年を上回っています。
 
 国・地域別に分かるのは韓国・中国・台湾・米国の4つで、2024年の外国人延べ宿泊者数の54.9%にあたります。全国の推移は次のとおりです。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "nationality"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"china\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "nationality"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "china", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "china",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "外国人延べ宿泊者数（万人泊）", "grid": true}
-        },
-        "color": {
-          "datum": "中国",
-          "type": "nominal",
-          "scale": {
-            "domain": ["中国", "台湾", "韓国", "米国"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "china",
+      "stroke": {
+        "sql": "'中国'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "nationality"
+      },
+      "x": "year",
+      "y": "china",
+      "tip": true,
+      "fill": {
+        "sql": "'中国'"
       }
     },
     {
-      "data": {"name": "nationality"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"taiwan\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "nationality"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "taiwan", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "taiwan",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "外国人延べ宿泊者数（万人泊）", "grid": true}
-        },
-        "color": {
-          "datum": "台湾",
-          "type": "nominal",
-          "scale": {
-            "domain": ["中国", "台湾", "韓国", "米国"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "taiwan",
+      "stroke": {
+        "sql": "'台湾'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "nationality"
+      },
+      "x": "year",
+      "y": "taiwan",
+      "tip": true,
+      "fill": {
+        "sql": "'台湾'"
       }
     },
     {
-      "data": {"name": "nationality"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"korea\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "nationality"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "korea", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "korea",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "外国人延べ宿泊者数（万人泊）", "grid": true}
-        },
-        "color": {
-          "datum": "韓国",
-          "type": "nominal",
-          "scale": {
-            "domain": ["中国", "台湾", "韓国", "米国"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "korea",
+      "stroke": {
+        "sql": "'韓国'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "nationality"
+      },
+      "x": "year",
+      "y": "korea",
+      "tip": true,
+      "fill": {
+        "sql": "'韓国'"
       }
     },
     {
-      "data": {"name": "nationality"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"usa\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "nationality"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "usa", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "usa",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "外国人延べ宿泊者数（万人泊）", "grid": true}
-        },
-        "color": {
-          "datum": "米国",
-          "type": "nominal",
-          "scale": {
-            "domain": ["中国", "台湾", "韓国", "米国"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "usa",
+      "stroke": {
+        "sql": "'米国'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "nationality"
+      },
+      "x": "year",
+      "y": "usa",
+      "tip": true,
+      "fill": {
+        "sql": "'米国'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "中国",
+    "台湾",
+    "韓国",
+    "米国"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#ef4444",
+    "#10b981",
+    "#f59e0b"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "外国人延べ宿泊者数（万人泊）",
+  "yGrid": true
 }
 ```
 
@@ -503,11 +435,6 @@ SELECT area_name AS 都道府県, nonchina_pct AS "中国以外（%）", korea_p
 
 Queria は、社会・人口統計体系などの官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の文化・スポーツ統計テーブル](/datasets/queria/e_stat/ssds/g_pref_culture)から、自分の県の外国人宿泊が国・地域ごとに2019年の何%まで戻ったかを確認できます。
 
-```sql id=pref_values
--- 外国人延べ宿泊者数（G7102）の都道府県別・年別の値。以下の view の土台
-SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G7102' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2011 AND 2024
-```
-
 ```sql id=big3_trend
 SELECT year, ROUND(SUM(v) FILTER (WHERE area_name IN ('東京都', '大阪府', '京都府')) / 10000) AS big3_man, ROUND(SUM(v) FILTER (WHERE area_name NOT IN ('東京都', '大阪府', '京都府')) / 10000) AS other_man, ROUND(SUM(v) / 10000) AS total_man, ROUND(SUM(v) FILTER (WHERE area_name IN ('東京都', '大阪府', '京都府')) / SUM(v) * 100, 1) AS big3_share_pct, COUNT(*) AS prefs FROM pref_values GROUP BY year ORDER BY year
 ```
@@ -517,29 +444,12 @@ SELECT year, ROUND(SUM(v) FILTER (WHERE area_name IN ('東京都', '大阪府', 
 WITH w AS (SELECT area_name, SUM(v) FILTER (WHERE year = 2019) AS y19, SUM(v) FILTER (WHERE year = 2024) AS y24 FROM pref_values GROUP BY area_name), b AS (SELECT *, area_name IN ('東京都', '大阪府', '京都府') AS big3 FROM w) SELECT ROUND(SUM(y19) / 10000) AS total19_man, ROUND(SUM(y24) / 10000) AS total24_man, ROUND(SUM(y24) / SUM(y19) * 100, 1) AS total_pct, ROUND(SUM(y24 - y19) / 10000) AS increase_man, ROUND(SUM(y24 - y19) FILTER (WHERE big3) / 10000) AS big3_increase_man, ROUND(SUM(y24 - y19) FILTER (WHERE big3) / SUM(y24 - y19) * 100, 1) AS big3_increase_share_pct, ROUND(SUM(y19) FILTER (WHERE big3) / 10000) AS big3_19_man, ROUND(SUM(y24) FILTER (WHERE big3) / 10000) AS big3_24_man, ROUND(SUM(y24) FILTER (WHERE big3) / SUM(y19) FILTER (WHERE big3) * 100, 1) AS big3_pct, ROUND(SUM(y19) FILTER (WHERE NOT big3) / 10000) AS other19_man, ROUND(SUM(y24) FILTER (WHERE NOT big3) / 10000) AS other24_man, ROUND(SUM(y24) FILTER (WHERE NOT big3) / SUM(y19) FILTER (WHERE NOT big3) * 100, 1) AS other_pct, COUNT(*) FILTER (WHERE y24 < y19) AS below_prefs, COUNT(*) FILTER (WHERE y24 >= y19) AS above_prefs FROM b
 ```
 
-```sql id=recovery
-WITH w AS (SELECT area_name, SUM(v) FILTER (WHERE year = 2019) AS y19, SUM(v) FILTER (WHERE year = 2024) AS y24 FROM pref_values GROUP BY area_name) SELECT area_name, ROUND(y24 / y19 * 100, 1) AS pct, ROUND(y19 / 10000) AS m19, ROUND(y24 / 10000) AS m24, ROUND((y24 - y19) / 10000) AS diff_man, ROW_NUMBER() OVER (ORDER BY y24 / y19 DESC, area_name) AS rn FROM w
-```
-
 ```sql id=recovery_above
 SELECT area_name, pct FROM recovery WHERE pct >= 100 ORDER BY rn
 ```
 
 ```sql id=recovery_below
 SELECT area_name, pct FROM recovery WHERE pct < 100 ORDER BY rn
-```
-
-```sql id=nationality_pref
--- 国・地域別（G710201〜G710204）の都道府県別の2019年・2024年。全国行も含む
-SELECT area_name, cat01, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2019) AS y19, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS y24 FROM e_stat.ssds.g_pref_culture WHERE cat01 IN ('G7102', 'G710201', 'G710202', 'G710203', 'G710204') AND year IN (2019, 2024) GROUP BY area_name, cat01
-```
-
-```sql id=below_split
-WITH s AS (SELECT area_name, MAX(y19) FILTER (WHERE cat01 = 'G7102') AS t19, MAX(y24) FILTER (WHERE cat01 = 'G7102') AS t24, MAX(y19) FILTER (WHERE cat01 = 'G710202') AS c19, MAX(y24) FILTER (WHERE cat01 = 'G710202') AS c24 FROM nationality_pref GROUP BY area_name) SELECT r.area_name, r.pct, ROUND((s.t24 - s.t19) / 10000, 1) AS total_man, ROUND((s.c24 - s.c19) / 10000, 1) AS china_man, ROUND(((s.t24 - s.c24) - (s.t19 - s.c19)) / 10000, 1) AS nonchina_man, ROUND((s.t24 - s.c24) / (s.t19 - s.c19) * 100, 1) AS nonchina_pct, ROUND(s.c19 / s.t19 * 100, 1) AS china_share19, (s.t24 - s.c24) > (s.t19 - s.c19) AS nonchina_grew FROM recovery r JOIN s USING (area_name) WHERE r.pct < 100 ORDER BY nonchina_grew DESC, r.rn
-```
-
-```sql id=below12_nat
-WITH p AS (SELECT area_name, MAX(y19) FILTER (WHERE cat01 = 'G7102') AS t19, MAX(y24) FILTER (WHERE cat01 = 'G7102') AS t24, MAX(y19) FILTER (WHERE cat01 = 'G710202') AS c19, MAX(y24) FILTER (WHERE cat01 = 'G710202') AS c24, MAX(y19) FILTER (WHERE cat01 = 'G710201') AS k19, MAX(y24) FILTER (WHERE cat01 = 'G710201') AS k24, MAX(y19) FILTER (WHERE cat01 = 'G710203') AS w19, MAX(y24) FILTER (WHERE cat01 = 'G710203') AS w24, MAX(y19) FILTER (WHERE cat01 = 'G710204') AS u19, MAX(y24) FILTER (WHERE cat01 = 'G710204') AS u24 FROM nationality_pref GROUP BY area_name) SELECT b.area_name, b.nonchina_pct, ROUND(p.k24 / p.k19 * 100, 1) AS korea_pct, ROUND(p.w24 / p.w19 * 100, 1) AS taiwan_pct, ROUND(p.u24 / p.u19 * 100, 1) AS usa_pct, ROUND((p.t24 - p.c24 - p.k24 - p.w24 - p.u24) / (p.t19 - p.c19 - p.k19 - p.w19 - p.u19) * 100, 1) AS other_pct, ROUND(p.k19 / p.t19 * 100, 1) AS korea_share19, p.k24 < p.k19 AS korea_down, p.w24 < p.w19 AS taiwan_down, p.u24 > p.u19 AS usa_up FROM below_split b JOIN p USING (area_name) WHERE NOT b.nonchina_grew ORDER BY b.nonchina_pct
 ```
 
 ```sql id=below12_summary

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 特定健診で血糖の値が糖尿病の目安を超える男性の割合は、70代前半で40代前半の約5倍
 description: NDBオープンデータの2023年度の特定健診の検査値分布を集計しました。HbA1c 6.5%以上の男性の割合は40代前半の3.28%から70代前半の16.75%へ約5.1倍に増え、収縮期血圧140以上の男女差は70代前半でほぼなくなります。男性のBMI 25以上は沖縄県が46.90%で最も高い値です。
 publishedAt: 2026-07-16
@@ -48,8 +49,15 @@ socialAnnounce: |-
 
 全国の件数と割合です。
 
-```sql
+```sql id=table_1
 SELECT '肥満（BMI 25以上・男性）' AS 指標, SUM(count) AS 検査件数, ROUND(100.0 * SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) / SUM(count), 1) AS '該当割合（%）' FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = 'BMI' AND sex = '男' UNION ALL SELECT '肥満（BMI 25以上・女性）', SUM(count), ROUND(100.0 * SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) / SUM(count), 1) FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = 'BMI' AND sex = '女' UNION ALL SELECT '収縮期血圧 140mmHg以上（男女計）', SUM(count), ROUND(100.0 * SUM(CASE WHEN value_class IN ('140以上160未満','160以上180未満','180以上') THEN count ELSE 0 END) / SUM(count), 1) FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = '収縮期血圧' UNION ALL SELECT 'HbA1c 6.5%以上（男女計）', SUM(count), ROUND(100.0 * SUM(CASE WHEN value_class IN ('6.5以上8.0未満','8.0以上8.4未満','8.4以上') THEN count ELSE 0 END) / SUM(count), 1) FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = 'HbA1C'
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 BMIの検査件数は男女合わせて約3,094万件です。受診者全体では、BMI 25以上は男性の36.6%・女性の21.4%、収縮期血圧140mmHg以上は17.8%、HbA1c 6.5%以上は7.3%です。これは40〜74歳の受診者全体の値で、年齢と性別で分けると、指標ごとに異なる傾向があります。
@@ -60,335 +68,214 @@ BMIの検査件数は男女合わせて約3,094万件です。受診者全体で
 
 3つの指標について、基準以上に該当する割合を年齢階級別・男女別に並べました。
 
-```chart
+```spec
 {
-  "height": 360,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "bmi_m"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"age_class\"]) && isValid(datum[\"pct\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "bmi_m"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "age_class", "type": "nominal"},
-          {"field": "pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "age_class",
-          "type": "nominal",
-          "axis": {"title": "年齢階級", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "基準以上の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "BMI 25以上・男",
-          "type": "nominal",
-          "scale": {
-            "domain": [
-              "BMI 25以上・男",
-              "BMI 25以上・女",
-              "収縮期血圧140以上・男",
-              "収縮期血圧140以上・女",
-              "HbA1c 6.5以上・男",
-              "HbA1c 6.5以上・女"
-            ],
-            "range": ["#3b82f6", "#93c5fd", "#ef4444", "#fca5a5", "#22c55e", "#86efac"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "age_class",
+      "y": "pct",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'BMI 25以上・男'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "bmi_m"
+      },
+      "x": "age_class",
+      "y": "pct",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'BMI 25以上・男'"
       }
     },
     {
-      "data": {"name": "bmi_f"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"age_class\"]) && isValid(datum[\"pct\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#93c5fd",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "bmi_f"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "age_class", "type": "nominal"},
-          {"field": "pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "age_class",
-          "type": "nominal",
-          "axis": {"title": "年齢階級", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "基準以上の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "BMI 25以上・女",
-          "type": "nominal",
-          "scale": {
-            "domain": [
-              "BMI 25以上・男",
-              "BMI 25以上・女",
-              "収縮期血圧140以上・男",
-              "収縮期血圧140以上・女",
-              "HbA1c 6.5以上・男",
-              "HbA1c 6.5以上・女"
-            ],
-            "range": ["#3b82f6", "#93c5fd", "#ef4444", "#fca5a5", "#22c55e", "#86efac"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "age_class",
+      "y": "pct",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'BMI 25以上・女'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "bmi_f"
+      },
+      "x": "age_class",
+      "y": "pct",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'BMI 25以上・女'"
       }
     },
     {
-      "data": {"name": "bp_m"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"age_class\"]) && isValid(datum[\"pct\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "bp_m"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "age_class", "type": "nominal"},
-          {"field": "pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "age_class",
-          "type": "nominal",
-          "axis": {"title": "年齢階級", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "基準以上の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "収縮期血圧140以上・男",
-          "type": "nominal",
-          "scale": {
-            "domain": [
-              "BMI 25以上・男",
-              "BMI 25以上・女",
-              "収縮期血圧140以上・男",
-              "収縮期血圧140以上・女",
-              "HbA1c 6.5以上・男",
-              "HbA1c 6.5以上・女"
-            ],
-            "range": ["#3b82f6", "#93c5fd", "#ef4444", "#fca5a5", "#22c55e", "#86efac"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "age_class",
+      "y": "pct",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'収縮期血圧140以上・男'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "bp_m"
+      },
+      "x": "age_class",
+      "y": "pct",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'収縮期血圧140以上・男'"
       }
     },
     {
-      "data": {"name": "bp_f"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"age_class\"]) && isValid(datum[\"pct\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#fca5a5",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "bp_f"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "age_class", "type": "nominal"},
-          {"field": "pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "age_class",
-          "type": "nominal",
-          "axis": {"title": "年齢階級", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "基準以上の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "収縮期血圧140以上・女",
-          "type": "nominal",
-          "scale": {
-            "domain": [
-              "BMI 25以上・男",
-              "BMI 25以上・女",
-              "収縮期血圧140以上・男",
-              "収縮期血圧140以上・女",
-              "HbA1c 6.5以上・男",
-              "HbA1c 6.5以上・女"
-            ],
-            "range": ["#3b82f6", "#93c5fd", "#ef4444", "#fca5a5", "#22c55e", "#86efac"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "age_class",
+      "y": "pct",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'収縮期血圧140以上・女'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "bp_f"
+      },
+      "x": "age_class",
+      "y": "pct",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'収縮期血圧140以上・女'"
       }
     },
     {
-      "data": {"name": "hba1c_m"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"age_class\"]) && isValid(datum[\"pct\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "hba1c_m"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "age_class", "type": "nominal"},
-          {"field": "pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "age_class",
-          "type": "nominal",
-          "axis": {"title": "年齢階級", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "基準以上の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "HbA1c 6.5以上・男",
-          "type": "nominal",
-          "scale": {
-            "domain": [
-              "BMI 25以上・男",
-              "BMI 25以上・女",
-              "収縮期血圧140以上・男",
-              "収縮期血圧140以上・女",
-              "HbA1c 6.5以上・男",
-              "HbA1c 6.5以上・女"
-            ],
-            "range": ["#3b82f6", "#93c5fd", "#ef4444", "#fca5a5", "#22c55e", "#86efac"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "age_class",
+      "y": "pct",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'HbA1c 6.5以上・男'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "hba1c_m"
+      },
+      "x": "age_class",
+      "y": "pct",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'HbA1c 6.5以上・男'"
       }
     },
     {
-      "data": {"name": "hba1c_f"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"age_class\"]) && isValid(datum[\"pct\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#86efac",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "hba1c_f"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "age_class", "type": "nominal"},
-          {"field": "pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "age_class",
-          "type": "nominal",
-          "axis": {"title": "年齢階級", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "基準以上の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "HbA1c 6.5以上・女",
-          "type": "nominal",
-          "scale": {
-            "domain": [
-              "BMI 25以上・男",
-              "BMI 25以上・女",
-              "収縮期血圧140以上・男",
-              "収縮期血圧140以上・女",
-              "HbA1c 6.5以上・男",
-              "HbA1c 6.5以上・女"
-            ],
-            "range": ["#3b82f6", "#93c5fd", "#ef4444", "#fca5a5", "#22c55e", "#86efac"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "age_class",
+      "y": "pct",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'HbA1c 6.5以上・女'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "hba1c_f"
+      },
+      "x": "age_class",
+      "y": "pct",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'HbA1c 6.5以上・女'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "BMI 25以上・男",
+    "BMI 25以上・女",
+    "収縮期血圧140以上・男",
+    "収縮期血圧140以上・女",
+    "HbA1c 6.5以上・男",
+    "HbA1c 6.5以上・女"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#ef4444",
+    "#fca5a5",
+    "#22c55e",
+    "#86efac"
+  ],
+  "colorLabel": null,
+  "xLabel": "年齢階級",
+  "yLabel": "基準以上の割合（%）",
+  "yGrid": true,
+  "height": 360
 }
 ```
 
@@ -406,98 +293,75 @@ BMIの検査件数は男女合わせて約3,094万件です。受診者全体で
 
 肥満は男女差が大きいので、割合の高い男性に絞って47都道府県を比較しました。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "bmi_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "prefecture", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "BMI 25以上の割合（%・男性）", "grid": true}
-        },
-        "y": {
-          "field": "prefecture",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "bmi_top"
+      },
+      "x": "pct",
+      "y": "prefecture",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "bmi_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "prefecture", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "BMI 25以上の割合（%・男性）", "grid": true}
-        },
-        "y": {
-          "field": "prefecture",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "bmi_mid"
+      },
+      "x": "pct",
+      "y": "prefecture",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "bmi_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "prefecture", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "BMI 25以上の割合（%・男性）", "grid": true}
-        },
-        "y": {
-          "field": "prefecture",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "bmi_bottom"
+      },
+      "x": "pct",
+      "y": "prefecture",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "BMI 25以上の割合（%・男性）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -509,17 +373,24 @@ BMIの検査件数は男女合わせて約3,094万件です。受診者全体で
 
 収縮期血圧140mmHg以上の割合（男女計）を地図にしました。色が濃いほど割合が高い県です。
 
-```map
-type: map
-layers:
-  - from: bp_map
-    geojson: geojson
-    color: value
-    label: pref_name
-    name: "140mmHg以上の割合（%）"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "bp_map"
+      },
+      "geometry": "geojson",
+      "fill": "value",
+      "label": "pref_name",
+      "name": "140mmHg以上の割合（%）"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 最も高いのは山梨県の23.55%で、山形県（23.10%）、鳥取県（22.53%）、岩手県（22.22%）、秋田県（22.16%）が続きます。東北から甲信、山陰にかけての県の色が濃く、首都圏や大阪府など大都市圏は色が薄くなっています。最も低いのは東京都の14.07%、次いで神奈川県の14.97%で、山梨県と東京都では約1.7倍の差があります。

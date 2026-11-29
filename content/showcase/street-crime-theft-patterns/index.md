@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 盗まれた自転車の64.5%、車上ねらいに遭った車の69.1%は鍵がかかっていなかった
 description: 12府県の警察が公開する2024年の街頭犯罪のオープンデータ98,794件を、手口・時間帯・施錠状況で集計しました。自転車盗が72.8%を占め、施錠状況が分かる被害のうち無施錠の割合は自転車盗で64.5%、車上ねらいで69.1%です。
 ogDescription: 12府県の警察が公開する2024年の街頭犯罪のオープンデータ98,794件を、手口・時間帯・施錠状況で集計しました。
@@ -33,196 +34,156 @@ socialAnnounce: |-
 
 このデータは、街頭犯罪にあたる窃盗を、1認知件1レコード、町丁目単位で記録したものです。各行に、発生日時・発生場所・手口・被害車両の施錠状況などが入っています。手口（`modus`）は、警察庁の様式に従って「ひったくり」「車上ねらい」「部品ねらい」「自動販売機ねらい」「自動車盗」「オートバイ盗」「自転車盗」の7種類に分かれます。手口ごとの件数です。
 
-```sql
+```sql id=table_1
 SELECT modus AS '手口', COUNT(*) AS '件数', ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS '構成比(%)' FROM npa.crime.theft GROUP BY modus ORDER BY COUNT(*) DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 2024年に12府県（青森・福島・栃木・埼玉・千葉・神奈川・京都・大阪・徳島・佐賀・宮崎・鹿児島）で記録された街頭犯罪は98,794件でした。対象は、この形式でデータを公開している12府県だけです。最も多いのは自転車盗の71,934件で、全体の72.8%です。車上ねらい（9,184件・9.3%）、部品ねらい（7,061件・7.1%）、オートバイ盗（5,984件・6.1%）が続き、自動車盗は3,004件（3.0%）、ひったくりは295件（0.3%）でした。街頭犯罪のおよそ4件に3件が自転車盗です。
 
-```chart
+```spec
 {
-  "height": 240,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "modus_count"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [{"field": "n", "type": "quantitative"}, {"field": "modus", "type": "nominal"}],
-        "x": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "件数（件）", "grid": true}
-        },
-        "y": {
-          "field": "modus",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "手口"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "modus_count"
+      },
+      "x": "n",
+      "y": "modus",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "件数（件）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "手口",
+  "yReverse": true,
+  "height": 240
 }
 ```
 
 件数が最も多いのは大阪府の34,031件で、埼玉県19,604件、神奈川県16,679件、千葉県13,655件と、大都市のある府県が続きます。件数は人口あたりの値ではないので、府県の件数の差は治安の良し悪しを表しません。
 
-```sql
+```sql id=table_2
 SELECT source_prefecture AS '府県', COUNT(*) AS '件数' FROM npa.crime.theft GROUP BY source_prefecture ORDER BY COUNT(*) DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 ## 自転車盗は朝7時台と夕方18時台、ひったくりは夕方から夜間に多い
 
 手口ごとに発生を時刻別に集計し、その手口の総件数に占める割合で並べました。割合にすると、件数の規模が違う手口どうしでも、多く起きる時間帯を比較できます。ここでは自転車盗・車上ねらい・ひったくりの3つを重ねています。発生時刻（`occurred_hour`）が記録されていない行は除いています。未記録の行を0時として扱うと、深夜の割合が実際より大きくなるためです。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "hourly_share"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"hour\"]) && isValid(datum[\"bike_pct\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "hourly_share"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "hour", "type": "quantitative"},
-          {"field": "bike_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "hour",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "発生時刻（時）", "tickMinStep": 2}
-        },
-        "y": {
-          "field": "bike_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "手口内の時刻別シェア（%）", "grid": true}
-        },
-        "color": {
-          "datum": "自転車盗",
-          "type": "nominal",
-          "scale": {
-            "domain": ["自転車盗", "車上ねらい", "ひったくり"],
-            "range": ["#3b82f6", "#22c55e", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "hour",
+      "y": "bike_pct",
+      "stroke": {
+        "sql": "'自転車盗'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "hourly_share"
+      },
+      "x": "hour",
+      "y": "bike_pct",
+      "tip": true,
+      "fill": {
+        "sql": "'自転車盗'"
       }
     },
     {
-      "data": {"name": "hourly_share"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"hour\"]) && isValid(datum[\"carbreak_pct\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "hourly_share"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "hour", "type": "quantitative"},
-          {"field": "carbreak_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "hour",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "発生時刻（時）", "tickMinStep": 2}
-        },
-        "y": {
-          "field": "carbreak_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "手口内の時刻別シェア（%）", "grid": true}
-        },
-        "color": {
-          "datum": "車上ねらい",
-          "type": "nominal",
-          "scale": {
-            "domain": ["自転車盗", "車上ねらい", "ひったくり"],
-            "range": ["#3b82f6", "#22c55e", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "hour",
+      "y": "carbreak_pct",
+      "stroke": {
+        "sql": "'車上ねらい'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "hourly_share"
+      },
+      "x": "hour",
+      "y": "carbreak_pct",
+      "tip": true,
+      "fill": {
+        "sql": "'車上ねらい'"
       }
     },
     {
-      "data": {"name": "hourly_share"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"hour\"]) && isValid(datum[\"snatch_pct\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "hourly_share"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "hour", "type": "quantitative"},
-          {"field": "snatch_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "hour",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "発生時刻（時）", "tickMinStep": 2}
-        },
-        "y": {
-          "field": "snatch_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "手口内の時刻別シェア（%）", "grid": true}
-        },
-        "color": {
-          "datum": "ひったくり",
-          "type": "nominal",
-          "scale": {
-            "domain": ["自転車盗", "車上ねらい", "ひったくり"],
-            "range": ["#3b82f6", "#22c55e", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "hour",
+      "y": "snatch_pct",
+      "stroke": {
+        "sql": "'ひったくり'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "hourly_share"
+      },
+      "x": "hour",
+      "y": "snatch_pct",
+      "tip": true,
+      "fill": {
+        "sql": "'ひったくり'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "自転車盗",
+    "車上ねらい",
+    "ひったくり"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#22c55e",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "発生時刻（時）",
+  "yLabel": "手口内の時刻別シェア（%）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -232,54 +193,46 @@ SELECT source_prefecture AS '府県', COUNT(*) AS '件数' FROM npa.crime.theft 
 
 このデータには、被害に遭った自転車や車が施錠されていたか（`lock_status`）も記録されています。自転車盗と車上ねらいでは「施錠した／施錠せず」、オートバイ盗と自動車盗では「キーあり（付けたまま）／キーなし」です。手口ごとに、施錠状況が記録された被害のうち、無施錠だった（またはキーを付けたままだった）割合を計算しました。記録のない行と、施錠があてはまらない手口（部品ねらい・自動販売機ねらい・ひったくり）は除いています。
 
-```chart
+```spec
 {
-  "height": 200,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "unlocked"},
-      "mark": {"type": "bar", "color": "#f97316"},
-      "encoding": {
-        "tooltip": [
-          {"field": "unlocked_pct", "type": "quantitative"},
-          {"field": "modus", "type": "nominal"}
-        ],
-        "x": {
-          "field": "unlocked_pct",
-          "type": "quantitative",
-          "scale": {"domain": [0, 100], "zero": false, "nice": false},
-          "axis": {"title": "無施錠・キー放置の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "modus",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "手口"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "unlocked"
+      },
+      "x": "unlocked_pct",
+      "y": "modus",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#f97316",
+      "tip": true
     },
     {
-      "data": {"name": "unlocked"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "unlocked_pct",
-          "type": "quantitative",
-          "scale": {"domain": [0, 100], "zero": false, "nice": false},
-          "axis": {"title": "無施錠・キー放置の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "modus",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "手口"},
-          "sort": null
-        },
-        "text": {"field": "unlocked_pct"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "unlocked"
+      },
+      "x": "unlocked_pct",
+      "y": "modus",
+      "sort": {
+        "y": "data"
+      },
+      "text": "unlocked_pct",
+      "dx": 4,
+      "textAnchor": "start"
     }
-  ]
+  ],
+  "xLabel": "無施錠・キー放置の割合（%）",
+  "xGrid": true,
+  "xDomain": [
+    0,
+    100
+  ],
+  "yLabel": "手口",
+  "yReverse": true,
+  "height": 200
 }
 ```
 

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 新設法人に占める合同会社の割合は、2016年の19.3%から2024年の29.0%に上がった
 description: 国税庁の法人番号データから株式会社と合同会社の新設件数を集計しました。合同会社は2016年の約2万件から2024年の約4万件に増え、新設法人に占める割合は19.3%から29.0%に上がりました。都道府県別では沖縄県が38.8%で最も高く、愛知県の21.6%の1.8倍です。
 publishedAt: 2026-06-16
@@ -48,95 +49,74 @@ socialAnnounce: |-
 
 株式会社と合同会社の新設件数の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"kk\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "kk", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "kk",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "新設件数（件）", "grid": true}
-        },
-        "color": {
-          "datum": "株式会社",
-          "type": "nominal",
-          "scale": {"domain": ["株式会社", "合同会社"], "range": ["#3b82f6", "#22c55e"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "kk",
+      "stroke": {
+        "sql": "'株式会社'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "kk",
+      "tip": true,
+      "fill": {
+        "sql": "'株式会社'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"godo\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "godo", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "godo",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "新設件数（件）", "grid": true}
-        },
-        "color": {
-          "datum": "合同会社",
-          "type": "nominal",
-          "scale": {"domain": ["株式会社", "合同会社"], "range": ["#3b82f6", "#22c55e"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "godo",
+      "stroke": {
+        "sql": "'合同会社'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "godo",
+      "tip": true,
+      "fill": {
+        "sql": "'合同会社'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "株式会社",
+    "合同会社"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#22c55e"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "新設件数（件）",
+  "yGrid": true
 }
 ```
 
@@ -146,48 +126,34 @@ socialAnnounce: |-
 
 株式会社と合同会社を合わせた新設件数のうち、合同会社が占める割合の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "share"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"godo_share\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25, "color": "#22c55e"}
+      "mark": "line",
+      "data": {
+        "from": "share"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "godo_share", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "godo_share",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "合同会社の割合（%）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "godo_share",
+      "stroke": "#22c55e",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "share"
+      },
+      "x": "year",
+      "y": "godo_share",
+      "tip": true,
+      "fill": "#22c55e"
     }
-  ]
+  ],
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "合同会社の割合（%）",
+  "yGrid": true
 }
 ```
 
@@ -197,98 +163,75 @@ socialAnnounce: |-
 
 2020年から2024年に新設された株式会社と合同会社を都道府県ごとに集計し、合同会社の割合を高い順に並べました。所在地の都道府県名が空のレコードは除いています。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "share", "type": "quantitative"},
-          {"field": "prefecture_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "share",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "合同会社の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "prefecture_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "share",
+      "y": "prefecture_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "share", "type": "quantitative"},
-          {"field": "prefecture_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "share",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "合同会社の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "prefecture_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_mid"
+      },
+      "x": "share",
+      "y": "prefecture_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "share", "type": "quantitative"},
-          {"field": "prefecture_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "share",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "合同会社の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "prefecture_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_bottom"
+      },
+      "x": "share",
+      "y": "prefecture_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#86efac",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "合同会社の割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 

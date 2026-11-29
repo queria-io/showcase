@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 2050年に周りの住民が2割以上減るコンビニは3店に1店。数が多いのは北海道と大阪府
 description: 全国のコンビニ5.7万店の位置と1km四方の将来推計人口を重ねました。2050年に周りの住民が2割以上減る店は1万8,735店で、大阪府は1,230店と北海道に次いで多くなります。
 publishedAt: 2026-10-23
@@ -47,33 +48,27 @@ socialAnnounce: |-
 
 ここでの人口は区画に住む人の数で、働きに来る人や通りがかる人は含みません。オフィス街や駅の中の店では、客の多くはこの数字に含まれない人です。1km四方の区画は店の商圏とは別のもので、店の周りの住民の増減を同じ基準で比較するために使っています。住民のいる区画にある店は56,950店です。残る226店は、住民が0人の区画か、将来推計人口の区画がない位置にあるので、以下の集計から除いています。
 
-```chart caption="店のある1km四方の住民の、2025年から2050年までの増減率で分けたコンビニの店の数"
+```spec title="店のある1km四方の住民の、2025年から2050年までの増減率で分けたコンビニの店の数"
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "bins"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "stores", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "label",
-          "type": "nominal",
-          "axis": {"title": "店のある1km四方の住民の増減率（2025年→2050年）", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "stores",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "店の数", "grid": true}
-        },
-        "color": {"field": "color", "scale": null, "legend": null}
-      }
+      "mark": "barY",
+      "data": {
+        "from": "bins"
+      },
+      "x": "label",
+      "y": "stores",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "color",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "店のある1km四方の住民の増減率（2025年→2050年）",
+  "yLabel": "店の数",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -85,76 +80,57 @@ socialAnnounce: |-
 
 都道府県ごとに、周りの住民が2割以上減る店の割合（横軸）と店の数（縦軸）を並べました。右にあるほど県内の店の多くが人の減る場所にあり、上にあるほど該当する店の数が多い県です。
 
-```chart caption="都道府県ごとの、2050年に周りの住民が2割以上減るコンビニの割合と店の数"
+```spec title="都道府県ごとの、2050年に周りの住民が2割以上減るコンビニの割合と店の数"
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_labeled"},
-      "mark": {"type": "point", "color": "#ef4444", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "pref_name", "type": "nominal"},
-          {"field": "pct_down20", "type": "quantitative"},
-          {"field": "stores_down20", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "pct_down20",
-          "type": "quantitative",
-          "scale": {"domain": [-3, 100], "zero": false, "nice": false},
-          "axis": {"title": "県内の店のうち、周りの住民が2割以上減る店の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "stores_down20",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "周りの住民が2割以上減る店の数", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "pref_labeled"
+      },
+      "x": "pct_down20",
+      "y": "stores_down20",
+      "fill": "#ef4444",
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "pref_name": "pref_name"
       }
     },
     {
-      "data": {"name": "pref_labeled"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "pct_down20",
-          "type": "quantitative",
-          "scale": {"domain": [-3, 100], "zero": false, "nice": false},
-          "axis": {"title": "県内の店のうち、周りの住民が2割以上減る店の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "stores_down20",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "周りの住民が2割以上減る店の数", "grid": true}
-        },
-        "text": {"field": "pref_name"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "pref_labeled"
+      },
+      "x": "pct_down20",
+      "y": "stores_down20",
+      "text": "pref_name",
+      "dy": -6,
+      "lineAnchor": "bottom"
     },
     {
-      "data": {"name": "pref_other"},
-      "mark": {"type": "point", "color": "#fca5a5", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "pref_name", "type": "nominal"},
-          {"field": "pct_down20", "type": "quantitative"},
-          {"field": "stores_down20", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "pct_down20",
-          "type": "quantitative",
-          "scale": {"domain": [-3, 100], "zero": false, "nice": false},
-          "axis": {"title": "県内の店のうち、周りの住民が2割以上減る店の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "stores_down20",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "周りの住民が2割以上減る店の数", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "pref_other"
+      },
+      "x": "pct_down20",
+      "y": "stores_down20",
+      "fill": "#fca5a5",
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "pref_name": "pref_name"
       }
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "県内の店のうち、周りの住民が2割以上減る店の割合（%）",
+  "xGrid": true,
+  "xDomain": [
+    -3,
+    100
+  ],
+  "yLabel": "周りの住民が2割以上減る店の数",
+  "yGrid": true
 }
 ```
 
@@ -168,94 +144,47 @@ socialAnnounce: |-
 
 大阪府で店のある1km四方の区画を、住民の増減で3色に分けて地図にしました。1つの点が1つの区画で、区画の中心に置いています。
 
-```map
-type: map
-caption: "大阪府で店のある1km四方の区画。区画の住民の2025年から2050年までの増減率で色分け"
-layers:
-  - from: osaka_up
-    lng: lon
-    lat: lat
-    label: stores
-    name: "住民が増える"
-  - from: osaka_mid
-    lng: lon
-    lat: lat
-    label: stores
-    name: "2割未満の減少"
-  - from: osaka_down
-    lng: lon
-    lat: lat
-    label: stores
-    name: "2割以上減る"
-lng: 135.52
-lat: 34.62
-zoom: 8.6
-```
-
-北摂の吹田市（135店）と箕面市（46店）には、周りの住民が2割以上減る店が1店もありません。豊中市は7.8%、茨木市は6.1%です。東部と南部では、門真市（65店）、富田林市（34店）、河内長野市（28店）のすべての店が該当し、松原市・貝塚市・大東市も9割を超えます。該当する店の数では、東大阪市の122店が大阪市の285店に次いで多くなります。
-
-```sql
-SELECT
-  city_name AS "市町村",
-  stores AS "店の数",
-  stores_down20 AS "周りの住民が2割以上減る店",
-  pct_down20 AS "割合（%）"
-FROM osaka_city
-WHERE stores >= 25
-ORDER BY pct_down20 DESC, city_name
-```
-
-府県単位の平均では、このように同じ府の中で市によって大きく違うことは分かりません。
-
-## 北海道では、セイコーマートの店の65.0%で周りの住民が2割以上減る
-
-チェーンごとに見ると、全国で周りの住民が2割以上減る店の割合は、セブン-イレブン32.3%、ファミリーマート29.7%、ローソン36.4%で、大手3社の差は数ポイントです。セイコーマートは64.9%と高くなります。
-
-セイコーマートの店はほとんどが北海道にあるので、北海道の店だけでチェーンを比較します。
-
-```chart caption="北海道のコンビニのうち、2050年に周りの住民が2割以上減る店の割合（北海道に200店以上あるチェーン）"
+```spec title="大阪府で店のある1km四方の区画。区画の住民の2025年から2050年までの増減率で色分け"
 {
-  "layer": [
+  "map": [
     {
-      "data": {"name": "hokkaido_chain"},
-      "mark": {"type": "bar", "color": "#ef4444"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct_down20", "type": "quantitative"},
-          {"field": "brand", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct_down20",
-          "type": "quantitative",
-          "scale": {"domain": [0, 100], "zero": false, "nice": false},
-          "axis": {"title": "周りの住民が2割以上減る店の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "brand",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "dot",
+      "data": {
+        "from": "osaka_up"
+      },
+      "lng": "lon",
+      "lat": "lat",
+      "label": "stores",
+      "name": "住民が増える"
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "osaka_mid"
+      },
+      "lng": "lon",
+      "lat": "lat",
+      "label": "stores",
+      "name": "2割未満の減少"
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "osaka_down"
+      },
+      "lng": "lon",
+      "lat": "lat",
+      "label": "stores",
+      "name": "2割以上減る"
     }
-  ]
+  ],
+  "lng": 135.52,
+  "lat": 34.62,
+  "zoom": 8.6
 }
 ```
 
-北海道の中でも、セイコーマートは1,070店のうち65.0%が該当し、セブン-イレブン（58.0%）、ローソン（56.4%）を上回ります。ファミリーマートは34.4%です。店のある区画の2025年の住民の中央値は、セイコーマートが2,709人、ファミリーマートが5,751人で、セイコーマートは住民の少ない区画にも店を出しています。同じ北海道の中でも、周りの住民が2割以上減る店の割合はチェーンによって30ポイント以上違います。
-
-## 業務での使い方
-
-- 自社の店舗リストの緯度経度から1km四方の区画のコードを計算し、同じ将来推計人口を結合すると、2050年に周りの住民が2割以上・3割以上減る店を一覧にできます。閉店・移転・業態転換を検討する店の候補を、同じ基準で並べられます
-- 都道府県や市町村ごとに、該当する店の割合と数の両方を確認します。割合が高い県では店舗網全体の再編を、割合は中程度でも数が多い大都市圏の府県では店ごとの選別を検討する、というように、地域ごとに対応を分けられます
-- 同じ地域に店を持つ他のチェーンと比較すると、自社の店舗網が競合より人の減る場所に偏っていないかを確認でき、出店や撤退を判断する前提にできます
-
-## データの出典
-
-本記事は、All The Places が各社の公式サイトの店舗検索から集めた店舗の一覧（2026年10月10日に取得されたもの）と、国土交通省の国土数値情報[1kmメッシュ別将来推計人口データ（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh1000r6.html)を、2026年10月23日時点で集計しています。将来推計人口は、2020年の国勢調査をもとにした推計値です。
-
-Queria は、各社の店舗検索から集めた店舗の一覧と国土数値情報を、列名と座標系を統一し、各列の意味の説明を付けて公開しています。本記事で使った[店舗・施設のテーブル](/datasets/queria/alltheplaces/places/place)から自社や競合のチェーンの店を取り出したり、[1kmメッシュ別将来推計人口のテーブル](/datasets/queria/nlftp/population/future_population_mesh)で特定の地域の2050年の住民を確認したりできます。
+北摂の吹田市（135店）と箕面市（46店）には、周りの住民が2割以上減る店が1店もありません。豊中市は7.8%、茨木市は6.1%です。東部と南部では、門真市（65店）、富田林市（34店）、河内長野市（28店）のすべての店が該当し、松原市・貝塚市・大東市も9割を超えます。該当する店の数では、東大阪市の122店が大阪市の285店に次いで多くなります。
 
 ```sql id=base
 -- 店の緯度経度から店のある1km四方（3次メッシュ）のコードを計算し、将来推計人口と結合する
@@ -298,6 +227,88 @@ LEFT JOIN mesh AS m
 GROUP BY ALL
 ORDER BY s.i, s.j, s.brand
 ```
+
+```sql id=osaka_city
+-- 大阪府の市町村ごとの店の数と、足元の住民が2割以上減る店の数。政令指定都市は行政区を市にまとめる
+SELECT
+  coalesce(c.designated_city_name, c.municipality_name) AS city_name,
+  count(*) AS stores,
+  count(*) FILTER (WHERE b.change_pct <= -20) AS stores_down20,
+  round(count(*) FILTER (WHERE b.change_pct <= -20) / count(*) * 100, 1) AS pct_down20
+FROM base AS b, range(b.stores)
+JOIN soumu.code.municipality AS c ON c.area_code = b.city_code
+WHERE b.pref_code = '27' AND b.pop_2025 > 0
+GROUP BY ALL
+ORDER BY stores_down20 DESC, city_name
+```
+
+```sql id=table_1
+SELECT
+  city_name AS "市町村",
+  stores AS "店の数",
+  stores_down20 AS "周りの住民が2割以上減る店",
+  pct_down20 AS "割合（%）"
+FROM osaka_city
+WHERE stores >= 25
+ORDER BY pct_down20 DESC, city_name
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
+```
+
+府県単位の平均では、このように同じ府の中で市によって大きく違うことは分かりません。
+
+## 北海道では、セイコーマートの店の65.0%で周りの住民が2割以上減る
+
+チェーンごとに見ると、全国で周りの住民が2割以上減る店の割合は、セブン-イレブン32.3%、ファミリーマート29.7%、ローソン36.4%で、大手3社の差は数ポイントです。セイコーマートは64.9%と高くなります。
+
+セイコーマートの店はほとんどが北海道にあるので、北海道の店だけでチェーンを比較します。
+
+```spec title="北海道のコンビニのうち、2050年に周りの住民が2割以上減る店の割合（北海道に200店以上あるチェーン）"
+{
+  "plot": [
+    {
+      "mark": "barX",
+      "data": {
+        "from": "hokkaido_chain"
+      },
+      "x": "pct_down20",
+      "y": "brand",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#ef4444",
+      "tip": true
+    }
+  ],
+  "xLabel": "周りの住民が2割以上減る店の割合（%）",
+  "xGrid": true,
+  "xDomain": [
+    0,
+    100
+  ],
+  "yLabel": "",
+  "yReverse": true
+}
+```
+
+北海道の中でも、セイコーマートは1,070店のうち65.0%が該当し、セブン-イレブン（58.0%）、ローソン（56.4%）を上回ります。ファミリーマートは34.4%です。店のある区画の2025年の住民の中央値は、セイコーマートが2,709人、ファミリーマートが5,751人で、セイコーマートは住民の少ない区画にも店を出しています。同じ北海道の中でも、周りの住民が2割以上減る店の割合はチェーンによって30ポイント以上違います。
+
+## 業務での使い方
+
+- 自社の店舗リストの緯度経度から1km四方の区画のコードを計算し、同じ将来推計人口を結合すると、2050年に周りの住民が2割以上・3割以上減る店を一覧にできます。閉店・移転・業態転換を検討する店の候補を、同じ基準で並べられます
+- 都道府県や市町村ごとに、該当する店の割合と数の両方を確認します。割合が高い県では店舗網全体の再編を、割合は中程度でも数が多い大都市圏の府県では店ごとの選別を検討する、というように、地域ごとに対応を分けられます
+- 同じ地域に店を持つ他のチェーンと比較すると、自社の店舗網が競合より人の減る場所に偏っていないかを確認でき、出店や撤退を判断する前提にできます
+
+## データの出典
+
+本記事は、All The Places が各社の公式サイトの店舗検索から集めた店舗の一覧（2026年10月10日に取得されたもの）と、国土交通省の国土数値情報[1kmメッシュ別将来推計人口データ（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh1000r6.html)を、2026年10月23日時点で集計しています。将来推計人口は、2020年の国勢調査をもとにした推計値です。
+
+Queria は、各社の店舗検索から集めた店舗の一覧と国土数値情報を、列名と座標系を統一し、各列の意味の説明を付けて公開しています。本記事で使った[店舗・施設のテーブル](/datasets/queria/alltheplaces/places/place)から自社や競合のチェーンの店を取り出したり、[1kmメッシュ別将来推計人口のテーブル](/datasets/queria/nlftp/population/future_population_mesh)で特定の地域の2050年の住民を確認したりできます。
 
 ```sql id=national
 -- 全国の店の数と、2050年までの増減で分けた店の数（プロットはしない）
@@ -408,20 +419,6 @@ WHERE pop_2025 > 0
 GROUP BY brand
 HAVING count(*) >= 1000
 ORDER BY stores DESC
-```
-
-```sql id=osaka_city
--- 大阪府の市町村ごとの店の数と、足元の住民が2割以上減る店の数。政令指定都市は行政区を市にまとめる
-SELECT
-  coalesce(c.designated_city_name, c.municipality_name) AS city_name,
-  count(*) AS stores,
-  count(*) FILTER (WHERE b.change_pct <= -20) AS stores_down20,
-  round(count(*) FILTER (WHERE b.change_pct <= -20) / count(*) * 100, 1) AS pct_down20
-FROM base AS b, range(b.stores)
-JOIN soumu.code.municipality AS c ON c.area_code = b.city_code
-WHERE b.pref_code = '27' AND b.pop_2025 > 0
-GROUP BY ALL
-ORDER BY stores_down20 DESC, city_name
 ```
 
 ```sql id=osaka_down

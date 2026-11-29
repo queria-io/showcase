@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 2023年の空き家率は13.8%で、1978年の1.8倍になった
 description: 2023年の空き家率は過去最高の13.8%で、1978年の1.8倍です。都道府県別では徳島県の21.3%から埼玉県の9.3%まで2.3倍の差があります。空き家の戸数は東京都の896,500戸が最も多く、2018年から2023年に東京都は10.7%増え、埼玉県・神奈川県は減りました。
 publishedAt: 2026-03-05
@@ -50,51 +51,52 @@ socialAnnounce: |-
 
 空き家率は 空き家数（H110202）÷ 総住宅数（H1100）× 100 で計算します。元の住宅・土地統計調査は5年ごとの調査で、この3指標はいずれも1978年から2023年までの10時点が収録されています。この調査でいう空き家には、賃貸用の空き家・売却用の空き家・別荘などの二次的住宅・それらを除く空き家の4区分が含まれます。放置されて問題になるのは主に「賃貸・売却用及び二次的住宅を除く空き家」ですが、この内訳は `h_pref_housing` に収録されていないため、以下の数字はいずれも4区分の合計です。
 
-```sql
+```sql id=coverage
+SELECT cat01 AS "分類コード", ANY_VALUE(unit) AS "単位", MIN(year) AS "収録開始", MAX(year) AS "収録最終", COUNT(DISTINCT year) AS "収録年数" FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H1100', 'H1101', 'H110202') AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY cat01 ORDER BY cat01
+```
+
+```sql id=table_1
 SELECT * FROM coverage
 ```
 
-```chart
+```spec
 {
-  "layer": [
+  "input": "table",
+  "from": "table_1"
+}
+```
+
+```spec
+{
+  "plot": [
     {
-      "data": {"name": "vacancy_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"vacancy_rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 64, "color": "#f97316"}
+      "mark": "line",
+      "data": {
+        "from": "vacancy_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "vacancy_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "vacancy_rate",
-          "type": "quantitative",
-          "scale": {"domain": [0, 16], "zero": false, "nice": false},
-          "axis": {"title": "空き家率（%）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "vacancy_rate",
+      "stroke": "#f97316",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "vacancy_trend"
+      },
+      "x": "year",
+      "y": "vacancy_rate",
+      "tip": true,
+      "fill": "#f97316"
     }
+  ],
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "空き家率（%）",
+  "yGrid": true,
+  "yDomain": [
+    0,
+    16
   ]
 }
 ```
@@ -103,151 +105,100 @@ SELECT * FROM coverage
 
 空き家率は割合なので、分母の総住宅数も増えていると、上がり方は小さく見えます。総住宅数・居住世帯あり住宅数・空き家数の3つを、1978年を100とした指数で並べました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "stock_index"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"tot_idx\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "stock_index"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "tot_idx", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "tot_idx",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "指数（1978年=100）", "grid": true}
-        },
-        "color": {
-          "datum": "総住宅数",
-          "type": "nominal",
-          "scale": {
-            "domain": ["総住宅数", "居住世帯あり住宅数", "空き家数"],
-            "range": ["#94a3b8", "#3b82f6", "#f97316"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "tot_idx",
+      "stroke": {
+        "sql": "'総住宅数'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "stock_index"
+      },
+      "x": "year",
+      "y": "tot_idx",
+      "tip": true,
+      "fill": {
+        "sql": "'総住宅数'"
       }
     },
     {
-      "data": {"name": "stock_index"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"occ_idx\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "stock_index"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "occ_idx", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "occ_idx",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "指数（1978年=100）", "grid": true}
-        },
-        "color": {
-          "datum": "居住世帯あり住宅数",
-          "type": "nominal",
-          "scale": {
-            "domain": ["総住宅数", "居住世帯あり住宅数", "空き家数"],
-            "range": ["#94a3b8", "#3b82f6", "#f97316"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "occ_idx",
+      "stroke": {
+        "sql": "'居住世帯あり住宅数'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "stock_index"
+      },
+      "x": "year",
+      "y": "occ_idx",
+      "tip": true,
+      "fill": {
+        "sql": "'居住世帯あり住宅数'"
       }
     },
     {
-      "data": {"name": "stock_index"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"vac_idx\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "stock_index"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "vac_idx", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "vac_idx",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "指数（1978年=100）", "grid": true}
-        },
-        "color": {
-          "datum": "空き家数",
-          "type": "nominal",
-          "scale": {
-            "domain": ["総住宅数", "居住世帯あり住宅数", "空き家数"],
-            "range": ["#94a3b8", "#3b82f6", "#f97316"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "vac_idx",
+      "stroke": {
+        "sql": "'空き家数'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "stock_index"
+      },
+      "x": "year",
+      "y": "vac_idx",
+      "tip": true,
+      "fill": {
+        "sql": "'空き家数'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "総住宅数",
+    "居住世帯あり住宅数",
+    "空き家数"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#3b82f6",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "指数（1978年=100）",
+  "yGrid": true
 }
 ```
 
@@ -257,98 +208,75 @@ SELECT * FROM coverage
 
 2023年の空き家率を47都道府県で並べました。全国の行は除いています。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rate_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "空き家率（%）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#f97316", "#fdba74", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rate_top"
+      },
+      "x": "rate",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rate_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "空き家率（%）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#f97316", "#fdba74", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rate_mid"
+      },
+      "x": "rate",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rate_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "空き家率（%）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#f97316", "#fdba74", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rate_bottom"
+      },
+      "x": "rate",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#fdba74",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "空き家率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -360,17 +288,24 @@ SELECT * FROM coverage
 
 都道府県別の空き家率を地図にしました。
 
-```map
-type: map
-layers:
-  - from: vacancy_map
-    geojson: geojson
-    color: vacancy_rate
-    label: pref_name
-    name: "空き家率（%）"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "vacancy_map"
+      },
+      "geometry": "geojson",
+      "fill": "vacancy_rate",
+      "label": "pref_name",
+      "name": "空き家率（%）"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 濃い色の10県は、四国4県が隣り合うほかは、和歌山県・山梨県・長野県・鹿児島県・大分県・山口県と互いに離れています。淡い色の10県は、関東南部の1都3県が隣り合うほかは、愛知県・京都府・滋賀県・福岡県・宮城県・沖縄県と互いに離れています。
@@ -379,34 +314,29 @@ zoom: 4
 
 同じ2023年のデータを、空き家の戸数で並べ直しました。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "count_top"},
-      "mark": {"type": "bar", "color": "#f97316"},
-      "encoding": {
-        "tooltip": [
-          {"field": "vacant", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "vacant",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "空き家数（戸）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "count_top"
+      },
+      "x": "vacant",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#f97316",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "空き家数（戸）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 300
 }
 ```
 
@@ -414,8 +344,19 @@ zoom: 4
 
 空き家率の上位5県の戸数は次のとおりです。
 
-```sql
+```sql id=count_rate_leaders
+WITH d AS (SELECT area_name, MAX(CASE WHEN cat01 = 'H1100' THEN TRY_CAST(value AS DOUBLE) END) AS tot, MAX(CASE WHEN cat01 = 'H110202' THEN TRY_CAST(value AS DOUBLE) END) AS vac FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H1100', 'H110202') AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_name), ranked AS (SELECT area_name AS pref, ROUND(100.0 * vac / tot, 1) AS rate, RANK() OVER (ORDER BY vac / tot DESC) AS rate_rank, CAST(vac AS BIGINT) AS vacant, RANK() OVER (ORDER BY vac DESC) AS count_rank FROM d WHERE tot > 0) SELECT pref AS "都道府県", rate AS "空き家率（%）", rate_rank AS "空き家率の順位", vacant AS "空き家数（戸）", count_rank AS "空き家数の順位" FROM ranked WHERE rate_rank <= 5 ORDER BY rate_rank
+```
+
+```sql id=table_2
 SELECT * FROM count_rate_leaders
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 空き家率1位の徳島県は83,000戸で戸数では37位、5位の高知県は78,700戸で39位です。3位の鹿児島県だけが184,200戸で14位に入ります。
@@ -424,69 +365,58 @@ SELECT * FROM count_rate_leaders
 
 全国の空き家は2018年の8,488,600戸から2023年の9,001,600戸へ、5年で513,000戸増えました。増加率は6.0%ですが、総住宅数も同じ期間に増えているため、空き家率は13.6%から13.8%へ0.2ポイントの上昇です。都道府県別に、この5年の空き家数の増減率を並べました。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "change_up"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "change_pct", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "change_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "空き家数の増減率（2018年→2023年、%）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "増加",
-          "type": "nominal",
-          "scale": {"domain": ["増加", "減少"], "range": ["#f97316", "#3b82f6"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "change_up"
+      },
+      "x": "change_pct",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'増加'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "change_down"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "change_pct", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "change_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "空き家数の増減率（2018年→2023年、%）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "減少",
-          "type": "nominal",
-          "scale": {"domain": ["増加", "減少"], "range": ["#f97316", "#3b82f6"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "change_down"
+      },
+      "x": "change_pct",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'減少'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "増加",
+    "減少"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "空き家数の増減率（2018年→2023年、%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -496,8 +426,19 @@ SELECT * FROM count_rate_leaders
 
 同じ首都圏でも東京都は10.7%増え、5年で809,900戸から896,500戸になりました。総住宅数の増加率は東京都6.9%、神奈川県5.8%、埼玉県5.0%で、どれも同じくらいです。増加率が最も大きいのは北海道（19.0%）で、大分県（18.2%）、福井県（18.0%）、富山県（16.2%）、秋田県（14.3%）が続きます。空き家率は北海道と福井県が15.6%、富山県が14.7%、秋田県が15.8%で、いずれも47都道府県の中位です。大分県は空き家率19.1%で、空き家率と増加率の両方が上位です。秋田県は総住宅数が1.1%減るなかで空き家が14.3%増えました。
 
-```sql
+```sql id=metro_decomposition
+WITH d AS (SELECT year, area_name, MAX(CASE WHEN cat01 = 'H1100' THEN TRY_CAST(value AS DOUBLE) END) AS tot, MAX(CASE WHEN cat01 = 'H1101' THEN TRY_CAST(value AS DOUBLE) END) AS occ, MAX(CASE WHEN cat01 = 'H110202' THEN TRY_CAST(value AS DOUBLE) END) AS vac FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H1100', 'H1101', 'H110202') AND year IN (2018, 2023) AND area_name IN ('全国', '東京都', '神奈川県', '埼玉県', '千葉県') GROUP BY year, area_name) SELECT a.area_name AS "地域", CAST(b.tot - a.tot AS BIGINT) AS "総住宅数の増加（戸）", CAST(b.occ - a.occ AS BIGINT) AS "居住世帯あり住宅数の増加（戸）", CAST(b.vac - a.vac AS BIGINT) AS "空き家数の増加（戸）", ROUND(100.0 * (b.tot - a.tot) / a.tot, 1) AS "総住宅数の増加率（%）", ROUND(100.0 * (b.occ - a.occ) / a.occ, 1) AS "居住世帯あり住宅数の増加率（%）", ROUND(100.0 * (b.vac - a.vac) / a.vac, 1) AS "空き家数の増加率（%）" FROM d a JOIN d b ON a.area_name = b.area_name AND a.year = 2018 AND b.year = 2023 ORDER BY (b.occ - a.occ) / a.occ DESC
+```
+
+```sql id=table_3
 SELECT * FROM metro_decomposition
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_3"
+}
 ```
 
 神奈川県は総住宅数が261,500戸増え、居住世帯あり住宅数は271,500戸増えました。埼玉県も総住宅数の170,400戸に対して居住世帯あり住宅数は181,700戸増えています。増えた住宅の数より多くの世帯が入居し、空き家は減りました。東京都は総住宅数が529,800戸増えたのに対し、居住世帯あり住宅数の増加は429,900戸で、差はおよそ10万戸、そのうち86,600戸が空き家の増加です。千葉県も総住宅数の161,300戸に対して居住世帯あり住宅数は147,100戸で、東京都と同じく空き家は3.0%増えています（増減率は誤差の区間の内側です）。全国では総住宅数の2,639,300戸増に対して、居住世帯あり住宅数の増加は2,048,700戸でした。総住宅数の増加率がほぼ同じ4都県で空き家の増減が分かれたのは、入居した世帯の増加が住宅の増加を上回ったかどうかによるものです。
@@ -514,10 +455,6 @@ SELECT * FROM metro_decomposition
 本記事は e-Stat [社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)（総務省統計局）の `e_stat.ssds.h_pref_housing` を2026-09-04時点で集計しています。使った分類コードは総住宅数が H1100、居住世帯あり住宅数が H1101、空き家数が H110202 で、いずれも単位は戸、収録は1978年から2023年までの10時点です。元データは総務省統計局の[住宅・土地統計調査](https://www.stat.go.jp/data/jyutaku/index.html)で、5年ごとに10月1日現在で、国勢調査区から抽出した単位区を対象に実施される標本調査です。指標の定義は[項目定義 H 居住](https://www.e-stat.go.jp/koumoku/koumoku_teigi/H)によります。空き家の4区分の名称は[2023年調査の結果](https://www.stat.go.jp/data/jyutaku/2023/pdf/kihon_gaiyou.pdf)の名称を使っています。増減の判定に使った標準誤差率は同じ調査の[推定値の大きさ別標準誤差率](https://www.stat.go.jp/data/jyutaku/2023/zuhyou/sui_01_chiiki.xlsx)です。地図の県境は国土交通省の[国土数値情報 行政区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html)（`nlftp.boundary.prefecture`）で、描画のため `ST_Simplify` で簡略化しています。
 
 Queriaは、官公庁のオープンデータを、列名・単位・文字コードを統一し、カテゴリコードと項目の説明を付けて公開しています。本記事で使った[都道府県別の住宅・空き家テーブル](/datasets/queria/e_stat/ssds/h_pref_housing)から、関心のある地域の空き家率と戸数を1978年から集計できます。
-
-```sql id=coverage
-SELECT cat01 AS "分類コード", ANY_VALUE(unit) AS "単位", MIN(year) AS "収録開始", MAX(year) AS "収録最終", COUNT(DISTINCT year) AS "収録年数" FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H1100', 'H1101', 'H110202') AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY cat01 ORDER BY cat01
-```
 
 ```sql id=vacancy_trend
 WITH n AS (SELECT year, MAX(CASE WHEN cat01 = 'H1100' THEN TRY_CAST(value AS DOUBLE) END) AS tot, MAX(CASE WHEN cat01 = 'H110202' THEN TRY_CAST(value AS DOUBLE) END) AS vac FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H1100', 'H110202') AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY year) SELECT year, ROUND(100.0 * vac / tot, 1) AS vacancy_rate FROM n WHERE tot > 0 ORDER BY year
@@ -547,20 +484,12 @@ WITH d AS (SELECT area_name, MAX(CASE WHEN cat01 = 'H1100' THEN TRY_CAST(value A
 WITH d AS (SELECT area_name, MAX(CASE WHEN cat01 = 'H1100' THEN TRY_CAST(value AS DOUBLE) END) AS tot, MAX(CASE WHEN cat01 = 'H110202' THEN TRY_CAST(value AS DOUBLE) END) AS vac FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H1100', 'H110202') AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_name), ranked AS (SELECT area_name AS pref, CAST(vac AS BIGINT) AS vacant, ROUND(100.0 * vac / tot, 1) AS rate, ROW_NUMBER() OVER (ORDER BY vac DESC, area_name) AS rn, RANK() OVER (ORDER BY vac / tot DESC) AS rate_rank FROM d WHERE tot > 0) SELECT pref, vacant, rate, rate_rank FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
-```sql id=count_rate_leaders
-WITH d AS (SELECT area_name, MAX(CASE WHEN cat01 = 'H1100' THEN TRY_CAST(value AS DOUBLE) END) AS tot, MAX(CASE WHEN cat01 = 'H110202' THEN TRY_CAST(value AS DOUBLE) END) AS vac FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H1100', 'H110202') AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_name), ranked AS (SELECT area_name AS pref, ROUND(100.0 * vac / tot, 1) AS rate, RANK() OVER (ORDER BY vac / tot DESC) AS rate_rank, CAST(vac AS BIGINT) AS vacant, RANK() OVER (ORDER BY vac DESC) AS count_rank FROM d WHERE tot > 0) SELECT pref AS "都道府県", rate AS "空き家率（%）", rate_rank AS "空き家率の順位", vacant AS "空き家数（戸）", count_rank AS "空き家数の順位" FROM ranked WHERE rate_rank <= 5 ORDER BY rate_rank
-```
-
 ```sql id=change_up
 WITH v AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS vac FROM e_stat.ssds.h_pref_housing WHERE cat01 = 'H110202' AND year IN (2018, 2023) AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL), t AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS tot FROM e_stat.ssds.h_pref_housing WHERE cat01 = 'H1100' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) > 0), t0 AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS tot FROM e_stat.ssds.h_pref_housing WHERE cat01 = 'H1100' AND year = 2018 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) > 0), ranked AS (SELECT a.area_name AS pref, ROUND(100.0 * (b.vac - a.vac) / a.vac, 1) AS change_pct, CAST(a.vac AS BIGINT) AS vacant_2018, CAST(b.vac AS BIGINT) AS vacant_2023, ROUND(100.0 * (t.tot - t0.tot) / t0.tot, 1) AS total_change_pct, ROUND(100.0 * b.vac / t.tot, 1) AS rate, ROW_NUMBER() OVER (ORDER BY (b.vac - a.vac) / a.vac DESC, a.area_name) AS rn FROM v a JOIN v b ON a.area_name = b.area_name AND a.year = 2018 AND b.year = 2023 JOIN t ON t.area_name = a.area_name JOIN t0 ON t0.area_name = a.area_name WHERE a.vac > 0) SELECT pref, change_pct, vacant_2018, vacant_2023, total_change_pct, rate FROM ranked WHERE change_pct >= 0 ORDER BY rn
 ```
 
 ```sql id=change_down
 WITH v AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS vac FROM e_stat.ssds.h_pref_housing WHERE cat01 = 'H110202' AND year IN (2018, 2023) AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL), t AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS tot FROM e_stat.ssds.h_pref_housing WHERE cat01 = 'H1100' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) > 0), t0 AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS tot FROM e_stat.ssds.h_pref_housing WHERE cat01 = 'H1100' AND year = 2018 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) > 0), ranked AS (SELECT a.area_name AS pref, ROUND(100.0 * (b.vac - a.vac) / a.vac, 1) AS change_pct, CAST(a.vac AS BIGINT) AS vacant_2018, CAST(b.vac AS BIGINT) AS vacant_2023, ROUND(100.0 * (t.tot - t0.tot) / t0.tot, 1) AS total_change_pct, ROUND(100.0 * b.vac / t.tot, 1) AS rate, ROW_NUMBER() OVER (ORDER BY (b.vac - a.vac) / a.vac DESC, a.area_name) AS rn FROM v a JOIN v b ON a.area_name = b.area_name AND a.year = 2018 AND b.year = 2023 JOIN t ON t.area_name = a.area_name JOIN t0 ON t0.area_name = a.area_name WHERE a.vac > 0) SELECT pref, change_pct, vacant_2018, vacant_2023, total_change_pct, rate FROM ranked WHERE change_pct < 0 ORDER BY rn
-```
-
-```sql id=metro_decomposition
-WITH d AS (SELECT year, area_name, MAX(CASE WHEN cat01 = 'H1100' THEN TRY_CAST(value AS DOUBLE) END) AS tot, MAX(CASE WHEN cat01 = 'H1101' THEN TRY_CAST(value AS DOUBLE) END) AS occ, MAX(CASE WHEN cat01 = 'H110202' THEN TRY_CAST(value AS DOUBLE) END) AS vac FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H1100', 'H1101', 'H110202') AND year IN (2018, 2023) AND area_name IN ('全国', '東京都', '神奈川県', '埼玉県', '千葉県') GROUP BY year, area_name) SELECT a.area_name AS "地域", CAST(b.tot - a.tot AS BIGINT) AS "総住宅数の増加（戸）", CAST(b.occ - a.occ AS BIGINT) AS "居住世帯あり住宅数の増加（戸）", CAST(b.vac - a.vac AS BIGINT) AS "空き家数の増加（戸）", ROUND(100.0 * (b.tot - a.tot) / a.tot, 1) AS "総住宅数の増加率（%）", ROUND(100.0 * (b.occ - a.occ) / a.occ, 1) AS "居住世帯あり住宅数の増加率（%）", ROUND(100.0 * (b.vac - a.vac) / a.vac, 1) AS "空き家数の増加率（%）" FROM d a JOIN d b ON a.area_name = b.area_name AND a.year = 2018 AND b.year = 2023 ORDER BY (b.occ - a.occ) / a.occ DESC
 ```
 
 ```sql id=national_recent

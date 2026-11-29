@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 納税者1人あたりの課税対象所得は、港区の1,397万円と南牧村の224万円で6.2倍違う
 description: e-Statの市区町村経済データから課税対象所得と納税義務者数を集計しました。2023年度の納税者1人あたり課税対象所得は港区1,397万円から南牧村224万円まで6.2倍の差があり、市区町村の中央値は297.6万円です。総額（市場規模）と組み合わせて出店候補地を評価する方法を示します。
 publishedAt: 2026-05-30
@@ -51,45 +52,34 @@ socialAnnounce: |-
 
 全市区町村を合計した1人あたり課税対象所得の推移を、1985年度から並べました。金額は名目値で、物価の変動は調整していません。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"man\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36, "color": "#3b82f6"}
+      "mark": "line",
+      "data": {
+        "from": "national_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1人あたり課税対象所得（万円）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "man",
+      "stroke": "#3b82f6",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national_trend"
+      },
+      "x": "year",
+      "y": "man",
+      "tip": true,
+      "fill": "#3b82f6"
     }
-  ]
+  ],
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "1人あたり課税対象所得（万円）",
+  "yGrid": true
 }
 ```
 
@@ -101,28 +91,28 @@ socialAnnounce: |-
 
 2023年度の1人あたり課税対象所得の上位15団体と下位10団体です。
 
-```chart
+```spec
 {
-  "height": 640,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "man", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "man",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1人あたり課税対象所得（万円）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "市区町村"}, "sort": null}
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank"
+      },
+      "x": "man",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "1人あたり課税対象所得（万円）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "市区町村",
+  "height": 640
 }
 ```
 
@@ -134,76 +124,55 @@ socialAnnounce: |-
 
 横軸に課税対象所得の総額（市場全体の所得規模）、縦軸に1人あたり課税対象所得（購買力）をとり、1,741市区町村を散布図にしました。総額は団体によって桁が大きく違うので、横軸は対数軸です。東京23区は区ごとに、政令指定都市は市ごとに数えているので、横軸の順位はこの単位の取り方で変わります。23区を「特別区部」として1つにまとめると28.6兆円で、横浜市の3.4倍です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "scatter_all"},
-      "mark": {"type": "point", "color": "#93c5fd", "opacity": 0.5, "filled": true, "size": 25},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "oku", "type": "quantitative"},
-          {"field": "man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "oku",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "総課税対象所得（億円・対数軸）", "grid": true}
-        },
-        "y": {
-          "field": "man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1人あたり課税対象所得（万円）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "scatter_all"
+      },
+      "x": "oku",
+      "y": "man",
+      "fill": "#93c5fd",
+      "r": 2.8,
+      "opacity": 0.5,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "scatter_highlight"},
-      "mark": {"type": "point", "color": "#ef4444", "filled": true, "size": 100},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "oku", "type": "quantitative"},
-          {"field": "man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "oku",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "総課税対象所得（億円・対数軸）", "grid": true}
-        },
-        "y": {
-          "field": "man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1人あたり課税対象所得（万円）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "scatter_highlight"
+      },
+      "x": "oku",
+      "y": "man",
+      "fill": "#ef4444",
+      "r": 5.6,
+      "tip": true,
+      "channels": {
+        "label": "label"
       }
     },
     {
-      "data": {"name": "scatter_highlight"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "oku",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "総課税対象所得（億円・対数軸）", "grid": true}
-        },
-        "y": {
-          "field": "man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1人あたり課税対象所得（万円）", "grid": true}
-        },
-        "text": {"field": "label"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "scatter_highlight"
+      },
+      "x": "oku",
+      "y": "man",
+      "text": "label",
+      "dy": -6,
+      "lineAnchor": "bottom"
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "総課税対象所得（億円・対数軸）",
+  "xGrid": true,
+  "xScale": "log",
+  "yLabel": "1人あたり課税対象所得（万円）",
+  "yGrid": true
 }
 ```
 

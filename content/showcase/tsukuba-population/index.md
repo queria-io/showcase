@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 人口が7万人増えたつくば市で、地区の半分は減っている
 description: つくば市の人口は20年で7万189人増え、その82%は2005年に住民が1人もいなかった42地区の増加です。2005年から住民がいた269地区のうち156地区は人口が減っています。
 publishedAt: 2026-02-14
@@ -39,76 +40,70 @@ socialAnnounce: |-
 
 つくば市オープンデータの地区別・年齢別人口（`tsukuba.main.mart_tsukuba_population`）を使います。基準日（`reference_date`）ごとに、地区（`area_name`）・性別（`sex`）・5歳階級（`age_group`）別の人口が入っています。収録は2003年4月から2025年10月までで、毎年3回の基準日が置かれています。ここでは各年の10月1日の値を取り出して、年ごとの系列にしています。
 
-```sql
+```sql id=data_coverage
+WITH per_year AS ( SELECT YEAR(reference_date) AS y, COUNT(DISTINCT reference_date) AS n FROM tsukuba.main.mart_tsukuba_population GROUP BY y ), spans AS ( SELECT MIN(reference_date) AS d0, MAX(reference_date) AS d1, COUNT(DISTINCT reference_date) AS n_dates, COUNT(DISTINCT area_name) AS n_areas FROM tsukuba.main.mart_tsukuba_population ) SELECT s.n_dates AS 時点数, s.d0 AS 最初の基準日, s.d1 AS 最後の基準日, MIN(p.n) AS 年あたり基準日数の最小, MAX(p.n) AS 年あたり基準日数の最大, s.n_areas AS 延べ地区名数 FROM spans s CROSS JOIN per_year p GROUP BY s.n_dates, s.d0, s.d1, s.n_areas
+```
+
+```sql id=table_1
 SELECT * FROM data_coverage
 ```
 
-```chart
+```spec
 {
-  "layer": [
+  "input": "table",
+  "from": "table_1"
+}
+```
+
+```spec
+{
+  "plot": [
     {
-      "data": {"name": "city_registry"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"population\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "line",
+      "data": {
+        "from": "city_registry"
+      },
+      "x": "year",
+      "y": "population",
+      "stroke": "#2563eb",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "city_registry"
+      },
+      "x": "year",
+      "y": "population",
+      "tip": true,
+      "fill": "#2563eb"
+    },
+    {
+      "mark": "ruleX",
+      "data": [
+        {}
       ],
-      "mark": {
-        "type": "line",
-        "color": "#2563eb",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25, "color": "#2563eb"}
-      },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "population", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年（10月1日時点）", "format": "d", "tickMinStep": 5}
-        },
-        "y": {
-          "field": "population",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "住民基本台帳人口（人）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": 2005,
+      "stroke": "#e11d48",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#e11d48", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "center",
-        "fontSize": 10,
-        "color": "#e11d48"
-      },
-      "encoding": {
-        "x": {"datum": 2005, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 1)"}},
-        "text": {"value": "TX開業"}
-      }
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 2005,
+      "fill": "#e11d48",
+      "text": "TX開業",
+      "fontSize": 10,
+      "textAnchor": "middle"
     }
-  ]
+  ],
+  "xLabel": "年（10月1日時点）",
+  "xTickFormat": "d",
+  "yLabel": "住民基本台帳人口（人）",
+  "yGrid": true,
+  "xZero": true
 }
 ```
 
@@ -120,102 +115,89 @@ SELECT * FROM data_coverage
 
 2005年10月と2025年10月の人口を地区ごとに突き合わせ、2005年に住民がいたかどうかと、増えたか減ったかで4つに分けました。
 
-```chart
+```sql id=area_change_summary
+WITH snap AS ( SELECT area_name, reference_date, SUM(population) AS pop FROM tsukuba.main.mart_tsukuba_population WHERE reference_date IN (DATE '2005-10-01', DATE '2025-10-01') GROUP BY area_name, reference_date ), wide AS ( SELECT area_name, COALESCE(MAX(CASE WHEN reference_date = DATE '2005-10-01' THEN pop END), 0) AS pop_2005, COALESCE(MAX(CASE WHEN reference_date = DATE '2025-10-01' THEN pop END), 0) AS pop_2025 FROM snap GROUP BY area_name ) SELECT CASE WHEN pop_2005 = 0 THEN '2005年に無かった地区' WHEN pop_2025 = 0 THEN '2025年に消えた地区' WHEN pop_2025 > pop_2005 THEN '既存で増えた地区' ELSE '既存で減った地区' END AS category, COUNT(*) AS areas, SUM(pop_2005) AS pop_2005, SUM(pop_2025) AS pop_2025, SUM(pop_2025 - pop_2005) AS change FROM wide GROUP BY category ORDER BY change DESC
+```
+
+```sql id=area_change_summary_v
+SELECT *, list_extract(['#2563eb', '#60a5fa', '#f87171', '#ef4444'], (("__i" - 1)) + 1) AS "__color" FROM (SELECT *, row_number() OVER () AS "__i" FROM (SELECT * FROM "area_change_summary"))
+```
+
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "layer": [
-        {
-          "data": {"name": "area_change_summary"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__i"}]},
-            {
-              "calculate": "[\"#2563eb\",\"#60a5fa\",\"#f87171\",\"#ef4444\"][datum.__i - 1]",
-              "as": "__color"
-            }
-          ],
-          "mark": {"type": "bar"},
-          "encoding": {
-            "tooltip": [
-              {"field": "category", "type": "nominal"},
-              {"field": "change", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "category",
-              "type": "nominal",
-              "axis": {"title": "", "labelAngle": 0},
-              "sort": null
-            },
-            "y": {
-              "field": "change",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "2005年10月からの増減（人）", "grid": true}
-            },
-            "color": {"field": "__color", "type": "nominal", "scale": null, "legend": null}
-          }
-        }
-      ]
+      "mark": "barY",
+      "data": {
+        "from": "area_change_summary_v"
+      },
+      "x": "category",
+      "y": "change",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "__color",
+      "tip": true
     },
     {
-      "layer": [
-        {
-          "data": {"name": "area_change_summary"},
-          "mark": {"type": "point", "filled": true, "size": 100},
-          "encoding": {
-            "tooltip": [
-              {"field": "areas", "type": "quantitative"},
-              {"field": "category", "type": "nominal"}
-            ],
-            "x": {
-              "field": "category",
-              "type": "nominal",
-              "axis": {"title": "", "labelAngle": 0},
-              "sort": null
-            },
-            "y": {
-              "field": "areas",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "地区数", "orient": "right"}
-            },
-            "color": {
-              "datum": "地区数",
-              "type": "nominal",
-              "scale": {"domain": ["増減（人）", "地区数"], "range": ["#3b82f6", "#111827"]},
-              "title": null
-            }
-          }
-        },
-        {
-          "data": {"name": "area_change_summary"},
-          "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-          "encoding": {
-            "x": {
-              "field": "category",
-              "type": "nominal",
-              "axis": {"title": "", "labelAngle": 0},
-              "sort": null
-            },
-            "y": {
-              "field": "areas",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "地区数", "orient": "right"}
-            },
-            "text": {"field": "areas"}
-          }
-        }
-      ]
+      "mark": "dot",
+      "data": {
+        "from": "area_change_summary"
+      },
+      "x": "category",
+      "y": "areas",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'地区数'"
+      },
+      "r": 5.6,
+      "tip": true
+    },
+    {
+      "mark": "text",
+      "data": {
+        "from": "area_change_summary"
+      },
+      "x": "category",
+      "y": "areas",
+      "sort": {
+        "x": "data"
+      },
+      "text": "areas",
+      "dy": -6,
+      "lineAnchor": "bottom"
+    },
+    {
+      "legend": "color"
     }
   ],
-  "resolve": {"scale": {"y": "independent"}},
-  "config": {"legend": {"orient": "bottom"}}
+  "xLabel": "",
+  "yLabel": "2005年10月からの増減（人）",
+  "yGrid": true,
+  "yZero": true,
+  "colorDomain": [
+    "増減（人）",
+    "地区数"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#111827"
+  ],
+  "colorLabel": null
 }
 ```
 
-```sql
+```sql id=table_2
 SELECT category AS 区分, areas AS 地区数, pop_2005 AS 人口2005年10月, pop_2025 AS 人口2025年10月, change AS 増減 FROM area_change_summary
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 2005年10月に住民がいた地区は269ありました。そのうち148地区は2025年までに人口が減り、8地区は地区の名前がなくなっています。合わせて156地区、58%です。市全体では7万人増えていますが、地区の数では人口が減った地区のほうが多くなっています。
@@ -228,45 +210,60 @@ SELECT category AS 区分, areas AS 地区数, pop_2005 AS 人口2005年10月, p
 
 増えた人数の上位15地区を並べました。
 
-```chart
+```spec
 {
-  "height": 360,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "top_growth"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "change", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "change",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2005年10月からの増加（人）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "color": {"field": "color", "scale": null, "legend": null}
-      }
+      "mark": "barX",
+      "data": {
+        "from": "top_growth"
+      },
+      "x": "change",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "color",
+      "tip": true
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "2005年10月からの増加（人）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 360
 }
 ```
 
-```sql
+```sql id=top_growth
+WITH snap AS ( SELECT area_name, reference_date, SUM(population) AS pop FROM tsukuba.main.mart_tsukuba_population WHERE reference_date IN (DATE '2005-10-01', DATE '2025-10-01') GROUP BY area_name, reference_date ), wide AS ( SELECT area_name, COALESCE(MAX(CASE WHEN reference_date = DATE '2005-10-01' THEN pop END), 0) AS pop_2005, COALESCE(MAX(CASE WHEN reference_date = DATE '2025-10-01' THEN pop END), 0) AS pop_2025 FROM snap GROUP BY area_name ) SELECT area_name, pop_2005, pop_2025, pop_2025 - pop_2005 AS change, CASE WHEN pop_2005 = 0 THEN '2005年に無かった地区' ELSE '既存の地区' END AS category, CASE WHEN pop_2005 = 0 THEN '#2563eb' ELSE '#f59e0b' END AS color FROM wide ORDER BY change DESC, area_name LIMIT 15
+```
+
+```sql id=table_3
 SELECT area_name AS 地区, pop_2005 AS 人口2005年10月, pop_2025 AS 人口2025年10月, change AS 増加, category AS 区分 FROM top_growth
 ```
 
-```sql
+```spec
+{
+  "input": "table",
+  "from": "table_3"
+}
+```
+
+```sql id=growth_concentration
+WITH snap AS ( SELECT area_name, reference_date, SUM(population) AS pop FROM tsukuba.main.mart_tsukuba_population WHERE reference_date IN (DATE '2005-10-01', DATE '2025-10-01') GROUP BY area_name, reference_date ), wide AS ( SELECT area_name, COALESCE(MAX(CASE WHEN reference_date = DATE '2005-10-01' THEN pop END), 0) AS pop_2005, COALESCE(MAX(CASE WHEN reference_date = DATE '2025-10-01' THEN pop END), 0) AS pop_2025 FROM snap GROUP BY area_name ), ranked AS ( SELECT area_name, pop_2005, pop_2025 - pop_2005 AS change, ROW_NUMBER() OVER (ORDER BY pop_2025 - pop_2005 DESC, area_name) AS rn FROM wide ) SELECT SUM(change) AS 市全体の増減, COUNT(*) FILTER (WHERE pop_2005 > 0) AS 起点で人がいた地区数, SUM(change) FILTER (WHERE rn <= 15) AS 増加上位15地区の増減, SUM(change) FILTER (WHERE rn <= 15 AND pop_2005 = 0) AS うち2005年に無かった地区の増減, COUNT(*) FILTER (WHERE rn <= 15 AND pop_2005 = 0) AS うち2005年に無かった地区数 FROM ranked
+```
+
+```sql id=table_4
 SELECT * FROM growth_concentration
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_4"
+}
 ```
 
 上位15地区で4万5,532人分、市全体の増加の65%を占めます。そのうち12地区は2005年に住民がいなかった地区（図の青）で、この12地区だけで3万7,198人分です。既存の地区は橙で示しています。
@@ -277,101 +274,81 @@ SELECT * FROM growth_concentration
 
 新しい地区ができる前の土地の使われ方を確認するため、e-Stat「社会・人口統計体系」の市区町村データから、つくば市（地域コード `08220`）の耕地面積（`C3107`）と着工新設住宅戸数（`H1800`）を並べます。耕地面積は経済基盤（`c_municipal_economy`）、着工新設住宅戸数は居住（`h_municipal_housing`）と別のテーブルに入っているので、年で結合しています。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "layer": [
-        {
-          "data": {"name": "farmland_housing"},
-          "mark": {"type": "bar"},
-          "encoding": {
-            "tooltip": [
-              {"field": "year", "type": "quantitative"},
-              {"field": "new_houses", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "year",
-              "type": "ordinal",
-              "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-              "sort": null
-            },
-            "y": {
-              "field": "new_houses",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "着工新設住宅（戸）", "grid": true}
-            },
-            "color": {
-              "datum": "着工新設住宅戸数",
-              "type": "nominal",
-              "scale": {"domain": ["着工新設住宅戸数", "耕地面積"], "range": ["#f59e0b", "#16a34a"]},
-              "title": null
-            }
-          }
-        },
-        {
-          "data": {"values": [{}]},
-          "mark": {"type": "rule", "color": "#e11d48", "strokeDash": [6, 4]},
-          "encoding": {
-            "x": {"datum": 2005, "type": "ordinal"},
-            "y": {"value": {"expr": "height * (1 - 0)"}},
-            "y2": {"value": {"expr": "height * (1 - 1)"}}
-          }
-        }
-      ]
+      "mark": "barY",
+      "data": {
+        "from": "farmland_housing"
+      },
+      "x": "year",
+      "y": "new_houses",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'着工新設住宅戸数'"
+      },
+      "tip": true
     },
     {
-      "layer": [
-        {
-          "data": {"name": "farmland_housing"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"farmland_ha\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {
-            "type": "line",
-            "color": "#16a34a",
-            "invalid": "break-paths-show-domains",
-            "point": {"filled": true, "size": 16}
-          },
-          "encoding": {
-            "tooltip": [
-              {"field": "year", "type": "quantitative"},
-              {"field": "farmland_ha", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "year",
-              "type": "ordinal",
-              "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-              "sort": null
-            },
-            "y": {
-              "field": "farmland_ha",
-              "type": "quantitative",
-              "scale": {"zero": false},
-              "axis": {"title": "耕地面積（ha）", "orient": "right"}
-            },
-            "color": {
-              "datum": "耕地面積",
-              "type": "nominal",
-              "scale": {"domain": ["着工新設住宅戸数", "耕地面積"], "range": ["#f59e0b", "#16a34a"]},
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 2005,
+      "stroke": "#e11d48",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "mark": "line",
+      "data": {
+        "from": "farmland_housing"
+      },
+      "x": "year",
+      "y": "farmland_ha",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'耕地面積'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "farmland_housing"
+      },
+      "x": "year",
+      "y": "farmland_ha",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'耕地面積'"
+      }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "resolve": {"scale": {"y": "independent"}},
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "着工新設住宅戸数",
+    "耕地面積"
+  ],
+  "colorRange": [
+    "#f59e0b",
+    "#16a34a"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "yLabel": "着工新設住宅（戸）",
+  "yGrid": true,
+  "yZero": true,
+  "xZero": true
 }
 ```
 
@@ -383,55 +360,67 @@ SELECT * FROM growth_concentration
 
 区分ごとに、2025年10月時点の年齢構成を出しました。名前がなくなった8地区はこの時点の人口が0なので、表と図に出るのは3つの区分と市全体です。
 
-```chart
+```sql id=age_by_group
+WITH snap AS ( SELECT area_name, reference_date, SUM(population) AS pop FROM tsukuba.main.mart_tsukuba_population WHERE reference_date IN (DATE '2005-10-01', DATE '2025-10-01') GROUP BY area_name, reference_date ), wide AS ( SELECT area_name, COALESCE(MAX(CASE WHEN reference_date = DATE '2005-10-01' THEN pop END), 0) AS pop_2005, COALESCE(MAX(CASE WHEN reference_date = DATE '2025-10-01' THEN pop END), 0) AS pop_2025 FROM snap GROUP BY area_name ), grouped AS ( SELECT area_name, CASE WHEN pop_2005 = 0 THEN '2005年に無かった地区' WHEN pop_2025 > pop_2005 THEN '既存で増えた地区' ELSE '既存で減った地区' END AS category FROM wide WHERE pop_2025 > 0 ), age AS ( SELECT area_name, SUM(population) AS pop, SUM(CASE WHEN age_group IN ('0-4', '5-9', '10-14') THEN population ELSE 0 END) AS under15, SUM(CASE WHEN age_group IN ('65-69', '70-74', '75-79', '80-84', '85+') THEN population ELSE 0 END) AS over65 FROM tsukuba.main.mart_tsukuba_population WHERE reference_date = DATE '2025-10-01' GROUP BY area_name ) SELECT g.category, COUNT(*) AS areas, SUM(a.pop) AS population, ROUND(SUM(a.under15) * 100.0 / SUM(a.pop), 1) AS under15_pct, ROUND(SUM(a.over65) * 100.0 / SUM(a.pop), 1) AS over65_pct FROM grouped g JOIN age a ON a.area_name = g.area_name GROUP BY g.category UNION ALL SELECT 'つくば市全体', COUNT(DISTINCT area_name), SUM(population), ROUND(SUM(CASE WHEN age_group IN ('0-4', '5-9', '10-14') THEN population ELSE 0 END) * 100.0 / SUM(population), 1), ROUND(SUM(CASE WHEN age_group IN ('65-69', '70-74', '75-79', '80-84', '85+') THEN population ELSE 0 END) * 100.0 / SUM(population), 1) FROM tsukuba.main.mart_tsukuba_population WHERE reference_date = DATE '2025-10-01' ORDER BY over65_pct
+```
+
+```sql id=age_by_group_v
+SELECT *, CASE "__series" WHEN 'under15_pct' THEN 0 WHEN 'over65_pct' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'under15_pct' THEN '15歳未満' WHEN 'over65_pct' THEN '65歳以上' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "age_by_group") ON "under15_pct", "over65_pct" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "age_by_group"},
-      "transform": [
-        {"fold": ["under15_pct", "over65_pct"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"under15_pct\": \"15歳未満\", \"over65_pct\": \"65歳以上\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"under15_pct\",\"over65_pct\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "x": {
-          "field": "category",
-          "type": "nominal",
-          "axis": {"title": "", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口に占める比率（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["15歳未満", "65歳以上"], "range": ["#22c55e", "#ef4444"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "xOffset": {"field": "__name", "sort": ["15歳未満", "65歳以上"]},
-        "tooltip": [
-          {"field": "category", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barY",
+      "data": {
+        "from": "age_by_group_v"
+      },
+      "x": "__name",
+      "y": "__value",
+      "sort": {
+        "fx": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fx": "category",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "15歳未満",
+    "65歳以上"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xAxis": null,
+  "xDomain": [
+    "15歳未満",
+    "65歳以上"
+  ],
+  "xLabel": "",
+  "yLabel": "人口に占める比率（%）",
+  "yGrid": true,
+  "yZero": true,
+  "fxLabel": ""
 }
 ```
 
-```sql
+```sql id=table_5
 SELECT category AS 区分, areas AS 地区数, population AS 人口2025年10月, under15_pct AS 年少人口比率, over65_pct AS 高齢化率 FROM age_by_group
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_5"
+}
 ```
 
 2005年に無かった42地区は、15歳未満が25.8%で65歳以上が5.7%です。既存で減った148地区は、15歳未満が9.4%で65歳以上が33.6%です。65歳以上の比率には6倍近い差があります。
@@ -440,14 +429,36 @@ SELECT category AS 区分, areas AS 地区数, population AS 人口2025年10月,
 
 区分ごとの平均と、個々の地区の値も異なります。地区ごとの高齢化率を市全体の19.3%と比較しました。
 
-```sql
+```sql id=aging_distance
+WITH city AS ( SELECT SUM(CASE WHEN age_group IN ('65-69', '70-74', '75-79', '80-84', '85+') THEN population ELSE 0 END) * 100.0 / SUM(population) AS pct FROM tsukuba.main.mart_tsukuba_population WHERE reference_date = DATE '2025-10-01' ), area AS ( SELECT area_name, SUM(population) AS pop, SUM(CASE WHEN age_group IN ('65-69', '70-74', '75-79', '80-84', '85+') THEN population ELSE 0 END) * 100.0 / SUM(population) AS pct FROM tsukuba.main.mart_tsukuba_population WHERE reference_date = DATE '2025-10-01' GROUP BY area_name ) SELECT ROUND((SELECT pct FROM city), 1) AS 市全体の高齢化率, SUM(a.pop) AS 市の人口, SUM(a.pop) FILTER (WHERE ABS(a.pct - (SELECT pct FROM city)) >= 10) AS 市全体から10ポイント以上離れた地区の人口, ROUND(SUM(a.pop) FILTER (WHERE ABS(a.pct - (SELECT pct FROM city)) >= 10) * 100.0 / SUM(a.pop), 1) AS その比率, SUM(a.pop) FILTER (WHERE ABS(a.pct - (SELECT pct FROM city)) >= 10 AND a.pop >= 500) AS うち人口500人以上の地区の分, ROUND(SUM(a.pop) FILTER (WHERE ABS(a.pct - (SELECT pct FROM city)) >= 10 AND a.pop >= 500) * 100.0 / SUM(a.pop), 1) AS その比率500人以上 FROM area a
+```
+
+```sql id=table_6
 SELECT * FROM aging_distance
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_6"
+}
 ```
 
 市全体から10ポイント以上離れた地区に住む市民は13万5,684人、市の51.8%です。人口500人未満の地区を除いても11万2,732人、43.1%が残ります。市全体の統計をもとに商圏や施設の配置を考えると、市民の4割から5割については、住んでいる地区と10ポイント以上異なる数字で判断することになります。
 
-```sql
+```sql id=aging_spread
+WITH area AS ( SELECT area_name, SUM(population) AS pop, SUM(CASE WHEN age_group IN ('65-69', '70-74', '75-79', '80-84', '85+') THEN population ELSE 0 END) * 100.0 / SUM(population) AS over65_pct FROM tsukuba.main.mart_tsukuba_population WHERE reference_date = DATE '2025-10-01' GROUP BY area_name HAVING SUM(population) >= 500 ) SELECT COUNT(*) AS 人口500人以上の地区数, COUNT(*) FILTER (WHERE over65_pct >= 30) AS 高齢化率30パーセント以上, COUNT(*) FILTER (WHERE over65_pct >= 40) AS 高齢化率40パーセント以上, COUNT(*) FILTER (WHERE over65_pct < 10) AS 高齢化率10パーセント未満, ROUND(MAX(over65_pct), 1) AS 最高, ROUND(MIN(over65_pct), 1) AS 最低 FROM area
+```
+
+```sql id=table_7
 SELECT * FROM aging_spread
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_7"
+}
 ```
 
 人口500人以上の154地区のうち、65歳以上が3割以上の地区が39、1割に満たない地区が37あります。最高は54.0%、最低は0.0%です。
@@ -456,53 +467,56 @@ SELECT * FROM aging_spread
 
 減った人数の上位15地区を、2005年と2025年の65歳以上の比率とともに並べました。図の色は2025年の比率です。1世帯の転出入で比率が大きく動く小さな地区を除くため、2005年に500人以上いた地区に限っています。
 
-```chart
+```spec
 {
-  "height": 360,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "top_decline"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "change", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "change",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2005年10月からの減少（人）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "color": {
-          "field": "over65_pct",
-          "type": "quantitative",
-          "scale": {
-            "range": [
-              "rgb(12,51,131)",
-              "rgb(10,136,186)",
-              "rgb(242,211,56)",
-              "rgb(242,143,56)",
-              "rgb(217,30,30)"
-            ]
-          }
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "top_decline"
+      },
+      "x": "change",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "over65_pct",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "colorRange": [
+    "rgb(12,51,131)",
+    "rgb(10,136,186)",
+    "rgb(242,211,56)",
+    "rgb(242,143,56)",
+    "rgb(217,30,30)"
+  ],
+  "colorScale": "linear",
+  "xLabel": "2005年10月からの減少（人）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 360
 }
 ```
 
-```sql
+```sql id=top_decline
+WITH snap AS ( SELECT area_name, reference_date, SUM(population) AS pop FROM tsukuba.main.mart_tsukuba_population WHERE reference_date IN (DATE '2005-10-01', DATE '2025-10-01') GROUP BY area_name, reference_date ), wide AS ( SELECT area_name, COALESCE(MAX(CASE WHEN reference_date = DATE '2005-10-01' THEN pop END), 0) AS pop_2005, COALESCE(MAX(CASE WHEN reference_date = DATE '2025-10-01' THEN pop END), 0) AS pop_2025 FROM snap GROUP BY area_name ), age AS ( SELECT area_name, ROUND(SUM(CASE WHEN reference_date = DATE '2005-10-01' AND age_group IN ('65-69', '70-74', '75-79', '80-84', '85+') THEN population ELSE 0 END) * 100.0 / NULLIF(SUM(CASE WHEN reference_date = DATE '2005-10-01' THEN population ELSE 0 END), 0), 1) AS over65_pct_2005, ROUND(SUM(CASE WHEN reference_date = DATE '2025-10-01' AND age_group IN ('65-69', '70-74', '75-79', '80-84', '85+') THEN population ELSE 0 END) * 100.0 / NULLIF(SUM(CASE WHEN reference_date = DATE '2025-10-01' THEN population ELSE 0 END), 0), 1) AS over65_pct FROM tsukuba.main.mart_tsukuba_population WHERE reference_date IN (DATE '2005-10-01', DATE '2025-10-01') GROUP BY area_name ) SELECT w.area_name, w.pop_2005, w.pop_2025, w.pop_2025 - w.pop_2005 AS change, ROUND((w.pop_2025 - w.pop_2005) * 100.0 / w.pop_2005, 1) AS change_pct, a.over65_pct_2005, a.over65_pct FROM wide w JOIN age a ON a.area_name = w.area_name WHERE w.pop_2005 >= 500 AND w.pop_2025 > 0 ORDER BY change ASC, w.area_name LIMIT 15
+```
+
+```sql id=table_8
 SELECT area_name AS 地区, pop_2005 AS 人口2005年10月, pop_2025 AS 人口2025年10月, change AS 増減, change_pct AS 増減率, over65_pct_2005 AS 高齢化率2005年, over65_pct AS 高齢化率2025年 FROM top_decline
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_8"
+}
 ```
 
 15地区のうち11地区で65歳以上が3割を超えています。宝陽台の54.0%、森の里の53.0%、桜ニユータウンの51.7%、城山の50.2%は、いずれも住民の半数以上が65歳以上です。北条・作谷・上郷１・小田・吉沼２といった市の周辺部の地区も、34.8%から49.2%の範囲にあります。
@@ -525,42 +539,12 @@ SELECT area_name AS 地区, pop_2005 AS 人口2005年10月, pop_2025 AS 人口20
 
 Queriaは、つくば市の地区別・年齢別人口の列名・単位・文字コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[つくば市の地区別・年齢別人口テーブル](/datasets/queria/tsukuba/main/mart_tsukuba_population)から、検討している地区の人口構成を確認できます。
 
-```sql id=data_coverage
-WITH per_year AS ( SELECT YEAR(reference_date) AS y, COUNT(DISTINCT reference_date) AS n FROM tsukuba.main.mart_tsukuba_population GROUP BY y ), spans AS ( SELECT MIN(reference_date) AS d0, MAX(reference_date) AS d1, COUNT(DISTINCT reference_date) AS n_dates, COUNT(DISTINCT area_name) AS n_areas FROM tsukuba.main.mart_tsukuba_population ) SELECT s.n_dates AS 時点数, s.d0 AS 最初の基準日, s.d1 AS 最後の基準日, MIN(p.n) AS 年あたり基準日数の最小, MAX(p.n) AS 年あたり基準日数の最大, s.n_areas AS 延べ地区名数 FROM spans s CROSS JOIN per_year p GROUP BY s.n_dates, s.d0, s.d1, s.n_areas
-```
-
 ```sql id=city_registry
 SELECT YEAR(reference_date) AS year, SUM(population) AS population, SUM(population) - LAG(SUM(population)) OVER (ORDER BY reference_date) AS change_from_prev FROM tsukuba.main.mart_tsukuba_population WHERE MONTH(reference_date) = 10 GROUP BY reference_date ORDER BY reference_date
-```
-
-```sql id=area_change_summary
-WITH snap AS ( SELECT area_name, reference_date, SUM(population) AS pop FROM tsukuba.main.mart_tsukuba_population WHERE reference_date IN (DATE '2005-10-01', DATE '2025-10-01') GROUP BY area_name, reference_date ), wide AS ( SELECT area_name, COALESCE(MAX(CASE WHEN reference_date = DATE '2005-10-01' THEN pop END), 0) AS pop_2005, COALESCE(MAX(CASE WHEN reference_date = DATE '2025-10-01' THEN pop END), 0) AS pop_2025 FROM snap GROUP BY area_name ) SELECT CASE WHEN pop_2005 = 0 THEN '2005年に無かった地区' WHEN pop_2025 = 0 THEN '2025年に消えた地区' WHEN pop_2025 > pop_2005 THEN '既存で増えた地区' ELSE '既存で減った地区' END AS category, COUNT(*) AS areas, SUM(pop_2005) AS pop_2005, SUM(pop_2025) AS pop_2025, SUM(pop_2025 - pop_2005) AS change FROM wide GROUP BY category ORDER BY change DESC
-```
-
-```sql id=top_growth
-WITH snap AS ( SELECT area_name, reference_date, SUM(population) AS pop FROM tsukuba.main.mart_tsukuba_population WHERE reference_date IN (DATE '2005-10-01', DATE '2025-10-01') GROUP BY area_name, reference_date ), wide AS ( SELECT area_name, COALESCE(MAX(CASE WHEN reference_date = DATE '2005-10-01' THEN pop END), 0) AS pop_2005, COALESCE(MAX(CASE WHEN reference_date = DATE '2025-10-01' THEN pop END), 0) AS pop_2025 FROM snap GROUP BY area_name ) SELECT area_name, pop_2005, pop_2025, pop_2025 - pop_2005 AS change, CASE WHEN pop_2005 = 0 THEN '2005年に無かった地区' ELSE '既存の地区' END AS category, CASE WHEN pop_2005 = 0 THEN '#2563eb' ELSE '#f59e0b' END AS color FROM wide ORDER BY change DESC, area_name LIMIT 15
-```
-
-```sql id=growth_concentration
-WITH snap AS ( SELECT area_name, reference_date, SUM(population) AS pop FROM tsukuba.main.mart_tsukuba_population WHERE reference_date IN (DATE '2005-10-01', DATE '2025-10-01') GROUP BY area_name, reference_date ), wide AS ( SELECT area_name, COALESCE(MAX(CASE WHEN reference_date = DATE '2005-10-01' THEN pop END), 0) AS pop_2005, COALESCE(MAX(CASE WHEN reference_date = DATE '2025-10-01' THEN pop END), 0) AS pop_2025 FROM snap GROUP BY area_name ), ranked AS ( SELECT area_name, pop_2005, pop_2025 - pop_2005 AS change, ROW_NUMBER() OVER (ORDER BY pop_2025 - pop_2005 DESC, area_name) AS rn FROM wide ) SELECT SUM(change) AS 市全体の増減, COUNT(*) FILTER (WHERE pop_2005 > 0) AS 起点で人がいた地区数, SUM(change) FILTER (WHERE rn <= 15) AS 増加上位15地区の増減, SUM(change) FILTER (WHERE rn <= 15 AND pop_2005 = 0) AS うち2005年に無かった地区の増減, COUNT(*) FILTER (WHERE rn <= 15 AND pop_2005 = 0) AS うち2005年に無かった地区数 FROM ranked
 ```
 
 ```sql id=farmland_housing
 WITH farm AS ( SELECT year, TRY_CAST(value AS DOUBLE) AS farmland_ha FROM e_stat.ssds.c_municipal_economy WHERE area = '08220' AND cat01 = 'C3107' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ), house AS ( SELECT year, TRY_CAST(value AS DOUBLE) AS new_houses FROM e_stat.ssds.h_municipal_housing WHERE area = '08220' AND cat01 = 'H1800' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ) SELECT COALESCE(f.year, h.year) AS year, f.farmland_ha, h.new_houses FROM farm f FULL JOIN house h ON f.year = h.year WHERE COALESCE(f.year, h.year) >= 1998 ORDER BY year
 ```
 
-```sql id=age_by_group
-WITH snap AS ( SELECT area_name, reference_date, SUM(population) AS pop FROM tsukuba.main.mart_tsukuba_population WHERE reference_date IN (DATE '2005-10-01', DATE '2025-10-01') GROUP BY area_name, reference_date ), wide AS ( SELECT area_name, COALESCE(MAX(CASE WHEN reference_date = DATE '2005-10-01' THEN pop END), 0) AS pop_2005, COALESCE(MAX(CASE WHEN reference_date = DATE '2025-10-01' THEN pop END), 0) AS pop_2025 FROM snap GROUP BY area_name ), grouped AS ( SELECT area_name, CASE WHEN pop_2005 = 0 THEN '2005年に無かった地区' WHEN pop_2025 > pop_2005 THEN '既存で増えた地区' ELSE '既存で減った地区' END AS category FROM wide WHERE pop_2025 > 0 ), age AS ( SELECT area_name, SUM(population) AS pop, SUM(CASE WHEN age_group IN ('0-4', '5-9', '10-14') THEN population ELSE 0 END) AS under15, SUM(CASE WHEN age_group IN ('65-69', '70-74', '75-79', '80-84', '85+') THEN population ELSE 0 END) AS over65 FROM tsukuba.main.mart_tsukuba_population WHERE reference_date = DATE '2025-10-01' GROUP BY area_name ) SELECT g.category, COUNT(*) AS areas, SUM(a.pop) AS population, ROUND(SUM(a.under15) * 100.0 / SUM(a.pop), 1) AS under15_pct, ROUND(SUM(a.over65) * 100.0 / SUM(a.pop), 1) AS over65_pct FROM grouped g JOIN age a ON a.area_name = g.area_name GROUP BY g.category UNION ALL SELECT 'つくば市全体', COUNT(DISTINCT area_name), SUM(population), ROUND(SUM(CASE WHEN age_group IN ('0-4', '5-9', '10-14') THEN population ELSE 0 END) * 100.0 / SUM(population), 1), ROUND(SUM(CASE WHEN age_group IN ('65-69', '70-74', '75-79', '80-84', '85+') THEN population ELSE 0 END) * 100.0 / SUM(population), 1) FROM tsukuba.main.mart_tsukuba_population WHERE reference_date = DATE '2025-10-01' ORDER BY over65_pct
-```
 
-```sql id=aging_spread
-WITH area AS ( SELECT area_name, SUM(population) AS pop, SUM(CASE WHEN age_group IN ('65-69', '70-74', '75-79', '80-84', '85+') THEN population ELSE 0 END) * 100.0 / SUM(population) AS over65_pct FROM tsukuba.main.mart_tsukuba_population WHERE reference_date = DATE '2025-10-01' GROUP BY area_name HAVING SUM(population) >= 500 ) SELECT COUNT(*) AS 人口500人以上の地区数, COUNT(*) FILTER (WHERE over65_pct >= 30) AS 高齢化率30パーセント以上, COUNT(*) FILTER (WHERE over65_pct >= 40) AS 高齢化率40パーセント以上, COUNT(*) FILTER (WHERE over65_pct < 10) AS 高齢化率10パーセント未満, ROUND(MAX(over65_pct), 1) AS 最高, ROUND(MIN(over65_pct), 1) AS 最低 FROM area
-```
-
-```sql id=aging_distance
-WITH city AS ( SELECT SUM(CASE WHEN age_group IN ('65-69', '70-74', '75-79', '80-84', '85+') THEN population ELSE 0 END) * 100.0 / SUM(population) AS pct FROM tsukuba.main.mart_tsukuba_population WHERE reference_date = DATE '2025-10-01' ), area AS ( SELECT area_name, SUM(population) AS pop, SUM(CASE WHEN age_group IN ('65-69', '70-74', '75-79', '80-84', '85+') THEN population ELSE 0 END) * 100.0 / SUM(population) AS pct FROM tsukuba.main.mart_tsukuba_population WHERE reference_date = DATE '2025-10-01' GROUP BY area_name ) SELECT ROUND((SELECT pct FROM city), 1) AS 市全体の高齢化率, SUM(a.pop) AS 市の人口, SUM(a.pop) FILTER (WHERE ABS(a.pct - (SELECT pct FROM city)) >= 10) AS 市全体から10ポイント以上離れた地区の人口, ROUND(SUM(a.pop) FILTER (WHERE ABS(a.pct - (SELECT pct FROM city)) >= 10) * 100.0 / SUM(a.pop), 1) AS その比率, SUM(a.pop) FILTER (WHERE ABS(a.pct - (SELECT pct FROM city)) >= 10 AND a.pop >= 500) AS うち人口500人以上の地区の分, ROUND(SUM(a.pop) FILTER (WHERE ABS(a.pct - (SELECT pct FROM city)) >= 10 AND a.pop >= 500) * 100.0 / SUM(a.pop), 1) AS その比率500人以上 FROM area a
-```
-
-```sql id=top_decline
-WITH snap AS ( SELECT area_name, reference_date, SUM(population) AS pop FROM tsukuba.main.mart_tsukuba_population WHERE reference_date IN (DATE '2005-10-01', DATE '2025-10-01') GROUP BY area_name, reference_date ), wide AS ( SELECT area_name, COALESCE(MAX(CASE WHEN reference_date = DATE '2005-10-01' THEN pop END), 0) AS pop_2005, COALESCE(MAX(CASE WHEN reference_date = DATE '2025-10-01' THEN pop END), 0) AS pop_2025 FROM snap GROUP BY area_name ), age AS ( SELECT area_name, ROUND(SUM(CASE WHEN reference_date = DATE '2005-10-01' AND age_group IN ('65-69', '70-74', '75-79', '80-84', '85+') THEN population ELSE 0 END) * 100.0 / NULLIF(SUM(CASE WHEN reference_date = DATE '2005-10-01' THEN population ELSE 0 END), 0), 1) AS over65_pct_2005, ROUND(SUM(CASE WHEN reference_date = DATE '2025-10-01' AND age_group IN ('65-69', '70-74', '75-79', '80-84', '85+') THEN population ELSE 0 END) * 100.0 / NULLIF(SUM(CASE WHEN reference_date = DATE '2025-10-01' THEN population ELSE 0 END), 0), 1) AS over65_pct FROM tsukuba.main.mart_tsukuba_population WHERE reference_date IN (DATE '2005-10-01', DATE '2025-10-01') GROUP BY area_name ) SELECT w.area_name, w.pop_2005, w.pop_2025, w.pop_2025 - w.pop_2005 AS change, ROUND((w.pop_2025 - w.pop_2005) * 100.0 / w.pop_2005, 1) AS change_pct, a.over65_pct_2005, a.over65_pct FROM wide w JOIN age a ON a.area_name = w.area_name WHERE w.pop_2005 >= 500 AND w.pop_2025 > 0 ORDER BY change ASC, w.area_name LIMIT 15
-```

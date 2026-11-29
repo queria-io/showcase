@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 保育所に通う子どもが2023年度に27%減って見えるのは、幼保連携型認定こども園が統計の対象から外れたため
 description: 2023年度から「保育所等」の統計は幼保連携型認定こども園を含みません。同じ定義で比較すると、在所児数の減少は27%ではなく3.0%です。対象から外れた割合は東京都の1.9%から福井県の60.5%まで県によって異なります。
 publishedAt: 2026-03-14
@@ -39,98 +40,74 @@ socialAnnounce: |-
 
 全国の保育所等の定員数と在所児数の推移です。使っているカテゴリコードは、保育所等定員数が `J2505`、保育所等在所児数が `J2506` です。この系列は2022年度までを描いています。2023年度から調査の対象が変わり、同じ線でつなげられないためです。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "capacity"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"total\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "capacity"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "total", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "total",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "定員数",
-          "type": "nominal",
-          "scale": {"domain": ["定員数", "在所児数"], "range": ["#3b82f6", "#f97316"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "total",
+      "stroke": {
+        "sql": "'定員数'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "capacity"
+      },
+      "x": "year",
+      "y": "total",
+      "tip": true,
+      "fill": {
+        "sql": "'定員数'"
       }
     },
     {
-      "data": {"name": "enrollment"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"total\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "enrollment"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "total", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "total",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "在所児数",
-          "type": "nominal",
-          "scale": {"domain": ["定員数", "在所児数"], "range": ["#3b82f6", "#f97316"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "total",
+      "stroke": {
+        "sql": "'在所児数'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "enrollment"
+      },
+      "x": "year",
+      "y": "total",
+      "tip": true,
+      "fill": {
+        "sql": "'在所児数'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "定員数",
+    "在所児数"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "人数（人）",
+  "yGrid": true
 }
 ```
 
@@ -144,105 +121,74 @@ socialAnnounce: |-
 
 幼保連携型認定こども園の在所児数は `J2545` という別のカテゴリコードで2022年度まで収録されています。これを `J2506` から差し引くと、2017年度以降を2023年度と同じ定義に統一できます。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "enrollment_basis"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"published\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "enrollment_basis"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "published", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "published",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "在所児数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "公表系列（幼保連携型を含む）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["公表系列（幼保連携型を含む）", "幼保連携型を除いてそろえた系列"],
-            "range": ["#94a3b8", "#f97316"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "published",
+      "stroke": {
+        "sql": "'公表系列（幼保連携型を含む）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "enrollment_basis"
+      },
+      "x": "year",
+      "y": "published",
+      "tip": true,
+      "fill": {
+        "sql": "'公表系列（幼保連携型を含む）'"
       }
     },
     {
-      "data": {"name": "enrollment_basis"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"comparable\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "enrollment_basis"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "comparable", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "comparable",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "在所児数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "幼保連携型を除いてそろえた系列",
-          "type": "nominal",
-          "scale": {
-            "domain": ["公表系列（幼保連携型を含む）", "幼保連携型を除いてそろえた系列"],
-            "range": ["#94a3b8", "#f97316"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "comparable",
+      "stroke": {
+        "sql": "'幼保連携型を除いてそろえた系列'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "enrollment_basis"
+      },
+      "x": "year",
+      "y": "comparable",
+      "tip": true,
+      "fill": {
+        "sql": "'幼保連携型を除いてそろえた系列'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "公表系列（幼保連携型を含む）",
+    "幼保連携型を除いてそろえた系列"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "在所児数（人）",
+  "yGrid": true
 }
 ```
 
@@ -252,34 +198,29 @@ socialAnnounce: |-
 
 2023年度の数字が2022年度以前とどれだけ異なるかは、その県で幼保連携型認定こども園がどれだけ広がっていたかで決まります。2022年度の在所児数のうち幼保連携型認定こども園が占めていた割合を都道府県別に並べました。
 
-```chart
+```spec
 {
-  "height": 580,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "yohoren_share"},
-      "mark": {"type": "bar", "color": "#8b5cf6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "share_pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "share_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "在所児数に占める幼保連携型の割合（2022年度、%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "yohoren_share"
+      },
+      "x": "share_pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#8b5cf6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "在所児数に占める幼保連携型の割合（2022年度、%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 580
 }
 ```
 
@@ -289,34 +230,29 @@ socialAnnounce: |-
 
 定員に対して実際に何人が利用しているかを示す「定員充足率（在所児数÷定員数×100）」で都道府県を比較しました。充足率が低い都道府県ほど、定員に余裕があります。幼保連携型認定こども園への移行が進んだ県では、移行せずに残った保育所だけの充足率になるので、この順位は保育需要の強さの順位ではなく、2022年度以前の充足率とも直接は比較できません。
 
-```chart
+```spec
 {
-  "height": 580,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "utilization"},
-      "mark": {"type": "bar", "color": "#f97316"},
-      "encoding": {
-        "tooltip": [
-          {"field": "utilization_rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "utilization_rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "定員充足率（2023年度、%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "utilization"
+      },
+      "x": "utilization_rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#f97316",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "定員充足率（2023年度、%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 580
 }
 ```
 
@@ -326,72 +262,55 @@ socialAnnounce: |-
 
 待機児童数（`J250502`）は、定員・在所児数とは元データが異なります。こども家庭庁の保育所等関連状況取りまとめが元データで、社会福祉施設等調査の対象変更の影響を受けないので、2024年度まで同じ定義で比較できます。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "waiting_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"waiting_children\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "line",
+      "data": {
+        "from": "waiting_trend"
+      },
+      "x": "year",
+      "y": "waiting_children",
+      "stroke": "#ef4444",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "waiting_trend"
+      },
+      "x": "year",
+      "y": "waiting_children",
+      "tip": true,
+      "fill": "#ef4444"
+    },
+    {
+      "mark": "ruleX",
+      "data": [
+        {}
       ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25, "color": "#ef4444"}
-      },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "waiting_children", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "waiting_children",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "待機児童数（人）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": 2003,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 2003, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "center",
-        "fontSize": 10,
-        "color": "#94a3b8"
-      },
-      "encoding": {
-        "x": {"datum": 2003, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 1)"}},
-        "text": {"value": "最多（2003年度）"}
-      }
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 2003,
+      "fill": "#94a3b8",
+      "text": "最多（2003年度）",
+      "fontSize": 10,
+      "textAnchor": "middle"
     }
-  ]
+  ],
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "待機児童数（人）",
+  "yGrid": true,
+  "xZero": true
 }
 ```
 
@@ -401,34 +320,29 @@ socialAnnounce: |-
 
 2024年度の待機児童数を都道府県別に並べました。待機児童数が1人以上の都道府県だけを表示しています。
 
-```chart
+```spec
 {
-  "height": 430,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "waiting_pref"},
-      "mark": {"type": "bar", "color": "#ef4444"},
-      "encoding": {
-        "tooltip": [
-          {"field": "waiting_children", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "waiting_children",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "待機児童数（2024年度、人）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "waiting_pref"
+      },
+      "x": "waiting_children",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#ef4444",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "待機児童数（2024年度、人）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 430
 }
 ```
 

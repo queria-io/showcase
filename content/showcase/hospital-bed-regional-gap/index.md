@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 人口10万人あたりの病床数は高知県が2,305床で、神奈川県の約2.9倍
 description: 全国約8,300の病院の位置と病床数を都道府県別に集計しました。人口10万人あたりの病床数は高知県の2,305床から神奈川県の806床まで約2.9倍の差があり、病床の多い県ほど1病院あたりの病床数が小さい傾向があります。
 publishedAt: 2026-07-07
@@ -40,8 +41,15 @@ socialAnnounce: |-
 
 医療機関の位置は[国土数値情報の医療機関データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P04-v3_0.html)（`nlftp.facility.medical_institution`）を使います。全国の医療機関が緯度経度付きの点データとして収録されており、病床数や開設者などの属性が付いています。施設は医療機関の種別（`medical_class`）で病院・診療所・歯科診療所に分かれます。
 
-```sql
+```sql id=table_1
 SELECT medical_class AS 施設種別, COUNT(*) AS 施設数, SUM(bed_count) AS 病床数 FROM nlftp.facility.medical_institution GROUP BY medical_class ORDER BY 病床数 DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 診療所や歯科診療所は施設数は多いものの、大半は入院設備を持たないので、病床数はわずかです。後方支援の受け入れ先になるのは入院機能を持つ病院なので、種別が病院のものだけを対象に病床数（`bed_count`）を集計しました。このデータは令和2年（2020年）時点の収録です。医療機関データの住所欄には都道府県名が入っていないので、各病院の位置を[都道府県境界データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v2_2.html)（`nlftp.boundary.prefecture`）と空間結合して都道府県を判定しました。そのうえで、e-Stat「社会・人口統計体系」の総人口（`e_stat.ssds.a_pref_population` の `A1101`）の2020年値で割り、人口10万人あたりの病床数を出しています。
@@ -50,17 +58,24 @@ SELECT medical_class AS 施設種別, COUNT(*) AS 施設数, SUM(bed_count) AS �
 
 人口10万人あたりの病院の病床数を地図にしました。色が濃いほど、人口に対して病床が多い地域です。
 
-```map
-type: map
-layers:
-  - from: map_data
-    geojson: geojson
-    color: beds
-    label: pref_name
-    name: "病床 / 10万人"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "map_data"
+      },
+      "geometry": "geojson",
+      "fill": "beds",
+      "label": "pref_name",
+      "name": "病床 / 10万人"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 色の濃い県は西日本、とくに九州・四国・中国地方と北海道に多く、首都圏や中京圏など大都市圏は色が薄くなっています。47都道府県の中央値は1,362床です。この中央値は47都道府県それぞれの比率の中央値で、全国の総病床数を全国人口で割った値とは一致しません。
@@ -69,80 +84,74 @@ zoom: 4
 
 同じ指標を47都道府県で並べ、上位10・中間27・下位10の3グループに色分けしました。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "beds", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "beds",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "病床数 / 人口10万人", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間27", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "beds",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "beds", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "beds",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "病床数 / 人口10万人", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "中間27",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間27", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_mid"
+      },
+      "x": "beds",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間27'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "beds", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "beds",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "病床数 / 人口10万人", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間27", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_bottom"
+      },
+      "x": "beds",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間27",
+    "下位10"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#fca5a5",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "病床数 / 人口10万人",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 
@@ -154,70 +163,59 @@ zoom: 4
 
 病床が多数の中小病院に分かれているか、少数の大きな病院に集まっているかで、連携の組み方は変わります。横軸に人口10万人あたりの病床数、縦軸に1病院あたりの平均病床数を取り、47都道府県を散布図にしました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "scatter"},
-      "mark": {"type": "point", "color": "#ef4444", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "per_pop", "type": "quantitative"},
-          {"field": "avg_beds", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "per_pop",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "病床数 / 人口10万人", "grid": true}
-        },
-        "y": {
-          "field": "avg_beds",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1病院あたり平均病床数", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "scatter"
+      },
+      "x": "per_pop",
+      "y": "avg_beds",
+      "fill": "#ef4444",
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "label": "label"
       }
     },
     {
-      "data": {"name": "scatter"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "per_pop",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "病床数 / 人口10万人", "grid": true}
-        },
-        "y": {
-          "field": "avg_beds",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1病院あたり平均病床数", "grid": true}
-        },
-        "text": {"field": "label"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "scatter"
+      },
+      "x": "per_pop",
+      "y": "avg_beds",
+      "text": "label",
+      "dy": -6,
+      "lineAnchor": "bottom"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 1362, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 1362,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 183, "type": "quantitative"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 183,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
     }
-  ]
+  ],
+  "xLabel": "病床数 / 人口10万人",
+  "xGrid": true,
+  "yLabel": "1病院あたり平均病床数",
+  "yGrid": true,
+  "xZero": true,
+  "yZero": true
 }
 ```
 
@@ -231,8 +229,15 @@ zoom: 4
 
 病院の病床を開設者別に集計しました。
 
-```sql
+```sql id=table_2
 SELECT establisher_type AS 開設者, COUNT(*) AS 病院数, SUM(bed_count) AS 病床数 FROM nlftp.facility.medical_institution WHERE medical_class = '病院' GROUP BY establisher_type ORDER BY 病床数 DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 医療法人の病院の病床は839,187床で、全体の半数以上です。次いで自治体立の病院などの公的医療機関が301,045床、独立行政法人や国立病院機構などの国が125,458床です。1病院あたりの平均病床数は医療法人立が147床、国立が393床、公的医療機関が258床です。医療法人立は地域の中小規模の病院、公的医療機関や国立は救命救急や高度医療を行う大規模病院が中心と考えられます。開設者の構成を確認しておくと、地域でどのような病院と連携できるかを事前に判断できます。

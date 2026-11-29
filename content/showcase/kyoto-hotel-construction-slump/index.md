@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 宿泊客は2019年を超えたのに、京都市でホテルや飲食店の新しい建物は2018年の1割を下回った
 description: 京都市のホテル・飲食店用の新築床面積は2018年の35.2万㎡から2024年は3.3万㎡へ。京都府の2021〜24年の着工は2016〜19年の21%で、47都道府県で最小です。
 publishedAt: 2026-10-07
@@ -52,145 +53,103 @@ socialAnnounce: |-
 
 この用途はホテル・旅館と飲食店を1つの区分で集計していて、統計の上では分けられません。以下で「ホテルや飲食店」と書くのはこの区分のことです。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "city_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"tokyo23\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "city_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "tokyo23", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "着工した年", "format": "d"}
-        },
-        "y": {
-          "field": "tokyo23",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "ホテル・飲食店用の着工床面積（万㎡）", "grid": true}
-        },
-        "color": {
-          "datum": "東京23区",
-          "type": "nominal",
-          "scale": {"domain": ["東京23区", "大阪市", "京都市"], "range": ["#3b82f6", "#94a3b8", "#ec4899"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "tokyo23",
+      "stroke": {
+        "sql": "'東京23区'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "city_trend"
+      },
+      "x": "year",
+      "y": "tokyo23",
+      "tip": true,
+      "fill": {
+        "sql": "'東京23区'"
       }
     },
     {
-      "data": {"name": "city_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"osaka\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "city_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "osaka", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "着工した年", "format": "d"}
-        },
-        "y": {
-          "field": "osaka",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "ホテル・飲食店用の着工床面積（万㎡）", "grid": true}
-        },
-        "color": {
-          "datum": "大阪市",
-          "type": "nominal",
-          "scale": {"domain": ["東京23区", "大阪市", "京都市"], "range": ["#3b82f6", "#94a3b8", "#ec4899"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "osaka",
+      "stroke": {
+        "sql": "'大阪市'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "city_trend"
+      },
+      "x": "year",
+      "y": "osaka",
+      "tip": true,
+      "fill": {
+        "sql": "'大阪市'"
       }
     },
     {
-      "data": {"name": "city_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"kyoto\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ec4899",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 49}
+      "mark": "line",
+      "data": {
+        "from": "city_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "kyoto", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "着工した年", "format": "d"}
-        },
-        "y": {
-          "field": "kyoto",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "ホテル・飲食店用の着工床面積（万㎡）", "grid": true}
-        },
-        "color": {
-          "datum": "京都市",
-          "type": "nominal",
-          "scale": {"domain": ["東京23区", "大阪市", "京都市"], "range": ["#3b82f6", "#94a3b8", "#ec4899"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "kyoto",
+      "stroke": {
+        "sql": "'京都市'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "city_trend"
+      },
+      "x": "year",
+      "y": "kyoto",
+      "tip": true,
+      "fill": {
+        "sql": "'京都市'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "東京23区",
+    "大阪市",
+    "京都市"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#94a3b8",
+    "#ec4899"
+  ],
+  "colorLabel": null,
+  "xLabel": "着工した年",
+  "xTickFormat": "d",
+  "yLabel": "ホテル・飲食店用の着工床面積（万㎡）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 300
 }
 ```
 
@@ -202,93 +161,72 @@ socialAnnounce: |-
 
 着工した建物が開業するまでには時間がかかります。厚生労働省の[衛生行政報告例](https://www.mhlw.go.jp/toukei/list/36-19.html)にもとづく、旅館業法の許可を受けたホテル・旅館の客室数（`C3802`、社会・人口統計体系の `c_pref_economy`）を京都府について重ねました。客室数は各年度の3月31日現在の値で、都道府県単位なので京都府全体です。ホテル営業と旅館営業の許可を受けた施設の客室で、簡易宿所の客室は含みません。2016年から2019年に京都府で着工したホテル・飲食店の床面積の96%は京都市です。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "layer": [
-        {
-          "data": {"name": "kyoto_detail"},
-          "mark": {"type": "bar"},
-          "encoding": {
-            "tooltip": [
-              {"field": "year", "type": "quantitative"},
-              {"field": "floor_man", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "year",
-              "type": "ordinal",
-              "axis": {"title": "年", "labelAngle": 0, "labelOverlap": "greedy"},
-              "sort": null
-            },
-            "y": {
-              "field": "floor_man",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "着工床面積（万㎡）", "grid": true}
-            },
-            "color": {
-              "datum": "京都市の着工床面積（万㎡）",
-              "type": "nominal",
-              "scale": {"domain": ["京都市の着工床面積（万㎡）", "京都府の客室数（室）"], "range": ["#ec4899", "#64748b"]},
-              "title": null
-            }
-          }
-        }
-      ]
+      "mark": "barY",
+      "data": {
+        "from": "kyoto_detail"
+      },
+      "x": "year",
+      "y": "floor_man",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'京都市の着工床面積（万㎡）'"
+      },
+      "tip": true
     },
     {
-      "layer": [
-        {
-          "data": {"name": "kyoto_detail"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"rooms\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {
-            "type": "line",
-            "color": "#64748b",
-            "invalid": "break-paths-show-domains",
-            "point": {"filled": true, "size": 36}
-          },
-          "encoding": {
-            "tooltip": [
-              {"field": "year", "type": "quantitative"},
-              {"field": "rooms", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "year",
-              "type": "ordinal",
-              "axis": {"title": "年", "labelAngle": 0, "labelOverlap": "greedy"},
-              "sort": null
-            },
-            "y": {
-              "field": "rooms",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "客室数（室）", "grid": false, "orient": "right"}
-            },
-            "color": {
-              "datum": "京都府の客室数（室）",
-              "type": "nominal",
-              "scale": {"domain": ["京都市の着工床面積（万㎡）", "京都府の客室数（室）"], "range": ["#ec4899", "#64748b"]},
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "line",
+      "data": {
+        "from": "kyoto_detail"
+      },
+      "x": "year",
+      "y": "rooms",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'京都府の客室数（室）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "kyoto_detail"
+      },
+      "x": "year",
+      "y": "rooms",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'京都府の客室数（室）'"
+      }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "resolve": {"scale": {"y": "independent"}},
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "京都市の着工床面積（万㎡）",
+    "京都府の客室数（室）"
+  ],
+  "colorRange": [
+    "#ec4899",
+    "#64748b"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "yLabel": "着工床面積（万㎡）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 300
 }
 ```
 
@@ -298,77 +236,55 @@ socialAnnounce: |-
 
 都道府県ごとに、2016〜2019年と2021〜2024年の4年間の着工床面積を比較し、宿泊者の増減と並べました。宿泊者は観光庁の[宿泊旅行統計調査](https://www.mlit.go.jp/kankocho/tokei_hakusyo/shukuhakutokei.html)の延べ宿泊者数（`G7101`、社会・人口統計体系の `g_pref_culture`）で、暦年の値です。従業者10人以上の施設の宿泊者で、小さな簡易宿所などの宿泊者は含みません。ホテル・飲食店の着工床面積は、全国では2021〜2024年が2016〜2019年の65%です。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_compare"},
-      "mark": {"type": "point", "color": "#94a3b8", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "pref", "type": "nominal"},
-          {"field": "guests_change", "type": "quantitative"},
-          {"field": "floor_ratio", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "guests_change",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "延べ宿泊者数の増減（2024年 / 2019年、%）", "grid": true}
-        },
-        "y": {
-          "field": "floor_ratio",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "着工床面積（2021〜24年 / 2016〜19年、%）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "pref_compare"
+      },
+      "x": "guests_change",
+      "y": "floor_ratio",
+      "fill": "#94a3b8",
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "pref": "pref"
       }
     },
     {
-      "data": {"name": "pref_highlight"},
-      "mark": {"type": "point", "color": "#ec4899", "filled": true, "size": 144},
-      "encoding": {
-        "tooltip": [
-          {"field": "pref", "type": "nominal"},
-          {"field": "guests_change", "type": "quantitative"},
-          {"field": "floor_ratio", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "guests_change",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "延べ宿泊者数の増減（2024年 / 2019年、%）", "grid": true}
-        },
-        "y": {
-          "field": "floor_ratio",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "着工床面積（2021〜24年 / 2016〜19年、%）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "pref_highlight"
+      },
+      "x": "guests_change",
+      "y": "floor_ratio",
+      "fill": "#ec4899",
+      "r": 6.8,
+      "tip": true,
+      "channels": {
+        "pref": "pref"
       }
     },
     {
-      "data": {"name": "pref_highlight"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "guests_change",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "延べ宿泊者数の増減（2024年 / 2019年、%）", "grid": true}
-        },
-        "y": {
-          "field": "floor_ratio",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "着工床面積（2021〜24年 / 2016〜19年、%）", "grid": true}
-        },
-        "text": {"field": "pref"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "pref_highlight"
+      },
+      "x": "guests_change",
+      "y": "floor_ratio",
+      "text": "pref",
+      "dy": -6,
+      "lineAnchor": "bottom"
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "延べ宿泊者数の増減（2024年 / 2019年、%）",
+  "xGrid": true,
+  "yLabel": "着工床面積（2021〜24年 / 2016〜19年、%）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 340
 }
 ```
 
@@ -380,55 +296,82 @@ socialAnnounce: |-
 
 2021〜2024年の着工床面積が多い15市区町村を、2016〜2019年と並べました。
 
-```chart
+```sql id=top_muni
+-- 2021〜2024年の着工床面積が多い15市区町村と、2016〜2019年の値・順位
+WITH p AS (
+  SELECT DISTINCT area, area_name AS pref
+  FROM e_stat.ssds.g_pref_culture
+  WHERE cat01 = 'G7101' AND area_name <> '全国'
+), m AS (
+  SELECT
+    b.area,
+    p.pref || ' ' || b.area_name AS name,
+    CAST(SUM(b.floor_area) FILTER (WHERE b.year BETWEEN 2016 AND 2019) AS DOUBLE) / 10000 AS before_floor_man,
+    CAST(SUM(b.floor_area) FILTER (WHERE b.year BETWEEN 2021 AND 2024) AS DOUBLE) / 10000 AS after_floor_man
+  FROM e_stat.building_starts.municipality_use b
+  JOIN p ON p.area = b.parent_area
+  WHERE b.use_code = '56' AND b.area_level = 'municipality'
+  GROUP BY b.area, p.pref, b.area_name
+), ranked AS (
+  SELECT
+    *,
+    ROW_NUMBER() OVER (ORDER BY after_floor_man DESC, area) AS rn,
+    RANK() OVER (ORDER BY before_floor_man DESC NULLS LAST) AS before_rank
+  FROM m
+)
+SELECT rn, name, before_rank, COALESCE(before_floor_man, 0) AS before_floor_man, after_floor_man
+FROM ranked
+WHERE rn <= 15
+ORDER BY rn
+```
+
+```sql id=top_muni_v
+SELECT *, CASE "__series" WHEN 'before_floor_man' THEN 0 WHEN 'after_floor_man' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'before_floor_man' THEN '2016〜2019年' WHEN 'after_floor_man' THEN '2021〜2024年' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "top_muni") ON "before_floor_man", "after_floor_man" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 480,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "top_muni"},
-      "transform": [
-        {"fold": ["before_floor_man", "after_floor_man"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"before_floor_man\": \"2016〜2019年\", \"after_floor_man\": \"2021〜2024年\"}[datum.__series]",
-          "as": "__name"
-        },
-        {
-          "calculate": "indexof([\"before_floor_man\",\"after_floor_man\"], datum.__series)",
-          "as": "__order"
-        }
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "ホテル・飲食店用の着工床面積（万㎡、4年間の合計）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["2016〜2019年", "2021〜2024年"], "range": ["#cbd5e1", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "yOffset": {"field": "__name", "sort": ["2021〜2024年", "2016〜2019年"]},
-        "tooltip": [
-          {"field": "name", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "top_muni_v"
+      },
+      "x": "__value",
+      "y": "__name",
+      "sort": {
+        "fy": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fy": "name",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "2016〜2019年",
+    "2021〜2024年"
+  ],
+  "colorRange": [
+    "#cbd5e1",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "yAxis": null,
+  "yDomain": [
+    "2021〜2024年",
+    "2016〜2019年"
+  ],
+  "xLabel": "ホテル・飲食店用の着工床面積（万㎡、4年間の合計）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "fyLabel": "",
+  "height": 480
 }
 ```
 
@@ -603,35 +546,6 @@ SELECT
     WHERE cat01 = 'G7101' AND area_name = '全国'
   ) AS national_guests_change
 FROM c JOIN g ON c.parent_area = g.area
-```
-
-```sql id=top_muni
--- 2021〜2024年の着工床面積が多い15市区町村と、2016〜2019年の値・順位
-WITH p AS (
-  SELECT DISTINCT area, area_name AS pref
-  FROM e_stat.ssds.g_pref_culture
-  WHERE cat01 = 'G7101' AND area_name <> '全国'
-), m AS (
-  SELECT
-    b.area,
-    p.pref || ' ' || b.area_name AS name,
-    CAST(SUM(b.floor_area) FILTER (WHERE b.year BETWEEN 2016 AND 2019) AS DOUBLE) / 10000 AS before_floor_man,
-    CAST(SUM(b.floor_area) FILTER (WHERE b.year BETWEEN 2021 AND 2024) AS DOUBLE) / 10000 AS after_floor_man
-  FROM e_stat.building_starts.municipality_use b
-  JOIN p ON p.area = b.parent_area
-  WHERE b.use_code = '56' AND b.area_level = 'municipality'
-  GROUP BY b.area, p.pref, b.area_name
-), ranked AS (
-  SELECT
-    *,
-    ROW_NUMBER() OVER (ORDER BY after_floor_man DESC, area) AS rn,
-    RANK() OVER (ORDER BY before_floor_man DESC NULLS LAST) AS before_rank
-  FROM m
-)
-SELECT rn, name, before_rank, COALESCE(before_floor_man, 0) AS before_floor_man, after_floor_man
-FROM ranked
-WHERE rn <= 15
-ORDER BY rn
 ```
 
 ```sql id=big_projects

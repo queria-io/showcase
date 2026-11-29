@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 中古マンションの㎡単価は、東京都では築20年で築浅の約77%、地方では約53%になる
 description: 不動産取引価格情報の2022〜2024年の中古マンション取引を、築年数別・地域別に集計しました。全国の㎡単価は築浅の約100万円から築30年代前半の約25万円まで下がって下げ止まります。築20年の価格維持率は東京都が約77%、その他地方が約53%です。
 publishedAt: 2026-06-10
@@ -42,48 +43,34 @@ socialAnnounce: |-
 
 中古マンション等（`property_type = '中古マンション等'`）に絞り、取引年（`year`）から建築年（`building_year`、例: `1991年`）を引いて築年数を求めました。建築年が数字で読み取れない行は除いています。市況の変動を築年数の影響と区別するため、取引は直近3年（2022〜2024年）に限り、築年数ごとに㎡単価（取引価格 ÷ 専有面積）の中央値を求めました。対象は築0〜45年で、取引が50件に満たない築年は除いています。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "age_curve"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"age\"]) && isValid(datum[\"unit_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25, "color": "#3b82f6"}
+      "mark": "line",
+      "data": {
+        "from": "age_curve"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "age", "type": "quantitative"},
-          {"field": "unit_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "age",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "築年数（年）", "format": "d"}
-        },
-        "y": {
-          "field": "unit_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "㎡単価中央値（万円）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "age",
+      "y": "unit_man",
+      "stroke": "#3b82f6",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "age_curve"
+      },
+      "x": "age",
+      "y": "unit_man",
+      "tip": true,
+      "fill": "#3b82f6"
     }
-  ]
+  ],
+  "xLabel": "築年数（年）",
+  "xTickFormat": "d",
+  "yLabel": "㎡単価中央値（万円）",
+  "yGrid": true
 }
 ```
 
@@ -95,151 +82,100 @@ socialAnnounce: |-
 
 東京都、主要都市圏（大阪・愛知・神奈川・埼玉・千葉・兵庫・京都・福岡の8府県）、その他地方の3グループに分け、5年ごとの築年帯で㎡単価の中央値を比較しました。この3区分は本記事で設けたもので、統計上の区分ではありません。取引が30件未満の築年帯は除いています。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "region_tokyo"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"age_band\"]) && isValid(datum[\"unit_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "region_tokyo"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "age_band", "type": "quantitative"},
-          {"field": "unit_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "age_band",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "築年数（年）", "format": "d"}
-        },
-        "y": {
-          "field": "unit_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "㎡単価中央値（万円）", "grid": true}
-        },
-        "color": {
-          "datum": "東京都",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "主要都市圏", "その他地方"],
-            "range": ["#ef4444", "#3b82f6", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "age_band",
+      "y": "unit_man",
+      "stroke": {
+        "sql": "'東京都'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "region_tokyo"
+      },
+      "x": "age_band",
+      "y": "unit_man",
+      "tip": true,
+      "fill": {
+        "sql": "'東京都'"
       }
     },
     {
-      "data": {"name": "region_metro"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"age_band\"]) && isValid(datum[\"unit_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "region_metro"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "age_band", "type": "quantitative"},
-          {"field": "unit_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "age_band",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "築年数（年）", "format": "d"}
-        },
-        "y": {
-          "field": "unit_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "㎡単価中央値（万円）", "grid": true}
-        },
-        "color": {
-          "datum": "主要都市圏",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "主要都市圏", "その他地方"],
-            "range": ["#ef4444", "#3b82f6", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "age_band",
+      "y": "unit_man",
+      "stroke": {
+        "sql": "'主要都市圏'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "region_metro"
+      },
+      "x": "age_band",
+      "y": "unit_man",
+      "tip": true,
+      "fill": {
+        "sql": "'主要都市圏'"
       }
     },
     {
-      "data": {"name": "region_rural"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"age_band\"]) && isValid(datum[\"unit_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "region_rural"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "age_band", "type": "quantitative"},
-          {"field": "unit_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "age_band",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "築年数（年）", "format": "d"}
-        },
-        "y": {
-          "field": "unit_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "㎡単価中央値（万円）", "grid": true}
-        },
-        "color": {
-          "datum": "その他地方",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "主要都市圏", "その他地方"],
-            "range": ["#ef4444", "#3b82f6", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "age_band",
+      "y": "unit_man",
+      "stroke": {
+        "sql": "'その他地方'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "region_rural"
+      },
+      "x": "age_band",
+      "y": "unit_man",
+      "tip": true,
+      "fill": {
+        "sql": "'その他地方'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "東京都",
+    "主要都市圏",
+    "その他地方"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "築年数（年）",
+  "xTickFormat": "d",
+  "yLabel": "㎡単価中央値（万円）",
+  "yGrid": true
 }
 ```
 
@@ -249,151 +185,100 @@ socialAnnounce: |-
 
 各グループの築0〜4年の㎡単価を100として、築年数ごとの価格維持率を求めました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "region_tokyo"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"age_band\"]) && isValid(datum[\"rel\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "region_tokyo"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "age_band", "type": "quantitative"},
-          {"field": "rel", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "age_band",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "築年数（年）", "format": "d"}
-        },
-        "y": {
-          "field": "rel",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "築浅（築0〜4年）を100とした価格水準", "grid": true}
-        },
-        "color": {
-          "datum": "東京都",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "主要都市圏", "その他地方"],
-            "range": ["#ef4444", "#3b82f6", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "age_band",
+      "y": "rel",
+      "stroke": {
+        "sql": "'東京都'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "region_tokyo"
+      },
+      "x": "age_band",
+      "y": "rel",
+      "tip": true,
+      "fill": {
+        "sql": "'東京都'"
       }
     },
     {
-      "data": {"name": "region_metro"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"age_band\"]) && isValid(datum[\"rel\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "region_metro"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "age_band", "type": "quantitative"},
-          {"field": "rel", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "age_band",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "築年数（年）", "format": "d"}
-        },
-        "y": {
-          "field": "rel",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "築浅（築0〜4年）を100とした価格水準", "grid": true}
-        },
-        "color": {
-          "datum": "主要都市圏",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "主要都市圏", "その他地方"],
-            "range": ["#ef4444", "#3b82f6", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "age_band",
+      "y": "rel",
+      "stroke": {
+        "sql": "'主要都市圏'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "region_metro"
+      },
+      "x": "age_band",
+      "y": "rel",
+      "tip": true,
+      "fill": {
+        "sql": "'主要都市圏'"
       }
     },
     {
-      "data": {"name": "region_rural"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"age_band\"]) && isValid(datum[\"rel\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "region_rural"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "age_band", "type": "quantitative"},
-          {"field": "rel", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "age_band",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "築年数（年）", "format": "d"}
-        },
-        "y": {
-          "field": "rel",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "築浅（築0〜4年）を100とした価格水準", "grid": true}
-        },
-        "color": {
-          "datum": "その他地方",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "主要都市圏", "その他地方"],
-            "range": ["#ef4444", "#3b82f6", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "age_band",
+      "y": "rel",
+      "stroke": {
+        "sql": "'その他地方'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "region_rural"
+      },
+      "x": "age_band",
+      "y": "rel",
+      "tip": true,
+      "fill": {
+        "sql": "'その他地方'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "東京都",
+    "主要都市圏",
+    "その他地方"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "築年数（年）",
+  "xTickFormat": "d",
+  "yLabel": "築浅（築0〜4年）を100とした価格水準",
+  "yGrid": true
 }
 ```
 

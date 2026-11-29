@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 学歴不詳を除くと、大卒者割合の東京都と青森県の差は19.7ポイントから30.4ポイントに広がる
 description: 国勢調査の最終学歴データでは2020年に卒業者の14.9%が学歴不詳で、その割合は東京26.9%・山形6.2%と開きます。不詳を除いて集計し直すと、東京と青森の大卒者割合の差は19.7ポイントから30.4ポイントに広がります。
 publishedAt: 2026-02-28
@@ -47,142 +48,100 @@ agentHint: e_pref_education の2020年データで、短大・高専卒（E9105�
 
 学歴不詳の割合を1980年から集計しました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "unknown_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"tokyo\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 49}
+      "mark": "line",
+      "data": {
+        "from": "unknown_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "tokyo", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "tokyo",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "学歴不詳の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "東京都",
-          "type": "nominal",
-          "scale": {"domain": ["東京都", "全国", "青森県"], "range": ["#ef4444", "#3b82f6", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "tokyo",
+      "stroke": {
+        "sql": "'東京都'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "unknown_trend"
+      },
+      "x": "year",
+      "y": "tokyo",
+      "tip": true,
+      "fill": {
+        "sql": "'東京都'"
       }
     },
     {
-      "data": {"name": "unknown_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"national\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 49}
+      "mark": "line",
+      "data": {
+        "from": "unknown_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "national", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "national",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "学歴不詳の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "全国",
-          "type": "nominal",
-          "scale": {"domain": ["東京都", "全国", "青森県"], "range": ["#ef4444", "#3b82f6", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "national",
+      "stroke": {
+        "sql": "'全国'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "unknown_trend"
+      },
+      "x": "year",
+      "y": "national",
+      "tip": true,
+      "fill": {
+        "sql": "'全国'"
       }
     },
     {
-      "data": {"name": "unknown_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"aomori\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 49}
+      "mark": "line",
+      "data": {
+        "from": "unknown_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "aomori", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "aomori",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "学歴不詳の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "青森県",
-          "type": "nominal",
-          "scale": {"domain": ["東京都", "全国", "青森県"], "range": ["#ef4444", "#3b82f6", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "aomori",
+      "stroke": {
+        "sql": "'青森県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "unknown_trend"
+      },
+      "x": "year",
+      "y": "aomori",
+      "tip": true,
+      "fill": {
+        "sql": "'青森県'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "東京都",
+    "全国",
+    "青森県"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "学歴不詳の割合（%）",
+  "yGrid": true
 }
 ```
 
@@ -196,98 +155,75 @@ agentHint: e_pref_education の2020年データで、短大・高専卒（E9105�
 
 2020年の47都道府県について、卒業者に占める学歴不詳の割合を並べました。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "unk_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "unk", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "unk",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "学歴不詳の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "unk_top"
+      },
+      "x": "unk",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "unk_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "unk", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "unk",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "学歴不詳の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "unk_mid"
+      },
+      "x": "unk",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "unk_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "unk", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "unk",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "学歴不詳の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "unk_bottom"
+      },
+      "x": "unk",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#fca5a5",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "学歴不詳の割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -301,98 +237,75 @@ agentHint: e_pref_education の2020年データで、短大・高専卒（E9105�
 
 分母を学歴が判明している卒業者（4区分の合計）に変えて、2020年の47都道府県の大卒者割合を集計しました。不詳の人が判明している人と同じ学歴構成だと仮定した場合の値です。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rate_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "大卒者割合（%・学歴判明者ベース）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rate_top"
+      },
+      "x": "rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rate_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "大卒者割合（%・学歴判明者ベース）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rate_mid"
+      },
+      "x": "rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rate_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "大卒者割合（%・学歴判明者ベース）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rate_bottom"
+      },
+      "x": "rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "大卒者割合（%・学歴判明者ベース）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -406,69 +319,58 @@ agentHint: e_pref_education の2020年データで、短大・高専卒（E9105�
 
 上位10・下位10の境目の近くでは、入る県が入れ替わります。上位10には、総数ベースでは滋賀県（10位）が入り、判明者ベースでは代わりに大阪府（8位）が入ります。下位10からは高知県（総数39位・判明37位）が外れ、新潟県（同37位・40位）が入ります。順位が大きく変わる県を並べました。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "shift_down"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "shift", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "shift",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "順位の変化（プラスが上昇）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "順位が下がる",
-          "type": "nominal",
-          "scale": {"domain": ["順位が下がる", "順位が上がる"], "range": ["#94a3b8", "#22c55e"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "shift_down"
+      },
+      "x": "shift",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'順位が下がる'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "shift_up"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "shift", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "shift",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "順位の変化（プラスが上昇）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "順位が上がる",
-          "type": "nominal",
-          "scale": {"domain": ["順位が下がる", "順位が上がる"], "range": ["#94a3b8", "#22c55e"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "shift_up"
+      },
+      "x": "shift",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'順位が上がる'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "順位が下がる",
+    "順位が上がる"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#22c55e"
+  ],
+  "colorLabel": null,
+  "xLabel": "順位の変化（プラスが上昇）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 300
 }
 ```
 
@@ -484,99 +386,75 @@ agentHint: e_pref_education の2020年データで、短大・高専卒（E9105�
 
 東京都と青森県の大卒者割合の差を、2つの分母それぞれで1980年から集計しました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "gap_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"gap_known\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 49}
+      "mark": "line",
+      "data": {
+        "from": "gap_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "gap_known", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "gap_known",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "東京都と青森県の差（ポイント）", "grid": true}
-        },
-        "color": {
-          "datum": "学歴判明者ベース",
-          "type": "nominal",
-          "scale": {"domain": ["学歴判明者ベース", "卒業者総数ベース"], "range": ["#3b82f6", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "gap_known",
+      "stroke": {
+        "sql": "'学歴判明者ベース'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "gap_trend"
+      },
+      "x": "year",
+      "y": "gap_known",
+      "tip": true,
+      "fill": {
+        "sql": "'学歴判明者ベース'"
       }
     },
     {
-      "data": {"name": "gap_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"gap_total\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "strokeDash": [6, 4],
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 49}
+      "mark": "line",
+      "data": {
+        "from": "gap_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "gap_total", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "gap_total",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "東京都と青森県の差（ポイント）", "grid": true}
-        },
-        "color": {
-          "datum": "卒業者総数ベース",
-          "type": "nominal",
-          "scale": {"domain": ["学歴判明者ベース", "卒業者総数ベース"], "range": ["#3b82f6", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "gap_total",
+      "stroke": {
+        "sql": "'卒業者総数ベース'"
+      },
+      "strokeDasharray": "6,4",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "gap_trend"
+      },
+      "x": "year",
+      "y": "gap_total",
+      "tip": true,
+      "fill": {
+        "sql": "'卒業者総数ベース'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "学歴判明者ベース",
+    "卒業者総数ベース"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "東京都と青森県の差（ポイント）",
+  "yGrid": true
 }
 ```
 

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 千葉市の高齢化率は、区単位では21.6%〜30.4%、町丁・字単位では4.9%〜76.6%まで差がある
 description: 令和2年国勢調査の小地域集計で、千葉市の町丁・字別の高齢化率を集計しました。区単位では21.6%から30.4%ですが、町丁・字単位では4.9%から76.6%まで差があり、同じ美浜区の中でも54.0%の地区と4.9%の地区があります。
 publishedAt: 2026-07-06
@@ -44,8 +45,15 @@ socialAnnounce: |-
 
 高齢化率は「65歳以上人口（0190）÷ 総人口（0010）」で求めます。総人口は年齢不詳を含む値なので、年齢不詳の回答が多い地区では高齢化率がやや低くなります。境界データ（`small_area`）と町丁・字コードで結合すると、地図に描けます。千葉市の6区の値は次のとおりです。
 
-```sql
+```sql id=table_1
 SELECT REPLACE(b.city_name, '千葉市', '') AS 区, ROUND(SUM(CASE WHEN a.cat01 = '0010' THEN a.value END)) AS 人口, ROUND(100.0 * SUM(CASE WHEN a.cat01 = '0170' THEN a.value END) / SUM(CASE WHEN a.cat01 = '0010' THEN a.value END), 1) AS 年少人口率, ROUND(100.0 * SUM(CASE WHEN a.cat01 = '0190' THEN a.value END) / SUM(CASE WHEN a.cat01 = '0010' THEN a.value END), 1) AS 高齢化率 FROM e_stat.census.census_small_area_age a JOIN e_stat.boundary.small_area b ON a.area = b.key_code WHERE a.cat02 = '1' AND b.city_name LIKE '千葉市%' GROUP BY b.city_name ORDER BY 高齢化率 DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 高齢化率は若葉区の30.4%から中央区の21.6%までで、差は約9ポイントです。若葉区・花見川区がやや高く、都心の機能が集まる中央区が最も低くなっています。
@@ -54,17 +62,24 @@ SELECT REPLACE(b.city_name, '千葉市', '') AS 区, ROUND(SUM(CASE WHEN a.cat01
 
 同じデータを町丁・字ごとに集計して地図にしました。人口の少ない地区では1世帯の転入・転出で高齢化率が10ポイント以上変わるので、総人口が100人以上の486地区に絞っています（秘匿されたセルも除いています）。そのため、千葉市のすべての町丁・字が地図に載っているわけではありません。
 
-```map
-type: map
-layers:
-  - from: aging_map
-    geojson: geojson
-    color: rate
-    label: town
-    name: "高齢化率（%）"
-lng: 140.11
-lat: 35.61
-zoom: 10.2
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "aging_map"
+      },
+      "geometry": "geojson",
+      "fill": "rate",
+      "label": "town",
+      "name": "高齢化率（%）"
+    }
+  ],
+  "lng": 140.11,
+  "lat": 35.61,
+  "zoom": 10.2
+}
 ```
 
 高齢化率は最も低い地区で4.9%、最も高い地区で76.6%です。高齢化率が高い地区は市の内陸側や、丘陵に造成された住宅団地に集まり、低い地区は臨海部や近年開発が進んだエリアにあります。住宅地が開発された時期によって、住民の年齢構成が分かれていると考えられます。
@@ -73,8 +88,15 @@ zoom: 10.2
 
 高齢化率が対照的な町丁・字を取り出しました。
 
-```sql
+```sql id=table_2
 WITH age AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot, MAX(CASE WHEN cat01 = '0190' THEN value END) AS sen FROM e_stat.census.census_small_area_age WHERE cat02 = '1' GROUP BY area) SELECT REPLACE(b.city_name, '千葉市', '') AS 区, b.area_name AS 町丁字, ROUND(a.tot) AS 人口, ROUND(100.0 * a.sen / a.tot, 1) AS 高齢化率 FROM age a JOIN e_stat.boundary.small_area b ON a.area = b.key_code WHERE b.area_name IN ('千城台南二丁目', '高浜六丁目', 'あすみが丘東五丁目', '幕張西四丁目') AND b.city_name LIKE '千葉市%' ORDER BY 高齢化率 DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 美浜区の高浜六丁目は高齢化率54.0%で、住民の半分以上が65歳以上です。同じ美浜区の幕張西四丁目は4.9%で、高浜六丁目の10分の1以下です。美浜区の平均（26.3%）では、この2つの地区の違いは分かりません。高浜のような1970年代に一斉に入居した住宅団地では、入居した世代が同時に高齢期に入るので、高齢化率が急に上がります。あすみが丘東五丁目（緑区、5.0%）のような新しい戸建ての開発地区には子育て世帯が集まり、高齢化率は低くなっています。
@@ -83,34 +105,30 @@ WITH age AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot, M
 
 町丁・字ごとに、年少人口率（15歳未満）と高齢化率（65歳以上）を散布図にしました。
 
-```chart
+```spec
 {
-  "height": 380,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "age_scatter"},
-      "mark": {"type": "point", "color": "#7c3aed", "opacity": 0.5, "filled": true, "size": 36},
-      "encoding": {
-        "tooltip": [
-          {"field": "town", "type": "nominal"},
-          {"field": "young_rate", "type": "quantitative"},
-          {"field": "aging_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "young_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年少人口率（15歳未満, %）", "grid": true}
-        },
-        "y": {
-          "field": "aging_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "高齢化率（65歳以上, %）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "age_scatter"
+      },
+      "x": "young_rate",
+      "y": "aging_rate",
+      "fill": "#7c3aed",
+      "r": 3.4,
+      "opacity": 0.5,
+      "tip": true,
+      "channels": {
+        "town": "town"
       }
     }
-  ]
+  ],
+  "xLabel": "年少人口率（15歳未満, %）",
+  "xGrid": true,
+  "yLabel": "高齢化率（65歳以上, %）",
+  "yGrid": true,
+  "height": 380
 }
 ```
 

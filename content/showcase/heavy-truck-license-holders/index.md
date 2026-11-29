@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 大型免許を持つ75歳未満の人は10年で17%減り、人口が増えた東京都でも19%減りました
 description: 大型免許の保有者を都道府県別に2014年末から2024年末まで集計しました。75歳未満の保有者は17.1%減り、15〜74歳の人口の減少率6.2%の約2.8倍です。北海道を除く46都府県で、保有者が人口より速く減っています。
 publishedAt: 2026-09-29
@@ -42,48 +43,48 @@ socialAnnounce: |-
 
 ここでは K3501 から K350101 を引いた人数を「75歳未満」とし、75歳以上と分けて積み上げました。75歳未満には、すでに運転の仕事を離れた65〜74歳の人も含まれます。大型バスなどを運転する第二種の大型免許の保有者は、第二種の項目に集計されるので、ここには含まれません。
 
-```chart
+```sql id=national
+SELECT year, MAX(CASE WHEN cat01 = 'K3501' THEN TRY_CAST(value AS DOUBLE) END) - MAX(CASE WHEN cat01 = 'K350101' THEN TRY_CAST(value AS DOUBLE) END) AS under75, MAX(CASE WHEN cat01 = 'K350101' THEN TRY_CAST(value AS DOUBLE) END) AS over75, MAX(CASE WHEN cat01 = 'K3501' THEN TRY_CAST(value AS DOUBLE) END) AS total, ROUND(100 * MAX(CASE WHEN cat01 = 'K350101' THEN TRY_CAST(value AS DOUBLE) END) / MAX(CASE WHEN cat01 = 'K3501' THEN TRY_CAST(value AS DOUBLE) END), 1) AS over75_share FROM e_stat.ssds.k_pref_safety WHERE cat01 IN ('K3501', 'K350101') AND area_name = '全国' AND year BETWEEN 2014 AND 2024 GROUP BY year ORDER BY year
+```
+
+```sql id=national_v
+SELECT *, CASE "__series" WHEN 'under75' THEN 0 WHEN 'over75' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'under75' THEN '75歳未満' WHEN 'over75' THEN '75歳以上' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "national") ON "under75", "over75" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national"},
-      "transform": [
-        {"fold": ["under75", "over75"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"under75\": \"75歳未満\", \"over75\": \"75歳以上\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"under75\",\"over75\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年末", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "大型免許の保有者数（人）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["75歳未満", "75歳以上"], "range": ["#3b82f6", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "tooltip": [
-          {"field": "year", "type": "ordinal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barY",
+      "data": {
+        "from": "national_v"
+      },
+      "x": "year",
+      "y": "__value",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "75歳未満",
+    "75歳以上"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "年末",
+  "yLabel": "大型免許の保有者数（人）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -95,101 +96,88 @@ socialAnnounce: |-
 
 同じ10年の15〜74歳の人口の増減と比較しました。人口は[人口推計](https://www.stat.go.jp/data/jinsui/index.html)の各年10月1日現在の値で、総人口から15歳未満と75歳以上を引いて算出しています。大型免許は普通免許より高い年齢にならないと取得できないので、この人口は免許を取得できる年齢より少し広い範囲です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref"},
-      "mark": {"type": "point", "color": "#3b82f6", "opacity": 0.7, "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "pop_chg", "type": "quantitative"},
-          {"field": "license_chg", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "pop_chg",
-          "type": "quantitative",
-          "scale": {"domain": [-26, 5], "zero": false, "nice": false},
-          "axis": {"title": "15〜74歳人口の増減率 2014→2024（%）", "grid": true}
-        },
-        "y": {
-          "field": "license_chg",
-          "type": "quantitative",
-          "scale": {"domain": [-26, 5], "zero": false, "nice": false},
-          "axis": {"title": "75歳未満の大型免許保有者の増減率（%）", "grid": true}
-        }
-      }
-    },
-    {
-      "data": {"name": "pref_hl"},
-      "mark": {"type": "point", "color": "#ef4444", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "pop_chg", "type": "quantitative"},
-          {"field": "license_chg", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "pop_chg",
-          "type": "quantitative",
-          "scale": {"domain": [-26, 5], "zero": false, "nice": false},
-          "axis": {"title": "15〜74歳人口の増減率 2014→2024（%）", "grid": true}
-        },
-        "y": {
-          "field": "license_chg",
-          "type": "quantitative",
-          "scale": {"domain": [-26, 5], "zero": false, "nice": false},
-          "axis": {"title": "75歳未満の大型免許保有者の増減率（%）", "grid": true}
-        }
-      }
-    },
-    {
-      "data": {"name": "pref_hl"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "pop_chg",
-          "type": "quantitative",
-          "scale": {"domain": [-26, 5], "zero": false, "nice": false},
-          "axis": {"title": "15〜74歳人口の増減率 2014→2024（%）", "grid": true}
-        },
-        "y": {
-          "field": "license_chg",
-          "type": "quantitative",
-          "scale": {"domain": [-26, 5], "zero": false, "nice": false},
-          "axis": {"title": "75歳未満の大型免許保有者の増減率（%）", "grid": true}
-        },
-        "text": {"field": "area_name"}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": -26, "type": "quantitative"},
-        "x2": {"datum": 5, "type": "quantitative"},
-        "y": {"datum": -26, "type": "quantitative"},
-        "y2": {"datum": 5, "type": "quantitative"}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "right",
-        "fontSize": 11,
-        "color": "#64748b"
+      "mark": "dot",
+      "data": {
+        "from": "pref"
       },
-      "encoding": {
-        "x": {"datum": 4, "type": "quantitative"},
-        "y": {"datum": -25, "type": "quantitative"},
-        "text": {"value": "この線より下は人口より速く減った都道府県"}
+      "x": "pop_chg",
+      "y": "license_chg",
+      "fill": "#3b82f6",
+      "r": 4.5,
+      "opacity": 0.7,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "pref_hl"
+      },
+      "x": "pop_chg",
+      "y": "license_chg",
+      "fill": "#ef4444",
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
+      }
+    },
+    {
+      "mark": "text",
+      "data": {
+        "from": "pref_hl"
+      },
+      "x": "pop_chg",
+      "y": "license_chg",
+      "text": "area_name",
+      "dy": -6,
+      "lineAnchor": "bottom"
+    },
+    {
+      "mark": "link",
+      "data": [
+        {}
+      ],
+      "x1": -26,
+      "x2": 5,
+      "y1": -26,
+      "y2": 5,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 4,
+      "y": -25,
+      "fill": "#64748b",
+      "text": "この線より下は人口より速く減った都道府県",
+      "fontSize": 11,
+      "textAnchor": "end"
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "15〜74歳人口の増減率 2014→2024（%）",
+  "xGrid": true,
+  "xDomain": [
+    -26,
+    5
+  ],
+  "yLabel": "75歳未満の大型免許保有者の増減率（%）",
+  "yGrid": true,
+  "yDomain": [
+    -26,
+    5
+  ],
+  "xZero": true,
+  "yZero": true
 }
 ```
 
@@ -203,89 +191,74 @@ socialAnnounce: |-
 
 75歳未満の大型免許の保有者の、10年間の増減率を都道府県別に並べました。棒にカーソルを合わせると、2024年の15〜74歳の人口1,000人あたりの保有者数も表示されます。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "over20"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "license_chg", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "license_chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "75歳未満の大型免許保有者の増減率 2014→2024（%）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "2割以上減った11県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["2割以上減った11県", "15〜20%減った28都県", "減少が15%未満の8道府県"],
-            "range": ["#ef4444", "#fca5a5", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "over20"
+      },
+      "x": "license_chg",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'2割以上減った11県'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "license_chg", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "license_chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "75歳未満の大型免許保有者の増減率 2014→2024（%）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "15〜20%減った28都県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["2割以上減った11県", "15〜20%減った28都県", "減少が15%未満の8道府県"],
-            "range": ["#ef4444", "#fca5a5", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "mid"
+      },
+      "x": "license_chg",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'15〜20%減った28都県'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "under15"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "license_chg", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "license_chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "75歳未満の大型免許保有者の増減率 2014→2024（%）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "減少が15%未満の8道府県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["2割以上減った11県", "15〜20%減った28都県", "減少が15%未満の8道府県"],
-            "range": ["#ef4444", "#fca5a5", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "under15"
+      },
+      "x": "license_chg",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'減少が15%未満の8道府県'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "2割以上減った11県",
+    "15〜20%減った28都県",
+    "減少が15%未満の8道府県"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#fca5a5",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "75歳未満の大型免許保有者の増減率 2014→2024（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 
@@ -303,10 +276,6 @@ socialAnnounce: |-
 本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)の都道府県別データを 2026-09-29 時点で集計しています。大型免許の保有者数は警察庁の[運転免許統計](https://www.npa.go.jp/publications/statistics/koutsuu/menkyo.html)による各年12月31日現在の値、人口は総務省統計局の[人口推計](https://www.stat.go.jp/data/jinsui/index.html)による各年10月1日現在の値です。
 
 Queriaは、運転免許統計や人口推計を含む都道府県別の統計を、列名・単位・地域名を統一したテーブルにし、項目の意味をメタデータに記載して公開しています。本記事で使った[都道府県別の安全に関するテーブル](/datasets/queria/e_stat/ssds/k_pref_safety)と[都道府県別の人口テーブル](/datasets/queria/e_stat/ssds/a_pref_population)から、自社の営業所がある県の数字を確認したり、近隣の県と比較したりできます。
-
-```sql id=national
-SELECT year, MAX(CASE WHEN cat01 = 'K3501' THEN TRY_CAST(value AS DOUBLE) END) - MAX(CASE WHEN cat01 = 'K350101' THEN TRY_CAST(value AS DOUBLE) END) AS under75, MAX(CASE WHEN cat01 = 'K350101' THEN TRY_CAST(value AS DOUBLE) END) AS over75, MAX(CASE WHEN cat01 = 'K3501' THEN TRY_CAST(value AS DOUBLE) END) AS total, ROUND(100 * MAX(CASE WHEN cat01 = 'K350101' THEN TRY_CAST(value AS DOUBLE) END) / MAX(CASE WHEN cat01 = 'K3501' THEN TRY_CAST(value AS DOUBLE) END), 1) AS over75_share FROM e_stat.ssds.k_pref_safety WHERE cat01 IN ('K3501', 'K350101') AND area_name = '全国' AND year BETWEEN 2014 AND 2024 GROUP BY year ORDER BY year
-```
 
 ```sql id=japan
 WITH lic AS (SELECT area_name, year, MAX(CASE WHEN cat01 = 'K3501' THEN TRY_CAST(value AS DOUBLE) END) - MAX(CASE WHEN cat01 = 'K350101' THEN TRY_CAST(value AS DOUBLE) END) AS under75 FROM e_stat.ssds.k_pref_safety WHERE cat01 IN ('K3501', 'K350101') AND year IN (2014, 2024) GROUP BY area_name, year), pop AS (SELECT area_name, year, MAX(CASE WHEN cat01 = 'A1101' THEN value END) - MAX(CASE WHEN cat01 = 'A1301' THEN value END) - MAX(CASE WHEN cat01 = 'A1419' THEN value END) AS pop15_74 FROM e_stat.ssds.a_pref_population WHERE cat01 IN ('A1101', 'A1301', 'A1419') AND year IN (2014, 2024) GROUP BY area_name, year), chg AS (SELECT a.area_name, a.under75 AS under75_2014, b.under75 AS under75_2024, ROUND(100 * (b.under75 / a.under75 - 1), 1) AS license_chg, ROUND(100 * (pb.pop15_74 / pa.pop15_74 - 1), 1) AS pop_chg, ROUND(1000 * b.under75 / pb.pop15_74, 1) AS per1000 FROM lic a JOIN lic b ON b.area_name = a.area_name AND b.year = 2024 JOIN pop pa ON pa.area_name = a.area_name AND pa.year = 2014 JOIN pop pb ON pb.area_name = a.area_name AND pb.year = 2024 WHERE a.year = 2014) SELECT area_name, license_chg, pop_chg, per1000 FROM chg WHERE area_name = '全国'

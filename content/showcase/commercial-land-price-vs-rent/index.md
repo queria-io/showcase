@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 商業地の値段のうち、家賃で説明できる割合は、東京23区で9割近く、政令市以外の市町村で6割弱
 description: 地価公示の鑑定評価書で、商業地の評価額のうち家賃から逆算した値段が占める割合を比較しました。2026年は東京23区87.2%、政令市以外の市町村58.7%です。
 ogDescription: 地価公示の鑑定評価書を地点ごとに集計しました。商業地の評価額のうち家賃から逆算した値段が占める割合は、2026年に東京23区87.2%、政令市以外の市町村58.7%です。
@@ -52,152 +53,104 @@ socialAnnounce: |-
 
 2026年の商業地の標準地は6,509地点あります。そのうち5年とも総収益と還元利回りがそろう5,486地点を、東京23区（665地点）、政令指定都市（1,496地点）、それ以外の市町村（3,325地点）に分けました。途中の年で標準地の番号が変わった地点は、別の地点として扱われるため含まれません。それ以外の市町村では、2026年の4,258地点のうち837地点（19.7%）で収益価格そのものが求められておらず、この集計に入っていません。23区は674地点すべて、政令指定都市は1,577地点のうち25地点を除いて求められています。収益価格を鑑定評価額で割った値を、この記事では「家賃で説明できる割合」と呼びます。次の図は、その中央値を年ごとに描いたものです。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "share"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"share_tokyo\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 49}
+      "mark": "line",
+      "data": {
+        "from": "share"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "share_tokyo", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "地価公示の年（1月1日時点）", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "share_tokyo",
-          "type": "quantitative",
-          "scale": {"domain": [50, 100], "zero": false, "nice": false},
-          "axis": {"title": "収益価格 ÷ 鑑定評価額（%）", "grid": true}
-        },
-        "color": {
-          "datum": "東京23区",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京23区", "政令指定都市", "それ以外の市町村"],
-            "range": ["#ef4444", "#3b82f6", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "share_tokyo",
+      "stroke": {
+        "sql": "'東京23区'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "share"
+      },
+      "x": "year",
+      "y": "share_tokyo",
+      "tip": true,
+      "fill": {
+        "sql": "'東京23区'"
       }
     },
     {
-      "data": {"name": "share"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"share_major\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 49}
+      "mark": "line",
+      "data": {
+        "from": "share"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "share_major", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "地価公示の年（1月1日時点）", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "share_major",
-          "type": "quantitative",
-          "scale": {"domain": [50, 100], "zero": false, "nice": false},
-          "axis": {"title": "収益価格 ÷ 鑑定評価額（%）", "grid": true}
-        },
-        "color": {
-          "datum": "政令指定都市",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京23区", "政令指定都市", "それ以外の市町村"],
-            "range": ["#ef4444", "#3b82f6", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "share_major",
+      "stroke": {
+        "sql": "'政令指定都市'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "share"
+      },
+      "x": "year",
+      "y": "share_major",
+      "tip": true,
+      "fill": {
+        "sql": "'政令指定都市'"
       }
     },
     {
-      "data": {"name": "share"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"share_other\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#64748b",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 49}
+      "mark": "line",
+      "data": {
+        "from": "share"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "share_other", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "地価公示の年（1月1日時点）", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "share_other",
-          "type": "quantitative",
-          "scale": {"domain": [50, 100], "zero": false, "nice": false},
-          "axis": {"title": "収益価格 ÷ 鑑定評価額（%）", "grid": true}
-        },
-        "color": {
-          "datum": "それ以外の市町村",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京23区", "政令指定都市", "それ以外の市町村"],
-            "range": ["#ef4444", "#3b82f6", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "share_other",
+      "stroke": {
+        "sql": "'それ以外の市町村'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "share"
+      },
+      "x": "year",
+      "y": "share_other",
+      "tip": true,
+      "fill": {
+        "sql": "'それ以外の市町村'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "東京23区",
+    "政令指定都市",
+    "それ以外の市町村"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6",
+    "#64748b"
+  ],
+  "colorLabel": null,
+  "xLabel": "地価公示の年（1月1日時点）",
+  "xTickFormat": "d",
+  "yLabel": "収益価格 ÷ 鑑定評価額（%）",
+  "yGrid": true,
+  "yDomain": [
+    50,
+    100
+  ]
 }
 ```
 
@@ -209,296 +162,181 @@ socialAnnounce: |-
 
 23区の割合がほとんど動かなかったのは、値段が上がらなかったからではありません。次の図は、2022年を100として、地点ごとの鑑定評価額（実線）と総収益（破線）の伸びの中央値を描いたものです。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"price_tokyo\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "price_tokyo", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "地価公示の年（1月1日時点）", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "price_tokyo",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2022年を100とした指数", "grid": true}
-        },
-        "color": {
-          "datum": "23区 評価額",
-          "type": "nominal",
-          "scale": {
-            "domain": ["23区 評価額", "23区 家賃", "政令市 評価額", "政令市 家賃", "それ以外 評価額", "それ以外 家賃"],
-            "range": ["#ef4444", "#ef4444", "#3b82f6", "#3b82f6", "#64748b", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "price_tokyo",
+      "stroke": {
+        "sql": "'23区 評価額'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "price_tokyo",
+      "tip": true,
+      "fill": {
+        "sql": "'23区 評価額'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"rent_tokyo\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "strokeDash": [6, 4],
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "rent_tokyo", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "地価公示の年（1月1日時点）", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "rent_tokyo",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2022年を100とした指数", "grid": true}
-        },
-        "color": {
-          "datum": "23区 家賃",
-          "type": "nominal",
-          "scale": {
-            "domain": ["23区 評価額", "23区 家賃", "政令市 評価額", "政令市 家賃", "それ以外 評価額", "それ以外 家賃"],
-            "range": ["#ef4444", "#ef4444", "#3b82f6", "#3b82f6", "#64748b", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "rent_tokyo",
+      "stroke": {
+        "sql": "'23区 家賃'"
+      },
+      "strokeDasharray": "6,4",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "rent_tokyo",
+      "tip": true,
+      "fill": {
+        "sql": "'23区 家賃'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"price_major\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "price_major", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "地価公示の年（1月1日時点）", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "price_major",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2022年を100とした指数", "grid": true}
-        },
-        "color": {
-          "datum": "政令市 評価額",
-          "type": "nominal",
-          "scale": {
-            "domain": ["23区 評価額", "23区 家賃", "政令市 評価額", "政令市 家賃", "それ以外 評価額", "それ以外 家賃"],
-            "range": ["#ef4444", "#ef4444", "#3b82f6", "#3b82f6", "#64748b", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "price_major",
+      "stroke": {
+        "sql": "'政令市 評価額'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "price_major",
+      "tip": true,
+      "fill": {
+        "sql": "'政令市 評価額'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"rent_major\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "strokeDash": [6, 4],
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "rent_major", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "地価公示の年（1月1日時点）", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "rent_major",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2022年を100とした指数", "grid": true}
-        },
-        "color": {
-          "datum": "政令市 家賃",
-          "type": "nominal",
-          "scale": {
-            "domain": ["23区 評価額", "23区 家賃", "政令市 評価額", "政令市 家賃", "それ以外 評価額", "それ以外 家賃"],
-            "range": ["#ef4444", "#ef4444", "#3b82f6", "#3b82f6", "#64748b", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "rent_major",
+      "stroke": {
+        "sql": "'政令市 家賃'"
+      },
+      "strokeDasharray": "6,4",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "rent_major",
+      "tip": true,
+      "fill": {
+        "sql": "'政令市 家賃'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"price_other\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#64748b",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "price_other", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "地価公示の年（1月1日時点）", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "price_other",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2022年を100とした指数", "grid": true}
-        },
-        "color": {
-          "datum": "それ以外 評価額",
-          "type": "nominal",
-          "scale": {
-            "domain": ["23区 評価額", "23区 家賃", "政令市 評価額", "政令市 家賃", "それ以外 評価額", "それ以外 家賃"],
-            "range": ["#ef4444", "#ef4444", "#3b82f6", "#3b82f6", "#64748b", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "price_other",
+      "stroke": {
+        "sql": "'それ以外 評価額'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "price_other",
+      "tip": true,
+      "fill": {
+        "sql": "'それ以外 評価額'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"rent_other\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#64748b",
-        "strokeDash": [6, 4],
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "rent_other", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "地価公示の年（1月1日時点）", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "rent_other",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2022年を100とした指数", "grid": true}
-        },
-        "color": {
-          "datum": "それ以外 家賃",
-          "type": "nominal",
-          "scale": {
-            "domain": ["23区 評価額", "23区 家賃", "政令市 評価額", "政令市 家賃", "それ以外 評価額", "それ以外 家賃"],
-            "range": ["#ef4444", "#ef4444", "#3b82f6", "#3b82f6", "#64748b", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "rent_other",
+      "stroke": {
+        "sql": "'それ以外 家賃'"
+      },
+      "strokeDasharray": "6,4",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "rent_other",
+      "tip": true,
+      "fill": {
+        "sql": "'それ以外 家賃'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "23区 評価額",
+    "23区 家賃",
+    "政令市 評価額",
+    "政令市 家賃",
+    "それ以外 評価額",
+    "それ以外 家賃"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#ef4444",
+    "#3b82f6",
+    "#3b82f6",
+    "#64748b",
+    "#64748b"
+  ],
+  "colorLabel": null,
+  "xLabel": "地価公示の年（1月1日時点）",
+  "xTickFormat": "d",
+  "yLabel": "2022年を100とした指数",
+  "yGrid": true
 }
 ```
 
@@ -510,107 +348,80 @@ socialAnnounce: |-
 
 次の図は、5年分そろう地点が15以上ある市区について（23区のうち2区と、政令指定都市のうち2市はこの条件に届かず含まれません）、横軸に2022年から2026年の評価額の伸び、縦軸に2026年の「収益価格 ÷ 鑑定評価額」を取ったものです。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "city_tokyo"},
-      "mark": {"type": "point", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "city", "type": "nominal"},
-          {"field": "price_pct", "type": "quantitative"},
-          {"field": "share_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "price_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "鑑定評価額の伸び 2022→2026年（%）", "grid": true}
-        },
-        "y": {
-          "field": "share_pct",
-          "type": "quantitative",
-          "scale": {"domain": [0, 100], "zero": false, "nice": false},
-          "axis": {"title": "収益価格 ÷ 鑑定評価額 2026年（%）", "grid": true}
-        },
-        "color": {
-          "datum": "東京23区",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京23区", "政令指定都市", "それ以外の市町村"],
-            "range": ["#ef4444", "#3b82f6", "#94a3b8"]
-          },
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "city_tokyo"
+      },
+      "x": "price_pct",
+      "y": "share_pct",
+      "fill": {
+        "sql": "'東京23区'"
+      },
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "city": "city"
       }
     },
     {
-      "data": {"name": "city_major"},
-      "mark": {"type": "point", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "city", "type": "nominal"},
-          {"field": "price_pct", "type": "quantitative"},
-          {"field": "share_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "price_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "鑑定評価額の伸び 2022→2026年（%）", "grid": true}
-        },
-        "y": {
-          "field": "share_pct",
-          "type": "quantitative",
-          "scale": {"domain": [0, 100], "zero": false, "nice": false},
-          "axis": {"title": "収益価格 ÷ 鑑定評価額 2026年（%）", "grid": true}
-        },
-        "color": {
-          "datum": "政令指定都市",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京23区", "政令指定都市", "それ以外の市町村"],
-            "range": ["#ef4444", "#3b82f6", "#94a3b8"]
-          },
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "city_major"
+      },
+      "x": "price_pct",
+      "y": "share_pct",
+      "fill": {
+        "sql": "'政令指定都市'"
+      },
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "city": "city"
       }
     },
     {
-      "data": {"name": "city_other"},
-      "mark": {"type": "point", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "city", "type": "nominal"},
-          {"field": "price_pct", "type": "quantitative"},
-          {"field": "share_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "price_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "鑑定評価額の伸び 2022→2026年（%）", "grid": true}
-        },
-        "y": {
-          "field": "share_pct",
-          "type": "quantitative",
-          "scale": {"domain": [0, 100], "zero": false, "nice": false},
-          "axis": {"title": "収益価格 ÷ 鑑定評価額 2026年（%）", "grid": true}
-        },
-        "color": {
-          "datum": "それ以外の市町村",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京23区", "政令指定都市", "それ以外の市町村"],
-            "range": ["#ef4444", "#3b82f6", "#94a3b8"]
-          },
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "city_other"
+      },
+      "x": "price_pct",
+      "y": "share_pct",
+      "fill": {
+        "sql": "'それ以外の市町村'"
+      },
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "city": "city"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "東京23区",
+    "政令指定都市",
+    "それ以外の市町村"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "鑑定評価額の伸び 2022→2026年（%）",
+  "xGrid": true,
+  "yLabel": "収益価格 ÷ 鑑定評価額 2026年（%）",
+  "yGrid": true,
+  "yDomain": [
+    0,
+    100
+  ]
 }
 ```
 

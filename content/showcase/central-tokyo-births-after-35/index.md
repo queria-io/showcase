@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 30代後半で子どもを産む女性の割合は、港区・千代田区・中央区が沖縄県より高い
 description: 2024年、35〜39歳の女性1,000人あたりの出生数は東京の港区・千代田区・中央区の合計で81.1と、沖縄県の69.0、全国の53.2を上回りました。20代後半は全国より少なく、出産が30代後半以降に寄っています。
 publishedAt: 2026-11-09
@@ -52,153 +53,118 @@ socialAnnounce: |-
 
 この出生数を、[2025年国勢調査の年齢別人口のテーブル](/datasets/queria/e_stat/census/census_municipality_age_2025)にある日本人女性の同じ年齢の人口で割り、1,000人あたりの値にしました。双子は2人と数えるので、出産した女性の割合よりわずかに大きく出ます。14歳以下は15〜19歳に、50歳以上は45〜49歳に含めています。出生は2024年の1年間、人口は2025年10月1日時点で、1年あまりずれているため、女性が増えている区では値がやや小さめに出ます。国勢調査で年齢が分からない人は、その市区町村の年齢構成に合わせて各年齢に割り振りました。
 
-```chart caption="母の年齢別の、女性1,000人あたりの出生数（2024年）"
+```spec title="母の年齢別の、女性1,000人あたりの出生数（2024年）"
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "curve_all"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"age_label\"]) && isValid(datum[\"rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "curve_all"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "age_label", "type": "nominal"},
-          {"field": "rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "age_label",
-          "type": "nominal",
-          "axis": {"title": "母の年齢", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "女性1,000人あたりの出生数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "全国",
-          "type": "nominal",
-          "scale": {
-            "domain": ["全国", "沖縄県", "都心3区（港・千代田・中央）"],
-            "range": ["#94a3b8", "#f97316", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "age_label",
+      "y": "rate",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'全国'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "curve_all"
+      },
+      "x": "age_label",
+      "y": "rate",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'全国'"
       }
     },
     {
-      "data": {"name": "curve_okinawa"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"age_label\"]) && isValid(datum[\"rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "curve_okinawa"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "age_label", "type": "nominal"},
-          {"field": "rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "age_label",
-          "type": "nominal",
-          "axis": {"title": "母の年齢", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "女性1,000人あたりの出生数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "沖縄県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["全国", "沖縄県", "都心3区（港・千代田・中央）"],
-            "range": ["#94a3b8", "#f97316", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "age_label",
+      "y": "rate",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'沖縄県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "curve_okinawa"
+      },
+      "x": "age_label",
+      "y": "rate",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'沖縄県'"
       }
     },
     {
-      "data": {"name": "curve_core"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"age_label\"]) && isValid(datum[\"rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 49}
+      "mark": "line",
+      "data": {
+        "from": "curve_core"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "age_label", "type": "nominal"},
-          {"field": "rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "age_label",
-          "type": "nominal",
-          "axis": {"title": "母の年齢", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "女性1,000人あたりの出生数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "都心3区（港・千代田・中央）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["全国", "沖縄県", "都心3区（港・千代田・中央）"],
-            "range": ["#94a3b8", "#f97316", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "age_label",
+      "y": "rate",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'都心3区（港・千代田・中央）'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "curve_core"
+      },
+      "x": "age_label",
+      "y": "rate",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'都心3区（港・千代田・中央）'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "全国",
+    "沖縄県",
+    "都心3区（港・千代田・中央）"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#f97316",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "母の年齢",
+  "yLabel": "女性1,000人あたりの出生数（人）",
+  "yGrid": true
 }
 ```
 
@@ -210,126 +176,88 @@ socialAnnounce: |-
 
 市区町村ごとに同じ値を出し、20代後半と30代後半で並べたのが下の図です。出生数が少ない町村は年ごとの増減で値が大きく振れるので、2024年の出生数が300人以上の600市区町村（政令指定都市は区ごと）に絞っています。
 
-```chart caption="市区町村別の、25〜29歳と35〜39歳の女性1,000人あたりの出生数（2024年、出生数300人以上）"
+```spec title="市区町村別の、25〜29歳と35〜39歳の女性1,000人あたりの出生数（2024年、出生数300人以上）"
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "sc_other"},
-      "mark": {"type": "point", "opacity": 0.5, "filled": true, "size": 36},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "r25", "type": "quantitative"},
-          {"field": "r35", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "r25",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "25〜29歳の女性1,000人あたりの出生数（人）", "grid": true}
-        },
-        "y": {
-          "field": "r35",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "35〜39歳の女性1,000人あたりの出生数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "その他の市区町村",
-          "type": "nominal",
-          "scale": {
-            "domain": ["その他の市区町村", "沖縄県の市町村", "都心3区"],
-            "range": ["#94a3b8", "#f97316", "#ef4444"]
-          },
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "sc_other"
+      },
+      "x": "r25",
+      "y": "r35",
+      "fill": {
+        "sql": "'その他の市区町村'"
+      },
+      "r": 3.4,
+      "opacity": 0.5,
+      "tip": true,
+      "channels": {
+        "label": "label"
       }
     },
     {
-      "data": {"name": "sc_okinawa"},
-      "mark": {"type": "point", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "r25", "type": "quantitative"},
-          {"field": "r35", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "r25",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "25〜29歳の女性1,000人あたりの出生数（人）", "grid": true}
-        },
-        "y": {
-          "field": "r35",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "35〜39歳の女性1,000人あたりの出生数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "沖縄県の市町村",
-          "type": "nominal",
-          "scale": {
-            "domain": ["その他の市区町村", "沖縄県の市町村", "都心3区"],
-            "range": ["#94a3b8", "#f97316", "#ef4444"]
-          },
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "sc_okinawa"
+      },
+      "x": "r25",
+      "y": "r35",
+      "fill": {
+        "sql": "'沖縄県の市町村'"
+      },
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "label": "label"
       }
     },
     {
-      "data": {"name": "sc_core"},
-      "mark": {"type": "point", "filled": true, "size": 121},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "r25", "type": "quantitative"},
-          {"field": "r35", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "r25",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "25〜29歳の女性1,000人あたりの出生数（人）", "grid": true}
-        },
-        "y": {
-          "field": "r35",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "35〜39歳の女性1,000人あたりの出生数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "都心3区",
-          "type": "nominal",
-          "scale": {
-            "domain": ["その他の市区町村", "沖縄県の市町村", "都心3区"],
-            "range": ["#94a3b8", "#f97316", "#ef4444"]
-          },
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "sc_core"
+      },
+      "x": "r25",
+      "y": "r35",
+      "fill": {
+        "sql": "'都心3区'"
+      },
+      "r": 6.2,
+      "tip": true,
+      "channels": {
+        "label": "label"
       }
     },
     {
-      "data": {"name": "sc_core"},
-      "mark": {"type": "text", "align": "right", "dx": -6},
-      "encoding": {
-        "x": {
-          "field": "r25",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "25〜29歳の女性1,000人あたりの出生数（人）", "grid": true}
-        },
-        "y": {
-          "field": "r35",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "35〜39歳の女性1,000人あたりの出生数（人）", "grid": true}
-        },
-        "text": {"field": "label"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "sc_core"
+      },
+      "x": "r25",
+      "y": "r35",
+      "text": "label",
+      "dx": -6,
+      "textAnchor": "end"
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "その他の市区町村",
+    "沖縄県の市町村",
+    "都心3区"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#f97316",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "25〜29歳の女性1,000人あたりの出生数（人）",
+  "xGrid": true,
+  "yLabel": "35〜39歳の女性1,000人あたりの出生数（人）",
+  "yGrid": true
 }
 ```
 
@@ -337,30 +265,28 @@ socialAnnounce: |-
 
 40〜44歳では、都心の区がさらに上位に集まります。
 
-```chart caption="40〜44歳の女性1,000人あたりの出生数の上位15市区町村（2024年、出生数300人以上）"
+```spec title="40〜44歳の女性1,000人あたりの出生数の上位15市区町村（2024年、出生数300人以上）"
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "top40"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "r40", "type": "quantitative"},
-          {"field": "label", "type": "nominal"}
-        ],
-        "x": {
-          "field": "r40",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "40〜44歳の女性1,000人あたりの出生数（人）", "grid": true}
-        },
-        "y": {"field": "label", "type": "nominal", "axis": {"title": null}, "sort": null},
-        "color": {"field": "color", "scale": null, "legend": null}
-      }
+      "mark": "barX",
+      "data": {
+        "from": "top40"
+      },
+      "x": "r40",
+      "y": "label",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "color",
+      "tip": true
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "40〜44歳の女性1,000人あたりの出生数（人）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": null,
+  "height": 400
 }
 ```
 
@@ -370,12 +296,28 @@ socialAnnounce: |-
 
 市区町村の値を見たあとは、開業候補地の駅の周りにどの年齢の人がどれだけ住んでいるかを確認します。下の地図は、都心3区のうち中央区の都営大江戸線勝どき駅から半径1kmの範囲です。範囲に住む人の数と年齢構成が出ます。地図をクリックすると中心が移るので、自分の候補地の駅に置き換えられます。円は隣の区にもかかるので、その住民も数に入ります。
 
-```map
-type: around
-lng: 139.777153
-lat: 35.658948
-radius: 1000
-caption: 都営大江戸線 勝どき駅から半径1km
+```spec title="都営大江戸線 勝どき駅から半径1km"
+{
+  "params": {
+    "map_1_lng": {
+      "value": 139.777153
+    },
+    "map_1_lat": {
+      "value": 35.658948
+    },
+    "map_1_radius": {
+      "value": 1000
+    }
+  },
+  "map": [
+    {
+      "select": "click",
+      "lng": "$map_1_lng",
+      "lat": "$map_1_lat",
+      "radius": "$map_1_radius"
+    }
+  ]
+}
 ```
 
 ## 産婦人科クリニックの開業地選びにどう使うか

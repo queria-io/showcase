@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 持ち家の割合は45年で60.5%から63.5%に上がり、下がったのは社宅と公的賃貸だった
 description: 住宅・土地統計調査の1978年から2023年までの10回分で、所有関係が判明した住宅に占める持ち家の割合は60.5%から63.5%へ上がっています。同じ45年で給与住宅は5.7%から2.4%、公営・UR・公社の借家は7.6%から4.6%へ下がり、給与住宅は47都道府県すべてで下がりました。
 ogDescription: 住宅・土地統計調査の1978年から2023年までの10回分で、所有関係が判明した住宅に占める持ち家の割合は60.5%から63.5%へ上がっています。同じ45年で給与住宅は5.7%から2.4%、公営・UR・公社の借家は7.6%から4.6%へ下がりました。
@@ -52,8 +53,19 @@ socialAnnounce: |-
 
 本文の持ち家率・民営借家率などの比率は、持ち家数（`H1310`）と借家数（`H1320`）の合計を分母にしています。所有関係が不詳の住宅は、45年で0.22%から4.18%に増えています。居住世帯あり住宅数（`H1101`）を分母にすると、不詳が増えた分だけすべての区分の割合が下がるので、分母から除きました。この割合は、不詳の住宅も判明した住宅と同じ構成を持つと仮定した値です。
 
-```sql
+```sql id=national_tenure
+WITH d AS (SELECT DISTINCT year, cat01, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.h_pref_housing WHERE area_name = '全国' AND cat01 IN ('H1101', 'H1310', 'H1320', 'H1321', 'H1322', 'H1323') AND TRY_CAST(value AS DOUBLE) IS NOT NULL), b AS (SELECT year, MAX(v) FILTER (WHERE cat01 = 'H1101') AS stock, MAX(v) FILTER (WHERE cat01 = 'H1310') + MAX(v) FILTER (WHERE cat01 = 'H1320') AS base, MAX(v) FILTER (WHERE cat01 = 'H1310') AS own, MAX(v) FILTER (WHERE cat01 = 'H1321') AS pub, MAX(v) FILTER (WHERE cat01 = 'H1322') AS priv, MAX(v) FILTER (WHERE cat01 = 'H1323') AS corp FROM d GROUP BY year) SELECT year, ROUND(own / base * 100, 1) AS own_rate, ROUND(priv / base * 100, 1) AS private_rate, ROUND(pub / base * 100, 1) AS public_rate, ROUND(corp / base * 100, 1) AS company_rate, ROUND(own / stock * 100, 1) AS own_rate_stock, ROUND((stock - base) / stock * 100, 2) AS unknown_pct, CAST(stock AS BIGINT) AS stock_units, CAST(own AS BIGINT) AS own_units, CAST(priv AS BIGINT) AS private_units, CAST(pub AS BIGINT) AS public_units, CAST(corp AS BIGINT) AS company_units FROM b ORDER BY year
+```
+
+```sql id=table_1
 SELECT year AS 調査年, unknown_pct AS '所有関係が不詳の割合（%）', own_rate_stock AS '持ち家率・不詳を分母に含む（%）', own_rate AS '持ち家率・判明分のみ（%）' FROM national_tenure
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 不詳を分母に含めた持ち家率は、1978年が60.4%、2023年が60.9%で、45年間ほとんど変わっていないように見えます。判明分だけで集計すると60.5%から63.5%になり、3.0ポイント上がっています。持ち家率が横ばいに見えるのは、不詳の住宅が増えたためです。
@@ -62,156 +74,106 @@ SELECT year AS 調査年, unknown_pct AS '所有関係が不詳の割合（%）'
 
 持ち家以外の住宅は借家で、借家は3区分に分かれます。4区分の割合を10回分並べました。
 
-```chart
+```spec
 {
-  "height": 320,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national_tenure"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"private_rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ea580c",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "national_tenure"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "private_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "調査年", "values": [1978, 1988, 1998, 2008, 2018, 2023]}
-        },
-        "y": {
-          "field": "private_rate",
-          "type": "quantitative",
-          "scale": {"domain": [0, 40], "zero": false, "nice": false},
-          "axis": {"title": "所有関係が判明した住宅に占める割合（%）"}
-        },
-        "color": {
-          "datum": "民営借家",
-          "type": "nominal",
-          "scale": {
-            "domain": ["民営借家", "公営・UR・公社の借家", "給与住宅"],
-            "range": ["#ea580c", "#16a34a", "#9333ea"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "private_rate",
+      "stroke": {
+        "sql": "'民営借家'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national_tenure"
+      },
+      "x": "year",
+      "y": "private_rate",
+      "tip": true,
+      "fill": {
+        "sql": "'民営借家'"
       }
     },
     {
-      "data": {"name": "national_tenure"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"public_rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#16a34a",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "national_tenure"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "public_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "調査年", "values": [1978, 1988, 1998, 2008, 2018, 2023]}
-        },
-        "y": {
-          "field": "public_rate",
-          "type": "quantitative",
-          "scale": {"domain": [0, 40], "zero": false, "nice": false},
-          "axis": {"title": "所有関係が判明した住宅に占める割合（%）"}
-        },
-        "color": {
-          "datum": "公営・UR・公社の借家",
-          "type": "nominal",
-          "scale": {
-            "domain": ["民営借家", "公営・UR・公社の借家", "給与住宅"],
-            "range": ["#ea580c", "#16a34a", "#9333ea"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "public_rate",
+      "stroke": {
+        "sql": "'公営・UR・公社の借家'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national_tenure"
+      },
+      "x": "year",
+      "y": "public_rate",
+      "tip": true,
+      "fill": {
+        "sql": "'公営・UR・公社の借家'"
       }
     },
     {
-      "data": {"name": "national_tenure"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"company_rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#9333ea",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "national_tenure"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "company_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "調査年", "values": [1978, 1988, 1998, 2008, 2018, 2023]}
-        },
-        "y": {
-          "field": "company_rate",
-          "type": "quantitative",
-          "scale": {"domain": [0, 40], "zero": false, "nice": false},
-          "axis": {"title": "所有関係が判明した住宅に占める割合（%）"}
-        },
-        "color": {
-          "datum": "給与住宅",
-          "type": "nominal",
-          "scale": {
-            "domain": ["民営借家", "公営・UR・公社の借家", "給与住宅"],
-            "range": ["#ea580c", "#16a34a", "#9333ea"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "company_rate",
+      "stroke": {
+        "sql": "'給与住宅'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national_tenure"
+      },
+      "x": "year",
+      "y": "company_rate",
+      "tip": true,
+      "fill": {
+        "sql": "'給与住宅'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "民営借家",
+    "公営・UR・公社の借家",
+    "給与住宅"
+  ],
+  "colorRange": [
+    "#ea580c",
+    "#16a34a",
+    "#9333ea"
+  ],
+  "colorLabel": null,
+  "xLabel": "調査年",
+  "yLabel": "所有関係が判明した住宅に占める割合（%）",
+  "yDomain": [
+    0,
+    40
+  ],
+  "height": 320
 }
 ```
 
@@ -219,8 +181,15 @@ SELECT year AS 調査年, unknown_pct AS '所有関係が不詳の割合（%）'
 
 戸数で見ると、45年で減ったのは給与住宅だけです。
 
-```sql
+```sql id=table_2
 SELECT year AS 調査年, stock_units AS '居住世帯あり住宅数（戸）', own_units AS '持ち家数（戸）', private_units AS '民営借家数（戸）', public_units AS '公営・UR・公社の借家数（戸）', company_units AS '給与住宅数（戸）' FROM national_tenure
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 給与住宅は1,838,800戸から1,302,100戸へ29.2%減りました。最も少なかったのは2018年の1,099,900戸で、2023年はそこから18.4%増えています。公営・UR・公社の借家は2003年の3,118,600戸が最も多く、2023年の2,476,200戸はそこから20.6%少なくなっています。2023年の戸数は1978年の2,442,000戸をわずかに上回っており、45年で比較するとほぼ同じです。所有関係が判明した住宅が1.66倍になった間に、給与住宅は減り、公的賃貸はほとんど増えなかったので、両者の割合が下がりました。
@@ -231,70 +200,58 @@ SELECT year AS 調査年, stock_units AS '居住世帯あり住宅数（戸）',
 
 1978年から2023年への持ち家率の変化を、47都道府県について算出しました。
 
-```chart
+```spec
 {
-  "height": 880,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_change_down"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "chg", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1978年から2023年への持ち家率の変化（ポイント）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "color": {
-          "datum": "下がった県",
-          "type": "nominal",
-          "scale": {"domain": ["下がった県", "上がった都道府県"], "range": ["#dc2626", "#2563eb"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_change_down"
+      },
+      "x": "chg",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下がった県'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_change_up"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "chg", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1978年から2023年への持ち家率の変化（ポイント）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "color": {
-          "datum": "上がった都道府県",
-          "type": "nominal",
-          "scale": {"domain": ["下がった県", "上がった都道府県"], "range": ["#dc2626", "#2563eb"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_change_up"
+      },
+      "x": "chg",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上がった都道府県'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "下がった県",
+    "上がった都道府県"
+  ],
+  "colorRange": [
+    "#dc2626",
+    "#2563eb"
+  ],
+  "colorLabel": null,
+  "xLabel": "1978年から2023年への持ち家率の変化（ポイント）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 880
 }
 ```
 
@@ -304,14 +261,36 @@ SELECT year AS 調査年, stock_units AS '居住世帯あり住宅数（戸）',
 
 47都道府県の持ち家率と、所有関係4区分の45年間の変化は次のとおりです。
 
-```sql
+```sql id=pref_tenure_change
+WITH d AS (SELECT DISTINCT area_name, year, cat01, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.h_pref_housing WHERE area_name <> '全国' AND year IN (1978, 2023) AND cat01 IN ('H1310', 'H1320', 'H1321', 'H1322', 'H1323') AND TRY_CAST(value AS DOUBLE) IS NOT NULL), b AS (SELECT area_name, year, MAX(v) FILTER (WHERE cat01 = 'H1310') + MAX(v) FILTER (WHERE cat01 = 'H1320') AS base, MAX(v) FILTER (WHERE cat01 = 'H1310') AS own, MAX(v) FILTER (WHERE cat01 = 'H1321') AS pub, MAX(v) FILTER (WHERE cat01 = 'H1322') AS priv, MAX(v) FILTER (WHERE cat01 = 'H1323') AS corp FROM d GROUP BY area_name, year), r AS (SELECT area_name, MAX(own / base * 100) FILTER (WHERE year = 1978) AS o78, MAX(own / base * 100) FILTER (WHERE year = 2023) AS o23, MAX(priv / base * 100) FILTER (WHERE year = 2023) - MAX(priv / base * 100) FILTER (WHERE year = 1978) AS d_priv, MAX(pub / base * 100) FILTER (WHERE year = 2023) - MAX(pub / base * 100) FILTER (WHERE year = 1978) AS d_pub, MAX(corp / base * 100) FILTER (WHERE year = 2023) - MAX(corp / base * 100) FILTER (WHERE year = 1978) AS d_corp, MAX(own) FILTER (WHERE year = 2023) AS own23, MAX(base) FILTER (WHERE year = 2023) AS base23 FROM b GROUP BY area_name) SELECT area_name AS "都道府県", ROUND(o78, 1) AS "1978年の持ち家率（%）", ROUND(o23, 1) AS "2023年の持ち家率（%）", ROUND(o23 - o78, 1) AS "持ち家の変化（ポイント）", ROUND(d_priv, 1) AS "民営借家の変化（ポイント）", ROUND(d_pub, 1) AS "公営・UR・公社の変化（ポイント）", ROUND(d_corp, 1) AS "給与住宅の変化（ポイント）", CAST(own23 AS BIGINT) AS "2023年の持ち家数（戸）", CAST(base23 - own23 AS BIGINT) AS "2023年の借家数（戸）" FROM r ORDER BY o23 - o78 DESC, area_name
+```
+
+```sql id=table_3
 SELECT * FROM pref_tenure_change
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_3"
+}
 ```
 
 4区分ごとに、割合が上がった都道府県と下がった都道府県の数を集計しました。
 
-```sql
+```sql id=direction_counts
+WITH d AS (SELECT DISTINCT area_name, year, cat01, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.h_pref_housing WHERE area_name <> '全国' AND year IN (1978, 2023) AND cat01 IN ('H1310', 'H1320', 'H1321', 'H1322', 'H1323') AND TRY_CAST(value AS DOUBLE) IS NOT NULL), b AS (SELECT area_name, year, MAX(v) FILTER (WHERE cat01 = 'H1310') + MAX(v) FILTER (WHERE cat01 = 'H1320') AS base, MAX(v) FILTER (WHERE cat01 = 'H1310') AS own, MAX(v) FILTER (WHERE cat01 = 'H1321') AS pub, MAX(v) FILTER (WHERE cat01 = 'H1322') AS priv, MAX(v) FILTER (WHERE cat01 = 'H1323') AS corp FROM d GROUP BY area_name, year), c AS (SELECT area_name, MAX(own / base) FILTER (WHERE year = 2023) * 100 - MAX(own / base) FILTER (WHERE year = 1978) * 100 AS d_own, MAX(priv / base) FILTER (WHERE year = 2023) * 100 - MAX(priv / base) FILTER (WHERE year = 1978) * 100 AS d_priv, MAX(pub / base) FILTER (WHERE year = 2023) * 100 - MAX(pub / base) FILTER (WHERE year = 1978) * 100 AS d_pub, MAX(corp / base) FILTER (WHERE year = 2023) * 100 - MAX(corp / base) FILTER (WHERE year = 1978) * 100 AS d_corp FROM b GROUP BY area_name), u AS (SELECT '持ち家' AS kind, d_own AS chg FROM c UNION ALL SELECT '民営借家', d_priv FROM c UNION ALL SELECT '公営・UR・公社の借家', d_pub FROM c UNION ALL SELECT '給与住宅', d_corp FROM c) SELECT kind AS "所有関係", count(*) FILTER (WHERE chg > 0) AS "上がった数", count(*) FILTER (WHERE chg < 0) AS "下がった数", ROUND(MAX(chg), 1) AS "変化の最大値（ポイント）", ROUND(MEDIAN(chg), 1) AS "変化の中央値（ポイント）", ROUND(MIN(chg), 1) AS "変化の最小値（ポイント）" FROM u GROUP BY kind ORDER BY CASE kind WHEN '持ち家' THEN 1 WHEN '民営借家' THEN 2 WHEN '公営・UR・公社の借家' THEN 3 ELSE 4 END
+```
+
+```sql id=table_4
 SELECT * FROM direction_counts
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_4"
+}
 ```
 
 給与住宅の割合は47都道府県すべてで下がり、低下幅の中央値は2.3ポイントです。公営・UR・公社の借家は44都道府県で下がりました。上がったのは沖縄県・高知県と島根県の3県で、島根県の増加は47都道府県の表で 0 と表示されるほど小さく、上がったとは判断できない大きさです。民営借家は41都道府県で上がり、下がったのは東京都・神奈川県・大阪府・兵庫県・奈良県・和歌山県の6都府県です。この6都府県はいずれも持ち家率が上がっており、持ち家率の上昇幅が大きい上位7つのうち6つを占めます（残る1つは北海道です）。
@@ -322,8 +301,19 @@ SELECT * FROM direction_counts
 
 持ち家率の最も高い都道府県と最も低い都道府県の差の推移です。
 
-```sql
+```sql id=spread_by_year
+WITH d AS (SELECT DISTINCT area_name, year, cat01, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.h_pref_housing WHERE area_name <> '全国' AND cat01 IN ('H1310', 'H1320') AND TRY_CAST(value AS DOUBLE) IS NOT NULL), r AS (SELECT area_name, year, MAX(v) FILTER (WHERE cat01 = 'H1310') / (MAX(v) FILTER (WHERE cat01 = 'H1310') + MAX(v) FILTER (WHERE cat01 = 'H1320')) * 100 AS o FROM d GROUP BY area_name, year) SELECT year AS "調査年", ARG_MAX(area_name, o) AS "最も高い都道府県", ROUND(MAX(o), 1) AS "最高の持ち家率（%）", ARG_MIN(area_name, o) AS "最も低い都道府県", ROUND(MIN(o), 1) AS "最低の持ち家率（%）", ROUND(ROUND(MAX(o), 1) - ROUND(MIN(o), 1), 1) AS "差（ポイント）" FROM r GROUP BY year ORDER BY "調査年"
+```
+
+```sql id=table_5
 SELECT * FROM spread_by_year
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_5"
+}
 ```
 
 1978年は最も高い富山県の85.0%と最も低い東京都の40.8%で、44.2ポイントの差がありました。2023年は秋田県の78.7%と沖縄県の45.7%で、33.0ポイントです。差が最も小さかったのは2018年の30.9ポイントで、2023年はそこから2.1ポイント広がっています。最も低い都道府県が東京都から沖縄県に変わったのも2018年からです。
@@ -332,156 +322,102 @@ SELECT * FROM spread_by_year
 
 持ち家率が下がった27県のうち、沖縄県の低下幅が最も大きくなっています。沖縄県の戸数を並べました。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "okinawa_units"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"stock_units\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#64748b",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "okinawa_units"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "stock_units", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "調査年", "values": [1978, 1988, 1998, 2008, 2018, 2023]}
-        },
-        "y": {
-          "field": "stock_units",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "戸数"}
-        },
-        "color": {
-          "datum": "居住世帯あり住宅数",
-          "type": "nominal",
-          "scale": {
-            "domain": ["居住世帯あり住宅数", "持ち家", "民営借家"],
-            "range": ["#64748b", "#2563eb", "#ea580c"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "stock_units",
+      "stroke": {
+        "sql": "'居住世帯あり住宅数'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "okinawa_units"
+      },
+      "x": "year",
+      "y": "stock_units",
+      "tip": true,
+      "fill": {
+        "sql": "'居住世帯あり住宅数'"
       }
     },
     {
-      "data": {"name": "okinawa_units"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"own_units\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#2563eb",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "okinawa_units"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "own_units", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "調査年", "values": [1978, 1988, 1998, 2008, 2018, 2023]}
-        },
-        "y": {
-          "field": "own_units",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "戸数"}
-        },
-        "color": {
-          "datum": "持ち家",
-          "type": "nominal",
-          "scale": {
-            "domain": ["居住世帯あり住宅数", "持ち家", "民営借家"],
-            "range": ["#64748b", "#2563eb", "#ea580c"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "own_units",
+      "stroke": {
+        "sql": "'持ち家'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "okinawa_units"
+      },
+      "x": "year",
+      "y": "own_units",
+      "tip": true,
+      "fill": {
+        "sql": "'持ち家'"
       }
     },
     {
-      "data": {"name": "okinawa_units"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"private_units\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ea580c",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "okinawa_units"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "private_units", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "調査年", "values": [1978, 1988, 1998, 2008, 2018, 2023]}
-        },
-        "y": {
-          "field": "private_units",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "戸数"}
-        },
-        "color": {
-          "datum": "民営借家",
-          "type": "nominal",
-          "scale": {
-            "domain": ["居住世帯あり住宅数", "持ち家", "民営借家"],
-            "range": ["#64748b", "#2563eb", "#ea580c"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "private_units",
+      "stroke": {
+        "sql": "'民営借家'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "okinawa_units"
+      },
+      "x": "year",
+      "y": "private_units",
+      "tip": true,
+      "fill": {
+        "sql": "'民営借家'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "居住世帯あり住宅数",
+    "持ち家",
+    "民営借家"
+  ],
+  "colorRange": [
+    "#64748b",
+    "#2563eb",
+    "#ea580c"
+  ],
+  "colorLabel": null,
+  "xLabel": "調査年",
+  "yLabel": "戸数",
+  "height": 300
 }
 ```
 
@@ -501,28 +437,12 @@ SELECT * FROM spread_by_year
 
 Queriaは、住宅・土地統計調査などの行政のオープンデータを、列名・単位・地域コードの体系を統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。本記事で使った[都道府県別の住宅テーブル](/datasets/queria/e_stat/ssds/h_pref_housing)から、自社の商圏に入る地域の所有関係を確認できます。
 
-```sql id=national_tenure
-WITH d AS (SELECT DISTINCT year, cat01, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.h_pref_housing WHERE area_name = '全国' AND cat01 IN ('H1101', 'H1310', 'H1320', 'H1321', 'H1322', 'H1323') AND TRY_CAST(value AS DOUBLE) IS NOT NULL), b AS (SELECT year, MAX(v) FILTER (WHERE cat01 = 'H1101') AS stock, MAX(v) FILTER (WHERE cat01 = 'H1310') + MAX(v) FILTER (WHERE cat01 = 'H1320') AS base, MAX(v) FILTER (WHERE cat01 = 'H1310') AS own, MAX(v) FILTER (WHERE cat01 = 'H1321') AS pub, MAX(v) FILTER (WHERE cat01 = 'H1322') AS priv, MAX(v) FILTER (WHERE cat01 = 'H1323') AS corp FROM d GROUP BY year) SELECT year, ROUND(own / base * 100, 1) AS own_rate, ROUND(priv / base * 100, 1) AS private_rate, ROUND(pub / base * 100, 1) AS public_rate, ROUND(corp / base * 100, 1) AS company_rate, ROUND(own / stock * 100, 1) AS own_rate_stock, ROUND((stock - base) / stock * 100, 2) AS unknown_pct, CAST(stock AS BIGINT) AS stock_units, CAST(own AS BIGINT) AS own_units, CAST(priv AS BIGINT) AS private_units, CAST(pub AS BIGINT) AS public_units, CAST(corp AS BIGINT) AS company_units FROM b ORDER BY year
-```
-
 ```sql id=pref_change_down
 WITH d AS (SELECT DISTINCT area_name, year, cat01, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.h_pref_housing WHERE area_name <> '全国' AND year IN (1978, 2023) AND cat01 IN ('H1310', 'H1320') AND TRY_CAST(value AS DOUBLE) IS NOT NULL), r AS (SELECT area_name, year, MAX(v) FILTER (WHERE cat01 = 'H1310') / (MAX(v) FILTER (WHERE cat01 = 'H1310') + MAX(v) FILTER (WHERE cat01 = 'H1320')) * 100 AS o FROM d GROUP BY area_name, year), c AS (SELECT area_name, MAX(o) FILTER (WHERE year = 2023) - MAX(o) FILTER (WHERE year = 1978) AS raw FROM r GROUP BY area_name), k AS (SELECT area_name, raw, ROUND(raw, 1) AS chg, ROW_NUMBER() OVER (ORDER BY raw DESC, area_name) AS rn FROM c) SELECT area_name, chg FROM k WHERE raw < 0 ORDER BY rn DESC
 ```
 
 ```sql id=pref_change_up
 WITH d AS (SELECT DISTINCT area_name, year, cat01, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.h_pref_housing WHERE area_name <> '全国' AND year IN (1978, 2023) AND cat01 IN ('H1310', 'H1320') AND TRY_CAST(value AS DOUBLE) IS NOT NULL), r AS (SELECT area_name, year, MAX(v) FILTER (WHERE cat01 = 'H1310') / (MAX(v) FILTER (WHERE cat01 = 'H1310') + MAX(v) FILTER (WHERE cat01 = 'H1320')) * 100 AS o FROM d GROUP BY area_name, year), c AS (SELECT area_name, MAX(o) FILTER (WHERE year = 2023) - MAX(o) FILTER (WHERE year = 1978) AS raw FROM r GROUP BY area_name), k AS (SELECT area_name, raw, ROUND(raw, 1) AS chg, ROW_NUMBER() OVER (ORDER BY raw DESC, area_name) AS rn FROM c) SELECT area_name, chg FROM k WHERE raw > 0 ORDER BY rn DESC
-```
-
-```sql id=direction_counts
-WITH d AS (SELECT DISTINCT area_name, year, cat01, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.h_pref_housing WHERE area_name <> '全国' AND year IN (1978, 2023) AND cat01 IN ('H1310', 'H1320', 'H1321', 'H1322', 'H1323') AND TRY_CAST(value AS DOUBLE) IS NOT NULL), b AS (SELECT area_name, year, MAX(v) FILTER (WHERE cat01 = 'H1310') + MAX(v) FILTER (WHERE cat01 = 'H1320') AS base, MAX(v) FILTER (WHERE cat01 = 'H1310') AS own, MAX(v) FILTER (WHERE cat01 = 'H1321') AS pub, MAX(v) FILTER (WHERE cat01 = 'H1322') AS priv, MAX(v) FILTER (WHERE cat01 = 'H1323') AS corp FROM d GROUP BY area_name, year), c AS (SELECT area_name, MAX(own / base) FILTER (WHERE year = 2023) * 100 - MAX(own / base) FILTER (WHERE year = 1978) * 100 AS d_own, MAX(priv / base) FILTER (WHERE year = 2023) * 100 - MAX(priv / base) FILTER (WHERE year = 1978) * 100 AS d_priv, MAX(pub / base) FILTER (WHERE year = 2023) * 100 - MAX(pub / base) FILTER (WHERE year = 1978) * 100 AS d_pub, MAX(corp / base) FILTER (WHERE year = 2023) * 100 - MAX(corp / base) FILTER (WHERE year = 1978) * 100 AS d_corp FROM b GROUP BY area_name), u AS (SELECT '持ち家' AS kind, d_own AS chg FROM c UNION ALL SELECT '民営借家', d_priv FROM c UNION ALL SELECT '公営・UR・公社の借家', d_pub FROM c UNION ALL SELECT '給与住宅', d_corp FROM c) SELECT kind AS "所有関係", count(*) FILTER (WHERE chg > 0) AS "上がった数", count(*) FILTER (WHERE chg < 0) AS "下がった数", ROUND(MAX(chg), 1) AS "変化の最大値（ポイント）", ROUND(MEDIAN(chg), 1) AS "変化の中央値（ポイント）", ROUND(MIN(chg), 1) AS "変化の最小値（ポイント）" FROM u GROUP BY kind ORDER BY CASE kind WHEN '持ち家' THEN 1 WHEN '民営借家' THEN 2 WHEN '公営・UR・公社の借家' THEN 3 ELSE 4 END
-```
-
-```sql id=pref_tenure_change
-WITH d AS (SELECT DISTINCT area_name, year, cat01, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.h_pref_housing WHERE area_name <> '全国' AND year IN (1978, 2023) AND cat01 IN ('H1310', 'H1320', 'H1321', 'H1322', 'H1323') AND TRY_CAST(value AS DOUBLE) IS NOT NULL), b AS (SELECT area_name, year, MAX(v) FILTER (WHERE cat01 = 'H1310') + MAX(v) FILTER (WHERE cat01 = 'H1320') AS base, MAX(v) FILTER (WHERE cat01 = 'H1310') AS own, MAX(v) FILTER (WHERE cat01 = 'H1321') AS pub, MAX(v) FILTER (WHERE cat01 = 'H1322') AS priv, MAX(v) FILTER (WHERE cat01 = 'H1323') AS corp FROM d GROUP BY area_name, year), r AS (SELECT area_name, MAX(own / base * 100) FILTER (WHERE year = 1978) AS o78, MAX(own / base * 100) FILTER (WHERE year = 2023) AS o23, MAX(priv / base * 100) FILTER (WHERE year = 2023) - MAX(priv / base * 100) FILTER (WHERE year = 1978) AS d_priv, MAX(pub / base * 100) FILTER (WHERE year = 2023) - MAX(pub / base * 100) FILTER (WHERE year = 1978) AS d_pub, MAX(corp / base * 100) FILTER (WHERE year = 2023) - MAX(corp / base * 100) FILTER (WHERE year = 1978) AS d_corp, MAX(own) FILTER (WHERE year = 2023) AS own23, MAX(base) FILTER (WHERE year = 2023) AS base23 FROM b GROUP BY area_name) SELECT area_name AS "都道府県", ROUND(o78, 1) AS "1978年の持ち家率（%）", ROUND(o23, 1) AS "2023年の持ち家率（%）", ROUND(o23 - o78, 1) AS "持ち家の変化（ポイント）", ROUND(d_priv, 1) AS "民営借家の変化（ポイント）", ROUND(d_pub, 1) AS "公営・UR・公社の変化（ポイント）", ROUND(d_corp, 1) AS "給与住宅の変化（ポイント）", CAST(own23 AS BIGINT) AS "2023年の持ち家数（戸）", CAST(base23 - own23 AS BIGINT) AS "2023年の借家数（戸）" FROM r ORDER BY o23 - o78 DESC, area_name
-```
-
-```sql id=spread_by_year
-WITH d AS (SELECT DISTINCT area_name, year, cat01, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.h_pref_housing WHERE area_name <> '全国' AND cat01 IN ('H1310', 'H1320') AND TRY_CAST(value AS DOUBLE) IS NOT NULL), r AS (SELECT area_name, year, MAX(v) FILTER (WHERE cat01 = 'H1310') / (MAX(v) FILTER (WHERE cat01 = 'H1310') + MAX(v) FILTER (WHERE cat01 = 'H1320')) * 100 AS o FROM d GROUP BY area_name, year) SELECT year AS "調査年", ARG_MAX(area_name, o) AS "最も高い都道府県", ROUND(MAX(o), 1) AS "最高の持ち家率（%）", ARG_MIN(area_name, o) AS "最も低い都道府県", ROUND(MIN(o), 1) AS "最低の持ち家率（%）", ROUND(ROUND(MAX(o), 1) - ROUND(MIN(o), 1), 1) AS "差（ポイント）" FROM r GROUP BY year ORDER BY "調査年"
 ```
 
 ```sql id=okinawa_units

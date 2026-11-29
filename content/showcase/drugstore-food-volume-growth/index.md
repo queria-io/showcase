@@ -1,4 +1,5 @@
 ---
+format: 2
 title: ドラッグストアで売れる食品の量が増えたのは、店が増えたからだった
 description: ドラッグストアの食品販売額を物価と店舗数で割ると、値上がり分を除いた1店あたりの量は2022年から2025年まで横ばいで、量の伸びの大半は店の数でした。
 ogDescription: ドラッグストアの食品販売額を物価と店舗数で割ると、値上がり分を除いた1店あたりの量は2022年から2025年まで横ばいでした。
@@ -39,203 +40,130 @@ socialAnnounce: |-
 
 次の図は、2019年を100として、食品の販売額、それを食料の物価で割った値（値上がり分を除いた量の目安）、店舗数、値上がり分を除いた1店あたりの量を描いたものです。ドラッグストアの統計は2019年1月の調査範囲の見直しより後には段差が無いので、2019年から描いています。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "drug_store"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"food\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#fca5a5",
-        "strokeDash": [2, 3],
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "drug_store"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "food", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "food",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年を100とした指数", "grid": true}
-        },
-        "color": {
-          "datum": "食品の販売額",
-          "type": "nominal",
-          "scale": {
-            "domain": ["食品の販売額", "値上がり分を除いた量", "店舗数", "1店あたりの量"],
-            "range": ["#fca5a5", "#ec4899", "#22c55e", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "food",
+      "stroke": {
+        "sql": "'食品の販売額'"
+      },
+      "strokeDasharray": "2,3",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "drug_store"
+      },
+      "x": "year",
+      "y": "food",
+      "tip": true,
+      "fill": {
+        "sql": "'食品の販売額'"
       }
     },
     {
-      "data": {"name": "drug_store"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"real_food\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ec4899",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 49}
+      "mark": "line",
+      "data": {
+        "from": "drug_store"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "real_food", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "real_food",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年を100とした指数", "grid": true}
-        },
-        "color": {
-          "datum": "値上がり分を除いた量",
-          "type": "nominal",
-          "scale": {
-            "domain": ["食品の販売額", "値上がり分を除いた量", "店舗数", "1店あたりの量"],
-            "range": ["#fca5a5", "#ec4899", "#22c55e", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "real_food",
+      "stroke": {
+        "sql": "'値上がり分を除いた量'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "drug_store"
+      },
+      "x": "year",
+      "y": "real_food",
+      "tip": true,
+      "fill": {
+        "sql": "'値上がり分を除いた量'"
       }
     },
     {
-      "data": {"name": "drug_store"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"stores\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 49}
+      "mark": "line",
+      "data": {
+        "from": "drug_store"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "stores", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "stores",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年を100とした指数", "grid": true}
-        },
-        "color": {
-          "datum": "店舗数",
-          "type": "nominal",
-          "scale": {
-            "domain": ["食品の販売額", "値上がり分を除いた量", "店舗数", "1店あたりの量"],
-            "range": ["#fca5a5", "#ec4899", "#22c55e", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "stores",
+      "stroke": {
+        "sql": "'店舗数'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "drug_store"
+      },
+      "x": "year",
+      "y": "stores",
+      "tip": true,
+      "fill": {
+        "sql": "'店舗数'"
       }
     },
     {
-      "data": {"name": "drug_store"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"real_per_store\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#7c3aed",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 49}
+      "mark": "line",
+      "data": {
+        "from": "drug_store"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "real_per_store", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "real_per_store",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年を100とした指数", "grid": true}
-        },
-        "color": {
-          "datum": "1店あたりの量",
-          "type": "nominal",
-          "scale": {
-            "domain": ["食品の販売額", "値上がり分を除いた量", "店舗数", "1店あたりの量"],
-            "range": ["#fca5a5", "#ec4899", "#22c55e", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "real_per_store",
+      "stroke": {
+        "sql": "'1店あたりの量'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "drug_store"
+      },
+      "x": "year",
+      "y": "real_per_store",
+      "tip": true,
+      "fill": {
+        "sql": "'1店あたりの量'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "食品の販売額",
+    "値上がり分を除いた量",
+    "店舗数",
+    "1店あたりの量"
+  ],
+  "colorRange": [
+    "#fca5a5",
+    "#ec4899",
+    "#22c55e",
+    "#7c3aed"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "2019年を100とした指数",
+  "yGrid": true
 }
 ```
 
@@ -260,197 +188,95 @@ socialAnnounce: |-
 
 次の図は、2022年1〜12月の販売額を100として、各月までの12か月間の販売額の合計を描いたものです。破線は食料の物価指数を同じく12か月で平均したものです。4つの業態の統計に調査範囲の見直しによる段差が無い期間に統一するため、2022年を起点にしています。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rolling"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"ym\"]) && isValid(datum[\"drug\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ec4899",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "rolling"
       },
-      "encoding": {
-        "tooltip": [{"field": "ym", "type": "temporal"}, {"field": "drug", "type": "quantitative"}],
-        "x": {
-          "field": "ym",
-          "type": "temporal",
-          "axis": {"title": "12か月間の最後の月", "format": "%Y年%-m月"}
-        },
-        "y": {
-          "field": "drug",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2022年を100とした指数", "grid": true}
-        },
-        "color": {
-          "datum": "ドラッグストア",
-          "type": "nominal",
-          "scale": {
-            "domain": ["ドラッグストア", "スーパー", "コンビニ", "百貨店", "食料の物価"],
-            "range": ["#ec4899", "#3b82f6", "#22c55e", "#f97316", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
-    },
-    {
-      "data": {"name": "rolling"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"ym\"]) && isValid(datum[\"sup\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#3b82f6", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [{"field": "ym", "type": "temporal"}, {"field": "sup", "type": "quantitative"}],
-        "x": {
-          "field": "ym",
-          "type": "temporal",
-          "axis": {"title": "12か月間の最後の月", "format": "%Y年%-m月"}
-        },
-        "y": {
-          "field": "sup",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2022年を100とした指数", "grid": true}
-        },
-        "color": {
-          "datum": "スーパー",
-          "type": "nominal",
-          "scale": {
-            "domain": ["ドラッグストア", "スーパー", "コンビニ", "百貨店", "食料の物価"],
-            "range": ["#ec4899", "#3b82f6", "#22c55e", "#f97316", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
-    },
-    {
-      "data": {"name": "rolling"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"ym\"]) && isValid(datum[\"cvs\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#22c55e", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [{"field": "ym", "type": "temporal"}, {"field": "cvs", "type": "quantitative"}],
-        "x": {
-          "field": "ym",
-          "type": "temporal",
-          "axis": {"title": "12か月間の最後の月", "format": "%Y年%-m月"}
-        },
-        "y": {
-          "field": "cvs",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2022年を100とした指数", "grid": true}
-        },
-        "color": {
-          "datum": "コンビニ",
-          "type": "nominal",
-          "scale": {
-            "domain": ["ドラッグストア", "スーパー", "コンビニ", "百貨店", "食料の物価"],
-            "range": ["#ec4899", "#3b82f6", "#22c55e", "#f97316", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
-    },
-    {
-      "data": {"name": "rolling"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"ym\"]) && isValid(datum[\"dept\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#f97316", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [{"field": "ym", "type": "temporal"}, {"field": "dept", "type": "quantitative"}],
-        "x": {
-          "field": "ym",
-          "type": "temporal",
-          "axis": {"title": "12か月間の最後の月", "format": "%Y年%-m月"}
-        },
-        "y": {
-          "field": "dept",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2022年を100とした指数", "grid": true}
-        },
-        "color": {
-          "datum": "百貨店",
-          "type": "nominal",
-          "scale": {
-            "domain": ["ドラッグストア", "スーパー", "コンビニ", "百貨店", "食料の物価"],
-            "range": ["#ec4899", "#3b82f6", "#22c55e", "#f97316", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
-    },
-    {
-      "data": {"name": "rolling"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"ym\"]) && isValid(datum[\"cpi\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#64748b",
-        "strokeWidth": 2,
-        "strokeDash": [6, 4],
-        "invalid": "break-paths-show-domains"
+      "x": "ym",
+      "y": "drug",
+      "stroke": {
+        "sql": "'ドラッグストア'"
       },
-      "encoding": {
-        "tooltip": [{"field": "ym", "type": "temporal"}, {"field": "cpi", "type": "quantitative"}],
-        "x": {
-          "field": "ym",
-          "type": "temporal",
-          "axis": {"title": "12か月間の最後の月", "format": "%Y年%-m月"}
-        },
-        "y": {
-          "field": "cpi",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2022年を100とした指数", "grid": true}
-        },
-        "color": {
-          "datum": "食料の物価",
-          "type": "nominal",
-          "scale": {
-            "domain": ["ドラッグストア", "スーパー", "コンビニ", "百貨店", "食料の物価"],
-            "range": ["#ec4899", "#3b82f6", "#22c55e", "#f97316", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "line",
+      "data": {
+        "from": "rolling"
+      },
+      "x": "ym",
+      "y": "sup",
+      "stroke": {
+        "sql": "'スーパー'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "line",
+      "data": {
+        "from": "rolling"
+      },
+      "x": "ym",
+      "y": "cvs",
+      "stroke": {
+        "sql": "'コンビニ'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "line",
+      "data": {
+        "from": "rolling"
+      },
+      "x": "ym",
+      "y": "dept",
+      "stroke": {
+        "sql": "'百貨店'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "line",
+      "data": {
+        "from": "rolling"
+      },
+      "x": "ym",
+      "y": "cpi",
+      "stroke": {
+        "sql": "'食料の物価'"
+      },
+      "strokeWidth": 2,
+      "strokeDasharray": "6,4",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "ドラッグストア",
+    "スーパー",
+    "コンビニ",
+    "百貨店",
+    "食料の物価"
+  ],
+  "colorRange": [
+    "#ec4899",
+    "#3b82f6",
+    "#22c55e",
+    "#f97316",
+    "#64748b"
+  ],
+  "colorLabel": null,
+  "xLabel": "12か月間の最後の月",
+  "xTickFormat": "%Y年%-m月",
+  "yLabel": "2022年を100とした指数",
+  "yGrid": true
 }
 ```
 
@@ -458,50 +284,55 @@ socialAnnounce: |-
 
 暦年で区切り、2022年から2025年の販売額の伸びと、それを食料の物価の伸びで割った値を並べると次のとおりです。食料には外食も含まれるので、各業態が売っている品目の値上がり幅とは一致しません。割った値は量の目安として読んでください。
 
-```chart
+```sql id=growth
+WITH s AS (SELECT CASE WHEN business_type = 'コンビニエンスストア' THEN 'コンビニ' ELSE business_type END AS fmt, SUM(CASE WHEN year = 2022 THEN sales_value_million_yen END) AS v22, SUM(CASE WHEN year = 2025 THEN sales_value_million_yen END) AS v25 FROM meti.commerce.retail_sales_by_business_type_and_item WHERE year IN (2022, 2025) AND ((business_type = 'ドラッグストア' AND item_name = '食品') OR (business_type IN ('スーパー', '百貨店') AND item_name = '飲食料品') OR (business_type = 'コンビニエンスストア' AND item_name IN ('FF・日配食品', '加工食品'))) GROUP BY 1), p AS (SELECT MAX(CASE WHEN year = 2025 THEN value END) / MAX(CASE WHEN year = 2022 THEN value END) AS ratio FROM e_stat.cpi.price_index WHERE tab = '1' AND area = '00000' AND cat01 = '0002' AND time_name IN ('2022年', '2025年')) SELECT fmt, ROUND(v22 / 100, 0) AS sales_2022_oku, ROUND(v25 / 100, 0) AS sales_2025_oku, ROUND((v25 / v22 - 1) * 100, 1) AS nominal_pct, ROUND((v25 / v22 / p.ratio - 1) * 100, 1) AS real_pct, ROUND((p.ratio - 1) * 100, 1) AS cpi_pct FROM s, p ORDER BY real_pct DESC
+```
+
+```sql id=growth_v
+SELECT *, CASE "__series" WHEN 'nominal_pct' THEN 0 WHEN 'real_pct' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'nominal_pct' THEN '販売額の伸び' WHEN 'real_pct' THEN '値上がり分を除いた伸び' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "growth") ON "nominal_pct", "real_pct" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "growth"},
-      "transform": [
-        {"fold": ["nominal_pct", "real_pct"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"nominal_pct\": \"販売額の伸び\", \"real_pct\": \"値上がり分を除いた伸び\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"nominal_pct\",\"real_pct\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "x": {
-          "field": "fmt",
-          "type": "nominal",
-          "axis": {"title": "業態", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2022年から2025年の伸び（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["販売額の伸び", "値上がり分を除いた伸び"], "range": ["#93c5fd", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "xOffset": {"field": "__name", "sort": ["販売額の伸び", "値上がり分を除いた伸び"]},
-        "tooltip": [
-          {"field": "fmt", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barY",
+      "data": {
+        "from": "growth_v"
+      },
+      "x": "__name",
+      "y": "__value",
+      "sort": {
+        "fx": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fx": "fmt",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "販売額の伸び",
+    "値上がり分を除いた伸び"
+  ],
+  "colorRange": [
+    "#93c5fd",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xAxis": null,
+  "xDomain": [
+    "販売額の伸び",
+    "値上がり分を除いた伸び"
+  ],
+  "xLabel": "業態",
+  "yLabel": "2022年から2025年の伸び（%）",
+  "yGrid": true,
+  "yZero": true,
+  "fxLabel": "業態"
 }
 ```
 
@@ -513,56 +344,45 @@ socialAnnounce: |-
 
 次の図は、2025年のドラッグストアの商品販売額を、統計の9つの商品区分に分けたものです。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "drug_mix"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "sales_cho", "type": "quantitative"},
-          {"field": "share_pct", "type": "quantitative"},
-          {"field": "item_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "share_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2025年の商品販売額に占める割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "item_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "color": {"field": "color", "scale": null, "legend": null}
+      "mark": "barX",
+      "data": {
+        "from": "drug_mix"
+      },
+      "x": "share_pct",
+      "y": "item_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "color",
+      "tip": true,
+      "channels": {
+        "sales_cho": "sales_cho"
       }
     },
     {
-      "data": {"name": "drug_mix"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "share_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2025年の商品販売額に占める割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "item_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "text": {"field": "sales_cho"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "drug_mix"
+      },
+      "x": "share_pct",
+      "y": "item_name",
+      "sort": {
+        "y": "data"
+      },
+      "text": "sales_cho",
+      "dx": 4,
+      "textAnchor": "start"
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "2025年の商品販売額に占める割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true
 }
 ```
 
@@ -586,10 +406,6 @@ WITH a AS (SELECT year, SUM(CASE WHEN item_name = '食品' THEN sales_value_mill
 
 ```sql id=rolling
 WITH m AS (SELECT year, month, SUM(CASE WHEN business_type = 'ドラッグストア' AND item_name = '食品' THEN sales_value_million_yen END) AS drug, SUM(CASE WHEN business_type = 'スーパー' AND item_name = '飲食料品' THEN sales_value_million_yen END) AS sup, SUM(CASE WHEN business_type = 'コンビニエンスストア' AND item_name IN ('FF・日配食品', '加工食品') THEN sales_value_million_yen END) AS cvs, SUM(CASE WHEN business_type = '百貨店' AND item_name = '飲食料品' THEN sales_value_million_yen END) AS dept FROM meti.commerce.retail_sales_by_business_type_and_item WHERE year BETWEEN 2022 AND 2026 GROUP BY year, month), p AS (SELECT year, CAST(regexp_extract(time_name, '年([0-9]+)月', 1) AS INTEGER) AS month, value AS cpi FROM e_stat.cpi.price_index WHERE tab = '1' AND area = '00000' AND cat01 = '0002' AND time_name LIKE '%月' AND year BETWEEN 2022 AND 2026), r AS (SELECT m.year, m.month, SUM(drug) OVER w AS drug, SUM(sup) OVER w AS sup, SUM(cvs) OVER w AS cvs, SUM(dept) OVER w AS dept, AVG(cpi) OVER w AS cpi, COUNT(*) OVER w AS n FROM m JOIN p ON m.year = p.year AND m.month = p.month WINDOW w AS (ORDER BY m.year, m.month ROWS BETWEEN 11 PRECEDING AND CURRENT ROW)), b AS (SELECT * FROM r WHERE year = 2022 AND month = 12) SELECT printf('%04d-%02d-01', r.year, r.month) AS ym, ROUND(r.drug / b.drug * 100, 1) AS drug, ROUND(r.sup / b.sup * 100, 1) AS sup, ROUND(r.cvs / b.cvs * 100, 1) AS cvs, ROUND(r.dept / b.dept * 100, 1) AS dept, ROUND(r.cpi / b.cpi * 100, 1) AS cpi FROM r, b WHERE r.n = 12 AND r.year * 100 + r.month <= 202607 ORDER BY r.year, r.month
-```
-
-```sql id=growth
-WITH s AS (SELECT CASE WHEN business_type = 'コンビニエンスストア' THEN 'コンビニ' ELSE business_type END AS fmt, SUM(CASE WHEN year = 2022 THEN sales_value_million_yen END) AS v22, SUM(CASE WHEN year = 2025 THEN sales_value_million_yen END) AS v25 FROM meti.commerce.retail_sales_by_business_type_and_item WHERE year IN (2022, 2025) AND ((business_type = 'ドラッグストア' AND item_name = '食品') OR (business_type IN ('スーパー', '百貨店') AND item_name = '飲食料品') OR (business_type = 'コンビニエンスストア' AND item_name IN ('FF・日配食品', '加工食品'))) GROUP BY 1), p AS (SELECT MAX(CASE WHEN year = 2025 THEN value END) / MAX(CASE WHEN year = 2022 THEN value END) AS ratio FROM e_stat.cpi.price_index WHERE tab = '1' AND area = '00000' AND cat01 = '0002' AND time_name IN ('2022年', '2025年')) SELECT fmt, ROUND(v22 / 100, 0) AS sales_2022_oku, ROUND(v25 / 100, 0) AS sales_2025_oku, ROUND((v25 / v22 - 1) * 100, 1) AS nominal_pct, ROUND((v25 / v22 / p.ratio - 1) * 100, 1) AS real_pct, ROUND((p.ratio - 1) * 100, 1) AS cpi_pct FROM s, p ORDER BY real_pct DESC
 ```
 
 ```sql id=drug_mix

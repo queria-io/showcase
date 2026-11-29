@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 上場企業のROEの中央値は、情報・通信業の12.8%からパルプ・紙の5.1%まで約2.5倍の差がある
 description: EDINETの有価証券報告書データから、上場企業3,541社のROEと自己資本比率を業種別・規模別に比較しました。ROEの中央値は情報・通信業が12.8%で最も高く、パルプ・紙が5.1%で最も低い値です。不動産業は自己資本比率33.4%で12.6%のROEを出しています。
 publishedAt: 2026-06-26
@@ -40,58 +41,49 @@ EDINETから取り込んだ財務サマリーのテーブル（`mart_business_re
 
 所属企業が10社以上ある30業種について、ROEの中央値を並べました。
 
-```chart
+```spec
 {
-  "height": 600,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "roe_ind"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "roe", "type": "quantitative"},
-          {"field": "industry", "type": "nominal"}
-        ],
-        "x": {
-          "field": "roe",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "ROE中央値（%）", "grid": true}
-        },
-        "y": {
-          "field": "industry",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "業種"},
-          "sort": null
-        }
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 8.7, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "center",
-        "fontSize": 11,
-        "color": "#64748b"
+      "mark": "barX",
+      "data": {
+        "from": "roe_ind"
       },
-      "encoding": {
-        "x": {"datum": 8.7, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 1)"}},
-        "text": {"value": "全体中央値 8.7%"}
-      }
+      "x": "roe",
+      "y": "industry",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
+    },
+    {
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 8.7,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 8.7,
+      "fill": "#64748b",
+      "text": "全体中央値 8.7%",
+      "fontSize": 11,
+      "textAnchor": "middle"
     }
-  ]
+  ],
+  "xLabel": "ROE中央値（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "業種",
+  "yReverse": true,
+  "height": 600
 }
 ```
 
@@ -103,71 +95,60 @@ EDINETから取り込んだ財務サマリーのテーブル（`mart_business_re
 
 ROEは自己資本に対する利益の比率なので、借入を増やして自己資本の割合を下げれば、利益が同じでもROEは高くなります。横軸にROE、縦軸に自己資本比率（総資産に占める自己資本の割合）を取り、業種ごとに並べました。自己資本比率が高いほど財務の安全性が高く、低いほど借入などの負債への依存が大きいことを示します。
 
-```chart
+```spec
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "scatter_ind"},
-      "mark": {"type": "point", "color": "#7c3aed", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "roe", "type": "quantitative"},
-          {"field": "eqr", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "roe",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "ROE中央値（%）", "grid": true}
-        },
-        "y": {
-          "field": "eqr",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "自己資本比率中央値（%）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "scatter_ind"
+      },
+      "x": "roe",
+      "y": "eqr",
+      "fill": "#7c3aed",
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "label": "label"
       }
     },
     {
-      "data": {"name": "scatter_ind"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "roe",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "ROE中央値（%）", "grid": true}
-        },
-        "y": {
-          "field": "eqr",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "自己資本比率中央値（%）", "grid": true}
-        },
-        "text": {"field": "label"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "scatter_ind"
+      },
+      "x": "roe",
+      "y": "eqr",
+      "text": "label",
+      "dy": -6,
+      "lineAnchor": "bottom"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#cbd5e1", "strokeDash": [2, 3]},
-      "encoding": {
-        "x": {"datum": 8.7, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 8.7,
+      "stroke": "#cbd5e1",
+      "strokeDasharray": "2,3"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#cbd5e1", "strokeDash": [2, 3]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 59, "type": "quantitative"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 59,
+      "stroke": "#cbd5e1",
+      "strokeDasharray": "2,3"
     }
-  ]
+  ],
+  "xLabel": "ROE中央値（%）",
+  "xGrid": true,
+  "yLabel": "自己資本比率中央値（%）",
+  "yGrid": true,
+  "xZero": true,
+  "yZero": true,
+  "height": 400
 }
 ```
 
@@ -181,93 +162,69 @@ ROEは自己資本に対する利益の比率なので、借入を増やして�
 
 売上高の規模で企業を4つに分け、ROEと自己資本比率の中央値を比較しました。
 
-```chart
+```spec
 {
-  "height": 320,
-  "layer": [
+  "plot": [
     {
-      "layer": [
-        {
-          "data": {"name": "size_band"},
-          "mark": {"type": "bar"},
-          "encoding": {
-            "tooltip": [
-              {"field": "band", "type": "nominal"},
-              {"field": "roe", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "band",
-              "type": "nominal",
-              "axis": {"title": "売上高の規模", "labelAngle": 0},
-              "sort": ["100億円未満", "100億〜1千億円", "1千億〜1兆円", "1兆円以上"]
-            },
-            "y": {
-              "field": "roe",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "ROE中央値（%）", "grid": true}
-            },
-            "color": {
-              "datum": "ROE中央値",
-              "type": "nominal",
-              "scale": {"domain": ["ROE中央値", "自己資本比率中央値"], "range": ["#22c55e", "#f97316"]},
-              "title": null
-            }
-          }
-        }
-      ]
+      "mark": "barY",
+      "data": {
+        "from": "size_band"
+      },
+      "x": "band",
+      "y": "roe",
+      "fill": {
+        "sql": "'ROE中央値'"
+      },
+      "tip": true
     },
     {
-      "layer": [
-        {
-          "data": {"name": "size_band"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"band\"]) && isValid(datum[\"eqr\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {
-            "type": "line",
-            "color": "#f97316",
-            "invalid": "break-paths-show-domains",
-            "point": {"filled": true, "size": 36}
-          },
-          "encoding": {
-            "tooltip": [
-              {"field": "band", "type": "nominal"},
-              {"field": "eqr", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "band",
-              "type": "nominal",
-              "axis": {"title": "売上高の規模", "labelAngle": 0},
-              "sort": ["100億円未満", "100億〜1千億円", "1千億〜1兆円", "1兆円以上"]
-            },
-            "y": {
-              "field": "eqr",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "自己資本比率中央値（%）", "grid": false, "orient": "right"}
-            },
-            "color": {
-              "datum": "自己資本比率中央値",
-              "type": "nominal",
-              "scale": {"domain": ["ROE中央値", "自己資本比率中央値"], "range": ["#22c55e", "#f97316"]},
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "line",
+      "data": {
+        "from": "size_band"
+      },
+      "x": "band",
+      "y": "eqr",
+      "stroke": {
+        "sql": "'自己資本比率中央値'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "size_band"
+      },
+      "x": "band",
+      "y": "eqr",
+      "tip": true,
+      "fill": {
+        "sql": "'自己資本比率中央値'"
+      }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "resolve": {"scale": {"y": "independent"}},
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "ROE中央値",
+    "自己資本比率中央値"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xLabel": "売上高の規模",
+  "xDomain": [
+    "100億円未満",
+    "100億〜1千億円",
+    "1千億〜1兆円",
+    "1兆円以上"
+  ],
+  "yLabel": "ROE中央値（%）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 320
 }
 ```
 

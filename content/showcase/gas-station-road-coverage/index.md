@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 給油所は22年で47.9%減り、1か所あたりの道路は22.1kmから44.6kmに伸びた
 description: 全国の給油所数・ガソリン販売量・道路実延長を2001年度から2023年度まで集計しました。給油所は47.9%減り、ガソリン販売量の減少は23.3%でした。給油所1か所あたりの道路実延長は22.1kmから44.6kmへ2倍になりました。
 ogDescription: 全国の給油所数・ガソリン販売量・道路実延長を2001年度から2023年度まで集計し、給油所1か所あたりの道路実延長と販売量の変化を都道府県別に比較しました。
@@ -52,152 +53,101 @@ socialAnnounce: |-
 
 全国の推移を、2001年度を100とした指数で並べます。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"st_idx\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "st_idx", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "st_idx",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2001年度＝100", "grid": true}
-        },
-        "color": {
-          "datum": "給油所数",
-          "type": "nominal",
-          "scale": {
-            "domain": ["給油所数", "ガソリン販売量", "道路実延長"],
-            "range": ["#ef4444", "#f97316", "#3b82f6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "st_idx",
+      "stroke": {
+        "sql": "'給油所数'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "st_idx",
+      "tip": true,
+      "fill": {
+        "sql": "'給油所数'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"gas_idx\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "gas_idx", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "gas_idx",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2001年度＝100", "grid": true}
-        },
-        "color": {
-          "datum": "ガソリン販売量",
-          "type": "nominal",
-          "scale": {
-            "domain": ["給油所数", "ガソリン販売量", "道路実延長"],
-            "range": ["#ef4444", "#f97316", "#3b82f6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "gas_idx",
+      "stroke": {
+        "sql": "'ガソリン販売量'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "gas_idx",
+      "tip": true,
+      "fill": {
+        "sql": "'ガソリン販売量'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"road_idx\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "road_idx", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "road_idx",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2001年度＝100", "grid": true}
-        },
-        "color": {
-          "datum": "道路実延長",
-          "type": "nominal",
-          "scale": {
-            "domain": ["給油所数", "ガソリン販売量", "道路実延長"],
-            "range": ["#ef4444", "#f97316", "#3b82f6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "road_idx",
+      "stroke": {
+        "sql": "'道路実延長'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "road_idx",
+      "tip": true,
+      "fill": {
+        "sql": "'道路実延長'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "給油所数",
+    "ガソリン販売量",
+    "道路実延長"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#f97316",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "2001年度＝100",
+  "yGrid": true,
+  "height": 300
 }
 ```
 
@@ -209,115 +159,76 @@ socialAnnounce: |-
 
 給油所が減って道路の長さが変わらなければ、1か所あたりの道路実延長は長くなります。販売量の減少率が給油所数の減少率より小さければ、全国の販売量を給油所数で割った量は増えます。この2つを全国で計算しました。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "layer": [
-        {
-          "data": {"name": "load"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"km_per_st\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {
-            "type": "line",
-            "color": "#3b82f6",
-            "invalid": "break-paths-show-domains",
-            "point": {"filled": true, "size": 25}
-          },
-          "encoding": {
-            "tooltip": [
-              {"field": "year", "type": "quantitative"},
-              {"field": "km_per_st", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "year",
-              "type": "quantitative",
-              "scale": {"zero": false},
-              "axis": {"title": "年度", "format": "d"}
-            },
-            "y": {
-              "field": "km_per_st",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "1か所あたりの道路（km）", "grid": true}
-            },
-            "color": {
-              "datum": "1か所あたりの道路（km）",
-              "type": "nominal",
-              "scale": {
-                "domain": ["1か所あたりの道路（km）", "1か所あたりに割り戻した販売量（kl）"],
-                "range": ["#3b82f6", "#f97316"]
-              },
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "line",
+      "data": {
+        "from": "load"
+      },
+      "x": "year",
+      "y": "km_per_st",
+      "stroke": {
+        "sql": "'1か所あたりの道路（km）'"
+      },
+      "tip": true
     },
     {
-      "layer": [
-        {
-          "data": {"name": "load"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"kl_per_st\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {
-            "type": "line",
-            "color": "#f97316",
-            "invalid": "break-paths-show-domains",
-            "point": {"filled": true, "size": 25}
-          },
-          "encoding": {
-            "tooltip": [
-              {"field": "year", "type": "quantitative"},
-              {"field": "kl_per_st", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "year",
-              "type": "quantitative",
-              "scale": {"zero": false},
-              "axis": {"title": "年度", "format": "d"}
-            },
-            "y": {
-              "field": "kl_per_st",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "1か所あたりに割り戻した販売量（kl）", "orient": "right"}
-            },
-            "color": {
-              "datum": "1か所あたりに割り戻した販売量（kl）",
-              "type": "nominal",
-              "scale": {
-                "domain": ["1か所あたりの道路（km）", "1か所あたりに割り戻した販売量（kl）"],
-                "range": ["#3b82f6", "#f97316"]
-              },
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "dot",
+      "data": {
+        "from": "load"
+      },
+      "x": "year",
+      "y": "km_per_st",
+      "tip": true,
+      "fill": {
+        "sql": "'1か所あたりの道路（km）'"
+      }
+    },
+    {
+      "mark": "line",
+      "data": {
+        "from": "load"
+      },
+      "x": "year",
+      "y": "kl_per_st",
+      "stroke": {
+        "sql": "'1か所あたりに割り戻した販売量（kl）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "load"
+      },
+      "x": "year",
+      "y": "kl_per_st",
+      "tip": true,
+      "fill": {
+        "sql": "'1か所あたりに割り戻した販売量（kl）'"
+      }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "resolve": {"scale": {"y": "independent"}},
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "1か所あたりの道路（km）",
+    "1か所あたりに割り戻した販売量（kl）"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "1か所あたりの道路（km）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 300
 }
 ```
 
@@ -331,89 +242,75 @@ socialAnnounce: |-
 
 2023年度の値を47都道府県で並べました。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "km_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "km", "type": "quantitative"}, {"field": "pref", "type": "nominal"}],
-        "x": {
-          "field": "km",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "給油所1か所あたりの道路実延長（km）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "km_top"
+      },
+      "x": "km",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "km_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "km", "type": "quantitative"}, {"field": "pref", "type": "nominal"}],
-        "x": {
-          "field": "km",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "給油所1か所あたりの道路実延長（km）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "km_mid"
+      },
+      "x": "km",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "km_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "km", "type": "quantitative"}, {"field": "pref", "type": "nominal"}],
-        "x": {
-          "field": "km",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "給油所1か所あたりの道路実延長（km）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "km_bottom"
+      },
+      "x": "km",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "給油所1か所あたりの道路実延長（km）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -427,17 +324,24 @@ socialAnnounce: |-
 
 2001年度から2023年度までの給油所数の減少率を都道府県別に地図にしました。色が濃いほど減少率が高い県です。
 
-```map
-type: map
-layers:
-  - from: map
-    geojson: geojson
-    color: decline_pct
-    label: pref_name
-    name: "減少率（%）"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "map"
+      },
+      "geometry": "geojson",
+      "fill": "decline_pct",
+      "label": "pref_name",
+      "name": "減少率（%）"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 減少率が最も高いのは東京都の59.3%で、2,209か所が898か所になりました。神奈川県が55.5%、千葉県が54.2%、大阪府が53.6%と続きます。5割を超える県は関東と東海に多く、群馬県（53.3%）・静岡県（52.7%）・栃木県（52.3%）が入りますが、九州の佐賀県（51.8%）・熊本県（51.3%）も同じ水準です。

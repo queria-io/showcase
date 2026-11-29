@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 小売業の1店舗あたり販売額は、東京都が高知県の約2.7倍
 description: 小売業の事業所数・従業者数・年間商品販売額を都道府県別に集計しました。1事業所あたりの従業者数は1976年の約3.5人から2021年の約8.6人に増えています。2021年の1店舗あたり販売額は東京都が高知県の約2.7倍で、従業者1人あたり販売額の差は約1.6倍でした。
 ogDescription: 小売業の1事業所あたりの従業者数は1976年の約3.5人から2021年の約8.6人に増えました。2021年の1店舗あたり販売額は東京都が高知県の約2.7倍です。
@@ -45,98 +46,74 @@ socialAnnounce: |-
 
 全国の小売業事業所数と従業者数の推移です。横軸の点は調査年だけで、1976年から2021年までの16時点です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "store_emp_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"est_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "store_emp_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "est_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "est_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "万（事業所数・従業者数）", "grid": true}
-        },
-        "color": {
-          "datum": "事業所数（万店）",
-          "type": "nominal",
-          "scale": {"domain": ["事業所数（万店）", "従業者数（万人）"], "range": ["#f97316", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "est_man",
+      "stroke": {
+        "sql": "'事業所数（万店）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "store_emp_trend"
+      },
+      "x": "year",
+      "y": "est_man",
+      "tip": true,
+      "fill": {
+        "sql": "'事業所数（万店）'"
       }
     },
     {
-      "data": {"name": "store_emp_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"emp_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "store_emp_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "emp_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "emp_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "万（事業所数・従業者数）", "grid": true}
-        },
-        "color": {
-          "datum": "従業者数（万人）",
-          "type": "nominal",
-          "scale": {"domain": ["事業所数（万店）", "従業者数（万人）"], "range": ["#f97316", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "emp_man",
+      "stroke": {
+        "sql": "'従業者数（万人）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "store_emp_trend"
+      },
+      "x": "year",
+      "y": "emp_man",
+      "tip": true,
+      "fill": {
+        "sql": "'従業者数（万人）'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "事業所数（万店）",
+    "従業者数（万人）"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "万（事業所数・従業者数）",
+  "yGrid": true
 }
 ```
 
@@ -146,48 +123,34 @@ socialAnnounce: |-
 
 従業者数を事業所数で割り、1事業所あたりの従業者数を計算しました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "emp_per_store"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"emp_per_est\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#7c3aed",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16, "color": "#7c3aed"}
+      "mark": "line",
+      "data": {
+        "from": "emp_per_store"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "emp_per_est", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "emp_per_est",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1事業所あたり従業者数（人）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "emp_per_est",
+      "stroke": "#7c3aed",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "emp_per_store"
+      },
+      "x": "year",
+      "y": "emp_per_est",
+      "tip": true,
+      "fill": "#7c3aed"
     }
-  ]
+  ],
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "1事業所あたり従業者数（人）",
+  "yGrid": true
 }
 ```
 
@@ -197,80 +160,74 @@ socialAnnounce: |-
 
 2021年の都道府県別データで地域差を比較します。小売業の労働生産性として、年間商品販売額（C350102）を従業者数（C350302）で割り、従業者1人あたりの年間商品販売額を計算しました。全国の行を除いた47都道府県を、上位10・中位・下位10の3色で示します。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "prod_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "prod", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "prod",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "従業者1人あたり年間商品販売額（百万円）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中位", "下位10"], "range": ["#f97316", "#fdba74", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "prod_top"
+      },
+      "x": "prod",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "prod_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "prod", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "prod",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "従業者1人あたり年間商品販売額（百万円）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "中位",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中位", "下位10"], "range": ["#f97316", "#fdba74", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "prod_mid"
+      },
+      "x": "prod",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中位'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "prod_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "prod", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "prod",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "従業者1人あたり年間商品販売額（百万円）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中位", "下位10"], "range": ["#f97316", "#fdba74", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "prod_bottom"
+      },
+      "x": "prod",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中位",
+    "下位10"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#fdba74",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "従業者1人あたり年間商品販売額（百万円）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 
@@ -280,17 +237,24 @@ socialAnnounce: |-
 
 年間商品販売額を事業所数で割った1店舗あたりの販売額では、地域差が大きくなります。このデータには売場面積が入っていないので、店舗の規模は1店舗あたりの販売額で表しています。都心の高単価の店と郊外の大型店は、この指標では区別できません。都道府県別の値を地図にしました。
 
-```map
-type: map
-layers:
-  - from: store_scale_map
-    geojson: geojson
-    color: z_val
-    label: pref_name
-    name: "百万円/店"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "store_scale_map"
+      },
+      "geometry": "geojson",
+      "fill": "z_val",
+      "label": "pref_name",
+      "name": "百万円/店"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 1店舗あたりの販売額は、東京都の約300百万円が最も大きく、神奈川県、千葉県、埼玉県、愛知県、北海道、大阪府が続きます。最も小さい高知県は約110百万円で、差は約2.7倍です。従業者1人あたりの販売額の差（約1.6倍）より大きくなっています。
@@ -301,52 +265,39 @@ zoom: 4
 
 横軸を1店舗あたり販売額、縦軸を従業者1人あたり販売額にした散布図です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "scale_prod_scatter"},
-      "mark": {"type": "point", "color": "#ef4444", "filled": true, "size": 49},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "scale", "type": "quantitative"},
-          {"field": "prod", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "scale",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1店舗あたり販売額（百万円）", "grid": true}
-        },
-        "y": {
-          "field": "prod",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "従業者1人あたり販売額（百万円）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "scale_prod_scatter"
+      },
+      "x": "scale",
+      "y": "prod",
+      "fill": "#ef4444",
+      "r": 3.9,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "scale_prod_scatter"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "scale",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1店舗あたり販売額（百万円）", "grid": true}
-        },
-        "y": {
-          "field": "prod",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "従業者1人あたり販売額（百万円）", "grid": true}
-        },
-        "text": {"field": "area_name"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "scale_prod_scatter"
+      },
+      "x": "scale",
+      "y": "prod",
+      "text": "area_name",
+      "dy": -6,
+      "lineAnchor": "bottom"
     }
-  ]
+  ],
+  "xLabel": "1店舗あたり販売額（百万円）",
+  "xGrid": true,
+  "yLabel": "従業者1人あたり販売額（百万円）",
+  "yGrid": true
 }
 ```
 

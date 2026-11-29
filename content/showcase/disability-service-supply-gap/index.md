@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 人口あたりの障害福祉サービスの指定件数は、大阪府が東京都の約3倍
 description: 全国の障害福祉サービス事業所の指定約20万件を都道府県別に集計しました。人口10万人あたりの指定件数は大阪府の303.8から東京都の100.9まで約3倍、就労継続支援に占めるA型の割合は熊本県の36.8%から東京都の7.5%まで約5倍の差があります
 publishedAt: 2026-07-15
@@ -42,8 +43,15 @@ socialAnnounce: |-
 
 レコード数は209,452件で、47都道府県すべてを含みます。指定件数の多いサービス種別の上位を集計しました。
 
-```sql
+```sql id=table_1
 SELECT service_type AS サービス種別, COUNT(*) AS 指定件数 FROM mhlw.shougai.establishment GROUP BY 1 ORDER BY 指定件数 DESC LIMIT 15
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 最も多いのは居宅介護（ホームヘルプ）の25,386件で、放課後等デイサービスの25,020件、重度訪問介護の21,153件が続きます。就労継続支援Ｂ型（20,783件）や児童発達支援（16,993件）も上位に入っています。上位は、訪問系のサービスと、放課後等デイサービス・児童発達支援といった児童向けサービスが占めています。
@@ -52,33 +60,36 @@ SELECT service_type AS サービス種別, COUNT(*) AS 指定件数 FROM mhlw.sh
 
 サービス種別を機能に応じて6つの系統に分けました。ホームヘルプなどの訪問系、生活介護や短期入所の日中活動系、就労継続支援や就労移行支援の就労系、グループホーム（共同生活援助）や施設入所支援の居住系、放課後等デイサービスや児童発達支援の児童系、計画相談支援などの相談系です。この6分類で指定件数を集計しました。
 
-```chart
+```sql id=categories
+SELECT CASE WHEN service_type IN ('居宅介護','重度訪問介護','同行援護','行動援護','重度障害者等包括支援') THEN '訪問系' WHEN service_type IN ('生活介護','短期入所','療養介護','自立訓練（生活訓練）','自立訓練（機能訓練）') THEN '日中活動系' WHEN service_type IN ('就労継続支援Ａ型','就労継続支援Ｂ型','就労移行支援','就労定着支援') THEN '就労系' WHEN service_type IN ('共同生活援助','施設入所支援','宿泊型自立訓練','自立生活援助') THEN '居住系' WHEN service_type IN ('放課後等デイサービス','児童発達支援','保育所等訪問支援','居宅訪問型児童発達支援','医療型児童発達支援','福祉型障害児入所施設','医療型障害児入所施設') THEN '児童系' ELSE '相談系' END AS cat, COUNT(*) AS n FROM mhlw.shougai.establishment GROUP BY 1 ORDER BY n DESC
+```
+
+```sql id=categories_v
+SELECT *, list_extract(['#3b82f6', '#ec4899', '#22c55e', '#7c3aed', '#f97316', '#94a3b8'], (("__i" - 1)) + 1) AS "__color" FROM (SELECT *, row_number() OVER () AS "__i" FROM (SELECT * FROM "categories"))
+```
+
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "categories"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__i"}]},
-        {
-          "calculate": "[\"#3b82f6\",\"#ec4899\",\"#22c55e\",\"#7c3aed\",\"#f97316\",\"#94a3b8\"][datum.__i - 1]",
-          "as": "__color"
-        }
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "n", "type": "quantitative"}, {"field": "cat", "type": "nominal"}],
-        "x": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "指定件数", "grid": true}
-        },
-        "y": {"field": "cat", "type": "nominal", "axis": {"title": null}, "sort": null},
-        "color": {"field": "__color", "type": "nominal", "scale": null, "legend": null}
-      }
+      "mark": "barX",
+      "data": {
+        "from": "categories_v"
+      },
+      "x": "n",
+      "y": "cat",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "__color",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "指定件数",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": null,
+  "height": 300
 }
 ```
 
@@ -88,17 +99,24 @@ SELECT service_type AS サービス種別, COUNT(*) AS 指定件数 FROM mhlw.sh
 
 指定件数は人口の多い地域ほど多くなるので、人口で割って比較します。各都道府県の指定件数を、e-Stat「社会・人口統計体系」の都道府県別人口データ（`a_pref_population`）の総人口（`A1101`、2024年）で割り、人口10万人あたりの指定件数を求めました。値が大きいほど色が濃くなっています。
 
-```map
-type: map
-layers:
-  - from: map_data
-    geojson: geojson
-    color: value
-    label: pref_name
-    name: "10万人当たり<br>指定件数"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "map_data"
+      },
+      "geometry": "geojson",
+      "fill": "value",
+      "label": "pref_name",
+      "name": "10万人当たり<br>指定件数"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 人口10万人あたりの指定件数は大阪府の303.8が最も多く、奈良県（276.5）、鹿児島県（265.0）、沖縄県（258.2）が続きます。西日本や南九州・沖縄の色が濃く、首都圏の色が薄くなっています。東京都は100.9で47都道府県の最下位で、神奈川県（120.6）、埼玉県（125.3）、千葉県（133.7）も下位に入っています。
@@ -109,80 +127,77 @@ zoom: 4
 
 就労継続支援には、雇用契約を結び最低賃金が保障される[A型](https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/shougaishahukushi/service/shurou_00017.html)と、雇用契約を結ばず作業に応じた工賃を支払うB型があります。全国の指定件数はA型が4,650件、B型が20,783件で、B型はA型の約4.5倍です。就労継続支援のうちA型が占める割合を都道府県別に計算し、47都道府県を高い順に並べました。割合は指定件数で計算しており、定員や実際に働いている人数の割合とは異なります。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "a_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "ratio", "type": "quantitative"},
-          {"field": "prefecture", "type": "nominal"}
-        ],
-        "x": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"domain": [0, 40], "zero": false, "nice": false},
-          "axis": {"title": "就労継続支援に占めるA型の割合（%）", "grid": true}
-        },
-        "y": {"field": "prefecture", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "a_top"
+      },
+      "x": "ratio",
+      "y": "prefecture",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "a_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "ratio", "type": "quantitative"},
-          {"field": "prefecture", "type": "nominal"}
-        ],
-        "x": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"domain": [0, 40], "zero": false, "nice": false},
-          "axis": {"title": "就労継続支援に占めるA型の割合（%）", "grid": true}
-        },
-        "y": {"field": "prefecture", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "a_mid"
+      },
+      "x": "ratio",
+      "y": "prefecture",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "a_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "ratio", "type": "quantitative"},
-          {"field": "prefecture", "type": "nominal"}
-        ],
-        "x": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"domain": [0, 40], "zero": false, "nice": false},
-          "axis": {"title": "就労継続支援に占めるA型の割合（%）", "grid": true}
-        },
-        "y": {"field": "prefecture", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "a_bottom"
+      },
+      "x": "ratio",
+      "y": "prefecture",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#86efac",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "就労継続支援に占めるA型の割合（%）",
+  "xGrid": true,
+  "xDomain": [
+    0,
+    40
+  ],
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 
@@ -199,10 +214,6 @@ A型の割合が最も高いのは熊本県の36.8%で、石川県・福井県�
 本記事は厚生労働省の[障害福祉サービス等情報公表システム](https://www.wam.go.jp/sfkohyoout/)が公開する事業所データを、2026年7月15日時点で取得して集計しています。人口あたりの指定件数には総務省統計局の[社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)にある2024年の総人口（`A1101`）を使い、地図の境界線には国土交通省の[国土数値情報 行政区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html)を使いました。
 
 Queriaは、障害福祉サービス等情報公表システムの事業所データを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[障害福祉サービス事業所テーブル](/datasets/queria/mhlw/shougai/establishment)から、自分の地域のサービス種別ごとの指定件数を集計したり、人口データと結合して人口あたりの件数を出したりできます。
-
-```sql id=categories
-SELECT CASE WHEN service_type IN ('居宅介護','重度訪問介護','同行援護','行動援護','重度障害者等包括支援') THEN '訪問系' WHEN service_type IN ('生活介護','短期入所','療養介護','自立訓練（生活訓練）','自立訓練（機能訓練）') THEN '日中活動系' WHEN service_type IN ('就労継続支援Ａ型','就労継続支援Ｂ型','就労移行支援','就労定着支援') THEN '就労系' WHEN service_type IN ('共同生活援助','施設入所支援','宿泊型自立訓練','自立生活援助') THEN '居住系' WHEN service_type IN ('放課後等デイサービス','児童発達支援','保育所等訪問支援','居宅訪問型児童発達支援','医療型児童発達支援','福祉型障害児入所施設','医療型障害児入所施設') THEN '児童系' ELSE '相談系' END AS cat, COUNT(*) AS n FROM mhlw.shougai.establishment GROUP BY 1 ORDER BY n DESC
-```
 
 ```sql id=map_data
 WITH est AS (SELECT prefecture_code code, COUNT(*) n FROM mhlw.shougai.establishment GROUP BY 1), pop AS (SELECT LEFT(area,2) code, MAX(value) pop FROM e_stat.ssds.a_pref_population WHERE cat01='A1101' AND year=2024 AND area <> '00000' GROUP BY 1), d AS (SELECT p.prefecture_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, ROUND(est.n/pop.pop*100000,1) AS value FROM nlftp.boundary.prefecture p JOIN est ON p.prefecture_code=est.code JOIN pop ON p.prefecture_code=pop.code) SELECT pref_name, geojson, value, ROW_NUMBER() OVER (ORDER BY pref_name)-1 AS row_id FROM d

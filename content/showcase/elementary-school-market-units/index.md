@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 小学校の児童数は1982年度から半減し、学校数は4分の3に、教員数は1割減った
 description: 1980〜2024年度の市区町村別データで小学校を集計しました。1982年度から2024年度に児童数は49.9%、学校数は75.2%、教員数は89.5%になり、1校あたり児童数は2002年度の304.1人から下がっていません。
 ogDescription: 1982年度から2024年度に、小学校の児童数は半減し、学校数は4分の3、教員数は1割減になりました。市区町村別データで集計しています。
@@ -46,127 +47,64 @@ socialAnnounce: |-
 
 ## 児童数は半減、学校数は4分の3、教員数は1割減
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "nation"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"idx_pupils\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#3b82f6", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "idx_pupils", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "idx_pupils",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1982年度=100", "grid": true}
-        },
-        "color": {
-          "datum": "児童数",
-          "type": "nominal",
-          "scale": {"domain": ["児童数", "学校数", "教員数"], "range": ["#3b82f6", "#f97316", "#22c55e"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "mark": "line",
+      "data": {
+        "from": "nation"
+      },
+      "x": "year",
+      "y": "idx_pupils",
+      "stroke": {
+        "sql": "'児童数'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "nation"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"idx_schools\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#f97316", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "idx_schools", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "idx_schools",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1982年度=100", "grid": true}
-        },
-        "color": {
-          "datum": "学校数",
-          "type": "nominal",
-          "scale": {"domain": ["児童数", "学校数", "教員数"], "range": ["#3b82f6", "#f97316", "#22c55e"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "mark": "line",
+      "data": {
+        "from": "nation"
+      },
+      "x": "year",
+      "y": "idx_schools",
+      "stroke": {
+        "sql": "'学校数'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "nation"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"idx_teachers\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#22c55e", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "idx_teachers", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "idx_teachers",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1982年度=100", "grid": true}
-        },
-        "color": {
-          "datum": "教員数",
-          "type": "nominal",
-          "scale": {"domain": ["児童数", "学校数", "教員数"], "range": ["#3b82f6", "#f97316", "#22c55e"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "mark": "line",
+      "data": {
+        "from": "nation"
+      },
+      "x": "year",
+      "y": "idx_teachers",
+      "stroke": {
+        "sql": "'教員数'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "児童数",
+    "学校数",
+    "教員数"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#f97316",
+    "#22c55e"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "1982年度=100",
+  "yGrid": true
 }
 ```
 
@@ -178,98 +116,51 @@ socialAnnounce: |-
 
 前のグラフと同じ集計から、児童数を学校数で割った「1校あたり児童数」と、児童数を教員数で割った「教員1人あたり児童数」を出しました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "layer": [
-        {
-          "data": {"name": "ratio"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"per_school\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {"type": "line", "color": "#f97316", "invalid": "break-paths-show-domains"},
-          "encoding": {
-            "tooltip": [
-              {"field": "year", "type": "quantitative"},
-              {"field": "per_school", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "year",
-              "type": "quantitative",
-              "scale": {"zero": false},
-              "axis": {"title": "年度", "format": "d"}
-            },
-            "y": {
-              "field": "per_school",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "1校あたり児童数（人）", "grid": true}
-            },
-            "color": {
-              "datum": "1校あたり児童数",
-              "type": "nominal",
-              "scale": {"domain": ["1校あたり児童数", "教員1人あたり児童数"], "range": ["#f97316", "#22c55e"]},
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "line",
+      "data": {
+        "from": "ratio"
+      },
+      "x": "year",
+      "y": "per_school",
+      "stroke": {
+        "sql": "'1校あたり児童数'"
+      },
+      "tip": true
     },
     {
-      "layer": [
-        {
-          "data": {"name": "ratio"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"per_teacher\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {"type": "line", "color": "#22c55e", "invalid": "break-paths-show-domains"},
-          "encoding": {
-            "tooltip": [
-              {"field": "year", "type": "quantitative"},
-              {"field": "per_teacher", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "year",
-              "type": "quantitative",
-              "scale": {"zero": false},
-              "axis": {"title": "年度", "format": "d"}
-            },
-            "y": {
-              "field": "per_teacher",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "教員1人あたり児童数（人）", "orient": "right"}
-            },
-            "color": {
-              "datum": "教員1人あたり児童数",
-              "type": "nominal",
-              "scale": {"domain": ["1校あたり児童数", "教員1人あたり児童数"], "range": ["#f97316", "#22c55e"]},
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "line",
+      "data": {
+        "from": "ratio"
+      },
+      "x": "year",
+      "y": "per_teacher",
+      "stroke": {
+        "sql": "'教員1人あたり児童数'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "resolve": {"scale": {"y": "independent"}},
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "1校あたり児童数",
+    "教員1人あたり児童数"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#22c55e"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "1校あたり児童数（人）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -283,71 +174,74 @@ socialAnnounce: |-
 
 都道府県別に、2000年度と2024年度の1校あたり児童数を比較します。プラスは学校の統廃合が児童数の減少を上回った県、マイナスは統廃合が児童数の減少に追いつかず学校が小規模になった県です。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "chg", "type": "quantitative"}, {"field": "pref", "type": "nominal"}],
-        "x": {
-          "field": "chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1校あたり児童数の変化率（2000年度比・%）", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#f97316", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_top"
+      },
+      "x": "chg",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "chg", "type": "quantitative"}, {"field": "pref", "type": "nominal"}],
-        "x": {
-          "field": "chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1校あたり児童数の変化率（2000年度比・%）", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#f97316", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_mid"
+      },
+      "x": "chg",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "chg", "type": "quantitative"}, {"field": "pref", "type": "nominal"}],
-        "x": {
-          "field": "chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1校あたり児童数の変化率（2000年度比・%）", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#f97316", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_bottom"
+      },
+      "x": "chg",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#fca5a5",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "1校あたり児童数の変化率（2000年度比・%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 
@@ -361,80 +255,74 @@ socialAnnounce: |-
 
 同じ統計の自然環境データ（`B1103` 可住地面積）を市区町村単位で結合し、2024年度の可住地面積を小学校数で割りました。人が住める土地の面積を学校の数で割った値で、1校が受け持つ範囲の広さの目安になります。可住地の中で人がどう分布しているかは考慮していないので、通学距離とは異なります。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "area_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_school_km2", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_school_km2",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1校あたり可住地面積（km²）", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "area_top"
+      },
+      "x": "per_school_km2",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "area_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_school_km2", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_school_km2",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1校あたり可住地面積（km²）", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "area_mid"
+      },
+      "x": "per_school_km2",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "area_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_school_km2", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_school_km2",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1校あたり可住地面積（km²）", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "area_bottom"
+      },
+      "x": "per_school_km2",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "1校あたり可住地面積（km²）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 
@@ -446,92 +334,71 @@ socialAnnounce: |-
 
 小学校から中学校までを1つの学校として運営する義務教育学校は、学校基本調査でも小学校とは別のカテゴリ（`E3901`・`E3905`）で集計されます。このデータで義務教育学校の値が入っている最初の年度は2019年度です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "layer": [
-        {
-          "data": {"name": "gikyo"},
-          "mark": {"type": "bar"},
-          "encoding": {
-            "tooltip": [
-              {"field": "year", "type": "quantitative"},
-              {"field": "schools", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "year",
-              "type": "ordinal",
-              "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-              "sort": null
-            },
-            "y": {
-              "field": "schools",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "義務教育学校数（校）", "grid": true}
-            },
-            "color": {
-              "datum": "義務教育学校数",
-              "type": "nominal",
-              "scale": {"domain": ["義務教育学校数", "前期課程児童数"], "range": ["#7c3aed", "#ec4899"]},
-              "title": null
-            }
-          }
-        }
-      ]
+      "mark": "barY",
+      "data": {
+        "from": "gikyo"
+      },
+      "x": "year",
+      "y": "schools",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'義務教育学校数'"
+      },
+      "tip": true
     },
     {
-      "layer": [
-        {
-          "data": {"name": "gikyo"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"pupils\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {
-            "type": "line",
-            "color": "#ec4899",
-            "invalid": "break-paths-show-domains",
-            "point": {"filled": true, "size": 36}
-          },
-          "encoding": {
-            "tooltip": [
-              {"field": "year", "type": "quantitative"},
-              {"field": "pupils", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "year",
-              "type": "ordinal",
-              "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-              "sort": null
-            },
-            "y": {
-              "field": "pupils",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "前期課程児童数（人）", "orient": "right"}
-            },
-            "color": {
-              "datum": "前期課程児童数",
-              "type": "nominal",
-              "scale": {"domain": ["義務教育学校数", "前期課程児童数"], "range": ["#7c3aed", "#ec4899"]},
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "line",
+      "data": {
+        "from": "gikyo"
+      },
+      "x": "year",
+      "y": "pupils",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'前期課程児童数'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "gikyo"
+      },
+      "x": "year",
+      "y": "pupils",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'前期課程児童数'"
+      }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "resolve": {"scale": {"y": "independent"}},
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "義務教育学校数",
+    "前期課程児童数"
+  ],
+  "colorRange": [
+    "#7c3aed",
+    "#ec4899"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "yLabel": "義務教育学校数（校）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 

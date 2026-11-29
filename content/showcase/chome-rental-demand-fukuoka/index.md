@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 福岡市の民営借家率は、博多区67.7%・早良区38.0%で、町丁・字では最大98.6%
 description: 令和2年国勢調査の小地域集計で、福岡市の民営借家率を町丁・字ごとに集計しました。区では博多区の67.7%から早良区の38.0%まで約30ポイントの差があり、町丁・字では0%から98.6%まで分かれ、中央値は45.9%です。
 publishedAt: 2026-07-11
@@ -48,55 +49,68 @@ socialAnnounce: |-
 
 福岡市の7区を、民営借家率の高い順に並べます。
 
-```sql
+```sql id=table_1
 WITH h AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot, MAX(CASE WHEN cat01 = '0020' THEN value END) AS own, MAX(CASE WHEN cat01 = '0030' THEN value END) AS rent FROM e_stat.census.census_small_area_housing WHERE cat02 = '1' GROUP BY area) SELECT REPLACE(b.city_name, '福岡市', '') AS 区, ROUND(SUM(h.tot)) AS 世帯数, ROUND(100.0 * SUM(h.own) / SUM(h.tot), 1) AS 持ち家率, ROUND(100.0 * SUM(h.rent) / SUM(h.tot), 1) AS 民営借家率 FROM h JOIN e_stat.boundary.small_area b ON h.area = b.key_code WHERE b.city_name LIKE '福岡市%' GROUP BY b.city_name ORDER BY 民営借家率 DESC
 ```
 
-```chart
+```spec
 {
-  "height": 260,
-  "layer": [
+  "input": "table",
+  "from": "table_1"
+}
+```
+
+```sql id=ward_bar
+WITH h AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot, MAX(CASE WHEN cat01 = '0020' THEN value END) AS own, MAX(CASE WHEN cat01 = '0030' THEN value END) AS rent FROM e_stat.census.census_small_area_housing WHERE cat02 = '1' GROUP BY area) SELECT REPLACE(b.city_name, '福岡市', '') AS ward, ROUND(100.0 * SUM(h.rent) / SUM(h.tot), 1) AS rent_rate, ROUND(100.0 * SUM(h.own) / SUM(h.tot), 1) AS own_rate FROM h JOIN e_stat.boundary.small_area b ON h.area = b.key_code WHERE b.city_name LIKE '福岡市%' GROUP BY b.city_name ORDER BY rent_rate ASC
+```
+
+```sql id=ward_bar_v
+SELECT *, CASE "__series" WHEN 'rent_rate' THEN 0 WHEN 'own_rate' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'rent_rate' THEN '民営借家率' WHEN 'own_rate' THEN '持ち家率' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "ward_bar") ON "rent_rate", "own_rate" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
+{
+  "plot": [
     {
-      "data": {"name": "ward_bar"},
-      "transform": [
-        {"fold": ["rent_rate", "own_rate"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"rent_rate\": \"民営借家率\", \"own_rate\": \"持ち家率\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"rent_rate\",\"own_rate\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "ward",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "割合（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["民営借家率", "持ち家率"], "range": ["#3b82f6", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "yOffset": {"field": "__name", "sort": ["持ち家率", "民営借家率"]},
-        "tooltip": [
-          {"field": "ward", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "ward_bar_v"
+      },
+      "x": "__value",
+      "y": "__name",
+      "sort": {
+        "fy": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fy": "ward",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "民営借家率",
+    "持ち家率"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "yAxis": null,
+  "yDomain": [
+    "持ち家率",
+    "民営借家率"
+  ],
+  "xLabel": "割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "fyLabel": "",
+  "height": 260
 }
 ```
 
@@ -108,17 +122,24 @@ WITH h AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot, MAX
 
 区の平均には、区の中の差が表れません。同じ博多区にも、賃貸中心の地区と持ち家中心の地区があります。そこで民営借家率を町丁・字ごとに集計し、境界に重ねて地図にしました。世帯数が少ない地区では1世帯の差で比率が大きく動くので、総世帯数が50以上の地区に限っています。
 
-```map
-type: map
-layers:
-  - from: chome_map
-    geojson: geojson
-    color: value
-    label: chome
-    name: "民営借家率（%）"
-lng: 130.36
-lat: 33.62
-zoom: 10.3
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "chome_map"
+      },
+      "geometry": "geojson",
+      "fill": "value",
+      "label": "chome",
+      "name": "民営借家率（%）"
+    }
+  ],
+  "lng": 130.36,
+  "lat": 33.62,
+  "zoom": 10.3
+}
 ```
 
 民営借家率の高い地区は、博多駅・天神を含む都心部と、そこから鉄道に沿って帯状に広がっています。町丁・字ごとの民営借家率は0%から98.6%まで分かれ、中央値は45.9%です。同じ区の中でも、駅に近い地区は賃貸中心で、周縁の戸建て住宅地は持ち家中心になっています。
@@ -127,34 +148,29 @@ zoom: 10.3
 
 総世帯数が200以上の地区のうち、民営借家率の高い上位15地区です。
 
-```chart
+```spec
 {
-  "height": 440,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "chome_rank"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rent_rate", "type": "quantitative"},
-          {"field": "chome", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rent_rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "民営借家率（%）", "grid": true}
-        },
-        "y": {
-          "field": "chome",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "chome_rank"
+      },
+      "x": "rent_rate",
+      "y": "chome",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "民営借家率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 440
 }
 ```
 
@@ -175,10 +191,6 @@ zoom: 10.3
 本記事は、[令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)の小地域集計（住宅の所有関係別世帯数）と、[統計GIS](https://www.e-stat.go.jp/gis)の小地域境界データを2026年7月11日時点で取得して集計しています。値は2020年10月時点のものです。
 
 Queria は、国勢調査の小地域集計と境界データを、所有関係の区分コードと列の意味の説明を付けて公開しています。本記事で使った[小地域 住宅の所有関係別世帯数テーブル](/datasets/queria/e_stat/census/census_small_area_housing)で対象の市区町村を切り替えると、ほかの市でも同じ地図を描けます。
-
-```sql id=ward_bar
-WITH h AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot, MAX(CASE WHEN cat01 = '0020' THEN value END) AS own, MAX(CASE WHEN cat01 = '0030' THEN value END) AS rent FROM e_stat.census.census_small_area_housing WHERE cat02 = '1' GROUP BY area) SELECT REPLACE(b.city_name, '福岡市', '') AS ward, ROUND(100.0 * SUM(h.rent) / SUM(h.tot), 1) AS rent_rate, ROUND(100.0 * SUM(h.own) / SUM(h.tot), 1) AS own_rate FROM h JOIN e_stat.boundary.small_area b ON h.area = b.key_code WHERE b.city_name LIKE '福岡市%' GROUP BY b.city_name ORDER BY rent_rate ASC
-```
 
 ```sql id=chome_map
 WITH h AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot, MAX(CASE WHEN cat01 = '0030' THEN value END) AS rent FROM e_stat.census.census_small_area_housing WHERE cat02 = '1' GROUP BY area) SELECT b.area_name AS chome, ST_AsGeoJSON(ST_Simplify(b.geometry, 0.0003)) AS geojson, ROUND(100.0 * h.rent / h.tot, 1) AS value, ROW_NUMBER() OVER (ORDER BY b.key_code) - 1 AS row_id FROM h JOIN e_stat.boundary.small_area b ON h.area = b.key_code WHERE b.city_name LIKE '福岡市%' AND h.tot >= 50 AND h.rent IS NOT NULL

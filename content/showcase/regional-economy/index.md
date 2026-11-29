@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 住民の所得が高い県ほど、自治体が使えるお金は少ない
 description: 納税者1人あたり課税対象所得と1人あたり地方税の相関は+0.84。地方交付税を足すと-0.56へ反転し、所得上位10の都府県で財源も上位10に入るものは0になります（2022年度）
 publishedAt: 2026-02-23
@@ -38,70 +39,59 @@ socialAnnounce: |-
 
 横軸に住民の所得、縦軸に住民1人あたりの金額をとり、地方税だけの場合と、地方交付税を足した場合を重ねました。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "income_vs_resources"},
-      "mark": {"type": "point", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "income", "type": "quantitative"},
-          {"field": "tax_pc", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "income",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "納税者1人あたり課税対象所得（千円）", "grid": true}
-        },
-        "y": {
-          "field": "tax_pc",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "住民1人あたりの金額（千円）", "grid": true}
-        },
-        "color": {
-          "datum": "地方税のみ",
-          "type": "nominal",
-          "scale": {"domain": ["地方税のみ", "地方税＋地方交付税"], "range": ["#2563eb", "#ea580c"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "income_vs_resources"
+      },
+      "x": "income",
+      "y": "tax_pc",
+      "fill": {
+        "sql": "'地方税のみ'"
+      },
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "income_vs_resources"},
-      "mark": {"type": "point", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "income", "type": "quantitative"},
-          {"field": "total_pc", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "income",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "納税者1人あたり課税対象所得（千円）", "grid": true}
-        },
-        "y": {
-          "field": "total_pc",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "住民1人あたりの金額（千円）", "grid": true}
-        },
-        "color": {
-          "datum": "地方税＋地方交付税",
-          "type": "nominal",
-          "scale": {"domain": ["地方税のみ", "地方税＋地方交付税"], "range": ["#2563eb", "#ea580c"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "income_vs_resources"
+      },
+      "x": "income",
+      "y": "total_pc",
+      "fill": {
+        "sql": "'地方税＋地方交付税'"
+      },
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "地方税のみ",
+    "地方税＋地方交付税"
+  ],
+  "colorRange": [
+    "#2563eb",
+    "#ea580c"
+  ],
+  "colorLabel": null,
+  "xLabel": "納税者1人あたり課税対象所得（千円）",
+  "xGrid": true,
+  "yLabel": "住民1人あたりの金額（千円）",
+  "yGrid": true,
+  "height": 340
 }
 ```
 
@@ -109,12 +99,34 @@ socialAnnounce: |-
 
 この2つの相関係数は、右端に離れている東京都の影響を強く受けます。東京都を除いた46道府県では、地方税との相関は+0.693に下がり、財源との相関は-0.799に強まります。どちらも向きは変わりません。
 
-```sql
+```sql id=correlations
+WITH fin AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('D310101', 'D320101') THEN TRY_CAST(value AS DOUBLE) END) AS tax, SUM(CASE WHEN cat01 IN ('D310103', 'D320108') THEN TRY_CAST(value AS DOUBLE) END) AS grants FROM e_stat.ssds.d_pref_administration WHERE year = 2022 AND area_name <> '全国' GROUP BY area_name ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS people FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2022 AND area_name <> '全国' ), inc AS ( SELECT area_name, SUM(CASE WHEN cat01 = 'C120110' THEN TRY_CAST(value AS DOUBLE) END) / SUM(CASE WHEN cat01 = 'C120120' THEN TRY_CAST(value AS DOUBLE) END) AS income FROM e_stat.ssds.c_pref_economy WHERE cat01 IN ('C120110', 'C120120') AND year = 2022 AND area_name <> '全国' GROUP BY area_name ), base AS ( SELECT i.income, f.tax / p.people AS tax_pc, (f.tax + f.grants) / p.people AS total_pc, RANK() OVER (ORDER BY i.income DESC) AS income_rank, RANK() OVER (ORDER BY (f.tax + f.grants) / p.people DESC) AS total_rank FROM fin f JOIN pop p ON p.area_name = f.area_name JOIN inc i ON i.area_name = f.area_name ) SELECT COUNT(*) AS 都道府県数, ROUND(CORR(income, tax_pc), 3) AS 所得と地方税の相関, ROUND(CORR(income, total_pc), 3) AS 所得と地方税プラス交付税の相関, ROUND(CORR(income_rank, total_rank), 3) AS 所得順位と財源順位の相関, SUM(CASE WHEN income_rank <= 10 AND total_rank <= 10 THEN 1 ELSE 0 END) AS 所得も財源も上位10の県数, SUM(CASE WHEN income_rank <= 10 AND total_rank >= 38 THEN 1 ELSE 0 END) AS 所得上位10かつ財源下位10の県数, SUM(CASE WHEN income_rank >= 38 AND total_rank <= 10 THEN 1 ELSE 0 END) AS 所得下位10かつ財源上位10の県数, ROUND(MAX(total_pc) / MIN(total_pc), 2) AS 財源の最大最小比 FROM base
+```
+
+```sql id=table_1
 SELECT * FROM correlations
 ```
 
-```sql
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
+```
+
+```sql id=outlier_check
+WITH fin AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('D310101', 'D320101') THEN TRY_CAST(value AS DOUBLE) END) AS tax, SUM(CASE WHEN cat01 IN ('D310103', 'D320108') THEN TRY_CAST(value AS DOUBLE) END) AS grants FROM e_stat.ssds.d_pref_administration WHERE year = 2022 AND area_name <> '全国' GROUP BY area_name ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS people FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2022 AND area_name <> '全国' ), inc AS ( SELECT area_name, SUM(CASE WHEN cat01 = 'C120110' THEN TRY_CAST(value AS DOUBLE) END) / SUM(CASE WHEN cat01 = 'C120120' THEN TRY_CAST(value AS DOUBLE) END) AS income FROM e_stat.ssds.c_pref_economy WHERE cat01 IN ('C120110', 'C120120') AND year = 2022 AND area_name <> '全国' GROUP BY area_name ), base AS ( SELECT f.area_name, i.income, f.tax / p.people AS tax_pc, (f.tax + f.grants) / p.people AS total_pc FROM fin f JOIN pop p ON p.area_name = f.area_name JOIN inc i ON i.area_name = f.area_name ) SELECT '47都道府県' AS 対象, ROUND(CORR(income, tax_pc), 3) AS 所得と地方税の相関, ROUND(CORR(income, total_pc), 3) AS 所得と財源の相関 FROM base UNION ALL SELECT '東京都を除く46道府県', ROUND(CORR(income, tax_pc), 3), ROUND(CORR(income, total_pc), 3) FROM base WHERE area_name <> '東京都'
+```
+
+```sql id=table_2
 SELECT * FROM outlier_check
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 所得の上位10の都府県のうち、住民1人あたりの財源でも上位10に入る都府県は0です。6都府県は財源では下位10に入り、所得の下位10県のうち5県が財源で上位10に入ります。
@@ -123,98 +135,75 @@ SELECT * FROM outlier_check
 
 住民1人あたりの地方税と地方交付税の合計で、47都道府県を並べます。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "resource_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "total_pc", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "total_pc",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "住民1人あたり地方税＋地方交付税（千円）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#2563eb", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "resource_top"
+      },
+      "x": "total_pc",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "resource_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "total_pc", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "total_pc",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "住民1人あたり地方税＋地方交付税（千円）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#2563eb", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "resource_mid"
+      },
+      "x": "total_pc",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "resource_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "total_pc", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "total_pc",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "住民1人あたり地方税＋地方交付税（千円）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#2563eb", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "resource_bottom"
+      },
+      "x": "total_pc",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#2563eb",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "住民1人あたり地方税＋地方交付税（千円）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -222,107 +211,94 @@ SELECT * FROM outlier_check
 
 東京都は、地方税が住民1人あたり581.4千円で全国1位ですが、地方交付税は5.8千円しか入らないので、合計では18位です。
 
-```sql
+```sql id=rank_table
+WITH fin AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('D310101', 'D320101') THEN TRY_CAST(value AS DOUBLE) END) AS tax, SUM(CASE WHEN cat01 IN ('D310103', 'D320108') THEN TRY_CAST(value AS DOUBLE) END) AS grants FROM e_stat.ssds.d_pref_administration WHERE year = 2022 AND area_name <> '全国' GROUP BY area_name ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS people FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2022 AND area_name <> '全国' ), inc AS ( SELECT area_name, SUM(CASE WHEN cat01 = 'C120110' THEN TRY_CAST(value AS DOUBLE) END) / SUM(CASE WHEN cat01 = 'C120120' THEN TRY_CAST(value AS DOUBLE) END) AS income FROM e_stat.ssds.c_pref_economy WHERE cat01 IN ('C120110', 'C120120') AND year = 2022 AND area_name <> '全国' GROUP BY area_name ), base AS ( SELECT f.area_name, i.income, f.tax / p.people AS tax_pc, f.grants / p.people AS grant_pc, (f.tax + f.grants) / p.people AS total_pc FROM fin f JOIN pop p ON p.area_name = f.area_name JOIN inc i ON i.area_name = f.area_name ) SELECT area_name AS 都道府県, RANK() OVER (ORDER BY income DESC) AS 所得順位, ROUND(income, 1) AS 納税者1人あたり課税対象所得, RANK() OVER (ORDER BY tax_pc DESC) AS 地方税順位, ROUND(tax_pc, 1) AS 住民1人あたり地方税, ROUND(grant_pc, 1) AS 住民1人あたり地方交付税, RANK() OVER (ORDER BY total_pc DESC) AS 財源順位, ROUND(total_pc, 1) AS 住民1人あたり財源 FROM base ORDER BY 所得順位
+```
+
+```sql id=table_3
 SELECT * FROM rank_table
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_3"
+}
 ```
 
 ## 所得と財源の順位が逆になる関係は、1985年度から続いている
 
 所得と財源の両方の指標がある1985年度から、年ごとに47都道府県の所得の順位と、地方税の順位・財源の順位の相関を計算しました。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "corr_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"tax_corr\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#2563eb",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "corr_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "tax_corr", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "tax_corr",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "順位どうしの相関", "grid": true}
-        },
-        "color": {
-          "datum": "所得順位と地方税順位",
-          "type": "nominal",
-          "scale": {"domain": ["所得順位と地方税順位", "所得順位と財源順位"], "range": ["#2563eb", "#ea580c"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "tax_corr",
+      "stroke": {
+        "sql": "'所得順位と地方税順位'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "corr_trend"
+      },
+      "x": "year",
+      "y": "tax_corr",
+      "tip": true,
+      "fill": {
+        "sql": "'所得順位と地方税順位'"
       }
     },
     {
-      "data": {"name": "corr_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"total_corr\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ea580c",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "corr_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "total_corr", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "total_corr",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "順位どうしの相関", "grid": true}
-        },
-        "color": {
-          "datum": "所得順位と財源順位",
-          "type": "nominal",
-          "scale": {"domain": ["所得順位と地方税順位", "所得順位と財源順位"], "range": ["#2563eb", "#ea580c"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "total_corr",
+      "stroke": {
+        "sql": "'所得順位と財源順位'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "corr_trend"
+      },
+      "x": "year",
+      "y": "total_corr",
+      "tip": true,
+      "fill": {
+        "sql": "'所得順位と財源順位'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "所得順位と地方税順位",
+    "所得順位と財源順位"
+  ],
+  "colorRange": [
+    "#2563eb",
+    "#ea580c"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "順位どうしの相関",
+  "yGrid": true,
+  "height": 300
 }
 ```
 
@@ -332,12 +308,34 @@ SELECT * FROM rank_table
 
 この関係は、地方交付税の算定方法によるものです。地方交付税の大部分を占める普通交付税は、基準財政需要額が基準財政収入額を超える自治体に、その差額を基本として交付されます（残りは災害などの事情に応じた特別交付税です）。基準財政需要額は人口に加えて面積や道路の延長なども使って計算されるので、人口が少なく面積の広い県ほど、住民1人あたりの額が大きくなります。
 
-```sql
+```sql id=need_summary
+WITH fin AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('D2106', 'D2206') THEN TRY_CAST(value AS DOUBLE) END) AS need, SUM(CASE WHEN cat01 IN ('D310101', 'D320101', 'D310103', 'D320108') THEN TRY_CAST(value AS DOUBLE) END) AS resources FROM e_stat.ssds.d_pref_administration WHERE year = 2022 AND area_name <> '全国' GROUP BY area_name ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS people FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2022 AND area_name <> '全国' ), land AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) / 100.0 AS habitable_km2 FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B1103' AND year = 2022 AND area_name <> '全国' ), base AS ( SELECT f.area_name, f.need / p.people AS need_pc, f.resources / p.people AS total_pc, p.people / l.habitable_km2 AS density FROM fin f JOIN pop p ON p.area_name = f.area_name JOIN land l ON l.area_name = f.area_name ) SELECT ROUND(MAX(need_pc), 1) AS 基準財政需要額の最大, ROUND(MIN(need_pc), 1) AS 基準財政需要額の最小, ROUND(MAX(need_pc) / MIN(need_pc), 2) AS 最大最小比, ROUND(CORR(LN(density), need_pc), 3) AS 可住地人口密度対数との相関, ROUND(CORR(need_pc, total_pc), 3) AS 財源との相関 FROM base
+```
+
+```sql id=table_4
 SELECT * FROM need_summary
 ```
 
-```sql
+```spec
+{
+  "input": "table",
+  "from": "table_4"
+}
+```
+
+```sql id=need_extremes
+WITH fin AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('D2106', 'D2206') THEN TRY_CAST(value AS DOUBLE) END) AS need FROM e_stat.ssds.d_pref_administration WHERE year = 2022 AND area_name <> '全国' GROUP BY area_name ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS people FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2022 AND area_name <> '全国' ), land AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) / 100.0 AS habitable_km2 FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B1103' AND year = 2022 AND area_name <> '全国' ), ranked AS ( SELECT f.area_name, ROUND(f.need / p.people, 1) AS need_pc, ROUND(p.people / l.habitable_km2, 0) AS density, ROW_NUMBER() OVER (ORDER BY f.need / p.people DESC, f.area_name) AS rn FROM fin f JOIN pop p ON p.area_name = f.area_name JOIN land l ON l.area_name = f.area_name ) SELECT area_name AS 都道府県, need_pc AS 住民1人あたり基準財政需要額, density AS 可住地1平方キロあたり人口 FROM ranked WHERE rn <= 5 OR rn > 42 ORDER BY rn
+```
+
+```sql id=table_5
 SELECT * FROM need_extremes
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_5"
+}
 ```
 
 住民1人あたりの基準財政需要額は、島根県の719.2千円から神奈川県の299.7千円まで2.4倍の幅があり、可住地1平方キロあたり人口の対数との相関は-0.748です。人口密度が低い県ほど、同じ水準の行政サービスを提供するのに必要な額が大きく見積もられます。財源はこの需要額との差を埋めるように配られるので、住民1人あたりの財源が多い県で、行政サービスが手厚いとは言えません。
@@ -361,20 +359,38 @@ SELECT * FROM need_extremes
 
 Queria は、社会・人口統計体系のデータを、列名・単位・文字コードを統一し、各列の意味の説明を付けて公開しています。本記事で使った[都道府県別の行財政データのテーブル](/datasets/queria/e_stat/ssds/d_pref_administration)から、任意の都道府県の地方税・地方交付税・基準財政需要額を取り出せます。
 
-```sql
+```sql id=coverage
+SELECT table_name AS テーブル, cat01 AS 分類コード, item_name AS 指標, min_year AS 収録開始, max_year AS 収録最終, year_count AS 収録年数 FROM e_stat.ssds.series_coverage WHERE (table_name = 'd_pref_administration' AND cat01 IN ('D310101', 'D320101', 'D310103', 'D320108', 'D2106', 'D2206', 'D2109', 'D2209')) OR (table_name = 'c_pref_economy' AND cat01 IN ('C120110', 'C120120')) OR (table_name = 'a_pref_population' AND cat01 = 'A1101') OR (table_name = 'b_pref_land' AND cat01 = 'B1103') ORDER BY table_name, cat01
+```
+
+```sql id=table_6
 SELECT * FROM coverage
 ```
 
-```sql
+```spec
+{
+  "input": "table",
+  "from": "table_6"
+}
+```
+
+```sql id=revenue_share
+SELECT ROUND(SUM(CASE WHEN cat01 IN ('D310101', 'D320101') THEN TRY_CAST(value AS DOUBLE) END) / SUM(CASE WHEN cat01 IN ('D2109', 'D2209') THEN TRY_CAST(value AS DOUBLE) END) * 100, 1) AS 地方税の割合, ROUND(SUM(CASE WHEN cat01 IN ('D310103', 'D320108') THEN TRY_CAST(value AS DOUBLE) END) / SUM(CASE WHEN cat01 IN ('D2109', 'D2209') THEN TRY_CAST(value AS DOUBLE) END) * 100, 1) AS 地方交付税の割合, ROUND(SUM(CASE WHEN cat01 IN ('D310101', 'D320101', 'D310103', 'D320108') THEN TRY_CAST(value AS DOUBLE) END) / SUM(CASE WHEN cat01 IN ('D2109', 'D2209') THEN TRY_CAST(value AS DOUBLE) END) * 100, 1) AS 合計 FROM e_stat.ssds.d_pref_administration WHERE year = 2022 AND area_name <> '全国'
+```
+
+```sql id=table_7
 SELECT * FROM revenue_share
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_7"
+}
 ```
 
 ```sql id=income_vs_resources
 WITH fin AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('D310101', 'D320101') THEN TRY_CAST(value AS DOUBLE) END) AS tax, SUM(CASE WHEN cat01 IN ('D310103', 'D320108') THEN TRY_CAST(value AS DOUBLE) END) AS grants FROM e_stat.ssds.d_pref_administration WHERE year = 2022 AND area_name <> '全国' GROUP BY area_name ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS people FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2022 AND area_name <> '全国' ), inc AS ( SELECT area_name, SUM(CASE WHEN cat01 = 'C120110' THEN TRY_CAST(value AS DOUBLE) END) / SUM(CASE WHEN cat01 = 'C120120' THEN TRY_CAST(value AS DOUBLE) END) AS income FROM e_stat.ssds.c_pref_economy WHERE cat01 IN ('C120110', 'C120120') AND year = 2022 AND area_name <> '全国' GROUP BY area_name ) SELECT f.area_name, ROUND(i.income, 1) AS income, ROUND(f.tax / p.people, 1) AS tax_pc, ROUND((f.tax + f.grants) / p.people, 1) AS total_pc FROM fin f JOIN pop p ON p.area_name = f.area_name JOIN inc i ON i.area_name = f.area_name ORDER BY income DESC
-```
-
-```sql id=correlations
-WITH fin AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('D310101', 'D320101') THEN TRY_CAST(value AS DOUBLE) END) AS tax, SUM(CASE WHEN cat01 IN ('D310103', 'D320108') THEN TRY_CAST(value AS DOUBLE) END) AS grants FROM e_stat.ssds.d_pref_administration WHERE year = 2022 AND area_name <> '全国' GROUP BY area_name ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS people FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2022 AND area_name <> '全国' ), inc AS ( SELECT area_name, SUM(CASE WHEN cat01 = 'C120110' THEN TRY_CAST(value AS DOUBLE) END) / SUM(CASE WHEN cat01 = 'C120120' THEN TRY_CAST(value AS DOUBLE) END) AS income FROM e_stat.ssds.c_pref_economy WHERE cat01 IN ('C120110', 'C120120') AND year = 2022 AND area_name <> '全国' GROUP BY area_name ), base AS ( SELECT i.income, f.tax / p.people AS tax_pc, (f.tax + f.grants) / p.people AS total_pc, RANK() OVER (ORDER BY i.income DESC) AS income_rank, RANK() OVER (ORDER BY (f.tax + f.grants) / p.people DESC) AS total_rank FROM fin f JOIN pop p ON p.area_name = f.area_name JOIN inc i ON i.area_name = f.area_name ) SELECT COUNT(*) AS 都道府県数, ROUND(CORR(income, tax_pc), 3) AS 所得と地方税の相関, ROUND(CORR(income, total_pc), 3) AS 所得と地方税プラス交付税の相関, ROUND(CORR(income_rank, total_rank), 3) AS 所得順位と財源順位の相関, SUM(CASE WHEN income_rank <= 10 AND total_rank <= 10 THEN 1 ELSE 0 END) AS 所得も財源も上位10の県数, SUM(CASE WHEN income_rank <= 10 AND total_rank >= 38 THEN 1 ELSE 0 END) AS 所得上位10かつ財源下位10の県数, SUM(CASE WHEN income_rank >= 38 AND total_rank <= 10 THEN 1 ELSE 0 END) AS 所得下位10かつ財源上位10の県数, ROUND(MAX(total_pc) / MIN(total_pc), 2) AS 財源の最大最小比 FROM base
 ```
 
 ```sql id=resource_top
@@ -389,30 +405,8 @@ WITH fin AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('D310101', 'D320101', 'D
 WITH fin AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('D310101', 'D320101', 'D310103', 'D320108') THEN TRY_CAST(value AS DOUBLE) END) AS resources FROM e_stat.ssds.d_pref_administration WHERE year = 2022 AND area_name <> '全国' GROUP BY area_name ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS people FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2022 AND area_name <> '全国' ), ranked AS ( SELECT f.area_name, ROUND(f.resources / p.people, 1) AS total_pc, ROW_NUMBER() OVER (ORDER BY f.resources / p.people DESC, f.area_name) AS rn FROM fin f JOIN pop p ON p.area_name = f.area_name ) SELECT area_name, total_pc FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
-```sql id=rank_table
-WITH fin AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('D310101', 'D320101') THEN TRY_CAST(value AS DOUBLE) END) AS tax, SUM(CASE WHEN cat01 IN ('D310103', 'D320108') THEN TRY_CAST(value AS DOUBLE) END) AS grants FROM e_stat.ssds.d_pref_administration WHERE year = 2022 AND area_name <> '全国' GROUP BY area_name ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS people FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2022 AND area_name <> '全国' ), inc AS ( SELECT area_name, SUM(CASE WHEN cat01 = 'C120110' THEN TRY_CAST(value AS DOUBLE) END) / SUM(CASE WHEN cat01 = 'C120120' THEN TRY_CAST(value AS DOUBLE) END) AS income FROM e_stat.ssds.c_pref_economy WHERE cat01 IN ('C120110', 'C120120') AND year = 2022 AND area_name <> '全国' GROUP BY area_name ), base AS ( SELECT f.area_name, i.income, f.tax / p.people AS tax_pc, f.grants / p.people AS grant_pc, (f.tax + f.grants) / p.people AS total_pc FROM fin f JOIN pop p ON p.area_name = f.area_name JOIN inc i ON i.area_name = f.area_name ) SELECT area_name AS 都道府県, RANK() OVER (ORDER BY income DESC) AS 所得順位, ROUND(income, 1) AS 納税者1人あたり課税対象所得, RANK() OVER (ORDER BY tax_pc DESC) AS 地方税順位, ROUND(tax_pc, 1) AS 住民1人あたり地方税, ROUND(grant_pc, 1) AS 住民1人あたり地方交付税, RANK() OVER (ORDER BY total_pc DESC) AS 財源順位, ROUND(total_pc, 1) AS 住民1人あたり財源 FROM base ORDER BY 所得順位
-```
-
 ```sql id=corr_trend
 WITH fin AS ( SELECT year, area_name, SUM(CASE WHEN cat01 IN ('D310101', 'D320101') THEN TRY_CAST(value AS DOUBLE) END) AS tax, SUM(CASE WHEN cat01 IN ('D310103', 'D320108') THEN TRY_CAST(value AS DOUBLE) END) AS grants FROM e_stat.ssds.d_pref_administration WHERE area_name <> '全国' GROUP BY year, area_name ), pop AS ( SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS people FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND area_name <> '全国' ), inc AS ( SELECT year, area_name, SUM(CASE WHEN cat01 = 'C120110' THEN TRY_CAST(value AS DOUBLE) END) / NULLIF(SUM(CASE WHEN cat01 = 'C120120' THEN TRY_CAST(value AS DOUBLE) END), 0) AS income FROM e_stat.ssds.c_pref_economy WHERE cat01 IN ('C120110', 'C120120') AND area_name <> '全国' GROUP BY year, area_name ), ranked AS ( SELECT f.year, RANK() OVER (PARTITION BY f.year ORDER BY i.income DESC) AS income_rank, RANK() OVER (PARTITION BY f.year ORDER BY f.tax / p.people DESC) AS tax_rank, RANK() OVER (PARTITION BY f.year ORDER BY (f.tax + f.grants) / p.people DESC) AS total_rank FROM fin f JOIN pop p ON p.year = f.year AND p.area_name = f.area_name JOIN inc i ON i.year = f.year AND i.area_name = f.area_name WHERE f.year <= 2022 AND f.tax IS NOT NULL AND f.grants IS NOT NULL AND i.income IS NOT NULL AND p.people > 0 ) SELECT year, ROUND(CORR(income_rank, tax_rank), 3) AS tax_corr, ROUND(CORR(income_rank, total_rank), 3) AS total_corr FROM ranked GROUP BY year HAVING COUNT(*) = 47 ORDER BY year
 ```
 
-```sql id=need_summary
-WITH fin AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('D2106', 'D2206') THEN TRY_CAST(value AS DOUBLE) END) AS need, SUM(CASE WHEN cat01 IN ('D310101', 'D320101', 'D310103', 'D320108') THEN TRY_CAST(value AS DOUBLE) END) AS resources FROM e_stat.ssds.d_pref_administration WHERE year = 2022 AND area_name <> '全国' GROUP BY area_name ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS people FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2022 AND area_name <> '全国' ), land AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) / 100.0 AS habitable_km2 FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B1103' AND year = 2022 AND area_name <> '全国' ), base AS ( SELECT f.area_name, f.need / p.people AS need_pc, f.resources / p.people AS total_pc, p.people / l.habitable_km2 AS density FROM fin f JOIN pop p ON p.area_name = f.area_name JOIN land l ON l.area_name = f.area_name ) SELECT ROUND(MAX(need_pc), 1) AS 基準財政需要額の最大, ROUND(MIN(need_pc), 1) AS 基準財政需要額の最小, ROUND(MAX(need_pc) / MIN(need_pc), 2) AS 最大最小比, ROUND(CORR(LN(density), need_pc), 3) AS 可住地人口密度対数との相関, ROUND(CORR(need_pc, total_pc), 3) AS 財源との相関 FROM base
-```
 
-```sql id=need_extremes
-WITH fin AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('D2106', 'D2206') THEN TRY_CAST(value AS DOUBLE) END) AS need FROM e_stat.ssds.d_pref_administration WHERE year = 2022 AND area_name <> '全国' GROUP BY area_name ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS people FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2022 AND area_name <> '全国' ), land AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) / 100.0 AS habitable_km2 FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B1103' AND year = 2022 AND area_name <> '全国' ), ranked AS ( SELECT f.area_name, ROUND(f.need / p.people, 1) AS need_pc, ROUND(p.people / l.habitable_km2, 0) AS density, ROW_NUMBER() OVER (ORDER BY f.need / p.people DESC, f.area_name) AS rn FROM fin f JOIN pop p ON p.area_name = f.area_name JOIN land l ON l.area_name = f.area_name ) SELECT area_name AS 都道府県, need_pc AS 住民1人あたり基準財政需要額, density AS 可住地1平方キロあたり人口 FROM ranked WHERE rn <= 5 OR rn > 42 ORDER BY rn
-```
-
-```sql id=outlier_check
-WITH fin AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('D310101', 'D320101') THEN TRY_CAST(value AS DOUBLE) END) AS tax, SUM(CASE WHEN cat01 IN ('D310103', 'D320108') THEN TRY_CAST(value AS DOUBLE) END) AS grants FROM e_stat.ssds.d_pref_administration WHERE year = 2022 AND area_name <> '全国' GROUP BY area_name ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS people FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2022 AND area_name <> '全国' ), inc AS ( SELECT area_name, SUM(CASE WHEN cat01 = 'C120110' THEN TRY_CAST(value AS DOUBLE) END) / SUM(CASE WHEN cat01 = 'C120120' THEN TRY_CAST(value AS DOUBLE) END) AS income FROM e_stat.ssds.c_pref_economy WHERE cat01 IN ('C120110', 'C120120') AND year = 2022 AND area_name <> '全国' GROUP BY area_name ), base AS ( SELECT f.area_name, i.income, f.tax / p.people AS tax_pc, (f.tax + f.grants) / p.people AS total_pc FROM fin f JOIN pop p ON p.area_name = f.area_name JOIN inc i ON i.area_name = f.area_name ) SELECT '47都道府県' AS 対象, ROUND(CORR(income, tax_pc), 3) AS 所得と地方税の相関, ROUND(CORR(income, total_pc), 3) AS 所得と財源の相関 FROM base UNION ALL SELECT '東京都を除く46道府県', ROUND(CORR(income, tax_pc), 3), ROUND(CORR(income, total_pc), 3) FROM base WHERE area_name <> '東京都'
-```
-
-```sql id=revenue_share
-SELECT ROUND(SUM(CASE WHEN cat01 IN ('D310101', 'D320101') THEN TRY_CAST(value AS DOUBLE) END) / SUM(CASE WHEN cat01 IN ('D2109', 'D2209') THEN TRY_CAST(value AS DOUBLE) END) * 100, 1) AS 地方税の割合, ROUND(SUM(CASE WHEN cat01 IN ('D310103', 'D320108') THEN TRY_CAST(value AS DOUBLE) END) / SUM(CASE WHEN cat01 IN ('D2109', 'D2209') THEN TRY_CAST(value AS DOUBLE) END) * 100, 1) AS 地方交付税の割合, ROUND(SUM(CASE WHEN cat01 IN ('D310101', 'D320101', 'D310103', 'D320108') THEN TRY_CAST(value AS DOUBLE) END) / SUM(CASE WHEN cat01 IN ('D2109', 'D2209') THEN TRY_CAST(value AS DOUBLE) END) * 100, 1) AS 合計 FROM e_stat.ssds.d_pref_administration WHERE year = 2022 AND area_name <> '全国'
-```
-
-```sql id=coverage
-SELECT table_name AS テーブル, cat01 AS 分類コード, item_name AS 指標, min_year AS 収録開始, max_year AS 収録最終, year_count AS 収録年数 FROM e_stat.ssds.series_coverage WHERE (table_name = 'd_pref_administration' AND cat01 IN ('D310101', 'D320101', 'D310103', 'D320108', 'D2106', 'D2206', 'D2109', 'D2209')) OR (table_name = 'c_pref_economy' AND cat01 IN ('C120110', 'C120120')) OR (table_name = 'a_pref_population' AND cat01 = 'A1101') OR (table_name = 'b_pref_land' AND cat01 = 'B1103') ORDER BY table_name, cat01
-```

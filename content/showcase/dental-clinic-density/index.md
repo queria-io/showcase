@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 高齢化率がほぼ同じ徳島県と島根県で、人口あたりの歯科診療所の数は1.5倍違う
 description: 2023年の人口10万人あたり歯科診療所数は、東京都の75.3が最も多く、福井県・島根県の38.6の約2倍です。高齢化率が0.5ポイントしか違わない徳島県と島根県でも59.1と38.6で1.5倍の差があり、高齢化率では診療所の多さを説明できません。
 publishedAt: 2026-05-25
@@ -52,98 +53,74 @@ socialAnnounce: |-
 
 全国の歯科診療所数と歯科医師数の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend_clinics"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"clinics\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "trend_clinics"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "clinics", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "clinics",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "施設・人数", "grid": true}
-        },
-        "color": {
-          "datum": "歯科診療所数",
-          "type": "nominal",
-          "scale": {"domain": ["歯科診療所数", "歯科医師数"], "range": ["#3b82f6", "#ec4899"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "clinics",
+      "stroke": {
+        "sql": "'歯科診療所数'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend_clinics"
+      },
+      "x": "year",
+      "y": "clinics",
+      "tip": true,
+      "fill": {
+        "sql": "'歯科診療所数'"
       }
     },
     {
-      "data": {"name": "trend_dentists"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"dentists\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ec4899",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "trend_dentists"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "dentists", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "dentists",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "施設・人数", "grid": true}
-        },
-        "color": {
-          "datum": "歯科医師数",
-          "type": "nominal",
-          "scale": {"domain": ["歯科診療所数", "歯科医師数"], "range": ["#3b82f6", "#ec4899"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "dentists",
+      "stroke": {
+        "sql": "'歯科医師数'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend_dentists"
+      },
+      "x": "year",
+      "y": "dentists",
+      "tip": true,
+      "fill": {
+        "sql": "'歯科医師数'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "歯科診療所数",
+    "歯科医師数"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#ec4899"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "施設・人数",
+  "yGrid": true
 }
 ```
 
@@ -155,98 +132,75 @@ socialAnnounce: |-
 
 2023年の都道府県別の歯科診療所数を人口（`A1101` 総人口）で割り、47都道府県を上位10・中間27・下位10に分けて並べました。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_100k", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_100k",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口10万人あたり歯科診療所数", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_top"
+      },
+      "x": "per_100k",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_100k", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_100k",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口10万人あたり歯科診療所数", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_mid"
+      },
+      "x": "per_100k",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_100k", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_100k",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口10万人あたり歯科診療所数", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_bottom"
+      },
+      "x": "per_100k",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "人口10万人あたり歯科診療所数",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -258,17 +212,24 @@ socialAnnounce: |-
 
 同じ人口10万人あたり歯科診療所数を、都道府県の境界（`nlftp.boundary.prefecture`）に塗って地図にしました。
 
-```map
-type: map
-layers:
-  - from: pref_map
-    geojson: geojson
-    color: value
-    label: pref_name
-    name: "10万人あたり診療所数"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "pref_map"
+      },
+      "geometry": "geojson",
+      "fill": "value",
+      "label": "pref_name",
+      "name": "10万人あたり診療所数"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 色が濃いのは、東京都・大阪府・福岡県のような大都市圏と、徳島県や和歌山県、長崎県といった西日本の県です。北陸（富山42.8・石川42.6・福井38.6）と青森県40.6・島根県38.6・沖縄県40.9・滋賀県39.9は色が薄く、隣り合う県でも密度が異なります。
@@ -277,52 +238,39 @@ zoom: 4
 
 横軸に65歳以上人口の割合（`A1303` ÷ `A1101`）、縦軸に人口10万人あたり歯科診療所数をとりました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "elderly_scatter"},
-      "mark": {"type": "point", "color": "#3b82f6", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "pref_name", "type": "nominal"},
-          {"field": "elderly_pct", "type": "quantitative"},
-          {"field": "per_100k", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "elderly_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "65歳以上人口比率（%）", "grid": true}
-        },
-        "y": {
-          "field": "per_100k",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口10万人あたり歯科診療所数", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "elderly_scatter"
+      },
+      "x": "elderly_pct",
+      "y": "per_100k",
+      "fill": "#3b82f6",
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "pref_name": "pref_name"
       }
     },
     {
-      "data": {"name": "elderly_scatter"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "elderly_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "65歳以上人口比率（%）", "grid": true}
-        },
-        "y": {
-          "field": "per_100k",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口10万人あたり歯科診療所数", "grid": true}
-        },
-        "text": {"field": "pref_name"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "elderly_scatter"
+      },
+      "x": "elderly_pct",
+      "y": "per_100k",
+      "text": "pref_name",
+      "dy": -6,
+      "lineAnchor": "bottom"
     }
-  ]
+  ],
+  "xLabel": "65歳以上人口比率（%）",
+  "xGrid": true,
+  "yLabel": "人口10万人あたり歯科診療所数",
+  "yGrid": true
 }
 ```
 
@@ -338,34 +286,29 @@ zoom: 4
 
 密度が低い10市区町村です。
 
-```chart
+```spec
 {
-  "height": 280,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "muni_low"},
-      "mark": {"type": "bar", "color": "#22c55e"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_100k", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_100k",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口10万人あたり歯科診療所数", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "市区町村"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "muni_low"
+      },
+      "x": "per_100k",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#22c55e",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "人口10万人あたり歯科診療所数",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "市区町村",
+  "yReverse": true,
+  "height": 280
 }
 ```
 
@@ -373,34 +316,29 @@ zoom: 4
 
 密度が高い10市区町村です。
 
-```chart
+```spec
 {
-  "height": 280,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "muni_high"},
-      "mark": {"type": "bar", "color": "#ef4444"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_100k", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_100k",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口10万人あたり歯科診療所数", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "市区町村"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "muni_high"
+      },
+      "x": "per_100k",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#ef4444",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "人口10万人あたり歯科診療所数",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "市区町村",
+  "yReverse": true,
+  "height": 280
 }
 ```
 

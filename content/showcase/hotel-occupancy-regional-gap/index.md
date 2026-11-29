@@ -1,4 +1,5 @@
 ---
+format: 2
 title: ホテルや旅館の客室稼働率の県の差は、2019年の25.3ポイントから2024年は22.6ポイントに縮んだ
 description: 客室稼働率の最も高い県と低い県の差は、2019年の25.3ポイントから2024年は22.6ポイントに縮みました。2019年に稼働率が高かった県ほど、泊められる人数が大きく増え、稼働率が下がっています。
 publishedAt: 2026-03-04
@@ -53,105 +54,92 @@ socialAnnounce: |-
 
 客室稼働率（`G7105`）の最も高い県と最も低い県の差を、2011年から年ごとに並べます。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "spread_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"gap\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36, "color": "#3b82f6"}
+      "mark": "line",
+      "data": {
+        "from": "spread_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "gap", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "gap",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "最高と最低の差（ポイント）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "gap",
+      "stroke": "#3b82f6",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "spread_trend"
+      },
+      "x": "year",
+      "y": "gap",
+      "tip": true,
+      "fill": "#3b82f6"
     }
-  ]
+  ],
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "最高と最低の差（ポイント）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
 2019年は東京都の83.4%と長野県の58.1%で、差は25.3ポイントでした。2024年も最高は東京都、最低は長野県ですが、東京都が80.4%に下がり、長野県は57.8%でほぼ変わらず、差は22.6ポイントです。2011〜2019年の差は24.1〜33.1ポイントで、2024年はどの年よりも小さくなっています。47都道府県のばらつき（標準偏差）でも、2024年の5.17は2011〜2019年の5.83〜7.31を下回ります。2020〜2022年には差がさらに小さい年がありますが、どの県も稼働率が大きく下がった中での差です。
 
-```sql
+```sql id=spread_trend
+WITH p AS (SELECT year, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS occ FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G7105' AND area_name != '全国' AND year BETWEEN 2011 AND 2024 AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY year, area_name) SELECT year, COUNT(*) AS n_pref, ARG_MAX(area_name, occ) AS top_pref, ROUND(MAX(occ), 1) AS top_occ, ARG_MIN(area_name, occ) AS bottom_pref, ROUND(MIN(occ), 1) AS bottom_occ, ROUND(ROUND(MAX(occ), 1) - ROUND(MIN(occ), 1), 1) AS gap, ROUND(STDDEV_POP(occ), 2) AS sd FROM p GROUP BY year ORDER BY year
+```
+
+```sql id=table_1
 SELECT year AS 年, top_pref AS 最も高い, top_occ AS "最高（%）", bottom_pref AS 最も低い, bottom_occ AS "最低（%）", gap AS "差（ポイント）", sd AS 標準偏差 FROM spread_trend
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 ## 2019年に稼働率が中央値以上だった24都道府県は、2024年にすべて下がった
 
 2019年と2024年の客室稼働率を県ごとに比較します。横軸が2019年の稼働率、縦軸が2024年までの増減です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "occ_change"},
-      "mark": {"type": "point", "color": "#3b82f6", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "occ_2019", "type": "quantitative"},
-          {"field": "diff", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "occ_2019",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年の客室稼働率（%）", "grid": true}
-        },
-        "y": {
-          "field": "diff",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年から2024年の増減（ポイント）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "occ_change"
+      },
+      "x": "occ_2019",
+      "y": "diff",
+      "fill": "#3b82f6",
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "occ_change"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "occ_2019",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年の客室稼働率（%）", "grid": true}
-        },
-        "y": {
-          "field": "diff",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年から2024年の増減（ポイント）", "grid": true}
-        },
-        "text": {"field": "area_name"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "occ_change"
+      },
+      "x": "occ_2019",
+      "y": "diff",
+      "text": "area_name",
+      "dy": -6,
+      "lineAnchor": "bottom"
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "2019年の客室稼働率（%）",
+  "xGrid": true,
+  "yLabel": "2019年から2024年の増減（ポイント）",
+  "yGrid": true
 }
 ```
 
@@ -159,8 +147,19 @@ SELECT year AS 年, top_pref AS 最も高い, top_occ AS "最高（%）", bottom
 
 上がったのは島根県（+6.6ポイント）、富山県（+5.6ポイント）、石川県（+5.4ポイント）、山口県（+3.2ポイント）、滋賀県（+2.9ポイント）、栃木県（+1.5ポイント）の6県で、2019年の稼働率はいずれも65.6%（石川県）以下でした。宮崎県は2019年も2024年も62.2%です。
 
-```sql
+```sql id=occ_change_summary
+WITH p AS (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2019) AS o19, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS o24 FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G7105' AND area_name != '全国' AND year IN (2019, 2024) GROUP BY area_name), m AS (SELECT MEDIAN(o19) AS med FROM p) SELECT ROUND(m.med, 1) AS "2019年の中央値（%）", COUNT(*) FILTER (WHERE p.o19 >= m.med) AS 中央値以上の都道府県, COUNT(*) FILTER (WHERE p.o19 >= m.med AND p.o24 < p.o19) AS うち下がった, COUNT(*) FILTER (WHERE p.o24 < p.o19) AS 下がった都道府県, COUNT(*) FILTER (WHERE p.o24 = p.o19) AS 変わらない都道府県, COUNT(*) FILTER (WHERE p.o24 > p.o19) AS 上がった都道府県, ROUND(MAX(p.o19) FILTER (WHERE p.o24 > p.o19), 1) AS "上がった県の2019年の最高（%）", ROUND(CORR(p.o19, p.o24 - p.o19), 2) AS 相関_2019年の水準と増減 FROM p CROSS JOIN m GROUP BY m.med
+```
+
+```sql id=table_2
 SELECT * FROM occ_change_summary
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 2019年の水準と増減の相関は−0.47です。高かった値が次に下がることは一時的な需要の反動でも起きるので、この相関だけでは下がった理由は判定できません。
@@ -171,98 +170,75 @@ SELECT * FROM occ_change_summary
 
 全国の宿泊者と受け入れ枠の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"capacity_oku\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "national_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "capacity_oku", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "capacity_oku",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "億人泊", "grid": true}
-        },
-        "color": {
-          "datum": "受け入れ枠",
-          "type": "nominal",
-          "scale": {"domain": ["受け入れ枠", "延べ宿泊者数"], "range": ["#94a3b8", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "capacity_oku",
+      "stroke": {
+        "sql": "'受け入れ枠'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national_trend"
+      },
+      "x": "year",
+      "y": "capacity_oku",
+      "tip": true,
+      "fill": {
+        "sql": "'受け入れ枠'"
       }
     },
     {
-      "data": {"name": "national_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"stays_oku\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "national_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "stays_oku", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "stays_oku",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "億人泊", "grid": true}
-        },
-        "color": {
-          "datum": "延べ宿泊者数",
-          "type": "nominal",
-          "scale": {"domain": ["受け入れ枠", "延べ宿泊者数"], "range": ["#94a3b8", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "stays_oku",
+      "stroke": {
+        "sql": "'延べ宿泊者数'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national_trend"
+      },
+      "x": "year",
+      "y": "stays_oku",
+      "tip": true,
+      "fill": {
+        "sql": "'延べ宿泊者数'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "受け入れ枠",
+    "延べ宿泊者数"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "億人泊",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -270,53 +246,39 @@ SELECT * FROM occ_change_summary
 
 都道府県ごとに、2019年の客室稼働率と、2024年までの受け入れ枠の増減率を並べます。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "capacity"},
-      "mark": {"type": "point", "color": "#3b82f6", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "occ_2019", "type": "quantitative"},
-          {"field": "capacity_growth", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "occ_2019",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年の客室稼働率（%）", "grid": true}
-        },
-        "y": {
-          "field": "capacity_growth",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "受け入れ枠の増減率 2019→2024（%）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "capacity"
+      },
+      "x": "occ_2019",
+      "y": "capacity_growth",
+      "fill": "#3b82f6",
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "capacity"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "occ_2019",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年の客室稼働率（%）", "grid": true}
-        },
-        "y": {
-          "field": "capacity_growth",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "受け入れ枠の増減率 2019→2024（%）", "grid": true}
-        },
-        "text": {"field": "area_name"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "capacity"
+      },
+      "x": "occ_2019",
+      "y": "capacity_growth",
+      "text": "area_name",
+      "dy": -6,
+      "lineAnchor": "bottom"
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "2019年の客室稼働率（%）",
+  "xGrid": true,
+  "yLabel": "受け入れ枠の増減率 2019→2024（%）",
+  "yGrid": true
 }
 ```
 
@@ -326,8 +288,19 @@ SELECT * FROM occ_change_summary
 
 客室稼働率は部屋の数、受け入れ枠は人数で測っているので、1室に泊まる人数が変わると2つの動きはずれます。滋賀県と栃木県は、人数では枠の伸びが宿泊者の伸びを上回りましたが、客室稼働率は上がりました。
 
-```sql
+```sql id=capacity_summary
+WITH p AS (SELECT area_name, year, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'G7101') AS stays, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'G7104') AS cap_rate, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'G7105') AS occ FROM e_stat.ssds.g_pref_culture WHERE cat01 IN ('G7101', 'G7104', 'G7105') AND year IN (2019, 2024) GROUP BY area_name, year), w AS (SELECT area_name, MAX(occ) FILTER (WHERE year = 2019) AS o19, MAX(occ) FILTER (WHERE year = 2024) AS o24, MAX(stays) FILTER (WHERE year = 2019) AS s19, MAX(stays) FILTER (WHERE year = 2024) AS s24, MAX(stays / cap_rate * 100) FILTER (WHERE year = 2019) AS k19, MAX(stays / cap_rate * 100) FILTER (WHERE year = 2024) AS k24 FROM p GROUP BY area_name) SELECT ROUND(MAX(s24 / s19 - 1) FILTER (WHERE area_name = '全国') * 100, 1) AS "全国の延べ宿泊者数の増減（%）", ROUND(MAX(k24 / k19 - 1) FILTER (WHERE area_name = '全国') * 100, 1) AS "全国の受け入れ枠の増減（%）", ROUND(MAX(k19) FILTER (WHERE area_name = '全国') / 100000000, 2) AS "全国の受け入れ枠 2019年（億人泊）", ROUND(MAX(k24) FILTER (WHERE area_name = '全国') / 100000000, 2) AS "全国の受け入れ枠 2024年（億人泊）", ROUND(CORR(o19, k24 / k19) FILTER (WHERE area_name != '全国'), 2) AS 相関_2019年の稼働率と枠の伸び, ROUND(CORR(o19, s24 / s19) FILTER (WHERE area_name != '全国'), 2) AS 相関_2019年の稼働率と宿泊者の伸び, COUNT(*) FILTER (WHERE area_name != '全国' AND s24 > s19 AND o24 < o19) AS 宿泊者が増えて稼働率が下がった, COUNT(*) FILTER (WHERE area_name != '全国' AND k24 < k19) AS 枠が減った, COUNT(*) FILTER (WHERE area_name != '全国' AND k24 < k19 AND o24 > o19) AS 枠が減って稼働率が上がった, COUNT(*) FILTER (WHERE area_name != '全国' AND o19 >= (SELECT MEDIAN(o19) FROM w WHERE area_name != '全国') AND k24 / k19 > s24 / s19) AS "2019年に中央値以上で定員稼働率が下がった" FROM w
+```
+
+```sql id=table_3
 SELECT * FROM capacity_summary
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_3"
+}
 ```
 
 ## 稼働率が上がった6県のうち3県は、受け入れ枠が減った県だった
@@ -340,16 +313,8 @@ SELECT * FROM capacity_summary
 
 Queria は、社会・人口統計体系のデータを、列名・単位・文字コードを統一し、各列の意味の説明を付けて公開しています。本記事で使った[都道府県別の文化・観光統計テーブル](/datasets/queria/e_stat/ssds/g_pref_culture)から、任意の県の宿泊者数と稼働率を並べたり、旅館とホテルの種類ごとに宿泊者の回復を比較したりできます。
 
-```sql id=spread_trend
-WITH p AS (SELECT year, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS occ FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G7105' AND area_name != '全国' AND year BETWEEN 2011 AND 2024 AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY year, area_name) SELECT year, COUNT(*) AS n_pref, ARG_MAX(area_name, occ) AS top_pref, ROUND(MAX(occ), 1) AS top_occ, ARG_MIN(area_name, occ) AS bottom_pref, ROUND(MIN(occ), 1) AS bottom_occ, ROUND(ROUND(MAX(occ), 1) - ROUND(MIN(occ), 1), 1) AS gap, ROUND(STDDEV_POP(occ), 2) AS sd FROM p GROUP BY year ORDER BY year
-```
-
 ```sql id=occ_change
 WITH p AS (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2019) AS o19, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS o24 FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G7105' AND area_name != '全国' AND year IN (2019, 2024) GROUP BY area_name) SELECT area_name, ROUND(o19, 1) AS occ_2019, ROUND(o24, 1) AS occ_2024, ROUND(o24 - o19, 1) AS diff, RANK() OVER (ORDER BY o19 DESC) AS rank_2019 FROM p ORDER BY o19 DESC, area_name
-```
-
-```sql id=occ_change_summary
-WITH p AS (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2019) AS o19, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS o24 FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G7105' AND area_name != '全国' AND year IN (2019, 2024) GROUP BY area_name), m AS (SELECT MEDIAN(o19) AS med FROM p) SELECT ROUND(m.med, 1) AS "2019年の中央値（%）", COUNT(*) FILTER (WHERE p.o19 >= m.med) AS 中央値以上の都道府県, COUNT(*) FILTER (WHERE p.o19 >= m.med AND p.o24 < p.o19) AS うち下がった, COUNT(*) FILTER (WHERE p.o24 < p.o19) AS 下がった都道府県, COUNT(*) FILTER (WHERE p.o24 = p.o19) AS 変わらない都道府県, COUNT(*) FILTER (WHERE p.o24 > p.o19) AS 上がった都道府県, ROUND(MAX(p.o19) FILTER (WHERE p.o24 > p.o19), 1) AS "上がった県の2019年の最高（%）", ROUND(CORR(p.o19, p.o24 - p.o19), 2) AS 相関_2019年の水準と増減 FROM p CROSS JOIN m GROUP BY m.med
 ```
 
 ```sql id=national_trend
@@ -360,6 +325,4 @@ WITH n AS (SELECT year, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'G7
 WITH p AS (SELECT area_name, year, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'G7101') AS stays, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'G7104') AS cap_rate, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'G7105') AS occ FROM e_stat.ssds.g_pref_culture WHERE cat01 IN ('G7101', 'G7104', 'G7105') AND area_name != '全国' AND year IN (2019, 2024) GROUP BY area_name, year), w AS (SELECT area_name, MAX(occ) FILTER (WHERE year = 2019) AS o19, MAX(occ) FILTER (WHERE year = 2024) AS o24, MAX(stays) FILTER (WHERE year = 2019) AS s19, MAX(stays) FILTER (WHERE year = 2024) AS s24, MAX(stays / cap_rate * 100) FILTER (WHERE year = 2019) AS k19, MAX(stays / cap_rate * 100) FILTER (WHERE year = 2024) AS k24 FROM p GROUP BY area_name) SELECT area_name, ROUND(o19, 1) AS occ_2019, ROUND(o24 - o19, 1) AS occ_diff, ROUND((s24 / s19 - 1) * 100, 1) AS stays_growth, ROUND((k24 / k19 - 1) * 100, 1) AS capacity_growth FROM w ORDER BY o19 DESC, area_name
 ```
 
-```sql id=capacity_summary
-WITH p AS (SELECT area_name, year, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'G7101') AS stays, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'G7104') AS cap_rate, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'G7105') AS occ FROM e_stat.ssds.g_pref_culture WHERE cat01 IN ('G7101', 'G7104', 'G7105') AND year IN (2019, 2024) GROUP BY area_name, year), w AS (SELECT area_name, MAX(occ) FILTER (WHERE year = 2019) AS o19, MAX(occ) FILTER (WHERE year = 2024) AS o24, MAX(stays) FILTER (WHERE year = 2019) AS s19, MAX(stays) FILTER (WHERE year = 2024) AS s24, MAX(stays / cap_rate * 100) FILTER (WHERE year = 2019) AS k19, MAX(stays / cap_rate * 100) FILTER (WHERE year = 2024) AS k24 FROM p GROUP BY area_name) SELECT ROUND(MAX(s24 / s19 - 1) FILTER (WHERE area_name = '全国') * 100, 1) AS "全国の延べ宿泊者数の増減（%）", ROUND(MAX(k24 / k19 - 1) FILTER (WHERE area_name = '全国') * 100, 1) AS "全国の受け入れ枠の増減（%）", ROUND(MAX(k19) FILTER (WHERE area_name = '全国') / 100000000, 2) AS "全国の受け入れ枠 2019年（億人泊）", ROUND(MAX(k24) FILTER (WHERE area_name = '全国') / 100000000, 2) AS "全国の受け入れ枠 2024年（億人泊）", ROUND(CORR(o19, k24 / k19) FILTER (WHERE area_name != '全国'), 2) AS 相関_2019年の稼働率と枠の伸び, ROUND(CORR(o19, s24 / s19) FILTER (WHERE area_name != '全国'), 2) AS 相関_2019年の稼働率と宿泊者の伸び, COUNT(*) FILTER (WHERE area_name != '全国' AND s24 > s19 AND o24 < o19) AS 宿泊者が増えて稼働率が下がった, COUNT(*) FILTER (WHERE area_name != '全国' AND k24 < k19) AS 枠が減った, COUNT(*) FILTER (WHERE area_name != '全国' AND k24 < k19 AND o24 > o19) AS 枠が減って稼働率が上がった, COUNT(*) FILTER (WHERE area_name != '全国' AND o19 >= (SELECT MEDIAN(o19) FROM w WHERE area_name != '全国') AND k24 / k19 > s24 / s19) AS "2019年に中央値以上で定員稼働率が下がった" FROM w
-```
+

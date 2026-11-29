@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 東京都オープンデータカタログでCSVを含むデータセットは64.2%、更新頻度の書き方は136通り
 description: 東京都オープンデータカタログの9,646データセット・82,998ファイルのメタデータを集計しました。過半数は区市町村が公開しており、CSVを含むデータセットは64.2%、更新頻度の書き方は136通りに分かれています。
 publishedAt: 2026-07-18
@@ -35,53 +36,49 @@ socialAnnounce: |-
 
 データセット（テーマごとのまとまり）とリソース（実際に配布されるファイル）は別の単位で、1つのデータセットが複数のファイルを持ちます。
 
-```sql
+```sql id=table_1
 SELECT 'データセット数' AS 項目, COUNT(*) AS 件数 FROM metro_tokyo.catalog.datasets UNION ALL SELECT 'リソース（ファイル）数', COUNT(*) FROM metro_tokyo.catalog.resources UNION ALL SELECT '公開組織数', COUNT(DISTINCT organization_title) FROM metro_tokyo.catalog.datasets UNION ALL SELECT '東京都の局（組織数）', COUNT(DISTINCT organization_title) FROM metro_tokyo.catalog.datasets WHERE organization_title LIKE '東京都%' UNION ALL SELECT '東京都の局（データセット数）', COUNT(*) FROM metro_tokyo.catalog.datasets WHERE organization_title LIKE '東京都%' UNION ALL SELECT '区市町村など（組織数）', COUNT(DISTINCT organization_title) FROM metro_tokyo.catalog.datasets WHERE organization_title NOT LIKE '東京都%' UNION ALL SELECT '区市町村など（データセット数）', COUNT(*) FROM metro_tokyo.catalog.datasets WHERE organization_title NOT LIKE '東京都%' UNION ALL SELECT 'CC BYで公開', COUNT(*) FROM metro_tokyo.catalog.datasets WHERE license_title = 'クリエイティブ・コモンズ 表示（CC BY）'
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 9,646のデータセットに82,998のファイルがあり、95の組織が公開しています。そのうち31が東京都の局、64が区市町村などです。ライセンスは9,643件がクリエイティブ・コモンズ表示（CC BY）なので、利用条件をデータセットごとに確認する必要はほとんどありません。
 
 データセットがカタログに登録された年ごとの件数です。`metadata_created` はデータセットがカタログに登録された日時で、データが作成された日や最後に更新された日とは異なります。カタログの運用が始まった2017〜2018年は年の途中からの登録なので、1年分がそろう2019年から2025年を対象にしています。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "yearly"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"n\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 49, "color": "#3b82f6"}
+      "mark": "line",
+      "data": {
+        "from": "yearly"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "n", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "登録年", "format": "d"}
-        },
-        "y": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "登録データセット数（件）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "n",
+      "stroke": "#3b82f6",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "yearly"
+      },
+      "x": "year",
+      "y": "n",
+      "tip": true,
+      "fill": "#3b82f6"
     }
-  ]
+  ],
+  "xLabel": "登録年",
+  "xTickFormat": "d",
+  "yLabel": "登録データセット数（件）",
+  "yGrid": true
 }
 ```
 
@@ -93,69 +90,58 @@ SELECT 'データセット数' AS 項目, COUNT(*) AS 件数 FROM metro_tokyo.ca
 
 データセットを公開している組織の上位20です。組織名が「東京都」で始まるものを都の局、それ以外を区市町村などとして色を分けています。
 
-```chart
+```spec
 {
-  "height": 500,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "org_pref"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "n", "type": "quantitative"},
-          {"field": "organization_title", "type": "nominal"}
-        ],
-        "x": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "データセット数（件）", "grid": true}
-        },
-        "y": {
-          "field": "organization_title",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "color": {
-          "datum": "東京都の局",
-          "type": "nominal",
-          "scale": {"domain": ["東京都の局", "区市町村など"], "range": ["#3b82f6", "#f97316"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "org_pref"
+      },
+      "x": "n",
+      "y": "organization_title",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'東京都の局'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "org_city"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "n", "type": "quantitative"},
-          {"field": "organization_title", "type": "nominal"}
-        ],
-        "x": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "データセット数（件）", "grid": true}
-        },
-        "y": {
-          "field": "organization_title",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "color": {
-          "datum": "区市町村など",
-          "type": "nominal",
-          "scale": {"domain": ["東京都の局", "区市町村など"], "range": ["#3b82f6", "#f97316"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "org_city"
+      },
+      "x": "n",
+      "y": "organization_title",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'区市町村など'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "東京都の局",
+    "区市町村など"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xLabel": "データセット数（件）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 500
 }
 ```
 
@@ -169,34 +155,29 @@ SELECT 'データセット数' AS 項目, COUNT(*) AS 件数 FROM metro_tokyo.ca
 
 カタログでは、各データセットに分野が付けられています。1つのデータセットが複数の分野に属することがあるので、分野ごとにデータセットを重複なく集計しました。分野ごとの件数を足しても、総数にはなりません。
 
-```chart
+```spec
 {
-  "height": 380,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "field"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "n", "type": "quantitative"},
-          {"field": "field_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "データセット数（件）", "grid": true}
-        },
-        "y": {
-          "field": "field_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "field"
+      },
+      "x": "n",
+      "y": "field_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "データセット数（件）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 380
 }
 ```
 
@@ -208,31 +189,29 @@ SELECT 'データセット数' AS 項目, COUNT(*) AS 件数 FROM metro_tokyo.ca
 
 オープンデータでは、機械判読できる形式で公開されているかがよく議論されます。国の[オープンデータ基本指針](https://www.digital.go.jp/resources/open_data)も、構造化しやすいデータはCSVなど機械判読に適した形式で公開することを原則としています。カタログのリソースには形式が記録されているので、形式ごとに集計しました。形式の欄が空のリソースは除いています。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "fmt"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [{"field": "n", "type": "quantitative"}, {"field": "fmt", "type": "nominal"}],
-        "x": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "リソース数（件）", "grid": true}
-        },
-        "y": {
-          "field": "fmt",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "fmt"
+      },
+      "x": "n",
+      "y": "fmt",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "リソース数（件）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 340
 }
 ```
 
@@ -240,42 +219,44 @@ SELECT 'データセット数' AS 項目, COUNT(*) AS 件数 FROM metro_tokyo.ca
 
 1つのデータセットが数百のファイルを持つことがあるので、ファイル単位の割合は、ファイル数の多いデータセットの影響を強く受けます。ファイル数の多い順に並べると、上位は統計調査の報告書です。
 
-```sql
+```sql id=table_2
 SELECT d.title AS データセット, d.organization_title AS 提供組織, COUNT(*) AS ファイル数 FROM metro_tokyo.catalog.resources r JOIN metro_tokyo.catalog.datasets d ON d.package_id = r.package_id GROUP BY 1, 2 ORDER BY ファイル数 DESC LIMIT 5
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 最も多いデータセットは596ファイルを持っています。集計表を1表ずつCSVで公開しているためで、このようなデータセットがファイル単位の割合を大きく動かします。
 
 そこで、データセット単位でも集計しました。リソースが登録されていない4件を除く9,642のデータセットを、CSVを含むもの、Excelだけのもの、どちらも含まないものに分類しています。
 
-```chart
+```spec
 {
-  "height": 180,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "ds_fmt"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "n", "type": "quantitative"},
-          {"field": "category", "type": "nominal"}
-        ],
-        "x": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "データセット数（件）", "grid": true}
-        },
-        "y": {
-          "field": "category",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "ds_fmt"
+      },
+      "x": "n",
+      "y": "category",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "データセット数（件）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 180
 }
 ```
 
@@ -287,37 +268,42 @@ CSVを含むデータセットは6,192件で64.2%です。ファイル単位の�
 
 書き方は136通りでした。このうち「1年に1回程度の更新」を意味する書き方は28通りあり、合わせて2,211件のデータセットが該当します。「年」を含み、「月」「週」「日」「数」「行わない」と、2以上の数字や「半」を含まない書き方を抜き出しているので、「2年に1回」や「半年ごと」は含みませんが、この条件から漏れた書き方もある可能性があります。
 
-```sql
+```sql id=table_3
 SELECT '更新頻度の表記の種類' AS 項目, COUNT(DISTINCT update_frequency) AS 件数 FROM metro_tokyo.catalog.datasets WHERE update_frequency IS NOT NULL AND update_frequency <> '' UNION ALL SELECT '「年1回」を意味する表記の種類', COUNT(DISTINCT update_frequency) FROM metro_tokyo.catalog.datasets WHERE update_frequency LIKE '%年%' AND update_frequency NOT LIKE '%月%' AND update_frequency NOT LIKE '%週%' AND update_frequency NOT LIKE '%日%' AND update_frequency NOT LIKE '%数%' AND update_frequency NOT LIKE '%行わない%' AND NOT regexp_matches(update_frequency, '[2-9２-９二三四五六七八九半]') UNION ALL SELECT '「年1回」に該当するデータセット数', COUNT(*) FROM metro_tokyo.catalog.datasets WHERE update_frequency LIKE '%年%' AND update_frequency NOT LIKE '%月%' AND update_frequency NOT LIKE '%週%' AND update_frequency NOT LIKE '%日%' AND update_frequency NOT LIKE '%数%' AND update_frequency NOT LIKE '%行わない%' AND NOT regexp_matches(update_frequency, '[2-9２-９二三四五六七八九半]')
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_3"
+}
 ```
 
 件数の多い12通りです。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "freq"},
-      "mark": {"type": "bar", "color": "#f97316"},
-      "encoding": {
-        "tooltip": [{"field": "n", "type": "quantitative"}, {"field": "label", "type": "nominal"}],
-        "x": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "データセット数（件）", "grid": true}
-        },
-        "y": {
-          "field": "label",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "freq"
+      },
+      "x": "n",
+      "y": "label",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#f97316",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "データセット数（件）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 300
 }
 ```
 
