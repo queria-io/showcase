@@ -59,56 +59,85 @@ SELECT '水力' AS '電源', SUM(hydro_plants) AS '箇所数', ROUND(SUM(hydro_c
 
 ```spec
 {
-  "plot": [
+  "vconcat": [
     {
-      "mark": "line",
-      "data": {
-        "from": "trend"
-      },
-      "x": "t",
-      "y": "plants",
-      "stroke": {
-        "sql": "'箇所数'"
-      },
-      "tip": true,
-      "channels": {
-        "label": "label"
-      }
+      "plot": [
+        {
+          "mark": "axisX",
+          "interval": 1
+        },
+        {
+          "mark": "line",
+          "data": {
+            "from": "trend"
+          },
+          "x": "t",
+          "y": "plants",
+          "stroke": {
+            "sql": "'箇所数'"
+          },
+          "tip": true,
+          "channels": {
+            "名称": "label"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "箇所数"
+      ],
+      "colorRange": [
+        "#3b82f6"
+      ],
+      "colorLabel": null,
+      "xLabel": "年",
+      "xTickFormat": "d",
+      "yLabel": "箇所数",
+      "yGrid": true,
+      "yZero": true,
+      "height": 300
     },
     {
-      "mark": "line",
-      "data": {
-        "from": "trend"
-      },
-      "x": "t",
-      "y": "mw",
-      "stroke": {
-        "sql": "'最大出力'"
-      },
-      "tip": true,
-      "channels": {
-        "label": "label"
-      }
-    },
-    {
-      "legend": "color"
+      "plot": [
+        {
+          "mark": "axisX",
+          "interval": 1
+        },
+        {
+          "mark": "line",
+          "data": {
+            "from": "trend"
+          },
+          "x": "t",
+          "y": "mw",
+          "stroke": {
+            "sql": "'最大出力'"
+          },
+          "tip": true,
+          "channels": {
+            "名称": "label"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "最大出力"
+      ],
+      "colorRange": [
+        "#f97316"
+      ],
+      "colorLabel": null,
+      "xLabel": "年",
+      "xTickFormat": "d",
+      "yLabel": "最大出力（MW）",
+      "yZero": true,
+      "height": 300
     }
-  ],
-  "colorDomain": [
-    "箇所数",
-    "最大出力"
-  ],
-  "colorRange": [
-    "#3b82f6",
-    "#f97316"
-  ],
-  "colorLabel": null,
-  "xLabel": "年",
-  "xTickFormat": "d",
-  "yLabel": "箇所数",
-  "yGrid": true,
-  "yZero": true,
-  "height": 300
+  ]
 }
 ```
 
@@ -194,6 +223,10 @@ SELECT * FROM recent_change
 {
   "plot": [
     {
+      "mark": "axisX",
+      "interval": 1
+    },
+    {
       "mark": "dot",
       "data": {
         "from": "single_site"
@@ -214,6 +247,7 @@ SELECT * FROM recent_change
   "yLabel": "都道府県",
   "yGrid": true,
   "yReverse": true,
+  "yScale": "point",
   "height": 340
 }
 ```

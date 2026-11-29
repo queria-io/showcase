@@ -75,7 +75,7 @@ socialAnnounce: |-
       },
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {
@@ -90,7 +90,7 @@ socialAnnounce: |-
       },
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {
@@ -105,7 +105,7 @@ socialAnnounce: |-
       },
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {
@@ -120,7 +120,7 @@ socialAnnounce: |-
       },
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {
@@ -135,7 +135,7 @@ socialAnnounce: |-
       },
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {

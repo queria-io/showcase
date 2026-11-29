@@ -137,6 +137,7 @@ SELECT * FROM "ranks" ORDER BY "per_100k_2023" DESC
     "#2166ac"
   ],
   "colorLabel": null,
+  "yScale": "point",
   "height": 1000
 }
 ```
@@ -167,61 +168,72 @@ SELECT * FROM summary
 
 ```spec
 {
-  "plot": [
+  "vconcat": [
     {
-      "mark": "line",
-      "data": {
-        "from": "spread"
-      },
-      "x": "year",
-      "y": "max_min_ratio",
-      "stroke": "#2166ac",
-      "tip": true,
-      "channels": {
-        "最多": "top_pref",
-        "最少": "bottom_pref"
-      }
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "spread"
+          },
+          "x": "year",
+          "y": "max_min_ratio",
+          "stroke": "#2166ac",
+          "tip": true,
+          "channels": {
+            "最多": "top_pref",
+            "最少": "bottom_pref"
+          }
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "spread"
+          },
+          "x": "year",
+          "y": "max_min_ratio",
+          "tip": true,
+          "channels": {
+            "最多": "top_pref",
+            "最少": "bottom_pref"
+          },
+          "fill": "#2166ac"
+        }
+      ],
+      "xLabel": "年度",
+      "xTickFormat": "d",
+      "xZero": true,
+      "yLabel": "最多÷最少（倍）"
     },
     {
-      "mark": "dot",
-      "data": {
-        "from": "spread"
-      },
-      "x": "year",
-      "y": "max_min_ratio",
-      "tip": true,
-      "channels": {
-        "最多": "top_pref",
-        "最少": "bottom_pref"
-      },
-      "fill": "#2166ac"
-    },
-    {
-      "mark": "line",
-      "data": {
-        "from": "spread"
-      },
-      "x": "year",
-      "y": "cv",
-      "stroke": "#64748b",
-      "strokeDasharray": "4,3",
-      "tip": true
-    },
-    {
-      "mark": "dot",
-      "data": {
-        "from": "spread"
-      },
-      "x": "year",
-      "y": "cv",
-      "tip": true,
-      "fill": "#64748b"
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "spread"
+          },
+          "x": "year",
+          "y": "cv",
+          "stroke": "#64748b",
+          "strokeDasharray": "4,3",
+          "tip": true
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "spread"
+          },
+          "x": "year",
+          "y": "cv",
+          "tip": true,
+          "fill": "#64748b"
+        }
+      ],
+      "xTickFormat": "d",
+      "xZero": true,
+      "yLabel": "変動係数（破線）"
     }
-  ],
-  "xLabel": "年度",
-  "xTickFormat": "d",
-  "xZero": true,
-  "yLabel": "最多÷最少（倍）"
+  ]
 }
 ```
 

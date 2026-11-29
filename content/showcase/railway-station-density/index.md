@@ -176,7 +176,7 @@ socialAnnounce: |-
       "r": 4.5,
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {

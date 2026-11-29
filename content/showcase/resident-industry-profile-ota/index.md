@@ -198,7 +198,10 @@ SELECT *, CASE "__series" WHEN 'denen_pct' THEN 0 WHEN 'haneda_pct' THEN 1 ELSE 
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "田園調布",
+        "羽田"
+      ],
       "fy": "industry",
       "tip": true
     },

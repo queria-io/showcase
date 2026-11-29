@@ -344,6 +344,10 @@ SELECT * FROM large_past
 {
   "plot": [
     {
+      "mark": "axisX",
+      "interval": 1
+    },
+    {
       "mark": "line",
       "data": {
         "from": "past_trend"

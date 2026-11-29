@@ -317,6 +317,7 @@ SELECT * FROM (SELECT * FROM "muni_comparable") WHERE "gap" >= -8 AND "gap" <= 6
     "#7c3aed"
   ],
   "colorLabel": null,
+  "yScale": "point",
   "height": 580
 }
 ```

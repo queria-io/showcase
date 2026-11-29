@@ -68,7 +68,10 @@ SELECT *, CASE "__series" WHEN 'pct_n' THEN 0 WHEN 'pct_cap' THEN 1 ELSE -1 END 
         "fx": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "施設数の割合",
+        "認可定員の割合"
+      ],
       "fx": "grp",
       "tip": true
     },

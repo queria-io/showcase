@@ -65,7 +65,10 @@ SELECT *, CASE "__series" WHEN 'under75' THEN 0 WHEN 'over75' THEN 1 ELSE -1 END
         "x": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "75歳未満",
+        "75歳以上"
+      ],
       "tip": true
     },
     {
@@ -154,12 +157,14 @@ SELECT *, CASE "__series" WHEN 'under75' THEN 0 WHEN 'over75' THEN 1 ELSE -1 END
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "この線より下は人口より速く減った都道府県"
+        }
       ],
       "x": 4,
       "y": -25,
       "fill": "#64748b",
-      "text": "この線より下は人口より速く減った都道府県",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "end"
     }

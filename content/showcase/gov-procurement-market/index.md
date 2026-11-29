@@ -41,6 +41,10 @@ socialAnnounce: |-
 {
   "plot": [
     {
+      "mark": "axisX",
+      "interval": 1
+    },
+    {
       "mark": "line",
       "data": {
         "from": "season_2023"

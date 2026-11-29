@@ -446,7 +446,10 @@ SELECT *, CASE "__series" WHEN 'other_inc' THEN 0 WHEN 'foreign_inc' THEN 1 ELSE
         "y": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "外国人以外",
+        "外国人"
+      ],
       "tip": true
     },
     {

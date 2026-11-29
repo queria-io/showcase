@@ -287,48 +287,56 @@ socialAnnounce: |-
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "全国平均 -2.0%"
+        }
       ],
       "x": -2,
       "y": 99,
       "fill": "#64748b",
-      "text": "全国平均 -2.0%",
+      "text": "text_value",
       "fontSize": 10,
       "textAnchor": "start"
     },
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "全国平均 36.4施設"
+        }
       ],
       "x": 8.5,
       "y": 36.4,
       "fill": "#64748b",
-      "text": "全国平均 36.4施設",
+      "text": "text_value",
       "fontSize": 10,
       "textAnchor": "end"
     },
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "供給多い × 人口減\n統廃合・複合化の検討余地"
+        }
       ],
       "x": -14.5,
       "y": 92,
       "fill": "#ef4444",
-      "text": "供給多い × 人口減\n統廃合・複合化の検討余地",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "start"
     },
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "供給少ない × 人口維持・増\n拡充・利便性向上の余地"
+        }
       ],
       "x": 8.5,
       "y": 6,
       "fill": "#3b82f6",
-      "text": "供給少ない × 人口維持・増\n拡充・利便性向上の余地",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "end"
     },

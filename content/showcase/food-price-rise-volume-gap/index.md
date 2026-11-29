@@ -85,7 +85,10 @@ SELECT *, CASE "__series" WHEN 'price_pct' THEN 0 WHEN 'qty_pct' THEN 1 ELSE -1 
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "1単位あたりの支払額",
+        "購入量"
+      ],
       "fy": "item",
       "tip": true
     },
@@ -129,73 +132,93 @@ SELECT *, CASE "__series" WHEN 'price_pct' THEN 0 WHEN 'qty_pct' THEN 1 ELSE -1 
 
 ```spec
 {
-  "plot": [
+  "vconcat": [
     {
-      "mark": "line",
-      "data": {
-        "from": "rice"
-      },
-      "x": "year",
-      "y": "yen_per_kg",
-      "stroke": {
-        "sql": "'1kgあたりの支払額（円）'"
-      },
-      "tip": true
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "rice"
+          },
+          "x": "year",
+          "y": "yen_per_kg",
+          "stroke": {
+            "sql": "'1kgあたりの支払額（円）'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "rice"
+          },
+          "x": "year",
+          "y": "yen_per_kg",
+          "tip": true,
+          "fill": {
+            "sql": "'1kgあたりの支払額（円）'"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "1kgあたりの支払額（円）"
+      ],
+      "colorRange": [
+        "#f97316"
+      ],
+      "colorLabel": null,
+      "xLabel": "年",
+      "xTickFormat": "d",
+      "yLabel": "1kgあたりの支払額（円）",
+      "yGrid": true,
+      "yZero": true
     },
     {
-      "mark": "dot",
-      "data": {
-        "from": "rice"
-      },
-      "x": "year",
-      "y": "yen_per_kg",
-      "tip": true,
-      "fill": {
-        "sql": "'1kgあたりの支払額（円）'"
-      }
-    },
-    {
-      "mark": "line",
-      "data": {
-        "from": "rice"
-      },
-      "x": "year",
-      "y": "kg",
-      "stroke": {
-        "sql": "'年間購入量（kg）'"
-      },
-      "tip": true
-    },
-    {
-      "mark": "dot",
-      "data": {
-        "from": "rice"
-      },
-      "x": "year",
-      "y": "kg",
-      "tip": true,
-      "fill": {
-        "sql": "'年間購入量（kg）'"
-      }
-    },
-    {
-      "legend": "color"
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "rice"
+          },
+          "x": "year",
+          "y": "kg",
+          "stroke": {
+            "sql": "'年間購入量（kg）'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "rice"
+          },
+          "x": "year",
+          "y": "kg",
+          "tip": true,
+          "fill": {
+            "sql": "'年間購入量（kg）'"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "年間購入量（kg）"
+      ],
+      "colorRange": [
+        "#3b82f6"
+      ],
+      "colorLabel": null,
+      "xLabel": "年",
+      "xTickFormat": "d",
+      "yLabel": "年間購入量（kg）",
+      "yZero": true
     }
-  ],
-  "colorDomain": [
-    "1kgあたりの支払額（円）",
-    "年間購入量（kg）"
-  ],
-  "colorRange": [
-    "#f97316",
-    "#3b82f6"
-  ],
-  "colorLabel": null,
-  "xLabel": "年",
-  "xTickFormat": "d",
-  "yLabel": "1kgあたりの支払額（円）",
-  "yGrid": true,
-  "yZero": true
+  ]
 }
 ```
 

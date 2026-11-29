@@ -118,49 +118,69 @@ socialAnnounce: |-
 
 ```spec
 {
-  "plot": [
+  "vconcat": [
     {
-      "mark": "line",
-      "data": {
-        "from": "ratio"
-      },
-      "x": "year",
-      "y": "per_school",
-      "stroke": {
-        "sql": "'1校あたり児童数'"
-      },
-      "tip": true
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "ratio"
+          },
+          "x": "year",
+          "y": "per_school",
+          "stroke": {
+            "sql": "'1校あたり児童数'"
+          },
+          "tip": true
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "1校あたり児童数"
+      ],
+      "colorRange": [
+        "#f97316"
+      ],
+      "colorLabel": null,
+      "xLabel": "年度",
+      "xTickFormat": "d",
+      "yLabel": "1校あたり児童数（人）",
+      "yGrid": true,
+      "yZero": true
     },
     {
-      "mark": "line",
-      "data": {
-        "from": "ratio"
-      },
-      "x": "year",
-      "y": "per_teacher",
-      "stroke": {
-        "sql": "'教員1人あたり児童数'"
-      },
-      "tip": true
-    },
-    {
-      "legend": "color"
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "ratio"
+          },
+          "x": "year",
+          "y": "per_teacher",
+          "stroke": {
+            "sql": "'教員1人あたり児童数'"
+          },
+          "tip": true
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "教員1人あたり児童数"
+      ],
+      "colorRange": [
+        "#22c55e"
+      ],
+      "colorLabel": null,
+      "xLabel": "年度",
+      "xTickFormat": "d",
+      "yLabel": "教員1人あたり児童数（人）",
+      "yZero": true
     }
-  ],
-  "colorDomain": [
-    "1校あたり児童数",
-    "教員1人あたり児童数"
-  ],
-  "colorRange": [
-    "#f97316",
-    "#22c55e"
-  ],
-  "colorLabel": null,
-  "xLabel": "年度",
-  "xTickFormat": "d",
-  "yLabel": "1校あたり児童数（人）",
-  "yGrid": true,
-  "yZero": true
+  ]
 }
 ```
 
@@ -336,69 +356,89 @@ socialAnnounce: |-
 
 ```spec
 {
-  "plot": [
+  "vconcat": [
     {
-      "mark": "barY",
-      "data": {
-        "from": "gikyo"
-      },
-      "x": "year",
-      "y": "schools",
-      "sort": {
-        "x": "data"
-      },
-      "fill": {
-        "sql": "'義務教育学校数'"
-      },
-      "tip": true
+      "plot": [
+        {
+          "mark": "barY",
+          "data": {
+            "from": "gikyo"
+          },
+          "x": "year",
+          "y": "schools",
+          "sort": {
+            "x": "data"
+          },
+          "fill": {
+            "sql": "'義務教育学校数'"
+          },
+          "tip": true
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "義務教育学校数"
+      ],
+      "colorRange": [
+        "#7c3aed"
+      ],
+      "colorLabel": null,
+      "xLabel": "年度",
+      "yLabel": "義務教育学校数（校）",
+      "yGrid": true,
+      "yZero": true
     },
     {
-      "mark": "line",
-      "data": {
-        "from": "gikyo"
-      },
-      "x": "year",
-      "y": "pupils",
-      "sort": {
-        "x": "data"
-      },
-      "stroke": {
-        "sql": "'前期課程児童数'"
-      },
-      "tip": true
-    },
-    {
-      "mark": "dot",
-      "data": {
-        "from": "gikyo"
-      },
-      "x": "year",
-      "y": "pupils",
-      "sort": {
-        "x": "data"
-      },
-      "tip": true,
-      "fill": {
-        "sql": "'前期課程児童数'"
-      }
-    },
-    {
-      "legend": "color"
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "gikyo"
+          },
+          "x": "year",
+          "y": "pupils",
+          "sort": {
+            "x": "data"
+          },
+          "stroke": {
+            "sql": "'前期課程児童数'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "gikyo"
+          },
+          "x": "year",
+          "y": "pupils",
+          "sort": {
+            "x": "data"
+          },
+          "tip": true,
+          "fill": {
+            "sql": "'前期課程児童数'"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "前期課程児童数"
+      ],
+      "colorRange": [
+        "#ec4899"
+      ],
+      "colorLabel": null,
+      "xLabel": "年度",
+      "yLabel": "前期課程児童数（人）",
+      "yZero": true,
+      "xScale": "point"
     }
-  ],
-  "colorDomain": [
-    "義務教育学校数",
-    "前期課程児童数"
-  ],
-  "colorRange": [
-    "#7c3aed",
-    "#ec4899"
-  ],
-  "colorLabel": null,
-  "xLabel": "年度",
-  "yLabel": "義務教育学校数（校）",
-  "yGrid": true,
-  "yZero": true
+  ]
 }
 ```
 

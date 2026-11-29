@@ -269,6 +269,7 @@ SELECT * FROM "pref_change" ORDER BY "ratio_2026" DESC
   "xLabel": "28職種の単価の合計（東京都＝1）",
   "yLabel": null,
   "xZero": true,
+  "yScale": "point",
   "height": 1100
 }
 ```

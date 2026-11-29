@@ -412,7 +412,7 @@ SELECT * FROM yearly_jumps
       "r": 5.1,
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {

@@ -237,7 +237,10 @@ SELECT *, CASE "__series" WHEN 'china_man' THEN 0 WHEN 'nonchina_man' THEN 1 ELS
         "y": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "中国",
+        "中国以外"
+      ],
       "tip": true
     },
     {

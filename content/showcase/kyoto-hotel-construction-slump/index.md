@@ -163,70 +163,91 @@ socialAnnounce: |-
 
 ```spec
 {
-  "plot": [
+  "vconcat": [
     {
-      "mark": "barY",
-      "data": {
-        "from": "kyoto_detail"
-      },
-      "x": "year",
-      "y": "floor_man",
-      "sort": {
-        "x": "data"
-      },
-      "fill": {
-        "sql": "'京都市の着工床面積（万㎡）'"
-      },
-      "tip": true
+      "plot": [
+        {
+          "mark": "barY",
+          "data": {
+            "from": "kyoto_detail"
+          },
+          "x": "year",
+          "y": "floor_man",
+          "sort": {
+            "x": "data"
+          },
+          "fill": {
+            "sql": "'京都市の着工床面積（万㎡）'"
+          },
+          "tip": true
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "京都市の着工床面積（万㎡）"
+      ],
+      "colorRange": [
+        "#ec4899"
+      ],
+      "colorLabel": null,
+      "xLabel": "年",
+      "yLabel": "着工床面積（万㎡）",
+      "yGrid": true,
+      "yZero": true,
+      "height": 300
     },
     {
-      "mark": "line",
-      "data": {
-        "from": "kyoto_detail"
-      },
-      "x": "year",
-      "y": "rooms",
-      "sort": {
-        "x": "data"
-      },
-      "stroke": {
-        "sql": "'京都府の客室数（室）'"
-      },
-      "tip": true
-    },
-    {
-      "mark": "dot",
-      "data": {
-        "from": "kyoto_detail"
-      },
-      "x": "year",
-      "y": "rooms",
-      "sort": {
-        "x": "data"
-      },
-      "tip": true,
-      "fill": {
-        "sql": "'京都府の客室数（室）'"
-      }
-    },
-    {
-      "legend": "color"
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "kyoto_detail"
+          },
+          "x": "year",
+          "y": "rooms",
+          "sort": {
+            "x": "data"
+          },
+          "stroke": {
+            "sql": "'京都府の客室数（室）'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "kyoto_detail"
+          },
+          "x": "year",
+          "y": "rooms",
+          "sort": {
+            "x": "data"
+          },
+          "tip": true,
+          "fill": {
+            "sql": "'京都府の客室数（室）'"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "京都府の客室数（室）"
+      ],
+      "colorRange": [
+        "#64748b"
+      ],
+      "colorLabel": null,
+      "xLabel": "年",
+      "yLabel": "客室数（室）",
+      "yZero": true,
+      "xScale": "point",
+      "height": 300
     }
-  ],
-  "colorDomain": [
-    "京都市の着工床面積（万㎡）",
-    "京都府の客室数（室）"
-  ],
-  "colorRange": [
-    "#ec4899",
-    "#64748b"
-  ],
-  "colorLabel": null,
-  "xLabel": "年",
-  "yLabel": "着工床面積（万㎡）",
-  "yGrid": true,
-  "yZero": true,
-  "height": 300
+  ]
 }
 ```
 
@@ -343,7 +364,10 @@ SELECT *, CASE "__series" WHEN 'before_floor_man' THEN 0 WHEN 'after_floor_man' 
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "2016〜2019年",
+        "2021〜2024年"
+      ],
       "fy": "name",
       "tip": true
     },

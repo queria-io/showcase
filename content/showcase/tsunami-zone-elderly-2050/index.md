@@ -143,7 +143,10 @@ SELECT *, CASE "__series" WHEN 'under65' THEN 0 WHEN 'elderly' THEN 1 ELSE -1 EN
         "x": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "65歳未満",
+        "65歳以上"
+      ],
       "tip": true
     },
     {
@@ -206,7 +209,10 @@ SELECT *, CASE "__series" WHEN 'pop_change_pct' THEN 0 WHEN 'elderly_change_pct'
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "人口",
+        "65歳以上"
+      ],
       "fy": "pref_name",
       "tip": true
     },

@@ -150,7 +150,8 @@ socialAnnounce: |-
   "xLabel": "時間帯（7時台から翌6時台）",
   "yLabel": "大型車の割合（%）",
   "yGrid": true,
-  "yZero": true
+  "yZero": true,
+  "xScale": "point"
 }
 ```
 
@@ -273,7 +274,8 @@ socialAnnounce: |-
   "xLabel": "時間帯（7時台から翌6時台）",
   "yLabel": "1日の大型車に占める割合（%）",
   "yGrid": true,
-  "yZero": true
+  "yZero": true,
+  "xScale": "point"
 }
 ```
 
@@ -333,7 +335,7 @@ socialAnnounce: |-
       "fill": "color",
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {

@@ -211,7 +211,10 @@ SELECT *, CASE "__series" WHEN 'kominkan_pct' THEN 0 WHEN 'library_pct' THEN 1 E
         "fx": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "公民館",
+        "図書館"
+      ],
       "fx": "grp",
       "tip": true
     },

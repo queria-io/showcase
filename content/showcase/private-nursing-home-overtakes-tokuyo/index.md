@@ -246,7 +246,10 @@ SELECT *, CASE "__series" WHEN 'yuryo_per_1000' THEN 0 WHEN 'tokuyo_per_1000' TH
         "y": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "有料老人ホーム",
+        "特養"
+      ],
       "tip": true
     },
     {

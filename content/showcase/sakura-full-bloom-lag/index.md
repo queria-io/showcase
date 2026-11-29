@@ -275,12 +275,14 @@ socialAnnounce: |-
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "10日"
+        }
       ],
       "x": 1953,
       "y": 10,
       "fill": "#64748b",
-      "text": "10日",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "start"
     }

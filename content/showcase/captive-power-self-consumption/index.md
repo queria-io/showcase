@@ -236,7 +236,11 @@ SELECT *, CASE "__series" WHEN 'util_gwh' THEN 0 WHEN 'spec_gwh' THEN 1 WHEN 'ot
         "y": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "電気事業者へ",
+        "特定供給の相手方へ",
+        "その他の事業者へ"
+      ],
       "tip": true
     },
     {

@@ -57,6 +57,10 @@ socialAnnounce: |-
 {
   "plot": [
     {
+      "mark": "axisX",
+      "interval": 1
+    },
+    {
       "mark": "line",
       "data": {
         "from": "share"
@@ -165,6 +169,10 @@ socialAnnounce: |-
 ```spec
 {
   "plot": [
+    {
+      "mark": "axisX",
+      "interval": 1
+    },
     {
       "mark": "line",
       "data": {

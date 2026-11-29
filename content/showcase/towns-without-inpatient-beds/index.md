@@ -80,7 +80,10 @@ SELECT *, CASE "__series" WHEN 'no_bed' THEN 0 WHEN 'clinic_beds_only' THEN 1 EL
         "x": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "病院も有床診療所も無い",
+        "病院は無いが有床診療所はある"
+      ],
       "tip": true
     },
     {
@@ -116,6 +119,10 @@ SELECT *, CASE "__series" WHEN 'no_bed' THEN 0 WHEN 'clinic_beds_only' THEN 1 EL
 ```spec title="病院と有床診療所の全国の数（2008年=100）"
 {
   "plot": [
+    {
+      "mark": "axisX",
+      "interval": 2
+    },
     {
       "mark": "line",
       "data": {
@@ -219,7 +226,7 @@ SELECT *, CASE "__series" WHEN 'no_bed' THEN 0 WHEN 'clinic_beds_only' THEN 1 EL
       "fill": "#ef4444",
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {

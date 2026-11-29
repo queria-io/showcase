@@ -106,11 +106,13 @@ SELECT * FROM coverage
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "2016年度"
+        }
       ],
       "x": 2016,
       "fill": "#64748b",
-      "text": "2016年度",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "start"
     }
@@ -172,7 +174,11 @@ SELECT *, CASE "__series" WHEN 'down' THEN 0 WHEN 'same' THEN 1 WHEN 'up' THEN 2
         "x": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "下げた",
+        "変わらない",
+        "上げた"
+      ],
       "tip": true
     },
     {

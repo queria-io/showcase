@@ -95,22 +95,26 @@ socialAnnounce: |-
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "大型（500km）"
+        }
       ],
       "y": 500,
       "fill": "#64748b",
-      "text": "大型（500km）",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "end"
     },
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "超大型（800km）"
+        }
       ],
       "y": 800,
       "fill": "#64748b",
-      "text": "超大型（800km）",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "end"
     }
@@ -167,7 +171,11 @@ SELECT *, CASE "__series" WHEN 'none_n' THEN 0 WHEN 'large_n' THEN 1 WHEN 'xlarg
         "y": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "階級なし（500km未満）",
+        "大型（500〜800km）",
+        "超大型（800km以上）"
+      ],
       "tip": true
     },
     {
@@ -204,85 +212,107 @@ SELECT *, CASE "__series" WHEN 'none_n' THEN 0 WHEN 'large_n' THEN 1 WHEN 'xlarg
 
 ```spec
 {
-  "plot": [
+  "vconcat": [
     {
-      "mark": "line",
-      "data": {
-        "from": "lat_band"
-      },
-      "x": "lat_band",
-      "y": "med_wind",
-      "sort": {
-        "x": "data"
-      },
-      "stroke": {
-        "sql": "'最大風速の中央値（m/s）'"
-      },
-      "tip": true
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "lat_band"
+          },
+          "x": "lat_band",
+          "y": "med_wind",
+          "sort": {
+            "x": "data"
+          },
+          "stroke": {
+            "sql": "'最大風速の中央値（m/s）'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "lat_band"
+          },
+          "x": "lat_band",
+          "y": "med_wind",
+          "sort": {
+            "x": "data"
+          },
+          "tip": true,
+          "fill": {
+            "sql": "'最大風速の中央値（m/s）'"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "最大風速の中央値（m/s）"
+      ],
+      "colorRange": [
+        "#ef4444"
+      ],
+      "colorLabel": null,
+      "xLabel": "上陸・通過地点の緯度帯",
+      "yLabel": "最大風速の中央値（m/s）",
+      "yGrid": true,
+      "yZero": true,
+      "xScale": "point",
+      "height": 300
     },
     {
-      "mark": "dot",
-      "data": {
-        "from": "lat_band"
-      },
-      "x": "lat_band",
-      "y": "med_wind",
-      "sort": {
-        "x": "data"
-      },
-      "tip": true,
-      "fill": {
-        "sql": "'最大風速の中央値（m/s）'"
-      }
-    },
-    {
-      "mark": "line",
-      "data": {
-        "from": "lat_band"
-      },
-      "x": "lat_band",
-      "y": "med_r30",
-      "sort": {
-        "x": "data"
-      },
-      "stroke": {
-        "sql": "'強風域の半径の中央値（km）'"
-      },
-      "tip": true
-    },
-    {
-      "mark": "dot",
-      "data": {
-        "from": "lat_band"
-      },
-      "x": "lat_band",
-      "y": "med_r30",
-      "sort": {
-        "x": "data"
-      },
-      "tip": true,
-      "fill": {
-        "sql": "'強風域の半径の中央値（km）'"
-      }
-    },
-    {
-      "legend": "color"
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "lat_band"
+          },
+          "x": "lat_band",
+          "y": "med_r30",
+          "sort": {
+            "x": "data"
+          },
+          "stroke": {
+            "sql": "'強風域の半径の中央値（km）'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "lat_band"
+          },
+          "x": "lat_band",
+          "y": "med_r30",
+          "sort": {
+            "x": "data"
+          },
+          "tip": true,
+          "fill": {
+            "sql": "'強風域の半径の中央値（km）'"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "強風域の半径の中央値（km）"
+      ],
+      "colorRange": [
+        "#3b82f6"
+      ],
+      "colorLabel": null,
+      "xLabel": "上陸・通過地点の緯度帯",
+      "yLabel": "強風域の半径の中央値（km）",
+      "yZero": true,
+      "xScale": "point",
+      "height": 300
     }
-  ],
-  "colorDomain": [
-    "最大風速の中央値（m/s）",
-    "強風域の半径の中央値（km）"
-  ],
-  "colorRange": [
-    "#ef4444",
-    "#3b82f6"
-  ],
-  "colorLabel": null,
-  "xLabel": "上陸・通過地点の緯度帯",
-  "yLabel": "最大風速の中央値（m/s）",
-  "yGrid": true,
-  "yZero": true,
-  "height": 300
+  ]
 }
 ```
 
@@ -316,7 +346,10 @@ SELECT *, CASE "__series" WHEN 'pct_strong' THEN 0 WHEN 'pct_large' THEN 1 ELSE 
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "「強い」以上だった割合",
+        "「大型」以上だった割合"
+      ],
       "fy": "prefecture_name",
       "tip": true
     },

@@ -69,11 +69,13 @@ EDINETから取り込んだ財務サマリーのテーブル（`mart_business_re
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "全体中央値 8.7%"
+        }
       ],
       "x": 8.7,
       "fill": "#64748b",
-      "text": "全体中央値 8.7%",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "middle"
     }
@@ -109,7 +111,7 @@ ROEは自己資本に対する利益の比率なので、借入を増やして�
       "r": 5.1,
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {
@@ -164,67 +166,94 @@ ROEは自己資本に対する利益の比率なので、借入を増やして�
 
 ```spec
 {
-  "plot": [
+  "vconcat": [
     {
-      "mark": "barY",
-      "data": {
-        "from": "size_band"
-      },
-      "x": "band",
-      "y": "roe",
-      "fill": {
-        "sql": "'ROE中央値'"
-      },
-      "tip": true
+      "plot": [
+        {
+          "mark": "barY",
+          "data": {
+            "from": "size_band"
+          },
+          "x": "band",
+          "y": "roe",
+          "fill": {
+            "sql": "'ROE中央値'"
+          },
+          "tip": true
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "ROE中央値"
+      ],
+      "colorRange": [
+        "#22c55e"
+      ],
+      "colorLabel": null,
+      "xLabel": "売上高の規模",
+      "xDomain": [
+        "100億円未満",
+        "100億〜1千億円",
+        "1千億〜1兆円",
+        "1兆円以上"
+      ],
+      "yLabel": "ROE中央値（%）",
+      "yGrid": true,
+      "yZero": true,
+      "height": 320
     },
     {
-      "mark": "line",
-      "data": {
-        "from": "size_band"
-      },
-      "x": "band",
-      "y": "eqr",
-      "stroke": {
-        "sql": "'自己資本比率中央値'"
-      },
-      "tip": true
-    },
-    {
-      "mark": "dot",
-      "data": {
-        "from": "size_band"
-      },
-      "x": "band",
-      "y": "eqr",
-      "tip": true,
-      "fill": {
-        "sql": "'自己資本比率中央値'"
-      }
-    },
-    {
-      "legend": "color"
+      "plot": [
+        {
+          "mark": "line",
+          "data": {
+            "from": "size_band"
+          },
+          "x": "band",
+          "y": "eqr",
+          "stroke": {
+            "sql": "'自己資本比率中央値'"
+          },
+          "tip": true
+        },
+        {
+          "mark": "dot",
+          "data": {
+            "from": "size_band"
+          },
+          "x": "band",
+          "y": "eqr",
+          "tip": true,
+          "fill": {
+            "sql": "'自己資本比率中央値'"
+          }
+        },
+        {
+          "legend": "color"
+        }
+      ],
+      "colorDomain": [
+        "自己資本比率中央値"
+      ],
+      "colorRange": [
+        "#f97316"
+      ],
+      "colorLabel": null,
+      "xLabel": "売上高の規模",
+      "xDomain": [
+        "100億円未満",
+        "100億〜1千億円",
+        "1千億〜1兆円",
+        "1兆円以上"
+      ],
+      "yLabel": "自己資本比率中央値（%）",
+      "yZero": true,
+      "xScale": "point",
+      "height": 320
     }
-  ],
-  "colorDomain": [
-    "ROE中央値",
-    "自己資本比率中央値"
-  ],
-  "colorRange": [
-    "#22c55e",
-    "#f97316"
-  ],
-  "colorLabel": null,
-  "xLabel": "売上高の規模",
-  "xDomain": [
-    "100億円未満",
-    "100億〜1千億円",
-    "1千億〜1兆円",
-    "1兆円以上"
-  ],
-  "yLabel": "ROE中央値（%）",
-  "yGrid": true,
-  "yZero": true,
-  "height": 320
+  ]
 }
 ```
 

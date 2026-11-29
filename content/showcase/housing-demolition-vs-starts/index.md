@@ -265,7 +265,7 @@ e-Stat「社会・人口統計体系」の都道府県別の居住データ（`h
       "legend": "color"
     }
   ],
-  "colorScheme": "redyellowblue",
+  "colorScheme": "rdylbu",
   "xLabel": "空き家率（2023年・%）",
   "xGrid": true,
   "yLabel": "着工100戸あたりの除却戸数（戸）",

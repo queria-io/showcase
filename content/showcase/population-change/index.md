@@ -178,7 +178,10 @@ SELECT *, CASE "__series" WHEN 'japanese_change' THEN 0 WHEN 'foreign_change' TH
         "fx": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "日本人",
+        "外国人"
+      ],
       "fx": "name",
       "tip": true
     },

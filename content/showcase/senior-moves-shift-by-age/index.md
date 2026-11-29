@@ -153,7 +153,8 @@ socialAnnounce: |-
   "colorLabel": null,
   "xLabel": "移った時点の年齢",
   "yLabel": "転入超過数（人、12年の合計）",
-  "yGrid": true
+  "yGrid": true,
+  "xScale": "point"
 }
 ```
 
@@ -213,7 +214,10 @@ SELECT *, CASE "__series" WHEN 'n6069' THEN 0 WHEN 'n80' THEN 1 ELSE -1 END AS "
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "60代（60〜69歳）",
+        "80歳以上"
+      ],
       "fy": "city",
       "tip": true
     },

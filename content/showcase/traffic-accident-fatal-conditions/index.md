@@ -98,6 +98,10 @@ SELECT accident_pattern AS '事故類型', COUNT(*) AS '件数', SUM(CASE WHEN a
 {
   "plot": [
     {
+      "mark": "axisX",
+      "interval": 2
+    },
+    {
       "mark": "line",
       "data": {
         "from": "hourly"

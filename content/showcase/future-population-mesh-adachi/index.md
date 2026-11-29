@@ -101,12 +101,14 @@ socialAnnounce: |-
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "足立区全体 +0.6%"
+        }
       ],
       "x": 47.5,
       "y": 0.6,
       "fill": "#64748b",
-      "text": "足立区全体 +0.6%",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "end"
     },
@@ -208,24 +210,28 @@ socialAnnounce: |-
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "増減の境"
+        }
       ],
       "x": 0,
       "y": 39.5,
       "fill": "#64748b",
-      "text": "増減の境",
+      "text": "text_value",
       "fontSize": 10,
       "textAnchor": "start"
     },
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "区平均 高齢化率 31.9%"
+        }
       ],
       "x": 14,
       "y": 31.9,
       "fill": "#64748b",
-      "text": "区平均 高齢化率 31.9%",
+      "text": "text_value",
       "fontSize": 10,
       "textAnchor": "end"
     }

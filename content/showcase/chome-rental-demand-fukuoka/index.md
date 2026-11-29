@@ -82,7 +82,10 @@ SELECT *, CASE "__series" WHEN 'rent_rate' THEN 0 WHEN 'own_rate' THEN 1 ELSE -1
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "民営借家率",
+        "持ち家率"
+      ],
       "fy": "ward",
       "tip": true
     },

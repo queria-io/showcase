@@ -85,7 +85,10 @@ SELECT * FROM (SELECT *, "__value" AS "__text" FROM (SELECT *, CASE "__series" W
         "fx": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "正規雇用労働者",
+        "全労働者"
+      ],
       "fx": "band",
       "tip": true
     },
@@ -168,7 +171,10 @@ SELECT *, CASE "__series" WHEN 'wage_all' THEN 0 WHEN 'wage_regular' THEN 1 ELSE
         "fy": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "全労働者",
+        "正規雇用労働者"
+      ],
       "fy": "industry",
       "tip": true
     },

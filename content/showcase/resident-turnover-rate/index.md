@@ -88,7 +88,10 @@ SELECT *, CASE "__series" WHEN 'jp_rate' THEN 0 WHEN 'fr_rate' THEN 1 ELSE -1 EN
         "y": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "日本人住民",
+        "外国人住民"
+      ],
       "tip": true
     },
     {
@@ -210,7 +213,10 @@ SELECT *, CASE "__series" WHEN 'dom_rate' THEN 0 WHEN 'ovs_rate' THEN 1 ELSE -1 
         "y": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "国内から",
+        "国外から"
+      ],
       "tip": true
     },
     {

@@ -62,11 +62,12 @@ SELECT count(*) AS 記録総数, count(*) FILTER(WHERE max_intensity_code IS NOT
         "from": "intensity"
       },
       "x": "label",
-      "y": "n",
       "sort": {
         "x": "data"
       },
       "fill": "#f97316",
+      "y1": 1,
+      "y2": "n",
       "tip": true
     }
   ],
@@ -157,6 +158,10 @@ SELECT strftime(origin_time, '%Y-%m-%d') AS 発生日, CASE region WHEN 'E OFF F
 ```spec
 {
   "plot": [
+    {
+      "mark": "axisX",
+      "interval": 1
+    },
     {
       "mark": "line",
       "data": {

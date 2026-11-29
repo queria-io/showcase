@@ -65,6 +65,10 @@ SELECT month, day, temp_avg_c, temp_max_c, temp_min_c, precipitation_mm FROM jma
 {
   "plot": [
     {
+      "mark": "axisX",
+      "interval": 1
+    },
+    {
       "mark": "line",
       "data": {
         "from": "curve_sapporo"

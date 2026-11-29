@@ -64,11 +64,13 @@ socialAnnounce: |-
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "7割"
+        }
       ],
       "y": 70,
       "fill": "#64748b",
-      "text": "7割",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "middle"
     }

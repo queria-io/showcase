@@ -67,7 +67,7 @@ socialAnnounce: |-
       "opacity": 0.75,
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {
@@ -119,7 +119,10 @@ SELECT *, CASE "__series" WHEN 'building_rate' THEN 0 WHEN 'other_rate' THEN 1 E
         "y": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "建物火災",
+        "建物以外の火災"
+      ],
       "tip": true
     },
     {
@@ -182,7 +185,7 @@ SELECT prefectures AS 都道府県数, r_fire_death AS 出火件数と死者, r_
       "opacity": 0.75,
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {
@@ -292,7 +295,8 @@ SELECT prefectures AS 都道府県数, r_fire_death AS 出火件数と死者, r_
   "yDomain": [
     0,
     1
-  ]
+  ],
+  "xScale": "point"
 }
 ```
 

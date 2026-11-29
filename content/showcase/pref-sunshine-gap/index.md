@@ -381,11 +381,13 @@ SELECT * FROM latest_extremes
     {
       "mark": "text",
       "data": [
-        {}
+        {
+          "text_value": "日照計の切り替え"
+        }
       ],
       "x": 1987.5,
       "fill": "#64748b",
-      "text": "日照計の切り替え",
+      "text": "text_value",
       "fontSize": 11,
       "textAnchor": "middle"
     },

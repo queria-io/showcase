@@ -82,7 +82,11 @@ SELECT *, CASE "__series" WHEN 'emp' THEN 0 WHEN 'prop' THEN 1 WHEN 'ent' THEN 2
         "x": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "雇用者報酬",
+        "財産所得",
+        "企業所得"
+      ],
       "tip": true
     },
     {
@@ -365,7 +369,11 @@ SELECT *, CASE "__series" WHEN 'emp' THEN 0 WHEN 'prop' THEN 1 WHEN 'ent' THEN 2
         "y": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "雇用者報酬",
+        "財産所得",
+        "企業所得"
+      ],
       "tip": true
     },
     {

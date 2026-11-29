@@ -240,7 +240,8 @@ SELECT * FROM (SELECT * FROM "yearly") WHERE ("panel" = '男性')
   "yDomain": [
     0,
     40
-  ]
+  ],
+  "xScale": "point"
 }
 ```
 
@@ -287,7 +288,8 @@ SELECT * FROM (SELECT * FROM "yearly") WHERE ("panel" = '女性')
   "yDomain": [
     0,
     40
-  ]
+  ],
+  "xScale": "point"
 }
 ```
 

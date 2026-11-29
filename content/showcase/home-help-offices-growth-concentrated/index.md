@@ -54,6 +54,10 @@ socialAnnounce: |-
 {
   "plot": [
     {
+      "mark": "axisX",
+      "interval": 1
+    },
+    {
       "mark": "line",
       "data": {
         "from": "trend"
@@ -300,6 +304,10 @@ SELECT *, greatest("start", "end") AS "top" FROM (SELECT *, CASE WHEN ("measure"
 {
   "plot": [
     {
+      "mark": "axisX",
+      "interval": 1
+    },
+    {
       "mark": "line",
       "data": {
         "from": "trend"
@@ -483,7 +491,11 @@ SELECT *, CASE "__series" WHEN 'care_change' THEN 0 WHEN 'help_change' THEN 1 WH
         "fx": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "要介護1〜5の認定者数",
+        "訪問介護の事業所",
+        "訪問看護ステーション"
+      ],
       "fx": "grp",
       "tip": true
     },

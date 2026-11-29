@@ -53,6 +53,10 @@ socialAnnounce: |-
 {
   "plot": [
     {
+      "mark": "axisX",
+      "interval": 2
+    },
+    {
       "mark": "line",
       "data": {
         "from": "trend"
@@ -301,7 +305,10 @@ SELECT * FROM (SELECT *, "__value" AS "__text" FROM (SELECT *, CASE "__series" W
         "fx": "data"
       },
       "fill": "__name",
-      "order": "__order",
+      "order": [
+        "暴行・傷害",
+        "刑法犯全体"
+      ],
       "fx": "label",
       "tip": true
     },

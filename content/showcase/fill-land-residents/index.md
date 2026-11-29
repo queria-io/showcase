@@ -168,7 +168,7 @@ SELECT * FROM fill_types
       "opacity": 0.8,
       "tip": true,
       "channels": {
-        "label": "label"
+        "名称": "label"
       }
     },
     {
