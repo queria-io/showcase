@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 不登校の小中学生は32年で5.2倍の34.6万人になり、都道府県では宮城県が福井県の1.8倍
 description: 小中学校の不登校児童生徒数は1991年度からの32年間で約5.2倍に増え、2023年度は34.6万人で小中学生の3.76%です。都道府県別の不登校率は宮城県の4.73%から福井県の2.69%まで1.8倍の差があり、いじめ認知件数との相関は見られませんでした。
 publishedAt: 2026-02-28
@@ -41,98 +42,74 @@ agentHint: 沖縄県の不登校率(cat01のE250802・E350502を在籍数E2501�
 
 ここで扱う「不登校」は、長期欠席のうち病気や経済的理由を除いたもの、小学校長期欠席児童数（不登校）（`E250802`）と中学校長期欠席生徒数（不登校）（`E350502`）です。全国の推移を小学校・中学校別に並べました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "count_elem"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"count\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "count_elem"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "count", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "count",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "不登校児童生徒数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "小学校",
-          "type": "nominal",
-          "scale": {"domain": ["小学校", "中学校"], "range": ["#3b82f6", "#ec4899"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "count",
+      "stroke": {
+        "sql": "'小学校'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "count_elem"
+      },
+      "x": "year",
+      "y": "count",
+      "tip": true,
+      "fill": {
+        "sql": "'小学校'"
       }
     },
     {
-      "data": {"name": "count_middle"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"count\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ec4899",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "count_middle"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "count", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "count",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "不登校児童生徒数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "中学校",
-          "type": "nominal",
-          "scale": {"domain": ["小学校", "中学校"], "range": ["#3b82f6", "#ec4899"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "count",
+      "stroke": {
+        "sql": "'中学校'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "count_middle"
+      },
+      "x": "year",
+      "y": "count",
+      "tip": true,
+      "fill": {
+        "sql": "'中学校'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "小学校",
+    "中学校"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#ec4899"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "不登校児童生徒数（人）",
+  "yGrid": true
 }
 ```
 
@@ -144,98 +121,74 @@ agentHint: 沖縄県の不登校率(cat01のE250802・E350502を在籍数E2501�
 
 児童生徒数が少子化で減り続けているので、在籍数で割った不登校率でも推移を確認しました。分母には小学校児童数（`E2501`）と中学校生徒数（`E3501`）を使います。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rate_elem"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "rate_elem"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "不登校率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "小学校",
-          "type": "nominal",
-          "scale": {"domain": ["小学校", "中学校"], "range": ["#3b82f6", "#ec4899"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "rate",
+      "stroke": {
+        "sql": "'小学校'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "rate_elem"
+      },
+      "x": "year",
+      "y": "rate",
+      "tip": true,
+      "fill": {
+        "sql": "'小学校'"
       }
     },
     {
-      "data": {"name": "rate_middle"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ec4899",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "rate_middle"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "不登校率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "中学校",
-          "type": "nominal",
-          "scale": {"domain": ["小学校", "中学校"], "range": ["#3b82f6", "#ec4899"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "rate",
+      "stroke": {
+        "sql": "'中学校'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "rate_middle"
+      },
+      "x": "year",
+      "y": "rate",
+      "tip": true,
+      "fill": {
+        "sql": "'中学校'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "小学校",
+    "中学校"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#ec4899"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "不登校率（%）",
+  "yGrid": true
 }
 ```
 
@@ -247,69 +200,58 @@ agentHint: 沖縄県の不登校率(cat01のE250802・E350502を在籍数E2501�
 
 2023年度の不登校率の上位・下位それぞれ10県を並べました。
 
-```chart
+```spec
 {
-  "height": 380,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_rate_high"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "不登校率（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位（不登校率が高い）",
-          "type": "nominal",
-          "scale": {"domain": ["上位（不登校率が高い）", "下位（不登校率が低い）"], "range": ["#ef4444", "#3b82f6"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_rate_high"
+      },
+      "x": "rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位（不登校率が高い）'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_rate_low"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "不登校率（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位（不登校率が低い）",
-          "type": "nominal",
-          "scale": {"domain": ["上位（不登校率が高い）", "下位（不登校率が低い）"], "range": ["#ef4444", "#3b82f6"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_rate_low"
+      },
+      "x": "rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位（不登校率が低い）'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位（不登校率が高い）",
+    "下位（不登校率が低い）"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "不登校率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 380
 }
 ```
 
@@ -321,50 +263,50 @@ agentHint: 沖縄県の不登校率(cat01のE250802・E350502を在籍数E2501�
 
 2003年度と2023年度の不登校率を比較し、増加幅が大きかった都道府県を並べました。
 
-```chart
+```sql id=rate_change
+WITH agg AS ( SELECT area_name, year, SUM(CASE WHEN cat01 IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko, SUM(CASE WHEN cat01 IN ('E2501', 'E3501') THEN value ELSE 0 END) AS students FROM e_stat.ssds.e_pref_education WHERE cat01 IN ('E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year IN (2003, 2023) AND area_name != '全国' GROUP BY area_name, year ), changes AS ( SELECT area_name, MAX(CASE WHEN year = 2003 THEN ROUND(futoko / students * 100, 2) END) AS rate_2003, MAX(CASE WHEN year = 2023 THEN ROUND(futoko / students * 100, 2) END) AS rate_2023 FROM agg WHERE students > 0 GROUP BY area_name HAVING rate_2003 IS NOT NULL AND rate_2023 IS NOT NULL ), ranked AS ( SELECT *, ROUND(rate_2023 - rate_2003, 2) AS rate_change, ROUND(rate_2023 / rate_2003, 2) AS ratio, ROW_NUMBER() OVER (ORDER BY rate_2023 - rate_2003 DESC, area_name) AS rn FROM changes ) SELECT area_name, rate_2003, rate_2023, rate_change, ratio FROM ranked WHERE rn <= 15 ORDER BY rate_change DESC, area_name
+```
+
+```sql id=rate_change_v
+SELECT *, CASE "__series" WHEN 'rate_2003' THEN 0 WHEN 'rate_change' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'rate_2003' THEN '2003年度' WHEN 'rate_change' THEN '2023年度増加分' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "rate_change") ON "rate_2003", "rate_change" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 330,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rate_change"},
-      "transform": [
-        {"fold": ["rate_2003", "rate_change"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"rate_2003\": \"2003年度\", \"rate_change\": \"2023年度増加分\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"rate_2003\",\"rate_change\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "不登校率（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["2003年度", "2023年度増加分"], "range": ["#94a3b8", "#ef4444"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rate_change_v"
+      },
+      "x": "__value",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "2003年度",
+    "2023年度増加分"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "不登校率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 330
 }
 ```
 
@@ -376,33 +318,28 @@ agentHint: 沖縄県の不登校率(cat01のE250802・E350502を在籍数E2501�
 
 不登校の要因として、いじめが議論されることがあります。同じテーブルには都道府県別いじめ認知件数（`E9502`、2013年度以降）が収録されているので、2023年度の値を小中学生100人あたりに直し、不登校率との関係を散布図にしました。認知件数は高等学校と特別支援学校を含む全学校種の合計で、分母は小中学生だけなので、この値は県ごとの比較に使うもので、小中学校のいじめ発生率ではありません。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "ijime_vs_futoko"},
-      "mark": {"type": "point", "color": "#8b5cf6", "filled": true, "size": 100},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "ijime_rate", "type": "quantitative"},
-          {"field": "futoko_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "ijime_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "小中学生100人あたりいじめ認知件数（件）", "grid": true}
-        },
-        "y": {
-          "field": "futoko_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "不登校率（%）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "ijime_vs_futoko"
+      },
+      "x": "ijime_rate",
+      "y": "futoko_rate",
+      "fill": "#8b5cf6",
+      "r": 5.6,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     }
-  ]
+  ],
+  "xLabel": "小中学生100人あたりいじめ認知件数（件）",
+  "xGrid": true,
+  "yLabel": "不登校率（%）",
+  "yGrid": true
 }
 ```
 
@@ -451,10 +388,6 @@ WITH totals AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('E250802', 'E350502')
 
 ```sql id=pref_rate_low
 WITH totals AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko, SUM(CASE WHEN cat01 IN ('E2501', 'E3501') THEN value ELSE 0 END) AS students FROM e_stat.ssds.e_pref_education WHERE cat01 IN ('E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year = 2023 AND area_name != '全国' GROUP BY area_name ), rates AS ( SELECT area_name, ROUND(futoko / students * 100, 2) AS rate FROM totals WHERE students > 0 ), ranked AS ( SELECT *, ROW_NUMBER() OVER (ORDER BY rate ASC, area_name) AS rn FROM rates ) SELECT area_name, rate FROM ranked WHERE rn <= 10 ORDER BY rate DESC, area_name
-```
-
-```sql id=rate_change
-WITH agg AS ( SELECT area_name, year, SUM(CASE WHEN cat01 IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko, SUM(CASE WHEN cat01 IN ('E2501', 'E3501') THEN value ELSE 0 END) AS students FROM e_stat.ssds.e_pref_education WHERE cat01 IN ('E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year IN (2003, 2023) AND area_name != '全国' GROUP BY area_name, year ), changes AS ( SELECT area_name, MAX(CASE WHEN year = 2003 THEN ROUND(futoko / students * 100, 2) END) AS rate_2003, MAX(CASE WHEN year = 2023 THEN ROUND(futoko / students * 100, 2) END) AS rate_2023 FROM agg WHERE students > 0 GROUP BY area_name HAVING rate_2003 IS NOT NULL AND rate_2023 IS NOT NULL ), ranked AS ( SELECT *, ROUND(rate_2023 - rate_2003, 2) AS rate_change, ROUND(rate_2023 / rate_2003, 2) AS ratio, ROW_NUMBER() OVER (ORDER BY rate_2023 - rate_2003 DESC, area_name) AS rn FROM changes ) SELECT area_name, rate_2003, rate_2023, rate_change, ratio FROM ranked WHERE rn <= 15 ORDER BY rate_change DESC, area_name
 ```
 
 ```sql id=ijime_vs_futoko

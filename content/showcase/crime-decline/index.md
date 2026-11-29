@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 刑法犯は2年で13.5万件増え、増加分の4分の3は窃盗犯だった
 description: 1975年から2023年の都道府県別データで刑法犯認知件数を集計しました。2021年から2023年の増加13.5万件のうち75%は窃盗犯で、知能犯は1割です。人口10万人あたりの犯罪率は大阪府が約915件、岩手県が約246件で、約3.7倍の差があります。
 publishedAt: 2026-02-27
@@ -31,82 +32,46 @@ agentHint: e_stat.ssds.k_pref_safety の K4201 と内訳5類型を使って、�
 
 1975年から2023年までの刑法犯認知件数の推移です。認知件数は暦年（1月から12月）の合計で、e-Statの[項目定義](https://www.e-stat.go.jp/koumoku/koumoku_teigi/K)でも「暦年計」とされています。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"crimes\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "area",
-        "color": "rgba(59,130,246,0.15)",
-        "invalid": "break-paths-show-domains",
-        "opacity": 1
+      "mark": "areaY",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "crimes",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "認知件数", "grid": true}
-        },
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "crimes",
+      "fill": "rgba(59,130,246,0.15)",
+      "opacity": 1
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"crimes\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "strokeWidth": 2,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16, "color": "#3b82f6"}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "crimes", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "crimes",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "認知件数", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "crimes",
+      "stroke": "#3b82f6",
+      "strokeWidth": 2,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "crimes",
+      "tip": true,
+      "fill": "#3b82f6"
     }
-  ]
+  ],
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "認知件数",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -116,245 +81,97 @@ agentHint: e_stat.ssds.k_pref_safety の K4201 と内訳5類型を使って、�
 
 犯罪類型別の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "crime_theft"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"count\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "strokeWidth": 2,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "crime_theft"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "count", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "count",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "認知件数", "grid": true}
-        },
-        "color": {
-          "datum": "窃盗犯",
-          "type": "nominal",
-          "scale": {
-            "domain": ["窃盗犯", "粗暴犯", "知能犯", "凶悪犯", "風俗犯"],
-            "range": ["#3b82f6", "#f97316", "#8b5cf6", "#ef4444", "#14b8a6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "count",
+      "stroke": {
+        "sql": "'窃盗犯'"
+      },
+      "strokeWidth": 2,
+      "tip": true
     },
     {
-      "data": {"name": "crime_violent"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"count\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "strokeWidth": 2,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "crime_violent"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "count", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "count",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "認知件数", "grid": true}
-        },
-        "color": {
-          "datum": "粗暴犯",
-          "type": "nominal",
-          "scale": {
-            "domain": ["窃盗犯", "粗暴犯", "知能犯", "凶悪犯", "風俗犯"],
-            "range": ["#3b82f6", "#f97316", "#8b5cf6", "#ef4444", "#14b8a6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "count",
+      "stroke": {
+        "sql": "'粗暴犯'"
+      },
+      "strokeWidth": 2,
+      "tip": true
     },
     {
-      "data": {"name": "crime_intellectual"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"count\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#8b5cf6",
-        "strokeWidth": 2,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "crime_intellectual"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "count", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "count",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "認知件数", "grid": true}
-        },
-        "color": {
-          "datum": "知能犯",
-          "type": "nominal",
-          "scale": {
-            "domain": ["窃盗犯", "粗暴犯", "知能犯", "凶悪犯", "風俗犯"],
-            "range": ["#3b82f6", "#f97316", "#8b5cf6", "#ef4444", "#14b8a6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "count",
+      "stroke": {
+        "sql": "'知能犯'"
+      },
+      "strokeWidth": 2,
+      "tip": true
     },
     {
-      "data": {"name": "crime_heinous"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"count\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "strokeWidth": 2,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "crime_heinous"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "count", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "count",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "認知件数", "grid": true}
-        },
-        "color": {
-          "datum": "凶悪犯",
-          "type": "nominal",
-          "scale": {
-            "domain": ["窃盗犯", "粗暴犯", "知能犯", "凶悪犯", "風俗犯"],
-            "range": ["#3b82f6", "#f97316", "#8b5cf6", "#ef4444", "#14b8a6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "count",
+      "stroke": {
+        "sql": "'凶悪犯'"
+      },
+      "strokeWidth": 2,
+      "tip": true
     },
     {
-      "data": {"name": "crime_public_morals"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"count\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#14b8a6",
-        "strokeWidth": 2,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "crime_public_morals"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "count", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "count",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "認知件数", "grid": true}
-        },
-        "color": {
-          "datum": "風俗犯",
-          "type": "nominal",
-          "scale": {
-            "domain": ["窃盗犯", "粗暴犯", "知能犯", "凶悪犯", "風俗犯"],
-            "range": ["#3b82f6", "#f97316", "#8b5cf6", "#ef4444", "#14b8a6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "count",
+      "stroke": {
+        "sql": "'風俗犯'"
+      },
+      "strokeWidth": 2,
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "窃盗犯",
+    "粗暴犯",
+    "知能犯",
+    "凶悪犯",
+    "風俗犯"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#f97316",
+    "#8b5cf6",
+    "#ef4444",
+    "#14b8a6"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "認知件数",
+  "yGrid": true
 }
 ```
 
@@ -366,34 +183,29 @@ agentHint: e_stat.ssds.k_pref_safety の K4201 と内訳5類型を使って、�
 
 類型ごとに2021年と2023年の差を計算しました。
 
-```chart
+```spec
 {
-  "height": 260,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "change_21_23"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "increase", "type": "quantitative"},
-          {"field": "category", "type": "nominal"}
-        ],
-        "x": {
-          "field": "increase",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2021年から2023年の増加件数", "grid": true}
-        },
-        "y": {
-          "field": "category",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": null},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "change_21_23"
+      },
+      "x": "increase",
+      "y": "category",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "2021年から2023年の増加件数",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": null,
+  "yReverse": true,
+  "height": 260
 }
 ```
 
@@ -409,28 +221,28 @@ agentHint: e_stat.ssds.k_pref_safety の K4201 と内訳5類型を使って、�
 
 都道府県ごとに同じ差を計算しました。総数が増えた45県について、増加分のうち窃盗犯が占める割合を並べています。
 
-```chart
+```spec
 {
-  "height": 930,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_contrib"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "theft_contrib_pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "theft_contrib_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "増加分に占める窃盗犯の割合（2021年→2023年、%）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null}
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_contrib"
+      },
+      "x": "theft_contrib_pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "増加分に占める窃盗犯の割合（2021年→2023年、%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 930
 }
 ```
 
@@ -442,80 +254,74 @@ agentHint: e_stat.ssds.k_pref_safety の K4201 と内訳5類型を使って、�
 
 件数で並べると人口の多い都道府県が上位に来るので、人口10万人あたりの犯罪率で比較します。分母は同じ年の総人口（`A1101`、10月1日現在）です。認知件数は事件が起きた場所で集計されるため、昼間に人が流入する都府県ほどこの値は高く出ます。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "crime_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "crime_rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "crime_rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口10万人あたり認知件数", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "crime_top"
+      },
+      "x": "crime_rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "crime_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "crime_rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "crime_rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口10万人あたり認知件数", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "crime_mid"
+      },
+      "x": "crime_rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "crime_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "crime_rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "crime_rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口10万人あたり認知件数", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "crime_bottom"
+      },
+      "x": "crime_rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "人口10万人あたり認知件数",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 
@@ -527,34 +333,30 @@ agentHint: e_stat.ssds.k_pref_safety の K4201 と内訳5類型を使って、�
 
 47都道府県について、人口10万人あたりの窃盗犯認知件数と、窃盗犯を除いた認知件数を並べました。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "theft_vs_other"},
-      "mark": {"type": "point", "color": "#3b82f6", "opacity": 0.75, "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "theft_rate", "type": "quantitative"},
-          {"field": "other_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "theft_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口10万人あたり窃盗犯認知件数", "grid": true}
-        },
-        "y": {
-          "field": "other_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口10万人あたり窃盗犯以外の認知件数", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "theft_vs_other"
+      },
+      "x": "theft_rate",
+      "y": "other_rate",
+      "fill": "#3b82f6",
+      "r": 5.1,
+      "opacity": 0.75,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     }
-  ]
+  ],
+  "xLabel": "人口10万人あたり窃盗犯認知件数",
+  "xGrid": true,
+  "yLabel": "人口10万人あたり窃盗犯以外の認知件数",
+  "yGrid": true,
+  "height": 340
 }
 ```
 
@@ -566,293 +368,113 @@ agentHint: e_stat.ssds.k_pref_safety の K4201 と内訳5類型を使って、�
 
 大阪府・東京都・愛知県・秋田県の犯罪率の推移を、全国平均と比較しました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "cr_osaka"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"crime_rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "strokeWidth": 2,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "cr_osaka"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "crime_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "crime_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口10万人あたり認知件数", "grid": true}
-        },
-        "color": {
-          "datum": "大阪府",
-          "type": "nominal",
-          "scale": {
-            "domain": ["大阪府", "大阪府（窃盗犯のみ）", "愛知県", "東京都", "全国平均", "秋田県"],
-            "range": ["#ef4444", "#ef4444", "#f97316", "#3b82f6", "#64748b", "#22c55e"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "crime_rate",
+      "stroke": {
+        "sql": "'大阪府'"
+      },
+      "strokeWidth": 2,
+      "tip": true
     },
     {
-      "data": {"name": "cr_osaka_theft"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"theft_rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "strokeWidth": 2,
-        "strokeDash": [2, 3],
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "cr_osaka_theft"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "theft_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "theft_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口10万人あたり認知件数", "grid": true}
-        },
-        "color": {
-          "datum": "大阪府（窃盗犯のみ）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["大阪府", "大阪府（窃盗犯のみ）", "愛知県", "東京都", "全国平均", "秋田県"],
-            "range": ["#ef4444", "#ef4444", "#f97316", "#3b82f6", "#64748b", "#22c55e"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "theft_rate",
+      "stroke": {
+        "sql": "'大阪府（窃盗犯のみ）'"
+      },
+      "strokeWidth": 2,
+      "strokeDasharray": "2,3",
+      "tip": true
     },
     {
-      "data": {"name": "cr_aichi"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"crime_rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "strokeWidth": 2,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "cr_aichi"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "crime_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "crime_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口10万人あたり認知件数", "grid": true}
-        },
-        "color": {
-          "datum": "愛知県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["大阪府", "大阪府（窃盗犯のみ）", "愛知県", "東京都", "全国平均", "秋田県"],
-            "range": ["#ef4444", "#ef4444", "#f97316", "#3b82f6", "#64748b", "#22c55e"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "crime_rate",
+      "stroke": {
+        "sql": "'愛知県'"
+      },
+      "strokeWidth": 2,
+      "tip": true
     },
     {
-      "data": {"name": "cr_tokyo"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"crime_rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "strokeWidth": 2,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "cr_tokyo"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "crime_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "crime_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口10万人あたり認知件数", "grid": true}
-        },
-        "color": {
-          "datum": "東京都",
-          "type": "nominal",
-          "scale": {
-            "domain": ["大阪府", "大阪府（窃盗犯のみ）", "愛知県", "東京都", "全国平均", "秋田県"],
-            "range": ["#ef4444", "#ef4444", "#f97316", "#3b82f6", "#64748b", "#22c55e"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "crime_rate",
+      "stroke": {
+        "sql": "'東京都'"
+      },
+      "strokeWidth": 2,
+      "tip": true
     },
     {
-      "data": {"name": "cr_national"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"crime_rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#64748b",
-        "strokeWidth": 2,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "cr_national"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "crime_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "crime_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口10万人あたり認知件数", "grid": true}
-        },
-        "color": {
-          "datum": "全国平均",
-          "type": "nominal",
-          "scale": {
-            "domain": ["大阪府", "大阪府（窃盗犯のみ）", "愛知県", "東京都", "全国平均", "秋田県"],
-            "range": ["#ef4444", "#ef4444", "#f97316", "#3b82f6", "#64748b", "#22c55e"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "crime_rate",
+      "stroke": {
+        "sql": "'全国平均'"
+      },
+      "strokeWidth": 2,
+      "tip": true
     },
     {
-      "data": {"name": "cr_akita"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"crime_rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "strokeWidth": 2,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "cr_akita"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "crime_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "crime_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口10万人あたり認知件数", "grid": true}
-        },
-        "color": {
-          "datum": "秋田県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["大阪府", "大阪府（窃盗犯のみ）", "愛知県", "東京都", "全国平均", "秋田県"],
-            "range": ["#ef4444", "#ef4444", "#f97316", "#3b82f6", "#64748b", "#22c55e"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "crime_rate",
+      "stroke": {
+        "sql": "'秋田県'"
+      },
+      "strokeWidth": 2,
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "大阪府",
+    "大阪府（窃盗犯のみ）",
+    "愛知県",
+    "東京都",
+    "全国平均",
+    "秋田県"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#ef4444",
+    "#f97316",
+    "#3b82f6",
+    "#64748b",
+    "#22c55e"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "人口10万人あたり認知件数",
+  "yGrid": true
 }
 ```
 

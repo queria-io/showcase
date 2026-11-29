@@ -1,4 +1,5 @@
 ---
+format: 2
 title: マンガ単行本の刊行点数は約50年で30倍に増え、2012〜2021年はKADOKAWAが3位
 description: メディア芸術データベースのマンガ単行本書誌31万点を集計しました。刊行点数は1970年の411点から2019年の12,684点まで約30倍に増え、2016〜2019年は年1万2千点台で頭打ちになり、2020・2021年はやや減りました。2012〜2021年の刊行点数ではKADOKAWAが講談社・小学館に次ぐ3位です。
 publishedAt: 2026-07-11
@@ -45,8 +46,15 @@ socialAnnounce: |-
 
 集英社「ジャンプコミックス」の2020年刊行分を数冊表示しました。同じシリーズでも巻ごとに1レコードになっています。
 
-```sql
+```sql id=table_1
 SELECT split_part(title, ' = ', 1) AS title, volume, brand, published_year FROM mediaarts_db.main.manga_book WHERE publisher_name = '集英社' AND brand = 'ジャンプコミックス' AND published_year = 2020 AND volume IS NOT NULL AND title NOT LIKE '%,%' ORDER BY title LIMIT 6
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 出版者名は「発行元 | ［発売］発売元」の形式で入っている場合があるので、以降の集計では区切り記号の前の発行元で集計しています。角川書店は2013年にKADOKAWAへ統合されたので、両者をKADOKAWAとしてまとめています。これ以外の社名の表記ゆれや、統合・改称のあった出版社はまとめていません。
@@ -55,40 +63,24 @@ SELECT split_part(title, ' = ', 1) AS title, volume, brand, published_year FROM 
 
 1970年から2021年まで、年ごとのマンガ単行本の刊行点数です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"n\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#7c3aed", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "n", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "刊行年", "format": "d"}
-        },
-        "y": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "刊行点数（点）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "mark": "line",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "n",
+      "stroke": "#7c3aed",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "刊行年",
+  "xTickFormat": "d",
+  "yLabel": "刊行点数（点）",
+  "yGrid": true
 }
 ```
 
@@ -100,31 +92,29 @@ SELECT split_part(title, ' = ', 1) AS title, volume, brand, published_year FROM 
 
 2012〜2021年の刊行点数が多い出版社の上位12社です。
 
-```chart
+```spec
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pub_top"},
-      "mark": {"type": "bar", "color": "#7c3aed"},
-      "encoding": {
-        "tooltip": [{"field": "n", "type": "quantitative"}, {"field": "pub", "type": "nominal"}],
-        "x": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "刊行点数（点、2012〜2021年）", "grid": true}
-        },
-        "y": {
-          "field": "pub",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "出版者"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pub_top"
+      },
+      "x": "n",
+      "y": "pub",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#7c3aed",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "刊行点数（点、2012〜2021年）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "出版者",
+  "yReverse": true,
+  "height": 400
 }
 ```
 
@@ -136,217 +126,92 @@ SELECT split_part(title, ' = ', 1) AS title, volume, brand, published_year FROM 
 
 点数上位の5社について、1990年から2021年までの刊行点数の推移を重ねました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pub_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"y\"]) && isValid(datum[\"kodansha\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#7c3aed", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [
-          {"field": "y", "type": "quantitative"},
-          {"field": "kodansha", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "y",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "刊行年", "format": "d"}
-        },
-        "y": {
-          "field": "kodansha",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "刊行点数（点）", "grid": true}
-        },
-        "color": {
-          "datum": "講談社",
-          "type": "nominal",
-          "scale": {
-            "domain": ["講談社", "小学館", "集英社", "KADOKAWA", "秋田書店"],
-            "range": ["#7c3aed", "#3b82f6", "#22c55e", "#ef4444", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "mark": "line",
+      "data": {
+        "from": "pub_trend"
+      },
+      "x": "y",
+      "y": "kodansha",
+      "stroke": {
+        "sql": "'講談社'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pub_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"y\"]) && isValid(datum[\"shogakukan\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#3b82f6", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [
-          {"field": "y", "type": "quantitative"},
-          {"field": "shogakukan", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "y",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "刊行年", "format": "d"}
-        },
-        "y": {
-          "field": "shogakukan",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "刊行点数（点）", "grid": true}
-        },
-        "color": {
-          "datum": "小学館",
-          "type": "nominal",
-          "scale": {
-            "domain": ["講談社", "小学館", "集英社", "KADOKAWA", "秋田書店"],
-            "range": ["#7c3aed", "#3b82f6", "#22c55e", "#ef4444", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "mark": "line",
+      "data": {
+        "from": "pub_trend"
+      },
+      "x": "y",
+      "y": "shogakukan",
+      "stroke": {
+        "sql": "'小学館'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pub_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"y\"]) && isValid(datum[\"shueisha\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#22c55e", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [
-          {"field": "y", "type": "quantitative"},
-          {"field": "shueisha", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "y",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "刊行年", "format": "d"}
-        },
-        "y": {
-          "field": "shueisha",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "刊行点数（点）", "grid": true}
-        },
-        "color": {
-          "datum": "集英社",
-          "type": "nominal",
-          "scale": {
-            "domain": ["講談社", "小学館", "集英社", "KADOKAWA", "秋田書店"],
-            "range": ["#7c3aed", "#3b82f6", "#22c55e", "#ef4444", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "mark": "line",
+      "data": {
+        "from": "pub_trend"
+      },
+      "x": "y",
+      "y": "shueisha",
+      "stroke": {
+        "sql": "'集英社'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pub_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"y\"]) && isValid(datum[\"kadokawa\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#ef4444", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [
-          {"field": "y", "type": "quantitative"},
-          {"field": "kadokawa", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "y",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "刊行年", "format": "d"}
-        },
-        "y": {
-          "field": "kadokawa",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "刊行点数（点）", "grid": true}
-        },
-        "color": {
-          "datum": "KADOKAWA",
-          "type": "nominal",
-          "scale": {
-            "domain": ["講談社", "小学館", "集英社", "KADOKAWA", "秋田書店"],
-            "range": ["#7c3aed", "#3b82f6", "#22c55e", "#ef4444", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "mark": "line",
+      "data": {
+        "from": "pub_trend"
+      },
+      "x": "y",
+      "y": "kadokawa",
+      "stroke": {
+        "sql": "'KADOKAWA'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pub_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"y\"]) && isValid(datum[\"akita\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#94a3b8", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [
-          {"field": "y", "type": "quantitative"},
-          {"field": "akita", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "y",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "刊行年", "format": "d"}
-        },
-        "y": {
-          "field": "akita",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "刊行点数（点）", "grid": true}
-        },
-        "color": {
-          "datum": "秋田書店",
-          "type": "nominal",
-          "scale": {
-            "domain": ["講談社", "小学館", "集英社", "KADOKAWA", "秋田書店"],
-            "range": ["#7c3aed", "#3b82f6", "#22c55e", "#ef4444", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "mark": "line",
+      "data": {
+        "from": "pub_trend"
+      },
+      "x": "y",
+      "y": "akita",
+      "stroke": {
+        "sql": "'秋田書店'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "講談社",
+    "小学館",
+    "集英社",
+    "KADOKAWA",
+    "秋田書店"
+  ],
+  "colorRange": [
+    "#7c3aed",
+    "#3b82f6",
+    "#22c55e",
+    "#ef4444",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "刊行年",
+  "xTickFormat": "d",
+  "yLabel": "刊行点数（点）",
+  "yGrid": true
 }
 ```
 

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 人が住める土地の面積あたりの鉄道駅の数は、東京都が沖縄県の約27倍
 description: 全国約9,000駅の位置データを都道府県別に集計しました。可住地面積100km²あたりの駅数は東京都の45.8駅が最も多く、沖縄県の1.7駅の約27倍です。人口10万人あたりでは高知県の25.3駅が最も多くなります。
 publishedAt: 2026-06-23
@@ -56,17 +57,24 @@ socialAnnounce: |-
 
 可住地面積100km²あたりの駅数を地図にしました。色が濃いほど、人が住める土地に対して駅が多い県です。
 
-```map
-type: map
-layers:
-  - from: map_data
-    geojson: geojson
-    color: density
-    label: pref_name
-    name: "駅数 / 100km²"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "map_data"
+      },
+      "geometry": "geojson",
+      "fill": "density",
+      "label": "pref_name",
+      "name": "駅数 / 100km²"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 色の濃い県は首都圏・近畿圏・福岡周辺の都市圏に集まり、東北から北海道、九州南部にかけては色が薄くなっています。可住地面積あたりの駅数は、市街地のうち駅まで歩いて行ける範囲がどれだけあるかの目安です。色が濃い県ほど、駅を起点にした徒歩の商圏が成り立ちやすいと考えられます。
@@ -75,80 +83,74 @@ zoom: 4
 
 同じ指標を47都道府県で並べ、上位10・中間27・下位10の3グループに色分けしました。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "density", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "density",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "駅数 / 可住地面積100km²", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間27", "下位10"], "range": ["#2563eb", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "density",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "density", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "density",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "駅数 / 可住地面積100km²", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "中間27",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間27", "下位10"], "range": ["#2563eb", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_mid"
+      },
+      "x": "density",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間27'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "density", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "density",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "駅数 / 可住地面積100km²", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間27", "下位10"], "range": ["#2563eb", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_bottom"
+      },
+      "x": "density",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間27",
+    "下位10"
+  ],
+  "colorRange": [
+    "#2563eb",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "駅数 / 可住地面積100km²",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 
@@ -160,70 +162,59 @@ zoom: 4
 
 横軸に可住地面積あたりの駅数、縦軸に人口10万人あたりの駅数をとり、47都道府県を散布図にしました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "scatter"},
-      "mark": {"type": "point", "color": "#3b82f6", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "per_area", "type": "quantitative"},
-          {"field": "per_pop", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "per_area",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "駅数 / 可住地面積100km²", "grid": true}
-        },
-        "y": {
-          "field": "per_pop",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "駅数 / 人口10万人", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "scatter"
+      },
+      "x": "per_area",
+      "y": "per_pop",
+      "fill": "#3b82f6",
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "label": "label"
       }
     },
     {
-      "data": {"name": "scatter"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "per_area",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "駅数 / 可住地面積100km²", "grid": true}
-        },
-        "y": {
-          "field": "per_pop",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "駅数 / 人口10万人", "grid": true}
-        },
-        "text": {"field": "label"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "scatter"
+      },
+      "x": "per_area",
+      "y": "per_pop",
+      "text": "label",
+      "dy": -6,
+      "lineAnchor": "bottom"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 7.9, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 7.9,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 9.2, "type": "quantitative"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 9.2,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
     }
-  ]
+  ],
+  "xLabel": "駅数 / 可住地面積100km²",
+  "xGrid": true,
+  "yLabel": "駅数 / 人口10万人",
+  "yGrid": true,
+  "xZero": true,
+  "yZero": true
 }
 ```
 

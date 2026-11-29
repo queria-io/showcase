@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 1日500人に満たない駅は13年で乗り降りが3割近く減り、減り始めたのはコロナの前だった
 description: 全国6,193駅の乗降客数を2011年度から2024年度まで集計しました。全駅の合計は2024年度に2011年度の100.5%まで戻った一方、2011年度に1日500人未満だった駅の中央値は72.1%で、2019年度の時点ですでに89.7%に減っていました。
 ogDescription: 全国6,193駅の乗降客数を2011年度から2024年度まで集計しました。1日500人未満の駅の中央値は、2024年度に2011年度の72.1%です。
@@ -39,48 +40,34 @@ socialAnnounce: |-
 
 年度によって公表される駅が変わるため、2011年度から2024年度までの14年度すべてで値がある6,193駅だけを使い、同じ駅で全期間を集計しました。乗降客数の合計の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"total_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25, "color": "#3b82f6"}
+      "mark": "line",
+      "data": {
+        "from": "national"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "total_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "total_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "6,193駅の合計乗降客数（万人／日）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "total_man",
+      "stroke": "#3b82f6",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national"
+      },
+      "x": "year",
+      "y": "total_man",
+      "tip": true,
+      "fill": "#3b82f6"
     }
-  ]
+  ],
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "6,193駅の合計乗降客数（万人／日）",
+  "yGrid": true
 }
 ```
 
@@ -100,240 +87,163 @@ socialAnnounce: |-
 
 乗降客数は各鉄道事業者が独自に算出した値で、事業者をまたいで統一された基準はありません。そのため、駅どうしの水準ではなく、同じ駅の年度ごとの変化を比較しています。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "bands"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"b1\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "bands"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "b1", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "b1",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2011年度=100とした指数（中央値）", "grid": true}
-        },
-        "color": {
-          "datum": "500人未満",
-          "type": "nominal",
-          "scale": {
-            "domain": ["500人未満", "500〜2千人", "2千〜1万人", "1万〜5万人", "5万人以上"],
-            "range": ["#ef4444", "#f97316", "#22c55e", "#3b82f6", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "b1",
+      "stroke": {
+        "sql": "'500人未満'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "bands"
+      },
+      "x": "year",
+      "y": "b1",
+      "tip": true,
+      "fill": {
+        "sql": "'500人未満'"
       }
     },
     {
-      "data": {"name": "bands"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"b2\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "bands"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "b2", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "b2",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2011年度=100とした指数（中央値）", "grid": true}
-        },
-        "color": {
-          "datum": "500〜2千人",
-          "type": "nominal",
-          "scale": {
-            "domain": ["500人未満", "500〜2千人", "2千〜1万人", "1万〜5万人", "5万人以上"],
-            "range": ["#ef4444", "#f97316", "#22c55e", "#3b82f6", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "b2",
+      "stroke": {
+        "sql": "'500〜2千人'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "bands"
+      },
+      "x": "year",
+      "y": "b2",
+      "tip": true,
+      "fill": {
+        "sql": "'500〜2千人'"
       }
     },
     {
-      "data": {"name": "bands"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"b3\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "bands"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "b3", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "b3",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2011年度=100とした指数（中央値）", "grid": true}
-        },
-        "color": {
-          "datum": "2千〜1万人",
-          "type": "nominal",
-          "scale": {
-            "domain": ["500人未満", "500〜2千人", "2千〜1万人", "1万〜5万人", "5万人以上"],
-            "range": ["#ef4444", "#f97316", "#22c55e", "#3b82f6", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "b3",
+      "stroke": {
+        "sql": "'2千〜1万人'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "bands"
+      },
+      "x": "year",
+      "y": "b3",
+      "tip": true,
+      "fill": {
+        "sql": "'2千〜1万人'"
       }
     },
     {
-      "data": {"name": "bands"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"b4\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "bands"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "b4", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "b4",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2011年度=100とした指数（中央値）", "grid": true}
-        },
-        "color": {
-          "datum": "1万〜5万人",
-          "type": "nominal",
-          "scale": {
-            "domain": ["500人未満", "500〜2千人", "2千〜1万人", "1万〜5万人", "5万人以上"],
-            "range": ["#ef4444", "#f97316", "#22c55e", "#3b82f6", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "b4",
+      "stroke": {
+        "sql": "'1万〜5万人'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "bands"
+      },
+      "x": "year",
+      "y": "b4",
+      "tip": true,
+      "fill": {
+        "sql": "'1万〜5万人'"
       }
     },
     {
-      "data": {"name": "bands"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"b5\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#7c3aed",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "bands"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "b5", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "b5",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2011年度=100とした指数（中央値）", "grid": true}
-        },
-        "color": {
-          "datum": "5万人以上",
-          "type": "nominal",
-          "scale": {
-            "domain": ["500人未満", "500〜2千人", "2千〜1万人", "1万〜5万人", "5万人以上"],
-            "range": ["#ef4444", "#f97316", "#22c55e", "#3b82f6", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "b5",
+      "stroke": {
+        "sql": "'5万人以上'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "bands"
+      },
+      "x": "year",
+      "y": "b5",
+      "tip": true,
+      "fill": {
+        "sql": "'5万人以上'"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [2, 3]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 100, "type": "quantitative"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 100,
+      "stroke": "#64748b",
+      "strokeDasharray": "2,3"
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "500人未満",
+    "500〜2千人",
+    "2千〜1万人",
+    "1万〜5万人",
+    "5万人以上"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#f97316",
+    "#22c55e",
+    "#3b82f6",
+    "#7c3aed"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "2011年度=100とした指数（中央値）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 340
 }
 ```
 
@@ -349,98 +259,75 @@ socialAnnounce: |-
 
 駅の代表点を[行政区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html)の都道府県ポリゴンに重ね、都道府県ごとに2024年度の指数（2011年度=100）の中央値を計算しました。14年度すべてで値がある駅が20に満たない県は、中央値が数駅で決まるため除き、42都道府県を並べています。期間の途中で公表がなかった年がある駅も除いているので、そうした駅の多い県ほど、集計に残った駅だけの値になります。
 
-```chart
+```spec
 {
-  "height": 880,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "idx", "type": "quantitative"},
-          {"field": "prefecture_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "idx",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2024年度の指数（2011年度=100、県内の駅の中央値）", "grid": true}
-        },
-        "y": {
-          "field": "prefecture_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_top"
+      },
+      "x": "idx",
+      "y": "prefecture_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "idx", "type": "quantitative"},
-          {"field": "prefecture_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "idx",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2024年度の指数（2011年度=100、県内の駅の中央値）", "grid": true}
-        },
-        "y": {
-          "field": "prefecture_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_mid"
+      },
+      "x": "idx",
+      "y": "prefecture_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "idx", "type": "quantitative"},
-          {"field": "prefecture_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "idx",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2024年度の指数（2011年度=100、県内の駅の中央値）", "grid": true}
-        },
-        "y": {
-          "field": "prefecture_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_bottom"
+      },
+      "x": "idx",
+      "y": "prefecture_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "2024年度の指数（2011年度=100、県内の駅の中央値）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 880
 }
 ```
 

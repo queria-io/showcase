@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 従業員101〜300人の会社の23.2%は、女性の管理職が1人もいない
 description: 厚生労働省の女性の活躍推進企業データベースで、従業員101〜300人の1万1239社を集計しました。女性管理職がゼロの会社は23.2%で、業種別では2.1%から67.6%まで差があり、女性従業員が6割以上の会社でも10.9%がゼロでした。
 ogDescription: 厚生労働省のデータベースで従業員101〜300人の1万1239社を集計しました。女性管理職がゼロの会社は23.2%で、業種別では2.1%から67.6%まで差があります。
@@ -44,118 +45,88 @@ socialAnnounce: |-
 
 グラフの棒は「女性管理職ゼロの会社の割合」、折れ線は「女性管理職比率の中央値」です。
 
-```chart
+```spec
 {
-  "height": 320,
-  "layer": [
+  "plot": [
     {
-      "layer": [
-        {
-          "data": {"name": "by_size"},
-          "mark": {"type": "bar"},
-          "encoding": {
-            "tooltip": [
-              {"field": "zero_pct", "type": "quantitative"},
-              {"field": "size_band", "type": "nominal"}
-            ],
-            "x": {
-              "field": "size_band",
-              "type": "nominal",
-              "axis": {"title": "従業員規模", "labelAngle": 0},
-              "sort": null
-            },
-            "y": {
-              "field": "zero_pct",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "ゼロの会社の割合（%）", "grid": true}
-            },
-            "color": {
-              "datum": "女性管理職ゼロの会社の割合",
-              "type": "nominal",
-              "scale": {
-                "domain": ["女性管理職ゼロの会社の割合", "女性管理職比率の中央値"],
-                "range": ["#7c3aed", "#f97316"]
-              },
-              "title": null
-            }
-          }
-        },
-        {
-          "data": {"name": "by_size"},
-          "mark": {"type": "text", "align": "center", "dx": 0, "baseline": "bottom", "dy": -4},
-          "encoding": {
-            "x": {
-              "field": "size_band",
-              "type": "nominal",
-              "axis": {"title": "従業員規模", "labelAngle": 0},
-              "sort": null
-            },
-            "y": {
-              "field": "zero_pct",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "ゼロの会社の割合（%）", "grid": true}
-            },
-            "text": {"field": "zero_pct"}
-          }
-        }
-      ]
+      "mark": "barY",
+      "data": {
+        "from": "by_size"
+      },
+      "x": "size_band",
+      "y": "zero_pct",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'女性管理職ゼロの会社の割合'"
+      },
+      "tip": true
     },
     {
-      "layer": [
-        {
-          "data": {"name": "by_size"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"size_band\"]) && isValid(datum[\"median_pct\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {
-            "type": "line",
-            "color": "#f97316",
-            "invalid": "break-paths-show-domains",
-            "point": {"filled": true, "size": 49}
-          },
-          "encoding": {
-            "tooltip": [
-              {"field": "size_band", "type": "nominal"},
-              {"field": "median_pct", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "size_band",
-              "type": "nominal",
-              "axis": {"title": "従業員規模", "labelAngle": 0},
-              "sort": null
-            },
-            "y": {
-              "field": "median_pct",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "中央値（%）", "orient": "right"}
-            },
-            "color": {
-              "datum": "女性管理職比率の中央値",
-              "type": "nominal",
-              "scale": {
-                "domain": ["女性管理職ゼロの会社の割合", "女性管理職比率の中央値"],
-                "range": ["#7c3aed", "#f97316"]
-              },
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "text",
+      "data": {
+        "from": "by_size"
+      },
+      "x": "size_band",
+      "y": "zero_pct",
+      "sort": {
+        "x": "data"
+      },
+      "text": "zero_pct",
+      "dx": 0,
+      "dy": -4,
+      "textAnchor": "middle",
+      "lineAnchor": "bottom"
+    },
+    {
+      "mark": "line",
+      "data": {
+        "from": "by_size"
+      },
+      "x": "size_band",
+      "y": "median_pct",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'女性管理職比率の中央値'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "by_size"
+      },
+      "x": "size_band",
+      "y": "median_pct",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'女性管理職比率の中央値'"
+      }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "resolve": {"scale": {"y": "independent"}},
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "女性管理職ゼロの会社の割合",
+    "女性管理職比率の中央値"
+  ],
+  "colorRange": [
+    "#7c3aed",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xLabel": "従業員規模",
+  "yLabel": "ゼロの会社の割合（%）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 320
 }
 ```
 
@@ -167,54 +138,43 @@ socialAnnounce: |-
 
 101〜300人の会社を業種別に分け、ゼロの会社の割合を集計しました。公表社数が少ないと1社の増減で割合が大きく変わるので、公表社数が100社以上の18業種に絞っています。図の区分名は長いものを略記しています。
 
-```chart
+```spec
 {
-  "height": 600,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "by_industry"},
-      "mark": {"type": "bar", "color": "#7c3aed"},
-      "encoding": {
-        "tooltip": [
-          {"field": "zero_pct", "type": "quantitative"},
-          {"field": "industry", "type": "nominal"}
-        ],
-        "x": {
-          "field": "zero_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "女性管理職ゼロの会社の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "industry",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "by_industry"
+      },
+      "x": "zero_pct",
+      "y": "industry",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#7c3aed",
+      "tip": true
     },
     {
-      "data": {"name": "by_industry"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "zero_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "女性管理職ゼロの会社の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "industry",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "text": {"field": "zero_pct"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "by_industry"
+      },
+      "x": "zero_pct",
+      "y": "industry",
+      "sort": {
+        "y": "data"
+      },
+      "text": "zero_pct",
+      "dx": 4,
+      "textAnchor": "start"
     }
-  ]
+  ],
+  "xLabel": "女性管理職ゼロの会社の割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 600
 }
 ```
 
@@ -226,52 +186,44 @@ socialAnnounce: |-
 
 法人番号で照合して両方の数字がある会社は、101〜300人の会社のうち5,057社です。以下はこの5,057社の集計です。
 
-```chart
+```spec
 {
-  "height": 280,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "by_female_ratio"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "zero_pct", "type": "quantitative"},
-          {"field": "band", "type": "nominal"}
-        ],
-        "x": {
-          "field": "band",
-          "type": "nominal",
-          "axis": {"title": "従業員に占める女性の割合", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "zero_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "女性管理職ゼロの会社の割合（%）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "by_female_ratio"
+      },
+      "x": "band",
+      "y": "zero_pct",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     },
     {
-      "data": {"name": "by_female_ratio"},
-      "mark": {"type": "text", "align": "center", "dx": 0, "baseline": "bottom", "dy": -4},
-      "encoding": {
-        "x": {
-          "field": "band",
-          "type": "nominal",
-          "axis": {"title": "従業員に占める女性の割合", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "zero_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "女性管理職ゼロの会社の割合（%）", "grid": true}
-        },
-        "text": {"field": "zero_pct"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "by_female_ratio"
+      },
+      "x": "band",
+      "y": "zero_pct",
+      "sort": {
+        "x": "data"
+      },
+      "text": "zero_pct",
+      "dx": 0,
+      "dy": -4,
+      "textAnchor": "middle",
+      "lineAnchor": "bottom"
     }
-  ]
+  ],
+  "xLabel": "従業員に占める女性の割合",
+  "yLabel": "女性管理職ゼロの会社の割合（%）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 280
 }
 ```
 
@@ -283,52 +235,44 @@ socialAnnounce: |-
 
 このデータベースには、管理職の1つ下の係長級に占める女性の割合も収録されています。係長級の公表は任意で、101〜300人の会社では管理職とあわせて3,936社が公表しています。
 
-```chart
+```spec
 {
-  "height": 280,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "by_kakaricho"},
-      "mark": {"type": "bar", "color": "#22c55e"},
-      "encoding": {
-        "tooltip": [
-          {"field": "zero_pct", "type": "quantitative"},
-          {"field": "band", "type": "nominal"}
-        ],
-        "x": {
-          "field": "band",
-          "type": "nominal",
-          "axis": {"title": "係長級に占める女性の割合", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "zero_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "女性管理職ゼロの会社の割合（%）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "by_kakaricho"
+      },
+      "x": "band",
+      "y": "zero_pct",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#22c55e",
+      "tip": true
     },
     {
-      "data": {"name": "by_kakaricho"},
-      "mark": {"type": "text", "align": "center", "dx": 0, "baseline": "bottom", "dy": -4},
-      "encoding": {
-        "x": {
-          "field": "band",
-          "type": "nominal",
-          "axis": {"title": "係長級に占める女性の割合", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "zero_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "女性管理職ゼロの会社の割合（%）", "grid": true}
-        },
-        "text": {"field": "zero_pct"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "by_kakaricho"
+      },
+      "x": "band",
+      "y": "zero_pct",
+      "sort": {
+        "x": "data"
+      },
+      "text": "zero_pct",
+      "dx": 0,
+      "dy": -4,
+      "textAnchor": "middle",
+      "lineAnchor": "bottom"
     }
-  ]
+  ],
+  "xLabel": "係長級に占める女性の割合",
+  "yLabel": "女性管理職ゼロの会社の割合（%）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 280
 }
 ```
 

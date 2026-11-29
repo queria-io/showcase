@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 中古マンションの㎡単価は10年で全国1.7倍、福岡県は2倍になり、秋田県と山形県は下がった
 description: 国土交通省の不動産取引価格情報から、2007〜2024年の中古マンションの㎡単価中央値を集計しました。全国の中央値は2014年の31万円から2024年の53万円へ約1.7倍になり、福岡県は2倍になりました。秋田県と山形県は2014年より下がっています
 publishedAt: 2026-03-16
@@ -43,48 +44,34 @@ socialAnnounce: |-
 
 ここでは中古マンション等（`property_type = '中古マンション等'`）の取引に絞り、㎡単価（取引価格÷専有面積）の中央値を年ごとに集計しました。専有面積（`area`）または取引価格が0以下の取引は除いています。少数の高額な物件の影響を受けないように、平均ではなく中央値を使います。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "price_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"unit_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36, "color": "#3b82f6"}
+      "mark": "line",
+      "data": {
+        "from": "price_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "unit_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "unit_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "㎡単価中央値（万円）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "unit_man",
+      "stroke": "#3b82f6",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "price_trend"
+      },
+      "x": "year",
+      "y": "unit_man",
+      "tip": true,
+      "fill": "#3b82f6"
     }
-  ]
+  ],
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "㎡単価中央値（万円）",
+  "yGrid": true
 }
 ```
 
@@ -94,17 +81,24 @@ socialAnnounce: |-
 
 2024年の取引を都道府県別に集計し、地図にしました。取引が10件未満の都道府県は除いています。
 
-```map
-type: map
-layers:
-  - from: price_map
-    geojson: geojson
-    color: unit_price_man
-    label: pref_name
-    name: "㎡単価（万円）"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "price_map"
+      },
+      "geometry": "geojson",
+      "fill": "unit_price_man",
+      "label": "pref_name",
+      "name": "㎡単価（万円）"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 東京都の㎡単価は100万円で、2位の神奈川県（55万円）や大阪府・京都府（各50万円）を大きく上回ります。東北・北陸・四国・九州の一部には20万円前後の県が多く、東京都とは5倍以上の差があります。県庁所在地と郡部などの県内の差は、都道府県単位の集計には表れません。
@@ -113,37 +107,36 @@ zoom: 4
 
 2014年から2024年までの㎡単価中央値の変化率を、都道府県別に算出しました。2014年と2024年の両方で取引が20件以上ある県が対象で、47都道府県すべてがこの条件を満たしています。
 
-```chart
+```spec
 {
-  "height": 580,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "price_change"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "increase_pct", "type": "quantitative"},
-          {"field": "prefecture", "type": "nominal"}
-        ],
-        "x": {
-          "field": "increase_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "㎡単価の変化率（%）", "grid": true}
-        },
-        "y": {"field": "prefecture", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null}
-      }
+      "mark": "barX",
+      "data": {
+        "from": "price_change"
+      },
+      "x": "increase_pct",
+      "y": "prefecture",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b"},
-      "encoding": {
-        "x": {"datum": 0, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 0,
+      "stroke": "#64748b"
     }
-  ]
+  ],
+  "xLabel": "㎡単価の変化率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 580
 }
 ```
 

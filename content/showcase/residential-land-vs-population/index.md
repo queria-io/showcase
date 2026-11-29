@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 人口が減った市区町村の9割で宅地は増え、1人あたりの宅地面積は23年で17%広がった
 description: 宅地面積と住民基本台帳人口を市区町村別に2000年度から2023年度まで集計しました。人口が減った1,420市区町村のうち1,296で宅地は増え、全国の1人あたりの宅地面積は123.9m²から144.8m²へ約17%広がっています。
 publishedAt: 2026-09-07
@@ -53,99 +54,52 @@ socialAnnounce: |-
 
 人口は同じ体系の人口・世帯（`a_pref_population` / `a_municipal_population`）にある住民基本台帳人口（`A2101`）を使います。住民基本台帳に記録された日本人住民の数で、外国人住民は含みません。全国の推移を、2000年度を100とした指数で重ねました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"land_index\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "strokeWidth": 2.5,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "national"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "land_index", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "land_index",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2000年度＝100", "grid": true}
-        },
-        "color": {
-          "datum": "宅地面積",
-          "type": "nominal",
-          "scale": {"domain": ["宅地面積", "人口（日本人住民）"], "range": ["#f97316", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "land_index",
+      "stroke": {
+        "sql": "'宅地面積'"
+      },
+      "strokeWidth": 2.5,
+      "tip": true
     },
     {
-      "data": {"name": "national"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"pop_index\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "strokeWidth": 2.5,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "national"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "pop_index", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "pop_index",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2000年度＝100", "grid": true}
-        },
-        "color": {
-          "datum": "人口（日本人住民）",
-          "type": "nominal",
-          "scale": {"domain": ["宅地面積", "人口（日本人住民）"], "range": ["#f97316", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "pop_index",
+      "stroke": {
+        "sql": "'人口（日本人住民）'"
+      },
+      "strokeWidth": 2.5,
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "宅地面積",
+    "人口（日本人住民）"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "2000年度＝100",
+  "yGrid": true
 }
 ```
 
@@ -159,69 +113,68 @@ socialAnnounce: |-
 
 全国の値は、人口が増えた都市部と減った地方を合計した値です。市区町村ごとに、2000年度から2023年度への人口の変化率（横軸）と宅地面積の変化率（縦軸）を1点ずつ描きました。対象は両方の値が24年分ある1,715市区町村で、東京23区は区ごとの収録が2008年度で終わるので「特別区部」の1件として集計しています。
 
-```chart
+```spec
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "municipal_shrink"},
-      "mark": {"type": "point", "opacity": 0.5, "filled": true, "size": 16},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "pop_pct", "type": "quantitative"},
-          {"field": "land_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "pop_pct",
-          "type": "quantitative",
-          "scale": {"domain": [-62, 65], "zero": false, "nice": false},
-          "axis": {"title": "人口の変化率（%）"}
-        },
-        "y": {
-          "field": "land_pct",
-          "type": "quantitative",
-          "scale": {"domain": [-50, 100], "zero": false, "nice": false},
-          "axis": {"title": "宅地面積の変化率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "人口が減り宅地が増えた",
-          "type": "nominal",
-          "scale": {"domain": ["人口が減り宅地が増えた", "それ以外"], "range": ["#f97316", "#94a3b8"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "municipal_shrink"
+      },
+      "x": "pop_pct",
+      "y": "land_pct",
+      "fill": {
+        "sql": "'人口が減り宅地が増えた'"
+      },
+      "r": 2.3,
+      "opacity": 0.5,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "municipal_other"},
-      "mark": {"type": "point", "opacity": 0.5, "filled": true, "size": 16},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "pop_pct", "type": "quantitative"},
-          {"field": "land_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "pop_pct",
-          "type": "quantitative",
-          "scale": {"domain": [-62, 65], "zero": false, "nice": false},
-          "axis": {"title": "人口の変化率（%）"}
-        },
-        "y": {
-          "field": "land_pct",
-          "type": "quantitative",
-          "scale": {"domain": [-50, 100], "zero": false, "nice": false},
-          "axis": {"title": "宅地面積の変化率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "それ以外",
-          "type": "nominal",
-          "scale": {"domain": ["人口が減り宅地が増えた", "それ以外"], "range": ["#f97316", "#94a3b8"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "municipal_other"
+      },
+      "x": "pop_pct",
+      "y": "land_pct",
+      "fill": {
+        "sql": "'それ以外'"
+      },
+      "r": 2.3,
+      "opacity": 0.5,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "人口が減り宅地が増えた",
+    "それ以外"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "人口の変化率（%）",
+  "xDomain": [
+    -62,
+    65
+  ],
+  "yLabel": "宅地面積の変化率（%）",
+  "yGrid": true,
+  "yDomain": [
+    -50,
+    100
+  ],
+  "height": 400
 }
 ```
 
@@ -235,107 +188,75 @@ socialAnnounce: |-
 
 1人あたりの宅地面積が23年でどれだけ増えたかを、都道府県別に並べました。各年度の県内の宅地面積を県の人口で割った値の増加量（m²）です。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "diff", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "diff",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1人あたり宅地面積の増加（m²、2000年度→2023年度）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "増加が大きい10県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["増加が大きい10県", "中間", "増加が小さい10県"],
-            "range": ["#f97316", "#fdba74", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_top"
+      },
+      "x": "diff",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'増加が大きい10県'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "diff", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "diff",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1人あたり宅地面積の増加（m²、2000年度→2023年度）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {
-            "domain": ["増加が大きい10県", "中間", "増加が小さい10県"],
-            "range": ["#f97316", "#fdba74", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_mid"
+      },
+      "x": "diff",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "diff", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "diff",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1人あたり宅地面積の増加（m²、2000年度→2023年度）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "増加が小さい10県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["増加が大きい10県", "中間", "増加が小さい10県"],
-            "range": ["#f97316", "#fdba74", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_bottom"
+      },
+      "x": "diff",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'増加が小さい10県'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "増加が大きい10県",
+    "中間",
+    "増加が小さい10県"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#fdba74",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "1人あたり宅地面積の増加（m²、2000年度→2023年度）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -347,142 +268,67 @@ socialAnnounce: |-
 
 評価総地積は地目ごとに分かれているので、同じ台帳の中で、宅地が増えた期間にどの地目が減ったかを確認できます。収録が1975年度からある田・畑と並べました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "landuse"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"residential_km2\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "strokeWidth": 2.5,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "landuse"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "residential_km2", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "residential_km2",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "評価総地積（km²）", "grid": true}
-        },
-        "color": {
-          "datum": "宅地",
-          "type": "nominal",
-          "scale": {"domain": ["宅地", "田", "畑"], "range": ["#f97316", "#3b82f6", "#22c55e"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "residential_km2",
+      "stroke": {
+        "sql": "'宅地'"
+      },
+      "strokeWidth": 2.5,
+      "tip": true
     },
     {
-      "data": {"name": "landuse"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"paddy_km2\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "strokeWidth": 2.5,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "landuse"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "paddy_km2", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "paddy_km2",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "評価総地積（km²）", "grid": true}
-        },
-        "color": {
-          "datum": "田",
-          "type": "nominal",
-          "scale": {"domain": ["宅地", "田", "畑"], "range": ["#f97316", "#3b82f6", "#22c55e"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "paddy_km2",
+      "stroke": {
+        "sql": "'田'"
+      },
+      "strokeWidth": 2.5,
+      "tip": true
     },
     {
-      "data": {"name": "landuse"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"field_km2\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "strokeWidth": 2.5,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "landuse"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "field_km2", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "field_km2",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "評価総地積（km²）", "grid": true}
-        },
-        "color": {
-          "datum": "畑",
-          "type": "nominal",
-          "scale": {"domain": ["宅地", "田", "畑"], "range": ["#f97316", "#3b82f6", "#22c55e"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "field_km2",
+      "stroke": {
+        "sql": "'畑'"
+      },
+      "strokeWidth": 2.5,
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "宅地",
+    "田",
+    "畑"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#3b82f6",
+    "#22c55e"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "評価総地積（km²）",
+  "yGrid": true
 }
 ```
 

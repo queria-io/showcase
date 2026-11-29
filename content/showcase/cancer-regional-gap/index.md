@@ -1,4 +1,5 @@
 ---
+format: 2
 title: がんで亡くなる割合は2004年から低下 県別の最高は北海道27.1%
 description: 死亡に占めるがんの割合は2004年の31.2%を最高に、2023年は24.3%まで下がりました。都道府県別では北海道の27.1%が最も高く、鹿児島県の21.3%が最も低くなっています
 publishedAt: 2026-03-06
@@ -49,142 +50,100 @@ e-Stat「社会・人口統計体系」の都道府県別健康データ（`i_pr
 
 いずれも出典は人口動態調査で、[項目定義 I](https://www.e-stat.go.jp/koumoku/koumoku_teigi/I) の「時点又は期間」は暦年計です。テーブルの `time_name` は「2023年度」と表示されますが、集計されているのは1月から12月までの1年間です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "deaths_cancer"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"deaths\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "deaths_cancer"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "deaths", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "deaths",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "死亡者数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "がん",
-          "type": "nominal",
-          "scale": {"domain": ["がん", "心疾患", "脳血管疾患"], "range": ["#ef4444", "#f97316", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "deaths",
+      "stroke": {
+        "sql": "'がん'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "deaths_cancer"
+      },
+      "x": "year",
+      "y": "deaths",
+      "tip": true,
+      "fill": {
+        "sql": "'がん'"
       }
     },
     {
-      "data": {"name": "deaths_heart"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"deaths\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "deaths_heart"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "deaths", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "deaths",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "死亡者数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "心疾患",
-          "type": "nominal",
-          "scale": {"domain": ["がん", "心疾患", "脳血管疾患"], "range": ["#ef4444", "#f97316", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "deaths",
+      "stroke": {
+        "sql": "'心疾患'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "deaths_heart"
+      },
+      "x": "year",
+      "y": "deaths",
+      "tip": true,
+      "fill": {
+        "sql": "'心疾患'"
       }
     },
     {
-      "data": {"name": "deaths_cerebro"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"deaths\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "deaths_cerebro"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "deaths", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "deaths",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "死亡者数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "脳血管疾患",
-          "type": "nominal",
-          "scale": {"domain": ["がん", "心疾患", "脳血管疾患"], "range": ["#ef4444", "#f97316", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "deaths",
+      "stroke": {
+        "sql": "'脳血管疾患'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "deaths_cerebro"
+      },
+      "x": "year",
+      "y": "deaths",
+      "tip": true,
+      "fill": {
+        "sql": "'脳血管疾患'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "がん",
+    "心疾患",
+    "脳血管疾患"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#f97316",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "死亡者数（人）",
+  "yGrid": true
 }
 ```
 
@@ -196,49 +155,34 @@ e-Stat「社会・人口統計体系」の都道府県別健康データ（`i_pr
 
 がんの死亡者数が増えたのは、死亡者そのものが増えたからでもあります。同じ49年間で、あらゆる死因を合わせた死亡数は70万262人から157万5,084人へ2.25倍になりました。がんの死亡者数を人口動態調査の死亡数（`A4200`、e-Stat「社会・人口統計体系」の都道府県別人口データ `a_pref_population`）で割り、死亡全体に占めるがんの割合を集計します。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "share_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"cancer_share\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16, "color": "#ef4444"}
+      "mark": "line",
+      "data": {
+        "from": "share_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "cancer_share", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "cancer_share",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "死亡に占めるがんの割合（%）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "cancer_share",
+      "stroke": "#ef4444",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "share_trend"
+      },
+      "x": "year",
+      "y": "cancer_share",
+      "tip": true,
+      "fill": "#ef4444"
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "死亡に占めるがんの割合（%）",
+  "yGrid": true
 }
 ```
 
@@ -252,98 +196,75 @@ e-Stat「社会・人口統計体系」の都道府県別健康データ（`i_pr
 
 2023年のがん死亡者数を、その都道府県の死亡数で割った割合を47都道府県で並べました。棒は0から描いています。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "share_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "cancer_share", "type": "quantitative"},
-          {"field": "pref_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "cancer_share",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "死亡に占めるがんの割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#dc2626", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "share_top"
+      },
+      "x": "cancer_share",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "share_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "cancer_share", "type": "quantitative"},
-          {"field": "pref_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "cancer_share",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "死亡に占めるがんの割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#dc2626", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "share_mid"
+      },
+      "x": "cancer_share",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "share_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "cancer_share", "type": "quantitative"},
-          {"field": "pref_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "cancer_share",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "死亡に占めるがんの割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#dc2626", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "share_bottom"
+      },
+      "x": "cancer_share",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#dc2626",
+    "#fca5a5",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "死亡に占めるがんの割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -353,82 +274,98 @@ e-Stat「社会・人口統計体系」の都道府県別健康データ（`i_pr
 
 この割合と高齢化率の相関係数は−0.527で、高齢化率が高い県ほど割合が低い傾向があります。高齢化が進んだ県では、がん以外の死因が死亡に占める比重が大きくなるためと考えられます。上位に大都市圏が並ぶのはこの傾向どおりです。北海道は高齢化率が33.0%で47都道府県の19番目と平均より高いにもかかわらず、割合は47都道府県で最も高く、この傾向に当てはまりません。
 
-```sql
+```sql id=rank_compare
+WITH c AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS cancer FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I9102' AND year = 2023 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ), p AS ( SELECT area_name, MAX(CASE WHEN cat01 = 'A1101' THEN TRY_CAST(value AS DOUBLE) END) AS pop, MAX(CASE WHEN cat01 = 'A1303' THEN TRY_CAST(value AS DOUBLE) END) AS elderly, MAX(CASE WHEN cat01 = 'A4200' THEN TRY_CAST(value AS DOUBLE) END) AS deaths FROM e_stat.ssds.a_pref_population WHERE cat01 IN ('A1101', 'A1303', 'A4200') AND year = 2023 AND area_name != '全国' GROUP BY area_name ) SELECT c.area_name AS pref_name, CAST(ROUND(c.cancer / p.deaths * 100, 1) AS DOUBLE) AS cancer_share, RANK() OVER (ORDER BY c.cancer / p.deaths DESC) AS share_rank, CAST(ROUND(c.cancer / p.pop * 100000, 1) AS DOUBLE) AS crude_rate, RANK() OVER (ORDER BY c.cancer / p.pop DESC) AS crude_rank, CAST(ROUND(p.elderly / p.pop * 100, 1) AS DOUBLE) AS elderly_rate, RANK() OVER (ORDER BY p.elderly / p.pop DESC) AS elderly_rank FROM c JOIN p ON c.area_name = p.area_name ORDER BY share_rank
+```
+
+```sql id=table_1
 SELECT * FROM rank_compare
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 ## 人口10万人あたりでは秋田県が435.1で最も高い
 
 同じ2023年のがん死亡者数を総人口（`A1101`）で割り、人口10万人あたりの死亡率を地図にしました。地図の境界線は国土数値情報の行政区域データです。
 
-```map
-type: map
-layers:
-  - from: cancer_map
-    geojson: geojson
-    color: value
-    label: pref_name
-    name: "がん死亡率（人口10万対）"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "cancer_map"
+      },
+      "geometry": "geojson",
+      "fill": "value",
+      "label": "pref_name",
+      "name": "がん死亡率（人口10万対）"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 東北地方と北海道の色が濃くなっています。高いほうは秋田県435.1・青森県426.9・北海道399.3、低いほうは沖縄県231.9・東京都243.3・滋賀県261.3で、最大と最小の比は1.88倍です。
 
 この率は年齢構成を調整していない粗死亡率です。がんで亡くなる人の多くは高齢者なので、高齢者の多い県ほど高くなります。65歳以上人口（`A1303`）が総人口に占める割合と比較します。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "elderly_scatter"},
-      "mark": {"type": "point", "color": "#ef4444", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "pref_name", "type": "nominal"},
-          {"field": "elderly_rate", "type": "quantitative"},
-          {"field": "cancer_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "elderly_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "高齢化率（%）", "grid": true}
-        },
-        "y": {
-          "field": "cancer_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "がん死亡率（人口10万対）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "elderly_scatter"
+      },
+      "x": "elderly_rate",
+      "y": "cancer_rate",
+      "fill": "#ef4444",
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "pref_name": "pref_name"
       }
     },
     {
-      "data": {"name": "elderly_scatter"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "elderly_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "高齢化率（%）", "grid": true}
-        },
-        "y": {
-          "field": "cancer_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "がん死亡率（人口10万対）", "grid": true}
-        },
-        "text": {"field": "pref_name"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "elderly_scatter"
+      },
+      "x": "elderly_rate",
+      "y": "cancer_rate",
+      "text": "pref_name",
+      "dy": -6,
+      "lineAnchor": "bottom"
     }
-  ]
+  ],
+  "xLabel": "高齢化率（%）",
+  "xGrid": true,
+  "yLabel": "がん死亡率（人口10万対）",
+  "yGrid": true
 }
 ```
 
-```sql
+```sql id=correlations
+WITH c AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS cancer FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I9102' AND year = 2023 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ), p AS ( SELECT area_name, MAX(CASE WHEN cat01 = 'A1101' THEN TRY_CAST(value AS DOUBLE) END) AS pop, MAX(CASE WHEN cat01 = 'A1303' THEN TRY_CAST(value AS DOUBLE) END) AS elderly, MAX(CASE WHEN cat01 = 'A4200' THEN TRY_CAST(value AS DOUBLE) END) AS deaths FROM e_stat.ssds.a_pref_population WHERE cat01 IN ('A1101', 'A1303', 'A4200') AND year = 2023 AND area_name != '全国' GROUP BY area_name ) SELECT COUNT(*) AS prefectures, CAST(ROUND(CORR(c.cancer / p.pop, p.elderly / p.pop), 3) AS DOUBLE) AS corr_crude_vs_elderly, CAST(ROUND(CORR(c.cancer / p.deaths, p.elderly / p.pop), 3) AS DOUBLE) AS corr_share_vs_elderly, CAST(ROUND(MAX(c.cancer / p.pop) / MIN(c.cancer / p.pop), 2) AS DOUBLE) AS crude_max_min_ratio, CAST(ROUND(MAX(c.cancer / p.deaths) / MIN(c.cancer / p.deaths), 2) AS DOUBLE) AS share_max_min_ratio FROM c JOIN p ON c.area_name = p.area_name
+```
+
+```sql id=table_2
 SELECT * FROM correlations
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 47都道府県で相関係数は0.911です。粗死亡率が最も高い秋田県は高齢化率39.1%で47都道府県の最高、粗死亡率が最も低い沖縄県は23.8%、次に低い東京都は22.8%で最低です。人口あたりの死亡率の並びは、ほぼ高齢化率の並びになります。
@@ -471,14 +408,6 @@ WITH cancer AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS cancer_deaths FR
 
 ```sql id=elderly_scatter
 WITH cancer AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS cancer_deaths FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I9102' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), pop_total AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), pop_elderly AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS elderly FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1303' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ) SELECT c.area_name AS pref_name, ROUND(c.cancer_deaths / pt.population * 100000, 1) AS cancer_rate, ROUND(pe.elderly / pt.population * 100, 1) AS elderly_rate FROM cancer c JOIN pop_total pt ON c.area_name = pt.area_name JOIN pop_elderly pe ON c.area_name = pe.area_name
-```
-
-```sql id=correlations
-WITH c AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS cancer FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I9102' AND year = 2023 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ), p AS ( SELECT area_name, MAX(CASE WHEN cat01 = 'A1101' THEN TRY_CAST(value AS DOUBLE) END) AS pop, MAX(CASE WHEN cat01 = 'A1303' THEN TRY_CAST(value AS DOUBLE) END) AS elderly, MAX(CASE WHEN cat01 = 'A4200' THEN TRY_CAST(value AS DOUBLE) END) AS deaths FROM e_stat.ssds.a_pref_population WHERE cat01 IN ('A1101', 'A1303', 'A4200') AND year = 2023 AND area_name != '全国' GROUP BY area_name ) SELECT COUNT(*) AS prefectures, CAST(ROUND(CORR(c.cancer / p.pop, p.elderly / p.pop), 3) AS DOUBLE) AS corr_crude_vs_elderly, CAST(ROUND(CORR(c.cancer / p.deaths, p.elderly / p.pop), 3) AS DOUBLE) AS corr_share_vs_elderly, CAST(ROUND(MAX(c.cancer / p.pop) / MIN(c.cancer / p.pop), 2) AS DOUBLE) AS crude_max_min_ratio, CAST(ROUND(MAX(c.cancer / p.deaths) / MIN(c.cancer / p.deaths), 2) AS DOUBLE) AS share_max_min_ratio FROM c JOIN p ON c.area_name = p.area_name
-```
-
-```sql id=rank_compare
-WITH c AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS cancer FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I9102' AND year = 2023 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ), p AS ( SELECT area_name, MAX(CASE WHEN cat01 = 'A1101' THEN TRY_CAST(value AS DOUBLE) END) AS pop, MAX(CASE WHEN cat01 = 'A1303' THEN TRY_CAST(value AS DOUBLE) END) AS elderly, MAX(CASE WHEN cat01 = 'A4200' THEN TRY_CAST(value AS DOUBLE) END) AS deaths FROM e_stat.ssds.a_pref_population WHERE cat01 IN ('A1101', 'A1303', 'A4200') AND year = 2023 AND area_name != '全国' GROUP BY area_name ) SELECT c.area_name AS pref_name, CAST(ROUND(c.cancer / p.deaths * 100, 1) AS DOUBLE) AS cancer_share, RANK() OVER (ORDER BY c.cancer / p.deaths DESC) AS share_rank, CAST(ROUND(c.cancer / p.pop * 100000, 1) AS DOUBLE) AS crude_rate, RANK() OVER (ORDER BY c.cancer / p.pop DESC) AS crude_rank, CAST(ROUND(p.elderly / p.pop * 100, 1) AS DOUBLE) AS elderly_rate, RANK() OVER (ORDER BY p.elderly / p.pop DESC) AS elderly_rank FROM c JOIN p ON c.area_name = p.area_name ORDER BY share_rank
 ```
 
 ```sql id=share_top

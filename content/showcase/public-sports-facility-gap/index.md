@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 公共スポーツ施設が全国平均より多い35県のうち34県は、人口の減り方も全国平均より大きい
 description: e-Statの社会体育施設データで、人口10万人あたりの公共スポーツ施設数と人口増減率を都道府県別に比較しました。最も多い秋田県は90.7施設で、最も少ない大阪府の約6.7倍です。施設数と2010〜2021年の人口増減率の相関係数は約マイナス0.7でした。
 publishedAt: 2026-06-06
@@ -45,48 +46,34 @@ socialAnnounce: |-
 
 社会体育施設数（`G3102`）の全国の総数の推移です。このデータは文部科学省の社会教育調査にもとづいていて、調査がおおむね3年ごとなので、調査実施年の値をつないでいます。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "facility_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"total\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#7c3aed",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36, "color": "#7c3aed"}
+      "mark": "line",
+      "data": {
+        "from": "facility_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "total", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "調査年", "format": "d"}
-        },
-        "y": {
-          "field": "total",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "社会体育施設数（施設）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "total",
+      "stroke": "#7c3aed",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "facility_trend"
+      },
+      "x": "year",
+      "y": "total",
+      "tip": true,
+      "fill": "#7c3aed"
     }
-  ]
+  ],
+  "xLabel": "調査年",
+  "xTickFormat": "d",
+  "yLabel": "社会体育施設数（施設）",
+  "yGrid": true
 }
 ```
 
@@ -96,28 +83,28 @@ socialAnnounce: |-
 
 社会体育施設は、種目ごとの施設の合計です。2021年時点で施設数の多い種類を並べました。`G3102` の下位コードだけを集計し、施設数が0の種別を除いた上位10種類です。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "facility_type"},
-      "mark": {"type": "bar", "color": "#7c3aed"},
-      "encoding": {
-        "tooltip": [
-          {"field": "cnt", "type": "quantitative"},
-          {"field": "facility_type", "type": "nominal"}
-        ],
-        "x": {
-          "field": "cnt",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "施設数（公共・2021年）", "grid": true}
-        },
-        "y": {"field": "facility_type", "type": "nominal", "axis": {"title": ""}, "sort": null}
-      }
+      "mark": "barX",
+      "data": {
+        "from": "facility_type"
+      },
+      "x": "cnt",
+      "y": "facility_type",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#7c3aed",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "施設数（公共・2021年）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "height": 340
 }
 ```
 
@@ -127,98 +114,75 @@ socialAnnounce: |-
 
 施設の総数を都道府県の人口で割り、人口10万人あたりの公共スポーツ施設数を出しました。人口は推計人口（`A1101`）を使い、47都道府県を上位10・中間27・下位10の3グループに分けて並べています。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_100k", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_100k",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口10万人あたり公共スポーツ施設数", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#7c3aed", "#c4b5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_top"
+      },
+      "x": "per_100k",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_100k", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_100k",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口10万人あたり公共スポーツ施設数", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#7c3aed", "#c4b5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_mid"
+      },
+      "x": "per_100k",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_100k", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_100k",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口10万人あたり公共スポーツ施設数", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#7c3aed", "#c4b5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_bottom"
+      },
+      "x": "per_100k",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#7c3aed",
+    "#c4b5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "人口10万人あたり公共スポーツ施設数",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -230,33 +194,28 @@ socialAnnounce: |-
 
 横軸に人口、縦軸に人口10万人あたりの施設数を取った散布図です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_scatter"},
-      "mark": {"type": "point", "color": "#7c3aed", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "pop_man", "type": "quantitative"},
-          {"field": "per_100k", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "pop_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口（万人）", "grid": true}
-        },
-        "y": {
-          "field": "per_100k",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口10万人あたり施設数", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "pref_scatter"
+      },
+      "x": "pop_man",
+      "y": "per_100k",
+      "fill": "#7c3aed",
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     }
-  ]
+  ],
+  "xLabel": "人口（万人）",
+  "xGrid": true,
+  "yLabel": "人口10万人あたり施設数",
+  "yGrid": true
 }
 ```
 
@@ -270,148 +229,137 @@ socialAnnounce: |-
 
 横軸に2010年から2021年の人口増減率、縦軸に人口10万人あたりの施設数を取り、47都道府県の平均（36.4施設、人口増減率マイナス2.0%）の線で4つの領域に分けました。この線は47都道府県の平均で、制度上定められた基準ではありません。点の色は、全国平均より施設が多い県（赤）と少ない県（青）を表します。
 
-```chart
+```spec
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "quad_high"},
-      "mark": {"type": "point", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "pop_chg", "type": "quantitative"},
-          {"field": "per_100k", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "pop_chg",
-          "type": "quantitative",
-          "scale": {"domain": [-15, 9], "zero": false, "nice": false},
-          "axis": {"title": "人口増減率（2010→2021年・%）", "grid": true}
-        },
-        "y": {
-          "field": "per_100k",
-          "type": "quantitative",
-          "scale": {"domain": [0, 100], "zero": false, "nice": false},
-          "axis": {"title": "人口10万人あたり施設数", "grid": true}
-        },
-        "color": {
-          "datum": "供給が全国平均より多い",
-          "type": "nominal",
-          "scale": {"domain": ["供給が全国平均より多い", "供給が全国平均より少ない"], "range": ["#ef4444", "#3b82f6"]},
-          "title": null
-        }
-      }
-    },
-    {
-      "data": {"name": "quad_low"},
-      "mark": {"type": "point", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "pop_chg", "type": "quantitative"},
-          {"field": "per_100k", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "pop_chg",
-          "type": "quantitative",
-          "scale": {"domain": [-15, 9], "zero": false, "nice": false},
-          "axis": {"title": "人口増減率（2010→2021年・%）", "grid": true}
-        },
-        "y": {
-          "field": "per_100k",
-          "type": "quantitative",
-          "scale": {"domain": [0, 100], "zero": false, "nice": false},
-          "axis": {"title": "人口10万人あたり施設数", "grid": true}
-        },
-        "color": {
-          "datum": "供給が全国平均より少ない",
-          "type": "nominal",
-          "scale": {"domain": ["供給が全国平均より多い", "供給が全国平均より少ない"], "range": ["#ef4444", "#3b82f6"]},
-          "title": null
-        }
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": -2, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": -15, "type": "quantitative"},
-        "x2": {"datum": 9, "type": "quantitative"},
-        "y": {"datum": 36.4, "type": "quantitative"}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "left",
-        "fontSize": 10,
-        "color": "#64748b"
+      "mark": "dot",
+      "data": {
+        "from": "quad_high"
       },
-      "encoding": {
-        "x": {"datum": -2, "type": "quantitative"},
-        "y": {"datum": 99, "type": "quantitative"},
-        "text": {"value": "全国平均 -2.0%"}
+      "x": "pop_chg",
+      "y": "per_100k",
+      "fill": {
+        "sql": "'供給が全国平均より多い'"
+      },
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "right",
-        "fontSize": 10,
-        "color": "#64748b"
+      "mark": "dot",
+      "data": {
+        "from": "quad_low"
       },
-      "encoding": {
-        "x": {"datum": 8.5, "type": "quantitative"},
-        "y": {"datum": 36.4, "type": "quantitative"},
-        "text": {"value": "全国平均 36.4施設"}
+      "x": "pop_chg",
+      "y": "per_100k",
+      "fill": {
+        "sql": "'供給が全国平均より少ない'"
+      },
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "left",
-        "fontSize": 11,
-        "color": "#ef4444"
-      },
-      "encoding": {
-        "x": {"datum": -14.5, "type": "quantitative"},
-        "y": {"datum": 92, "type": "quantitative"},
-        "text": {"value": "供給多い × 人口減\n統廃合・複合化の検討余地"}
-      }
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": -2,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "right",
-        "fontSize": 11,
-        "color": "#3b82f6"
-      },
-      "encoding": {
-        "x": {"datum": 8.5, "type": "quantitative"},
-        "y": {"datum": 6, "type": "quantitative"},
-        "text": {"value": "供給少ない × 人口維持・増\n拡充・利便性向上の余地"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 36.4,
+      "x1": -15,
+      "x2": 9,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": -2,
+      "y": 99,
+      "fill": "#64748b",
+      "text": "全国平均 -2.0%",
+      "fontSize": 10,
+      "textAnchor": "start"
+    },
+    {
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 8.5,
+      "y": 36.4,
+      "fill": "#64748b",
+      "text": "全国平均 36.4施設",
+      "fontSize": 10,
+      "textAnchor": "end"
+    },
+    {
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": -14.5,
+      "y": 92,
+      "fill": "#ef4444",
+      "text": "供給多い × 人口減\n統廃合・複合化の検討余地",
+      "fontSize": 11,
+      "textAnchor": "start"
+    },
+    {
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 8.5,
+      "y": 6,
+      "fill": "#3b82f6",
+      "text": "供給少ない × 人口維持・増\n拡充・利便性向上の余地",
+      "fontSize": 11,
+      "textAnchor": "end"
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "供給が全国平均より多い",
+    "供給が全国平均より少ない"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "人口増減率（2010→2021年・%）",
+  "xGrid": true,
+  "xDomain": [
+    -15,
+    9
+  ],
+  "yLabel": "人口10万人あたり施設数",
+  "yGrid": true,
+  "yDomain": [
+    0,
+    100
+  ],
+  "xZero": true,
+  "yZero": true,
+  "height": 400
 }
 ```
 

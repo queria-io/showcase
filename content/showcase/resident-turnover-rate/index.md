@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 竹富町では2025年に、住民の6人に1人が町を出ていきました。それでも人口は34人増えています
 description: 市区町村別の転出者数を住民基本台帳人口で割り、全国1,719市区町村を比較しました。転出率は山形県大蔵村の1.56%から北海道占冠村の20.82%まで13倍の差があり、中央値は3.33%です。転出率が7%以上の65市区町村でも、人口増減率の絶対値の中央値は1.78%です。
 publishedAt: 2026-09-20
@@ -35,32 +36,27 @@ socialAnnounce: |-
 
 全国では、2025年に市区町村をまたいで移動した人が5,190,548人います。人口124,330,690人の4.17%で、およそ24人に1人です。市区町村ごとの転出率を1%刻みで集計しました。棒の高さは、その範囲に入る市区町村の数です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "dist"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "band", "type": "nominal"},
-          {"field": "municipalities", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "band",
-          "type": "nominal",
-          "axis": {"title": "1年間に町を出た人の割合", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "municipalities",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "市区町村数", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "dist"
+      },
+      "x": "band",
+      "y": "municipalities",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "1年間に町を出た人の割合",
+  "yLabel": "市区町村数",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -70,50 +66,50 @@ socialAnnounce: |-
 
 人口2万人以上の市区町村を、転出率の高い順に20並べました。棒は日本人住民と外国人住民の転出に分けています。移動報告には国籍の区分があり、日本人移動者（`61000`、2010年から）と外国人移動者（`62000`、2020年から）の合計が移動者（`60000`、2018年から）です。分母はどちらも町の総人口なので、2つの棒を合計すると総数の転出率になります。外国人住民の転出率は、外国人住民のうち何割が転出したかを示す値ではありません。東京23区は、移動報告が「特別区部」を1つの団体として集計しているので、区から区への移動はこの数字に含まれません。冒頭の竹富町は人口が2万人未満なので、この図にはありません。
 
-```chart
+```sql id=top_out
+WITH pop AS (SELECT area_code, pref_name, population_total FROM e_stat.resident_registry.population WHERE year = 2025 AND resident_kind = 'total' AND area_level = 'municipality' UNION ALL SELECT '13100', '東京都', SUM(population_total) FROM e_stat.resident_registry.population WHERE year = 2025 AND resident_kind = 'total' AND area_level = 'municipality' AND area_code BETWEEN '13101' AND '13123'), mig AS (SELECT area, area_name, SUM(outflow) FILTER (WHERE nationality_code = '61000') AS out_jp, SUM(outflow) FILTER (WHERE nationality_code = '62000') AS out_fr FROM e_stat.migration.municipality_migration WHERE year = 2025 AND area_level = 'municipality' AND sex_code = '0' AND nationality_code IN ('61000', '62000') GROUP BY area, area_name), j AS (SELECT CASE WHEN mig.area_name LIKE pop.pref_name || '%' THEN mig.area_name ELSE pop.pref_name || mig.area_name END AS name, mig.out_jp * 100.0 / pop.population_total AS jp_rate, mig.out_fr * 100.0 / pop.population_total AS fr_rate FROM mig JOIN pop ON pop.area_code = mig.area WHERE pop.population_total >= 20000), ranked AS (SELECT name, ROUND(jp_rate, 2) AS jp_rate, ROUND(ROUND(jp_rate + fr_rate, 2) - ROUND(jp_rate, 2), 2) AS fr_rate, ROUND(jp_rate + fr_rate, 2) AS out_rate, ROW_NUMBER() OVER (ORDER BY jp_rate + fr_rate DESC, name) AS rn FROM j) SELECT name, jp_rate, fr_rate, out_rate FROM ranked WHERE rn <= 20 ORDER BY rn
+```
+
+```sql id=top_out_v
+SELECT *, CASE "__series" WHEN 'jp_rate' THEN 0 WHEN 'fr_rate' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'jp_rate' THEN '日本人住民' WHEN 'fr_rate' THEN '外国人住民' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "top_out") ON "jp_rate", "fr_rate" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 500,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "top_out"},
-      "transform": [
-        {"fold": ["jp_rate", "fr_rate"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"jp_rate\": \"日本人住民\", \"fr_rate\": \"外国人住民\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"jp_rate\",\"fr_rate\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1年間に町を出た人の割合（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["日本人住民", "外国人住民"], "range": ["#3b82f6", "#f97316"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "tooltip": [
-          {"field": "name", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "top_out_v"
+      },
+      "x": "__value",
+      "y": "name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "日本人住民",
+    "外国人住民"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xLabel": "1年間に町を出た人の割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 500
 }
 ```
 
@@ -125,69 +121,60 @@ socialAnnounce: |-
 
 横軸に転出率、縦軸に人口の増減率（住民基本台帳人口の1年間の増減数を人口で割った値）を取りました。1点が1市区町村です。縦軸は出生・死亡と国外との出入りを含む実際の増減で、横軸の転出とは集計の範囲が異なります。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "scatter_rest"},
-      "mark": {"type": "point", "opacity": 0.6, "filled": true, "size": 25},
-      "encoding": {
-        "tooltip": [
-          {"field": "name", "type": "nominal"},
-          {"field": "out_rate", "type": "quantitative"},
-          {"field": "change_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "out_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1年間に町を出た人の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "change_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口の増減率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "転出率7%未満",
-          "type": "nominal",
-          "scale": {"domain": ["転出率7%未満", "転出率7%以上"], "range": ["#94a3b8", "#ef4444"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "scatter_rest"
+      },
+      "x": "out_rate",
+      "y": "change_rate",
+      "fill": {
+        "sql": "'転出率7%未満'"
+      },
+      "r": 2.8,
+      "opacity": 0.6,
+      "tip": true,
+      "channels": {
+        "name": "name"
       }
     },
     {
-      "data": {"name": "scatter_high"},
-      "mark": {"type": "point", "filled": true, "size": 49},
-      "encoding": {
-        "tooltip": [
-          {"field": "name", "type": "nominal"},
-          {"field": "out_rate", "type": "quantitative"},
-          {"field": "change_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "out_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1年間に町を出た人の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "change_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口の増減率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "転出率7%以上",
-          "type": "nominal",
-          "scale": {"domain": ["転出率7%未満", "転出率7%以上"], "range": ["#94a3b8", "#ef4444"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "scatter_high"
+      },
+      "x": "out_rate",
+      "y": "change_rate",
+      "fill": {
+        "sql": "'転出率7%以上'"
+      },
+      "r": 3.9,
+      "tip": true,
+      "channels": {
+        "name": "name"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "転出率7%未満",
+    "転出率7%以上"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "1年間に町を出た人の割合（%）",
+  "xGrid": true,
+  "yLabel": "人口の増減率（%）",
+  "yGrid": true,
+  "height": 340
 }
 ```
 
@@ -201,50 +188,50 @@ socialAnnounce: |-
 
 住民基本台帳の集計では、転入者が国内からと国外からに分かれています。同じ20市区町村について、転入の内訳を示します。分母は町の総人口です。
 
-```chart
+```sql id=inflow_mix
+WITH pop AS (SELECT p.area_code, p.pref_name, p.population_total, n.moved_in_domestic AS in_dom, n.moved_in_overseas AS in_ovs FROM e_stat.resident_registry.population p JOIN e_stat.resident_registry.population n ON n.area_code = p.area_code AND n.year = 2026 AND n.resident_kind = 'total' AND n.area_level = 'municipality' WHERE p.year = 2025 AND p.resident_kind = 'total' AND p.area_level = 'municipality' UNION ALL SELECT '13100', '東京都', SUM(p.population_total), SUM(n.moved_in_domestic), SUM(n.moved_in_overseas) FROM e_stat.resident_registry.population p JOIN e_stat.resident_registry.population n ON n.area_code = p.area_code AND n.year = 2026 AND n.resident_kind = 'total' AND n.area_level = 'municipality' WHERE p.year = 2025 AND p.resident_kind = 'total' AND p.area_level = 'municipality' AND p.area_code BETWEEN '13101' AND '13123'), mig AS (SELECT area, area_name, outflow FROM e_stat.migration.municipality_migration WHERE year = 2025 AND area_level = 'municipality' AND sex_code = '0' AND nationality_code = '60000'), j AS (SELECT CASE WHEN mig.area_name LIKE pop.pref_name || '%' THEN mig.area_name ELSE pop.pref_name || mig.area_name END AS name, mig.outflow * 100.0 / pop.population_total AS out_rate, pop.in_dom * 100.0 / pop.population_total AS dom_rate, pop.in_ovs * 100.0 / pop.population_total AS ovs_rate FROM mig JOIN pop ON pop.area_code = mig.area WHERE pop.population_total >= 20000), ranked AS (SELECT name, ROUND(dom_rate, 2) AS dom_rate, ROUND(ovs_rate, 2) AS ovs_rate, ROW_NUMBER() OVER (ORDER BY out_rate DESC, name) AS rn FROM j) SELECT name, dom_rate, ovs_rate FROM ranked WHERE rn <= 20 ORDER BY rn
+```
+
+```sql id=inflow_mix_v
+SELECT *, CASE "__series" WHEN 'dom_rate' THEN 0 WHEN 'ovs_rate' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'dom_rate' THEN '国内から' WHEN 'ovs_rate' THEN '国外から' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "inflow_mix") ON "dom_rate", "ovs_rate" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 500,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "inflow_mix"},
-      "transform": [
-        {"fold": ["dom_rate", "ovs_rate"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"dom_rate\": \"国内から\", \"ovs_rate\": \"国外から\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"dom_rate\",\"ovs_rate\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1年間に町へ入ってきた人の割合（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["国内から", "国外から"], "range": ["#3b82f6", "#22c55e"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "tooltip": [
-          {"field": "name", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "inflow_mix_v"
+      },
+      "x": "__value",
+      "y": "name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "国内から",
+    "国外から"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#22c55e"
+  ],
+  "colorLabel": null,
+  "xLabel": "1年間に町へ入ってきた人の割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 500
 }
 ```
 
@@ -256,248 +243,155 @@ socialAnnounce: |-
 
 全国と、4つの市町の転出率の推移です。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"hakone\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "hakone", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "hakone",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1年間に町を出た人の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "神奈川県箱根町",
-          "type": "nominal",
-          "scale": {
-            "domain": ["神奈川県箱根町", "北海道倶知安町", "千葉県富里市", "埼玉県和光市", "全国"],
-            "range": ["#ef4444", "#f97316", "#7c3aed", "#22c55e", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "hakone",
+      "stroke": {
+        "sql": "'神奈川県箱根町'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "hakone",
+      "tip": true,
+      "fill": {
+        "sql": "'神奈川県箱根町'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"kutchan\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "kutchan", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "kutchan",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1年間に町を出た人の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "北海道倶知安町",
-          "type": "nominal",
-          "scale": {
-            "domain": ["神奈川県箱根町", "北海道倶知安町", "千葉県富里市", "埼玉県和光市", "全国"],
-            "range": ["#ef4444", "#f97316", "#7c3aed", "#22c55e", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "kutchan",
+      "stroke": {
+        "sql": "'北海道倶知安町'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "kutchan",
+      "tip": true,
+      "fill": {
+        "sql": "'北海道倶知安町'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"tomisato\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#7c3aed",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "tomisato", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "tomisato",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1年間に町を出た人の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "千葉県富里市",
-          "type": "nominal",
-          "scale": {
-            "domain": ["神奈川県箱根町", "北海道倶知安町", "千葉県富里市", "埼玉県和光市", "全国"],
-            "range": ["#ef4444", "#f97316", "#7c3aed", "#22c55e", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "tomisato",
+      "stroke": {
+        "sql": "'千葉県富里市'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "tomisato",
+      "tip": true,
+      "fill": {
+        "sql": "'千葉県富里市'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"wako\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "wako", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "wako",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1年間に町を出た人の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "埼玉県和光市",
-          "type": "nominal",
-          "scale": {
-            "domain": ["神奈川県箱根町", "北海道倶知安町", "千葉県富里市", "埼玉県和光市", "全国"],
-            "range": ["#ef4444", "#f97316", "#7c3aed", "#22c55e", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "wako",
+      "stroke": {
+        "sql": "'埼玉県和光市'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "wako",
+      "tip": true,
+      "fill": {
+        "sql": "'埼玉県和光市'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"nationwide\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "strokeDash": [6, 4],
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "nationwide", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "nationwide",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1年間に町を出た人の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "全国",
-          "type": "nominal",
-          "scale": {
-            "domain": ["神奈川県箱根町", "北海道倶知安町", "千葉県富里市", "埼玉県和光市", "全国"],
-            "range": ["#ef4444", "#f97316", "#7c3aed", "#22c55e", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "nationwide",
+      "stroke": {
+        "sql": "'全国'"
+      },
+      "strokeDasharray": "6,4",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "nationwide",
+      "tip": true,
+      "fill": {
+        "sql": "'全国'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "神奈川県箱根町",
+    "北海道倶知安町",
+    "千葉県富里市",
+    "埼玉県和光市",
+    "全国"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#f97316",
+    "#7c3aed",
+    "#22c55e",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "1年間に町を出た人の割合（%）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 300
 }
 ```
 
@@ -538,14 +432,6 @@ WITH pop AS (SELECT area_code, population_total FROM e_stat.resident_registry.po
 
 ```sql id=examples
 WITH pop AS (SELECT p.area_code, p.pref_name, p.population_total, n.net_change, n.moved_in_overseas AS in_ovs, n.births, n.deaths FROM e_stat.resident_registry.population p JOIN e_stat.resident_registry.population n ON n.area_code = p.area_code AND n.year = 2026 AND n.resident_kind = 'total' AND n.area_level = 'municipality' WHERE p.year = 2025 AND p.resident_kind = 'total' AND p.area_level = 'municipality' UNION ALL SELECT '13100', '東京都', SUM(p.population_total), SUM(n.net_change), SUM(n.moved_in_overseas), SUM(n.births), SUM(n.deaths) FROM e_stat.resident_registry.population p JOIN e_stat.resident_registry.population n ON n.area_code = p.area_code AND n.year = 2026 AND n.resident_kind = 'total' AND n.area_level = 'municipality' WHERE p.year = 2025 AND p.resident_kind = 'total' AND p.area_level = 'municipality' AND p.area_code BETWEEN '13101' AND '13123'), mig AS (SELECT area, area_name, inflow, outflow FROM e_stat.migration.municipality_migration WHERE year = 2025 AND area_level = 'municipality' AND sex_code = '0' AND nationality_code = '60000') SELECT CASE WHEN mig.area_name LIKE pop.pref_name || '%' THEN mig.area_name ELSE pop.pref_name || mig.area_name END AS name, pop.population_total AS population, mig.outflow AS moved_out, mig.inflow AS moved_in, pop.in_ovs AS moved_in_overseas, pop.births, pop.deaths, pop.net_change, ROUND(mig.outflow * 100.0 / pop.population_total, 2) AS out_rate, ROUND(pop.in_ovs * 100.0 / pop.population_total, 2) AS overseas_rate, ROUND(pop.net_change * 100.0 / pop.population_total, 2) AS change_rate FROM mig JOIN pop ON pop.area_code = mig.area WHERE mig.area IN ('47381', '14382', '01400', '11229', '13100', '12233', '06365') ORDER BY out_rate DESC
-```
-
-```sql id=top_out
-WITH pop AS (SELECT area_code, pref_name, population_total FROM e_stat.resident_registry.population WHERE year = 2025 AND resident_kind = 'total' AND area_level = 'municipality' UNION ALL SELECT '13100', '東京都', SUM(population_total) FROM e_stat.resident_registry.population WHERE year = 2025 AND resident_kind = 'total' AND area_level = 'municipality' AND area_code BETWEEN '13101' AND '13123'), mig AS (SELECT area, area_name, SUM(outflow) FILTER (WHERE nationality_code = '61000') AS out_jp, SUM(outflow) FILTER (WHERE nationality_code = '62000') AS out_fr FROM e_stat.migration.municipality_migration WHERE year = 2025 AND area_level = 'municipality' AND sex_code = '0' AND nationality_code IN ('61000', '62000') GROUP BY area, area_name), j AS (SELECT CASE WHEN mig.area_name LIKE pop.pref_name || '%' THEN mig.area_name ELSE pop.pref_name || mig.area_name END AS name, mig.out_jp * 100.0 / pop.population_total AS jp_rate, mig.out_fr * 100.0 / pop.population_total AS fr_rate FROM mig JOIN pop ON pop.area_code = mig.area WHERE pop.population_total >= 20000), ranked AS (SELECT name, ROUND(jp_rate, 2) AS jp_rate, ROUND(ROUND(jp_rate + fr_rate, 2) - ROUND(jp_rate, 2), 2) AS fr_rate, ROUND(jp_rate + fr_rate, 2) AS out_rate, ROW_NUMBER() OVER (ORDER BY jp_rate + fr_rate DESC, name) AS rn FROM j) SELECT name, jp_rate, fr_rate, out_rate FROM ranked WHERE rn <= 20 ORDER BY rn
-```
-
-```sql id=inflow_mix
-WITH pop AS (SELECT p.area_code, p.pref_name, p.population_total, n.moved_in_domestic AS in_dom, n.moved_in_overseas AS in_ovs FROM e_stat.resident_registry.population p JOIN e_stat.resident_registry.population n ON n.area_code = p.area_code AND n.year = 2026 AND n.resident_kind = 'total' AND n.area_level = 'municipality' WHERE p.year = 2025 AND p.resident_kind = 'total' AND p.area_level = 'municipality' UNION ALL SELECT '13100', '東京都', SUM(p.population_total), SUM(n.moved_in_domestic), SUM(n.moved_in_overseas) FROM e_stat.resident_registry.population p JOIN e_stat.resident_registry.population n ON n.area_code = p.area_code AND n.year = 2026 AND n.resident_kind = 'total' AND n.area_level = 'municipality' WHERE p.year = 2025 AND p.resident_kind = 'total' AND p.area_level = 'municipality' AND p.area_code BETWEEN '13101' AND '13123'), mig AS (SELECT area, area_name, outflow FROM e_stat.migration.municipality_migration WHERE year = 2025 AND area_level = 'municipality' AND sex_code = '0' AND nationality_code = '60000'), j AS (SELECT CASE WHEN mig.area_name LIKE pop.pref_name || '%' THEN mig.area_name ELSE pop.pref_name || mig.area_name END AS name, mig.outflow * 100.0 / pop.population_total AS out_rate, pop.in_dom * 100.0 / pop.population_total AS dom_rate, pop.in_ovs * 100.0 / pop.population_total AS ovs_rate FROM mig JOIN pop ON pop.area_code = mig.area WHERE pop.population_total >= 20000), ranked AS (SELECT name, ROUND(dom_rate, 2) AS dom_rate, ROUND(ovs_rate, 2) AS ovs_rate, ROW_NUMBER() OVER (ORDER BY out_rate DESC, name) AS rn FROM j) SELECT name, dom_rate, ovs_rate FROM ranked WHERE rn <= 20 ORDER BY rn
 ```
 
 ```sql id=scatter_high

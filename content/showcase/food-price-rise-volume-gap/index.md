@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 米は6年で9割近く値上がりしても買う量が変わらず、3割近く高くなった魚は2割減りました
 description: 総務省の家計調査で、食品の単価と購入量を2019年と2025年で比較しました。米は単価が86.8%上がっても購入量は1.4%減で、単価が28.2%上がった生鮮魚介は購入量が22.5%減りました。
 ogDescription: 家計調査で食品の単価と購入量を2019年と2025年で比較しました。米は86.8%値上がりして購入量1.4%減、生鮮魚介は28.2%値上がりして22.5%減です。
@@ -62,52 +63,57 @@ socialAnnounce: |-
 
 12費目それぞれについて、1単位あたりの支払額と購入量が2019年から2025年でどう変わったかを並べました。上にあるほど値上がり幅が大きい費目です。
 
-```chart
+```sql id=category
+WITH j AS (SELECT q.cat01, q.item_name, q.unit, q.year, q.value AS qty, e.value AS yen FROM e_stat.household.quantity q JOIN e_stat.household.expenditure e ON e.cat01 = q.cat01 AND e.cat02 = q.cat02 AND e.area = q.area AND e.time = q.time WHERE q.cat02 = '03' AND q.frequency = '年次' AND q.area = '00000' AND q.year IN (2019, 2025) AND q.item_level = 3 AND q.cat01 LIKE '010%' AND q.value > 0) SELECT cat01, regexp_replace(item_name, '^[0-9.]+ ', '') AS item, unit, ROUND((MAX(CASE WHEN year = 2025 THEN yen / qty END) / MAX(CASE WHEN year = 2019 THEN yen / qty END) - 1) * 100, 1) AS price_pct, ROUND((MAX(CASE WHEN year = 2025 THEN qty END) / MAX(CASE WHEN year = 2019 THEN qty END) - 1) * 100, 1) AS qty_pct FROM j GROUP BY cat01, item_name, unit HAVING COUNT(*) = 2 ORDER BY price_pct
+```
+
+```sql id=category_v
+SELECT *, CASE "__series" WHEN 'price_pct' THEN 0 WHEN 'qty_pct' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'price_pct' THEN '1単位あたりの支払額' WHEN 'qty_pct' THEN '購入量' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "category") ON "price_pct", "qty_pct" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 440,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "category"},
-      "transform": [
-        {"fold": ["price_pct", "qty_pct"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"price_pct\": \"1単位あたりの支払額\", \"qty_pct\": \"購入量\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"price_pct\",\"qty_pct\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "item",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": null},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2019年からの変化（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["1単位あたりの支払額", "購入量"], "range": ["#f97316", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "yOffset": {"field": "__name", "sort": ["購入量", "1単位あたりの支払額"]},
-        "tooltip": [
-          {"field": "item", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "category_v"
+      },
+      "x": "__value",
+      "y": "__name",
+      "sort": {
+        "fy": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fy": "item",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "1単位あたりの支払額",
+    "購入量"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "yAxis": null,
+  "yDomain": [
+    "購入量",
+    "1単位あたりの支払額"
+  ],
+  "xLabel": "2019年からの変化（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": null,
+  "yReverse": true,
+  "fyLabel": null,
+  "height": 440
 }
 ```
 
@@ -121,108 +127,75 @@ socialAnnounce: |-
 
 値上がり幅が最も大きかった米について、単価と購入量の推移を2015年から並べました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "layer": [
-        {
-          "data": {"name": "rice"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"yen_per_kg\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {
-            "type": "line",
-            "color": "#f97316",
-            "invalid": "break-paths-show-domains",
-            "point": {"filled": true, "size": 25}
-          },
-          "encoding": {
-            "tooltip": [
-              {"field": "year", "type": "quantitative"},
-              {"field": "yen_per_kg", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "year",
-              "type": "quantitative",
-              "scale": {"zero": false},
-              "axis": {"title": "年", "format": "d"}
-            },
-            "y": {
-              "field": "yen_per_kg",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "1kgあたりの支払額（円）", "grid": true}
-            },
-            "color": {
-              "datum": "1kgあたりの支払額（円）",
-              "type": "nominal",
-              "scale": {"domain": ["1kgあたりの支払額（円）", "年間購入量（kg）"], "range": ["#f97316", "#3b82f6"]},
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "line",
+      "data": {
+        "from": "rice"
+      },
+      "x": "year",
+      "y": "yen_per_kg",
+      "stroke": {
+        "sql": "'1kgあたりの支払額（円）'"
+      },
+      "tip": true
     },
     {
-      "layer": [
-        {
-          "data": {"name": "rice"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"kg\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {
-            "type": "line",
-            "color": "#3b82f6",
-            "invalid": "break-paths-show-domains",
-            "point": {"filled": true, "size": 25}
-          },
-          "encoding": {
-            "tooltip": [
-              {"field": "year", "type": "quantitative"},
-              {"field": "kg", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "year",
-              "type": "quantitative",
-              "scale": {"zero": false},
-              "axis": {"title": "年", "format": "d"}
-            },
-            "y": {
-              "field": "kg",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "年間購入量（kg）", "grid": false, "orient": "right"}
-            },
-            "color": {
-              "datum": "年間購入量（kg）",
-              "type": "nominal",
-              "scale": {"domain": ["1kgあたりの支払額（円）", "年間購入量（kg）"], "range": ["#f97316", "#3b82f6"]},
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "dot",
+      "data": {
+        "from": "rice"
+      },
+      "x": "year",
+      "y": "yen_per_kg",
+      "tip": true,
+      "fill": {
+        "sql": "'1kgあたりの支払額（円）'"
+      }
+    },
+    {
+      "mark": "line",
+      "data": {
+        "from": "rice"
+      },
+      "x": "year",
+      "y": "kg",
+      "stroke": {
+        "sql": "'年間購入量（kg）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "rice"
+      },
+      "x": "year",
+      "y": "kg",
+      "tip": true,
+      "fill": {
+        "sql": "'年間購入量（kg）'"
+      }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "resolve": {"scale": {"y": "independent"}},
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "1kgあたりの支払額（円）",
+    "年間購入量（kg）"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "1kgあたりの支払額（円）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -234,70 +207,59 @@ socialAnnounce: |-
 
 費目より細かい品目の単位で、116品目を値上がり幅と購入量の変化の散布図にしました。この116品目は穀類・魚介類・肉類・乳卵類・野菜海藻・果物・油脂調味料の7分類に属し、数量の記録がある飲料と酒類は含みません。品目分類は2025年改定版で、途中で統合された品目は2019年の値と範囲が一致しないことがあります。このうち、支払額の上昇が17%から23%の範囲にある30品目を色分けしました。
 
-```chart
+```spec
 {
-  "height": 360,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "others"},
-      "mark": {"type": "point", "filled": true, "size": 49},
-      "encoding": {
-        "tooltip": [
-          {"field": "item", "type": "nominal"},
-          {"field": "price_pct", "type": "quantitative"},
-          {"field": "qty_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "price_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1単位あたりの支払額の変化（%）", "grid": true}
-        },
-        "y": {
-          "field": "qty_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "購入量の変化（%）", "grid": true}
-        },
-        "color": {
-          "datum": "その他の86品目",
-          "type": "nominal",
-          "scale": {"domain": ["その他の86品目", "支払額が17〜23%上がった30品目"], "range": ["#94a3b8", "#ec4899"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "others"
+      },
+      "x": "price_pct",
+      "y": "qty_pct",
+      "fill": {
+        "sql": "'その他の86品目'"
+      },
+      "r": 3.9,
+      "tip": true,
+      "channels": {
+        "item": "item"
       }
     },
     {
-      "data": {"name": "band"},
-      "mark": {"type": "point", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "item", "type": "nominal"},
-          {"field": "price_pct", "type": "quantitative"},
-          {"field": "qty_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "price_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1単位あたりの支払額の変化（%）", "grid": true}
-        },
-        "y": {
-          "field": "qty_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "購入量の変化（%）", "grid": true}
-        },
-        "color": {
-          "datum": "支払額が17〜23%上がった30品目",
-          "type": "nominal",
-          "scale": {"domain": ["その他の86品目", "支払額が17〜23%上がった30品目"], "range": ["#94a3b8", "#ec4899"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "band"
+      },
+      "x": "price_pct",
+      "y": "qty_pct",
+      "fill": {
+        "sql": "'支払額が17〜23%上がった30品目'"
+      },
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "item": "item"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "その他の86品目",
+    "支払額が17〜23%上がった30品目"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#ec4899"
+  ],
+  "colorLabel": null,
+  "xLabel": "1単位あたりの支払額の変化（%）",
+  "xGrid": true,
+  "yLabel": "購入量の変化（%）",
+  "yGrid": true,
+  "height": 360
 }
 ```
 
@@ -311,108 +273,75 @@ socialAnnounce: |-
 
 購入量の減り方が最も大きかった生鮮魚介について、県庁所在市と政令指定都市の52市を並べました。家計調査の地域区分は全国と52市で、都道府県別の値はありません。市ごとの標本は小さく、1市の値は年によって大きく変わるので、個々の市の順位より、増減の向きを確認してください。
 
-```chart
+```spec
 {
-  "height": 1080,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "city_small"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "qty_pct", "type": "quantitative"},
-          {"field": "city", "type": "nominal"}
-        ],
-        "x": {
-          "field": "qty_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "生鮮魚介の購入量の変化（%、2019年→2025年）", "grid": true}
-        },
-        "y": {
-          "field": "city",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": null},
-          "sort": null
-        },
-        "color": {
-          "datum": "減り方が小さい10市",
-          "type": "nominal",
-          "scale": {
-            "domain": ["減り方が小さい10市", "中間", "減り方が大きい10市"],
-            "range": ["#94a3b8", "#93c5fd", "#3b82f6"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "city_small"
+      },
+      "x": "qty_pct",
+      "y": "city",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'減り方が小さい10市'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "city_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "qty_pct", "type": "quantitative"},
-          {"field": "city", "type": "nominal"}
-        ],
-        "x": {
-          "field": "qty_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "生鮮魚介の購入量の変化（%、2019年→2025年）", "grid": true}
-        },
-        "y": {
-          "field": "city",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": null},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {
-            "domain": ["減り方が小さい10市", "中間", "減り方が大きい10市"],
-            "range": ["#94a3b8", "#93c5fd", "#3b82f6"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "city_mid"
+      },
+      "x": "qty_pct",
+      "y": "city",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "city_large"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "qty_pct", "type": "quantitative"},
-          {"field": "city", "type": "nominal"}
-        ],
-        "x": {
-          "field": "qty_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "生鮮魚介の購入量の変化（%、2019年→2025年）", "grid": true}
-        },
-        "y": {
-          "field": "city",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": null},
-          "sort": null
-        },
-        "color": {
-          "datum": "減り方が大きい10市",
-          "type": "nominal",
-          "scale": {
-            "domain": ["減り方が小さい10市", "中間", "減り方が大きい10市"],
-            "range": ["#94a3b8", "#93c5fd", "#3b82f6"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "city_large"
+      },
+      "x": "qty_pct",
+      "y": "city",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'減り方が大きい10市'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "減り方が小さい10市",
+    "中間",
+    "減り方が大きい10市"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#93c5fd",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "生鮮魚介の購入量の変化（%、2019年→2025年）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": null,
+  "yReverse": true,
+  "height": 1080
 }
 ```
 
@@ -429,10 +358,6 @@ socialAnnounce: |-
 本記事は総務省統計局の家計調査 家計収支編 二人以上の世帯について、[品目別支出金額](https://www.e-stat.go.jp/dbview?sid=0004023605)と[品目別購入数量](https://www.e-stat.go.jp/dbview?sid=0004023606)の年次データを2026年9月2日時点で集計しています。品目分類は2025年改定版で、年次の値は12か月の合計です。地域区分は全国と、47の県庁所在市（東京都は都区部）に川崎市・相模原市・浜松市・堺市・北九州市を加えた52市です。
 
 Queriaは、支出金額と購入数量のように別々に公表される統計表を、品目コードや地域コードを統一し、単位や収録期間をメタデータとして付けて公開しています。本記事で使った[品目別支出金額テーブル](/datasets/queria/e_stat/household/expenditure)と[品目別購入数量テーブル](/datasets/queria/e_stat/household/quantity)を結合すると、担当する品目の単価と購入量を年ごとに確認できます。
-
-```sql id=category
-WITH j AS (SELECT q.cat01, q.item_name, q.unit, q.year, q.value AS qty, e.value AS yen FROM e_stat.household.quantity q JOIN e_stat.household.expenditure e ON e.cat01 = q.cat01 AND e.cat02 = q.cat02 AND e.area = q.area AND e.time = q.time WHERE q.cat02 = '03' AND q.frequency = '年次' AND q.area = '00000' AND q.year IN (2019, 2025) AND q.item_level = 3 AND q.cat01 LIKE '010%' AND q.value > 0) SELECT cat01, regexp_replace(item_name, '^[0-9.]+ ', '') AS item, unit, ROUND((MAX(CASE WHEN year = 2025 THEN yen / qty END) / MAX(CASE WHEN year = 2019 THEN yen / qty END) - 1) * 100, 1) AS price_pct, ROUND((MAX(CASE WHEN year = 2025 THEN qty END) / MAX(CASE WHEN year = 2019 THEN qty END) - 1) * 100, 1) AS qty_pct FROM j GROUP BY cat01, item_name, unit HAVING COUNT(*) = 2 ORDER BY price_pct
-```
 
 ```sql id=quantity_scope
 WITH mids AS (SELECT DISTINCT cat01, regexp_replace(item_name, '^[0-9.]+ ', '') AS mid_name FROM e_stat.household.expenditure WHERE cat02 = '03' AND item_parent = '010000000'), q AS (SELECT substr(cat01, 1, 4) || '00000' AS mid_code, COUNT(DISTINCT cat01) AS n FROM e_stat.household.quantity WHERE cat02 = '03' GROUP BY 1) SELECT m.mid_name, COALESCE(q.n, 0) AS quantity_items FROM mids m LEFT JOIN q ON q.mid_code = m.cat01 ORDER BY m.cat01

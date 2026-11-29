@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 東京都の認可保育所は営利法人の運営が38.8%で最も多く、中央区では71.4%
 description: 東京都の認可保育所3,581施設を運営主体別に集計しました。施設数では営利法人が38.8%で最も多いものの、1園あたりの定員が小さく、認可定員では社会福祉法人が39.7%で最も多くなっています。営利法人が運営する施設の割合は、中央区の71.4%から多摩地域の0%まで差があります
 publishedAt: 2026-07-17
@@ -45,50 +46,56 @@ socialAnnounce: |-
 
 施設数では営利法人が最も多く、全体の38.8%です。1園あたりの認可定員は営利法人が69.4人で最も小さく、社会福祉法人（99.2人）や公立（105.0人）とは30人以上の差があります。この規模の違いにより、施設数と定員では運営主体の順位が入れ替わります。
 
-```chart
+```sql id=mix
+WITH g AS (SELECT CASE WHEN establisher_type = '営利法人' THEN '営利法人' WHEN establisher_type = '社福法人' THEN '社会福祉法人' WHEN establisher_type = '区市町村' THEN '公立(区市町村)' ELSE 'その他' END AS grp, capacity FROM metro_tokyo.childcare.nursery_school) SELECT grp, COUNT(*) AS n, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_n, ROUND(100.0 * SUM(capacity) / SUM(SUM(capacity)) OVER (), 1) AS pct_cap, ROUND(AVG(capacity), 1) AS avg_cap FROM g GROUP BY grp ORDER BY n DESC
+```
+
+```sql id=mix_v
+SELECT *, CASE "__series" WHEN 'pct_n' THEN 0 WHEN 'pct_cap' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'pct_n' THEN '施設数の割合' WHEN 'pct_cap' THEN '認可定員の割合' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "mix") ON "pct_n", "pct_cap" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "mix"},
-      "transform": [
-        {"fold": ["pct_n", "pct_cap"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"pct_n\": \"施設数の割合\", \"pct_cap\": \"認可定員の割合\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"pct_n\",\"pct_cap\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "x": {
-          "field": "grp",
-          "type": "nominal",
-          "axis": {"title": "運営主体", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "割合（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["施設数の割合", "認可定員の割合"], "range": ["#3b82f6", "#f97316"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "xOffset": {"field": "__name", "sort": ["施設数の割合", "認可定員の割合"]},
-        "tooltip": [
-          {"field": "grp", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barY",
+      "data": {
+        "from": "mix_v"
+      },
+      "x": "__name",
+      "y": "__value",
+      "sort": {
+        "fx": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fx": "grp",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "施設数の割合",
+    "認可定員の割合"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xAxis": null,
+  "xDomain": [
+    "施設数の割合",
+    "認可定員の割合"
+  ],
+  "xLabel": "運営主体",
+  "yLabel": "割合（%）",
+  "yGrid": true,
+  "yZero": true,
+  "fxLabel": "運営主体",
+  "height": 300
 }
 ```
 
@@ -98,17 +105,24 @@ socialAnnounce: |-
 
 各施設の所在地から区市町村を取り出し、認可保育所が10施設以上ある49市区町村について、営利法人が運営する施設の割合（営利法人比率）を計算しました。所在地は「千代田区外神田…」のように都道府県名を含まない形式なので、[国土数値情報の市区町村境界](/datasets/queria/nlftp/boundary/municipality)の市区町村名が所在地の文字列に含まれるかどうかで照合しています。認可保育所が10施設未満の島しょ部などは対象外です。色が濃いほど営利法人比率が高い市区町村です。
 
-```map
-type: map
-layers:
-  - from: ward_map
-    geojson: geojson
-    color: value
-    label: muni
-    name: "営利法人比率（%）"
-lng: 139.5
-lat: 35.72
-zoom: 9.2
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "ward_map"
+      },
+      "geometry": "geojson",
+      "fill": "value",
+      "label": "muni",
+      "name": "営利法人比率（%）"
+    }
+  ],
+  "lng": 139.5,
+  "lat": 35.72,
+  "zoom": 9.2
+}
 ```
 
 営利法人比率が高いのは、中央区・文京区・新宿区・港区といった都心部の区です。地図の西側の多摩地域の市では色が薄く、営利法人が運営する認可保育所がほとんど、またはまったくない市もあります。49市区町村の営利法人比率の中央値は29.5%で、都心から郊外へ向かうにつれて下がる傾向があります。
@@ -117,71 +131,77 @@ zoom: 9.2
 
 認可保育所が10施設以上ある49市区町村を、営利法人比率の高い順に並べました。
 
-```chart
+```spec
 {
-  "height": 1030,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "pct", "type": "quantitative"}, {"field": "muni", "type": "nominal"}],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"domain": [0, 80], "zero": false, "nice": false},
-          "axis": {"title": "営利法人比率（%）", "grid": true}
-        },
-        "y": {"field": "muni", "type": "nominal", "axis": {"title": "市区町村"}, "sort": null},
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "pct",
+      "y": "muni",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "pct", "type": "quantitative"}, {"field": "muni", "type": "nominal"}],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"domain": [0, 80], "zero": false, "nice": false},
-          "axis": {"title": "営利法人比率（%）", "grid": true}
-        },
-        "y": {"field": "muni", "type": "nominal", "axis": {"title": "市区町村"}, "sort": null},
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_mid"
+      },
+      "x": "pct",
+      "y": "muni",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "pct", "type": "quantitative"}, {"field": "muni", "type": "nominal"}],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"domain": [0, 80], "zero": false, "nice": false},
-          "axis": {"title": "営利法人比率（%）", "grid": true}
-        },
-        "y": {"field": "muni", "type": "nominal", "axis": {"title": "市区町村"}, "sort": null},
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_bottom"
+      },
+      "x": "pct",
+      "y": "muni",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "営利法人比率（%）",
+  "xGrid": true,
+  "xDomain": [
+    0,
+    80
+  ],
+  "yLabel": "市区町村",
+  "height": 1030
 }
 ```
 
@@ -202,10 +222,6 @@ zoom: 9.2
 本記事は[東京都オープンデータカタログサイト](https://portal.data.metro.tokyo.lg.jp/)が公開する東京都福祉局「社会福祉施設等一覧」（令和7年5月1日時点）の認可保育所3,581施設を、2026年7月17日時点で取得して集計しています。
 
 Queriaは、東京都などの行政のオープンデータを、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[認可保育所テーブル](/datasets/queria/metro_tokyo/childcare/nursery_school)には、設置主体・認可定員に加えて施設ごとの緯度経度も含まれており、特定の自治体の園の一覧や、定員規模別の分布を集計したり、園の立地を地図で確認したりできます。
-
-```sql id=mix
-WITH g AS (SELECT CASE WHEN establisher_type = '営利法人' THEN '営利法人' WHEN establisher_type = '社福法人' THEN '社会福祉法人' WHEN establisher_type = '区市町村' THEN '公立(区市町村)' ELSE 'その他' END AS grp, capacity FROM metro_tokyo.childcare.nursery_school) SELECT grp, COUNT(*) AS n, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_n, ROUND(100.0 * SUM(capacity) / SUM(SUM(capacity)) OVER (), 1) AS pct_cap, ROUND(AVG(capacity), 1) AS avg_cap FROM g GROUP BY grp ORDER BY n DESC
-```
 
 ```sql id=ward_map
 WITH j AS (SELECT b.city_name AS muni, n.establisher_type AS et FROM metro_tokyo.childcare.nursery_school n JOIN nlftp.boundary.municipality b ON b.prefecture_name = '東京都' AND CONTAINS(n.address, b.city_name)), agg AS (SELECT muni, COUNT(*) AS total, ROUND(100.0 * SUM((et = '営利法人')::INT) / COUNT(*), 1) AS pct FROM j GROUP BY muni HAVING COUNT(*) >= 10) SELECT agg.muni, ST_AsGeoJSON(ST_Simplify(b.geometry, 0.001)) AS geojson, agg.pct AS value, ROW_NUMBER() OVER (ORDER BY agg.muni) - 1 AS row_id FROM agg JOIN nlftp.boundary.municipality b ON b.prefecture_name = '東京都' AND b.city_name = agg.muni

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 職場のけがの発生頻度は10年で31%上がり、47都道府県のうち43で上昇した
 description: 職場のけがの発生頻度を表す度数率は2013年の1.58が最も低く、3年平均では10年で31%上がり、47都道府県のうち43で上昇しました。重さを表す強度率は同じ10年で13%下がっています。
 publishedAt: 2026-06-02
@@ -51,72 +52,55 @@ socialAnnounce: |-
 
 ## 度数率は2013年の1.58が最も低く、2023年は2.14に上がった
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"freq_rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "line",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "freq_rate",
+      "stroke": "#ef4444",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "freq_rate",
+      "tip": true,
+      "fill": "#ef4444"
+    },
+    {
+      "mark": "ruleX",
+      "data": [
+        {}
       ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25, "color": "#ef4444"}
-      },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "freq_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "freq_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "度数率（死傷者数/100万時間）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": 2013,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 2013, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "right",
-        "fontSize": 11,
-        "color": "#64748b"
-      },
-      "encoding": {
-        "x": {"datum": 2013, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0.93)"}},
-        "text": {"value": "2013年 1.58（49年で最低）"}
-      }
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 2013,
+      "fill": "#64748b",
+      "text": "2013年 1.58（49年で最低）",
+      "fontSize": 11,
+      "textAnchor": "end"
     }
-  ]
+  ],
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "度数率（死傷者数/100万時間）",
+  "yGrid": true,
+  "xZero": true
 }
 ```
 
@@ -130,107 +114,84 @@ socialAnnounce: |-
 
 度数率と強度率を、2011〜2013年の平均を100として並べます。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "index_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"freq_index\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "index_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "freq_index", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "freq_index",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2011〜2013年平均 = 100", "grid": true}
-        },
-        "color": {
-          "datum": "度数率（発生の頻度）",
-          "type": "nominal",
-          "scale": {"domain": ["度数率（発生の頻度）", "強度率（災害の重さ）"], "range": ["#ef4444", "#7c3aed"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "freq_index",
+      "stroke": {
+        "sql": "'度数率（発生の頻度）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "index_trend"
+      },
+      "x": "year",
+      "y": "freq_index",
+      "tip": true,
+      "fill": {
+        "sql": "'度数率（発生の頻度）'"
       }
     },
     {
-      "data": {"name": "index_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"severity_index\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#7c3aed",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "index_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "severity_index", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "severity_index",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2011〜2013年平均 = 100", "grid": true}
-        },
-        "color": {
-          "datum": "強度率（災害の重さ）",
-          "type": "nominal",
-          "scale": {"domain": ["度数率（発生の頻度）", "強度率（災害の重さ）"], "range": ["#ef4444", "#7c3aed"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "severity_index",
+      "stroke": {
+        "sql": "'強度率（災害の重さ）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "index_trend"
+      },
+      "x": "year",
+      "y": "severity_index",
+      "tip": true,
+      "fill": {
+        "sql": "'強度率（災害の重さ）'"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [2, 3]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 100, "type": "quantitative"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 100,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "2,3"
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "度数率（発生の頻度）",
+    "強度率（災害の重さ）"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#7c3aed"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "2011〜2013年平均 = 100",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -244,57 +205,57 @@ socialAnnounce: |-
 
 47都道府県のそれぞれについて、2011〜2013年の平均と2021〜2023年の平均を比較しました。同じテーブルにある「全国」の行は除いています。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_change_down"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "度数率の変化率（%）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "下がった県",
-          "type": "nominal",
-          "scale": {"domain": ["下がった県", "上がった県"], "range": ["#94a3b8", "#ef4444"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_change_down"
+      },
+      "x": "pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下がった県'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_change_up"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "度数率の変化率（%）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "上がった県",
-          "type": "nominal",
-          "scale": {"domain": ["下がった県", "上がった県"], "range": ["#94a3b8", "#ef4444"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_change_up"
+      },
+      "x": "pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上がった県'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "下がった県",
+    "上がった県"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "度数率の変化率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 
@@ -310,89 +271,74 @@ socialAnnounce: |-
 
 2021〜2023年の平均の度数率は、最も高い沖縄県が3.98、最も低い山口県が1.07で、3.7倍の差があります。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "freq_rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "freq_rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "度数率（死傷者数/100万時間）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "上位10（度数率が高い）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["上位10（度数率が高い）", "中間27", "下位10（度数率が低い）"],
-            "range": ["#ef4444", "#fca5a5", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "freq_rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10（度数率が高い）'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "freq_rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "freq_rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "度数率（死傷者数/100万時間）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "中間27",
-          "type": "nominal",
-          "scale": {
-            "domain": ["上位10（度数率が高い）", "中間27", "下位10（度数率が低い）"],
-            "range": ["#ef4444", "#fca5a5", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_mid"
+      },
+      "x": "freq_rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間27'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "freq_rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "freq_rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "度数率（死傷者数/100万時間）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "下位10（度数率が低い）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["上位10（度数率が高い）", "中間27", "下位10（度数率が低い）"],
-            "range": ["#ef4444", "#fca5a5", "#94a3b8"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_bottom"
+      },
+      "x": "freq_rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10（度数率が低い）'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10（度数率が高い）",
+    "中間27",
+    "下位10（度数率が低い）"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#fca5a5",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "度数率（死傷者数/100万時間）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 車の単独事故は、車どうしの事故より16倍死亡事故になりやすい
 description: 警察庁の交通事故オープンデータ2024年の約28万件を、事故類型・時間帯・道路形状・都道府県で比較しました。死亡事故になる割合は、車両単独の事故で車どうしの約16倍、午前3時台で朝8時台の約17倍です。
 ogDescription: 警察庁の交通事故オープンデータ2024年の約28万件を、事故類型・時間帯・道路形状・都道府県で比較しました。
@@ -34,60 +35,56 @@ socialAnnounce: |-
 
 事故類型（`accident_pattern`）ごとの件数と死亡事故の割合です。
 
-```sql
+```sql id=table_1
 SELECT accident_pattern AS '事故類型', COUNT(*) AS '件数', SUM(CASE WHEN accident_type = '死亡' THEN 1 ELSE 0 END) AS '死亡事故', ROUND(100.0 * SUM(CASE WHEN accident_type = '死亡' THEN 1 ELSE 0 END) / COUNT(*), 2) AS '死亡事故の割合(%)' FROM npa.main.traffic_accident GROUP BY accident_pattern ORDER BY COUNT(*) DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 件数の82.6%（233,191件）は車どうしの衝突「車両相互」です。歩行者と車の「人対車両」が37,328件、車が単独で電柱やガードレールなどにぶつかる「車両単独」が11,803件で続きます。踏切などで列車とぶつかる「列車」は54件しかなく、1件の死亡事故で割合が大きく動くので、図では残りの3類型を比較します。
 
-```chart
+```spec
 {
-  "height": 200,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pattern"},
-      "mark": {"type": "bar", "color": "#ef4444"},
-      "encoding": {
-        "tooltip": [
-          {"field": "fatal_pct", "type": "quantitative"},
-          {"field": "pattern", "type": "nominal"}
-        ],
-        "x": {
-          "field": "fatal_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "死亡事故の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "pattern",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "事故類型"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pattern"
+      },
+      "x": "fatal_pct",
+      "y": "pattern",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#ef4444",
+      "tip": true
     },
     {
-      "data": {"name": "pattern"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "fatal_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "死亡事故の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "pattern",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "事故類型"},
-          "sort": null
-        },
-        "text": {"field": "fatal_pct"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "pattern"
+      },
+      "x": "fatal_pct",
+      "y": "pattern",
+      "sort": {
+        "y": "data"
+      },
+      "text": "fatal_pct",
+      "dx": 4,
+      "textAnchor": "start"
     }
-  ]
+  ],
+  "xLabel": "死亡事故の割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "事故類型",
+  "yReverse": true,
+  "height": 200
 }
 ```
 
@@ -97,48 +94,34 @@ SELECT accident_pattern AS '事故類型', COUNT(*) AS '件数', SUM(CASE WHEN a
 
 事故が起きた時刻ごとに、死亡事故の割合を並べました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "hourly"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"hr\"]) && isValid(datum[\"fatal_pct\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25, "color": "#ef4444"}
+      "mark": "line",
+      "data": {
+        "from": "hourly"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "hr", "type": "quantitative"},
-          {"field": "fatal_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "hr",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "発生時刻（時）", "tickMinStep": 2}
-        },
-        "y": {
-          "field": "fatal_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "死亡事故の割合（%）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "hr",
+      "y": "fatal_pct",
+      "stroke": "#ef4444",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "hourly"
+      },
+      "x": "hr",
+      "y": "fatal_pct",
+      "tip": true,
+      "fill": "#ef4444"
     }
-  ]
+  ],
+  "xLabel": "発生時刻（時）",
+  "yLabel": "死亡事故の割合（%）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -148,54 +131,43 @@ SELECT accident_pattern AS '事故類型', COUNT(*) AS '件数', SUM(CASE WHEN a
 
 事故が起きた場所の道路形状（`road_shape`）ごとに比較します。事故が1,000件に満たない形状は、割合が安定しないので除いています。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "shape"},
-      "mark": {"type": "bar", "color": "#f97316"},
-      "encoding": {
-        "tooltip": [
-          {"field": "fatal_pct", "type": "quantitative"},
-          {"field": "road_shape", "type": "nominal"}
-        ],
-        "x": {
-          "field": "fatal_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "死亡事故の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "road_shape",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "道路形状"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "shape"
+      },
+      "x": "fatal_pct",
+      "y": "road_shape",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#f97316",
+      "tip": true
     },
     {
-      "data": {"name": "shape"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "fatal_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "死亡事故の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "road_shape",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "道路形状"},
-          "sort": null
-        },
-        "text": {"field": "fatal_pct"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "shape"
+      },
+      "x": "fatal_pct",
+      "y": "road_shape",
+      "sort": {
+        "y": "data"
+      },
+      "text": "fatal_pct",
+      "dx": 4,
+      "textAnchor": "start"
     }
-  ]
+  ],
+  "xLabel": "死亡事故の割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "道路形状",
+  "yReverse": true,
+  "height": 300
 }
 ```
 
@@ -203,18 +175,25 @@ SELECT accident_pattern AS '事故類型', COUNT(*) AS '件数', SUM(CASE WHEN a
 
 カーブで起きた死亡事故387件の地点を地図にしました。色は事故類型です。
 
-```map
-type: map
-layers:
-  - from: curve
-    lng: lng
-    lat: lat
-    color: 事故類型
-    label: 都道府県
-    name: カーブでの死亡事故
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "dot",
+      "data": {
+        "from": "curve"
+      },
+      "lng": "lng",
+      "lat": "lat",
+      "fill": "事故類型",
+      "label": "都道府県",
+      "name": "カーブでの死亡事故"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 387件のうち213件（55%）が車両単独の事故で、275件（71%）は市街地の外で起きています。
@@ -223,17 +202,24 @@ zoom: 4
 
 都道府県ごとの死亡事故の割合を地図にしました。色が濃いほど割合が高い県です。北海道は元データで方面本部ごとに分かれているので、合算しています。
 
-```map
-type: map
-layers:
-  - from: map
-    geojson: geojson
-    color: fatal_pct
-    label: pref_name
-    name: "死亡事故の割合（%）"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "map"
+      },
+      "geometry": "geojson",
+      "fill": "fatal_pct",
+      "label": "pref_name",
+      "name": "死亡事故の割合（%）"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 最も低いのは東京都と静岡県で、どちらも約0.50%です。神奈川県・大阪府・福岡県・愛知県など大都市のある都府県も低い側に並びます。高いのは秋田県（3.13%）・和歌山県（2.78%）・福井県（2.52%）などで、最も低い県とは約6倍の差があります。都市部は事故の件数は多いものの、渋滞や信号で速度が抑えられ、病院への搬送も速いと考えられます。地方では走行速度が高く、単独事故や夜間の事故の比重も大きくなりやすいので、ここまで見た事故類型・時間帯・道路形状の傾向が、県の差として表れていると考えられます。

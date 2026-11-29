@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 谷や斜面を埋めて造った宅地に住む人は推計391万人。住民の2割を超える市町村が17ある
 description: 大規模盛土造成地と500m四方の将来推計人口を重ねました。横浜市は住民の16.5%が盛土の上に住み、住民の2割を超える市町村は全国に17あります。
 publishedAt: 2026-10-22
@@ -47,8 +48,23 @@ socialAnnounce: |-
 
 盛土造成地のポリゴンは全国で52,530あり、盛土の区分（`fill_type`）は次の3つです。
 
-```sql
+```sql id=fill_types
+-- 盛土の区分ごとのポリゴンの数
+SELECT fill_type AS "盛土の区分", count(*) AS "ポリゴンの数"
+FROM nlftp.hazard.large_fill_area
+GROUP BY fill_type
+ORDER BY count(*) DESC
+```
+
+```sql id=table_1
 SELECT * FROM fill_types
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 盛土造成地のマップは盛土のある場所と規模を示すもので、地震のときに危険な場所を示すものではありません。ここで集計するのは、調査や住民への説明の対象になりうる人の数です。
@@ -57,32 +73,28 @@ SELECT * FROM fill_types
 
 全国で盛土の上に住む人は、2025年に推計約391万人で、全人口の3.2%にあたります。都道府県別では神奈川県が約92.6万人で最も多く、大阪府・愛知県・千葉県・福岡県・兵庫県・東京都が続きます。神奈川県と奈良県では、県民の1割を超える人が盛土の上に住んでいます。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref"},
-      "mark": {"type": "bar", "color": "#f97316"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pref_name", "type": "nominal"},
-          {"field": "fill_2025_k", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "pref_name",
-          "type": "nominal",
-          "axis": {"title": "", "labelAngle": -60},
-          "sort": null
-        },
-        "y": {
-          "field": "fill_2025_k",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "盛土造成地の上の推計人口（千人、2025年）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "pref"
+      },
+      "x": "pref_name",
+      "y": "fill_2025_k",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#f97316",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "",
+  "xTickRotate": -60,
+  "yLabel": "盛土造成地の上の推計人口（千人、2025年）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -92,55 +104,46 @@ SELECT * FROM fill_types
 
 住民に占める割合で並べると、上位は大きな市から郊外の町や市に変わります。次の図は、住民に占める盛土の上の推計人口の割合が高い20の市区町村です。福島県の浜通りなどの市町村は、将来推計人口が複数の市町村をまとめた区画で作られているため、この比較には入っていません。
 
-```chart caption="住民に占める、盛土造成地の上に住む人の割合（推計、2025年）"
+```spec title="住民に占める、盛土造成地の上に住む人の割合（推計、2025年）"
 {
-  "height": 530,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "share_top"},
-      "mark": {"type": "bar", "color": "#f97316"},
-      "encoding": {
-        "tooltip": [
-          {"field": "fill_2025", "type": "quantitative"},
-          {"field": "fill_share_pct", "type": "quantitative"},
-          {"field": "label", "type": "nominal"}
-        ],
-        "x": {
-          "field": "fill_share_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "住民に占める割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "label",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
+      "mark": "barX",
+      "data": {
+        "from": "share_top"
+      },
+      "x": "fill_share_pct",
+      "y": "label",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#f97316",
+      "tip": true,
+      "channels": {
+        "fill_2025": "fill_2025"
       }
     },
     {
-      "data": {"name": "share_top"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "fill_share_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "住民に占める割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "label",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "text": {"field": "fill_2025"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "share_top"
+      },
+      "x": "fill_share_pct",
+      "y": "label",
+      "sort": {
+        "y": "data"
+      },
+      "text": "fill_2025",
+      "dx": 4,
+      "textAnchor": "start"
     }
-  ]
+  ],
+  "xLabel": "住民に占める割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 530
 }
 ```
 
@@ -150,75 +153,55 @@ SELECT * FROM fill_types
 
 盛土の上に住む人が1万人以上いる77の市区町村について、2025年から2050年までの人口の増減率を、盛土の上と市区町村全体で比較します。点が斜めの線より下にあれば、盛土の上のほうが速く減ります。
 
-```chart caption="2025年から2050年までの人口の増減率。盛土の上と市区町村全体（盛土の上の推計人口が1万人以上の77市区町村）"
+```spec title="2025年から2050年までの人口の増減率。盛土の上と市区町村全体（盛土の上の推計人口が1万人以上の77市区町村）"
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "change"},
-      "mark": {"type": "point", "color": "#f97316", "opacity": 0.8, "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "all_change_pct", "type": "quantitative"},
-          {"field": "fill_change_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "all_change_pct",
-          "type": "quantitative",
-          "scale": {"domain": [-45, 10], "zero": false, "nice": false},
-          "axis": {"title": "市区町村全体の増減率（%）", "grid": true}
-        },
-        "y": {
-          "field": "fill_change_pct",
-          "type": "quantitative",
-          "scale": {"domain": [-45, 10], "zero": false, "nice": false},
-          "axis": {"title": "盛土の上の増減率（%）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "change"
+      },
+      "x": "all_change_pct",
+      "y": "fill_change_pct",
+      "fill": "#f97316",
+      "r": 4.5,
+      "opacity": 0.8,
+      "tip": true,
+      "channels": {
+        "label": "label"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": -45, "type": "quantitative"},
-        "x2": {"datum": 10, "type": "quantitative"},
-        "y": {"datum": -45, "type": "quantitative"},
-        "y2": {"datum": 10, "type": "quantitative"}
-      }
+      "mark": "link",
+      "data": [
+        {}
+      ],
+      "x1": -45,
+      "x2": 10,
+      "y1": -45,
+      "y2": 10,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
     }
-  ]
+  ],
+  "xLabel": "市区町村全体の増減率（%）",
+  "xGrid": true,
+  "xDomain": [
+    -45,
+    10
+  ],
+  "yLabel": "盛土の上の増減率（%）",
+  "yGrid": true,
+  "yDomain": [
+    -45,
+    10
+  ],
+  "xZero": true,
+  "yZero": true
 }
 ```
 
 77のうち48の市区町村で、盛土の上のほうが市区町村全体より速く人が減ります。多くの市では差が数ポイントで、盛土の上が5ポイントを超えて速く減るのは11、逆に5ポイントを超えて遅いのは4です。全国でまとめても盛土の上は14.0%減、全人口は15.1%減とほぼ同じです。差が大きい10市は次のとおりです。
-
-```sql
-SELECT * FROM gap
-```
-
-大阪府堺市では盛土の上の人口が34.1%減り、市全体の17.8%減のほぼ2倍の速さです。愛知県春日井市（23.2%減と10.8%減）、札幌市（22.8%減と11.4%減）も、盛土の上が市全体の約2倍の割合で減ります。この10市はいずれも、2025年の時点で盛土の上の65歳以上の割合が市全体より高く、春日井市では37.2%と26.5%で10ポイント以上違います。77の市区町村全体でも、盛土の上のほうが65歳以上の割合が高いのは50です。千葉県成田市（5.6%増と4.9%減）や沖縄県沖縄市（6.0%増と0.5%減）のように、盛土の上で人が増える市もあります。
-
-調査や対策の工事には住民への説明や合意が要ります。上の10市のように盛土の上で高齢化と人口減少が市全体より先に進む市では、地盤の条件で決まる優先度が同じ盛土どうしなら、そうした地区を先に進めるという考え方もできます。
-
-## 業務での活用
-
-- 自分の市区町村で、盛土の上に住む人の数と住民に占める割合を確認する。調査の予算を議会や住民に説明するとき、何か所あるかに加えて、何人に関わる話なのかを示せます
-- 自分の市区町村で、盛土の上の人口の2050年までの増減と65歳以上の割合を、市全体と比較する。盛土の上で人口減少と高齢化が先に進む市なのか、逆に人が増える市なのかが分かり、第二次スクリーニングの進め方を考える前提になります
-- 隣り合う市区町村と割合を比較する。住民の2割以上が盛土の上に住む市町村は同じ府県の中に並んでいることが多いので、近隣の自治体と調査の進め方や住民への説明の仕方を共有する相手を見つけられます
-
-## データの出典
-
-本記事は国土交通省の国土数値情報から、[大規模盛土造成地データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A54-2023.html)と[500mメッシュ別将来推計人口データ（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh500r6.html)を、2026年10月22日時点で集計しています。将来推計人口は総務省「令和2年国勢調査」と国立社会保障・人口問題研究所「日本の地域別将来推計人口（令和5年推計）」に基づく推計値で、盛土の調査と対策の進め方は国土交通省の[大規模盛土造成地の滑動崩落対策](https://www.mlit.go.jp/toshi/toshi_tobou_fr_000004.html)にまとめられています。
-
-Queriaは国土数値情報を、列名と座標系を統一し、各列の説明を付けて公開しています。本記事で使った[大規模盛土造成地のテーブル](/datasets/queria/nlftp/hazard/large_fill_area)と[500mメッシュの将来推計人口のテーブル](/datasets/queria/nlftp/population/future_population_mesh_500m)を SQL で重ねて、自分の市区町村の盛土の上に住む人の数と、2050年までの増減を確認できます。
-
-```sql id=fill_types
--- 盛土の区分ごとのポリゴンの数
-SELECT fill_type AS "盛土の区分", count(*) AS "ポリゴンの数"
-FROM nlftp.hazard.large_fill_area
-GROUP BY fill_type
-ORDER BY count(*) DESC
-```
 
 ```sql id=base
 -- 500mメッシュごとに、盛土造成地が占める面積の割合でメッシュの人口を按分し、市区町村ごとに合計する
@@ -328,6 +311,52 @@ LEFT JOIN (
 WHERE b.fill_2025 > 0
 ```
 
+```sql id=gap
+-- 盛土の上の推計人口が1万人以上の市区町村のうち、盛土の上の減り方が市区町村全体より大きい順に10
+WITH ranked AS (
+  SELECT *, row_number() OVER (ORDER BY fill_change_pct - all_change_pct, muni_code) AS rn
+  FROM city
+  WHERE fill_2025 >= 10000
+)
+SELECT
+  pref_name || ' ' || city_name AS "市区町村",
+  round(fill_2025) AS "盛土の上の人口（2025年）",
+  round(fill_change_pct, 1) AS "盛土の上の増減率（%）",
+  round(all_change_pct, 1) AS "市区町村全体の増減率（%）",
+  round(fill_elderly_pct, 1) AS "盛土の上の65歳以上（%）",
+  round(all_elderly_pct, 1) AS "市区町村全体の65歳以上（%）"
+FROM ranked
+WHERE rn <= 10
+ORDER BY rn
+```
+
+```sql id=table_2
+SELECT * FROM gap
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
+```
+
+大阪府堺市では盛土の上の人口が34.1%減り、市全体の17.8%減のほぼ2倍の速さです。愛知県春日井市（23.2%減と10.8%減）、札幌市（22.8%減と11.4%減）も、盛土の上が市全体の約2倍の割合で減ります。この10市はいずれも、2025年の時点で盛土の上の65歳以上の割合が市全体より高く、春日井市では37.2%と26.5%で10ポイント以上違います。77の市区町村全体でも、盛土の上のほうが65歳以上の割合が高いのは50です。千葉県成田市（5.6%増と4.9%減）や沖縄県沖縄市（6.0%増と0.5%減）のように、盛土の上で人が増える市もあります。
+
+調査や対策の工事には住民への説明や合意が要ります。上の10市のように盛土の上で高齢化と人口減少が市全体より先に進む市では、地盤の条件で決まる優先度が同じ盛土どうしなら、そうした地区を先に進めるという考え方もできます。
+
+## 業務での活用
+
+- 自分の市区町村で、盛土の上に住む人の数と住民に占める割合を確認する。調査の予算を議会や住民に説明するとき、何か所あるかに加えて、何人に関わる話なのかを示せます
+- 自分の市区町村で、盛土の上の人口の2050年までの増減と65歳以上の割合を、市全体と比較する。盛土の上で人口減少と高齢化が先に進む市なのか、逆に人が増える市なのかが分かり、第二次スクリーニングの進め方を考える前提になります
+- 隣り合う市区町村と割合を比較する。住民の2割以上が盛土の上に住む市町村は同じ府県の中に並んでいることが多いので、近隣の自治体と調査の進め方や住民への説明の仕方を共有する相手を見つけられます
+
+## データの出典
+
+本記事は国土交通省の国土数値情報から、[大規模盛土造成地データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A54-2023.html)と[500mメッシュ別将来推計人口データ（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh500r6.html)を、2026年10月22日時点で集計しています。将来推計人口は総務省「令和2年国勢調査」と国立社会保障・人口問題研究所「日本の地域別将来推計人口（令和5年推計）」に基づく推計値で、盛土の調査と対策の進め方は国土交通省の[大規模盛土造成地の滑動崩落対策](https://www.mlit.go.jp/toshi/toshi_tobou_fr_000004.html)にまとめられています。
+
+Queriaは国土数値情報を、列名と座標系を統一し、各列の説明を付けて公開しています。本記事で使った[大規模盛土造成地のテーブル](/datasets/queria/nlftp/hazard/large_fill_area)と[500mメッシュの将来推計人口のテーブル](/datasets/queria/nlftp/population/future_population_mesh_500m)を SQL で重ねて、自分の市区町村の盛土の上に住む人の数と、2050年までの増減を確認できます。
+
 ```sql id=national
 -- 全国の合計と、住民に占める割合で数えた市区町村の数（プロットはしない）
 SELECT
@@ -394,21 +423,4 @@ FROM city
 WHERE fill_2025 >= 10000
 ```
 
-```sql id=gap
--- 盛土の上の推計人口が1万人以上の市区町村のうち、盛土の上の減り方が市区町村全体より大きい順に10
-WITH ranked AS (
-  SELECT *, row_number() OVER (ORDER BY fill_change_pct - all_change_pct, muni_code) AS rn
-  FROM city
-  WHERE fill_2025 >= 10000
-)
-SELECT
-  pref_name || ' ' || city_name AS "市区町村",
-  round(fill_2025) AS "盛土の上の人口（2025年）",
-  round(fill_change_pct, 1) AS "盛土の上の増減率（%）",
-  round(all_change_pct, 1) AS "市区町村全体の増減率（%）",
-  round(fill_elderly_pct, 1) AS "盛土の上の65歳以上（%）",
-  round(all_elderly_pct, 1) AS "市区町村全体の65歳以上（%）"
-FROM ranked
-WHERE rn <= 10
-ORDER BY rn
-```
+

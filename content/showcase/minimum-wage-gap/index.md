@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 2024年度の最低賃金の引き上げ額は、27県が東京都を上回った
 description: 都道府県別の最低賃金を2010〜2024年度で比較すると、東京都より多く引き上げた道府県は2018年度まで毎年0〜2でした。2024年度は27県が東京都の50円を上回り、下回った道府県はありませんでした
 publishedAt: 2026-02-26
@@ -32,55 +33,53 @@ agentHint: 2019年度から2024年度まで、毎年の最低賃金の引き上�
 
 下の図は、各年度の引き上げ額が東京都より多かった県・同じだった県・少なかった県の数です。東京都を除く46道府県を集計しています。
 
-```chart
+```sql id=vs_tokyo
+WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6501' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024), d AS (SELECT a.area_name, a.year, a.v - b.v AS inc FROM w a JOIN w b ON a.area_name = b.area_name AND b.year = a.year - 1), t AS (SELECT year, inc AS tokyo_inc FROM d WHERE area_name = '東京都') SELECT d.year, t.tokyo_inc, MAX(d.inc) AS max_inc, MIN(d.inc) AS min_inc, COUNT(*) FILTER (WHERE d.inc > t.tokyo_inc) AS n_above, COUNT(*) FILTER (WHERE d.inc = t.tokyo_inc AND d.area_name != '東京都') AS n_equal, COUNT(*) FILTER (WHERE d.inc < t.tokyo_inc) AS n_below FROM d JOIN t ON d.year = t.year GROUP BY d.year, t.tokyo_inc ORDER BY d.year
+```
+
+```sql id=vs_tokyo_v
+SELECT *, CASE "__series" WHEN 'n_below' THEN 0 WHEN 'n_equal' THEN 1 WHEN 'n_above' THEN 2 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'n_below' THEN '東京都より少ない' WHEN 'n_equal' THEN '東京都と同じ' WHEN 'n_above' THEN '東京都より多い' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "vs_tokyo") ON "n_below", "n_equal", "n_above" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "vs_tokyo"},
-      "transform": [
-        {"fold": ["n_below", "n_equal", "n_above"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"n_below\": \"東京都より少ない\", \"n_equal\": \"東京都と同じ\", \"n_above\": \"東京都より多い\"}[datum.__series]",
-          "as": "__name"
-        },
-        {
-          "calculate": "indexof([\"n_below\",\"n_equal\",\"n_above\"], datum.__series)",
-          "as": "__order"
-        }
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"domain": [0, 46], "zero": false, "nice": false},
-          "axis": {"title": "道府県の数", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都より少ない", "東京都と同じ", "東京都より多い"],
-            "range": ["#94a3b8", "#93c5fd", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "tooltip": [
-          {"field": "year", "type": "ordinal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barY",
+      "data": {
+        "from": "vs_tokyo_v"
+      },
+      "x": "year",
+      "y": "__value",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "東京都より少ない",
+    "東京都と同じ",
+    "東京都より多い"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#93c5fd",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "yLabel": "道府県の数",
+  "yGrid": true,
+  "yDomain": [
+    0,
+    46
+  ]
 }
 ```
 
@@ -90,83 +89,73 @@ agentHint: 2019年度から2024年度まで、毎年の最低賃金の引き上�
 
 2021年度からは、東京都より多く上げたところが少なく上げたところを毎年上回っています（7対0、16対11、19対18、27対0）。2024年度は東京都の50円に対して、最大は徳島県の84円でした。
 
-```sql
+```sql id=table_1
 SELECT year AS 年度, tokyo_inc AS 東京都の上げ幅, max_inc AS 最大, min_inc AS 最小, n_above AS 東京都より多い, n_equal AS 同じ, n_below AS 東京都より少ない FROM vs_tokyo
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 ## 2010→2018年度は額の高い県ほど、2018→2024年度は額の低い県ほど多く引き上げた
 
 1年ごとの差は数円なので、期間でまとめて比較します。2010→2018年度の8年間と、2018→2024年度の6年間それぞれについて、期首の額を横軸、期間中の引き上げ額を縦軸にして47都道府県を並べました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "period_points"},
-      "mark": {"type": "point", "filled": true, "size": 49},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "w2010", "type": "quantitative"},
-          {"field": "inc_2010_2018", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "w2010",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "期首の最低賃金（円）", "grid": true}
-        },
-        "y": {
-          "field": "inc_2010_2018",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "期間中の上げ幅（円）", "grid": true}
-        },
-        "color": {
-          "datum": "2010→2018年度（8年間）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["2010→2018年度（8年間）", "2018→2024年度（6年間）"],
-            "range": ["#94a3b8", "#ef4444"]
-          },
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "period_points"
+      },
+      "x": "w2010",
+      "y": "inc_2010_2018",
+      "fill": {
+        "sql": "'2010→2018年度（8年間）'"
+      },
+      "r": 3.9,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "period_points"},
-      "mark": {"type": "point", "filled": true, "size": 49},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "w2018", "type": "quantitative"},
-          {"field": "inc_2018_2024", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "w2018",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "期首の最低賃金（円）", "grid": true}
-        },
-        "y": {
-          "field": "inc_2018_2024",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "期間中の上げ幅（円）", "grid": true}
-        },
-        "color": {
-          "datum": "2018→2024年度（6年間）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["2010→2018年度（8年間）", "2018→2024年度（6年間）"],
-            "range": ["#94a3b8", "#ef4444"]
-          },
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "period_points"
+      },
+      "x": "w2018",
+      "y": "inc_2018_2024",
+      "fill": {
+        "sql": "'2018→2024年度（6年間）'"
+      },
+      "r": 3.9,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "2010→2018年度（8年間）",
+    "2018→2024年度（6年間）"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "期首の最低賃金（円）",
+  "xGrid": true,
+  "yLabel": "期間中の上げ幅（円）",
+  "yGrid": true
 }
 ```
 
@@ -174,100 +163,93 @@ SELECT year AS 年度, tokyo_inc AS 東京都の上げ幅, max_inc AS 最大, mi
 
 2018→2024年度は反対に、期首の額が低い県ほど多く引き上げています（相関-0.57）。引き上げ額の最大は徳島県の214円で、島根県198円・鳥取県195円が続きます。最小は北海道・宮城県・奈良県・岡山県の175円で、東京都は178円でした。東京都を上回った25県には神奈川県・愛知県・千葉県・埼玉県も入っていて、額の低い県だけが多く引き上げたわけではありません。
 
-```sql
+```sql id=period_summary
+WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6501' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024), p AS (SELECT area_name, MAX(v) FILTER (WHERE year = 2010) AS w2010, MAX(v) FILTER (WHERE year = 2018) AS w2018, MAX(v) FILTER (WHERE year = 2024) AS w2024 FROM w GROUP BY area_name), t AS (SELECT w2018 - w2010 AS t1, w2024 - w2018 AS t2 FROM p WHERE area_name = '東京都') SELECT '2010→2018年度' AS "期間", MAX(t.t1) AS "東京都の上げ幅（円）", MAX(w2018 - w2010) AS "最大（円）", MIN(w2018 - w2010) AS "最小（円）", COUNT(*) FILTER (WHERE w2018 - w2010 > t.t1) AS "東京都を上回った県", COUNT(*) FILTER (WHERE w2018 - w2010 < t.t1) AS "東京都を下回った道府県", ROUND(CORR(w2010, w2018 - w2010), 2) AS "期首の額と上げ幅の相関" FROM p, t UNION ALL SELECT '2018→2024年度', MAX(t.t2), MAX(w2024 - w2018), MIN(w2024 - w2018), COUNT(*) FILTER (WHERE w2024 - w2018 > t.t2), COUNT(*) FILTER (WHERE w2024 - w2018 < t.t2), ROUND(CORR(w2018, w2024 - w2018), 2) FROM p, t
+```
+
+```sql id=table_2
 SELECT * FROM period_summary
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 ## 最高額と最低額の差は2018年度の224円が最大で、倍率は2014年度から毎年縮小している
 
 最高額と最低額の差（棒）と、最高額が最低額の何倍か（折れ線）を年度ごとに並べます。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "layer": [
-        {
-          "data": {"name": "gap_trend"},
-          "mark": {"type": "bar"},
-          "encoding": {
-            "tooltip": [
-              {"field": "year", "type": "quantitative"},
-              {"field": "gap", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "year",
-              "type": "ordinal",
-              "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-              "sort": null
-            },
-            "y": {
-              "field": "gap",
-              "type": "quantitative",
-              "scale": {"domain": [0, 250], "zero": false, "nice": false},
-              "axis": {"title": "差（円）", "grid": true}
-            },
-            "color": {
-              "datum": "最高と最低の差（円）",
-              "type": "nominal",
-              "scale": {"domain": ["最高と最低の差（円）", "最高÷最低（倍）"], "range": ["#93c5fd", "#ef4444"]},
-              "title": null
-            }
-          }
-        }
-      ]
+      "mark": "barY",
+      "data": {
+        "from": "gap_trend"
+      },
+      "x": "year",
+      "y": "gap",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'最高と最低の差（円）'"
+      },
+      "tip": true
     },
     {
-      "layer": [
-        {
-          "data": {"name": "gap_trend"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"ratio\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {
-            "type": "line",
-            "color": "#ef4444",
-            "invalid": "break-paths-show-domains",
-            "point": {"filled": true, "size": 25}
-          },
-          "encoding": {
-            "tooltip": [
-              {"field": "year", "type": "quantitative"},
-              {"field": "ratio", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "year",
-              "type": "ordinal",
-              "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-              "sort": null
-            },
-            "y": {
-              "field": "ratio",
-              "type": "quantitative",
-              "scale": {"domain": [1.2, 1.32], "zero": false, "nice": false},
-              "axis": {"title": "倍率", "grid": false, "orient": "right"}
-            },
-            "color": {
-              "datum": "最高÷最低（倍）",
-              "type": "nominal",
-              "scale": {"domain": ["最高と最低の差（円）", "最高÷最低（倍）"], "range": ["#93c5fd", "#ef4444"]},
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "line",
+      "data": {
+        "from": "gap_trend"
+      },
+      "x": "year",
+      "y": "ratio",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'最高÷最低（倍）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "gap_trend"
+      },
+      "x": "year",
+      "y": "ratio",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'最高÷最低（倍）'"
+      }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "resolve": {"scale": {"y": "independent"}},
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "最高と最低の差（円）",
+    "最高÷最低（倍）"
+  ],
+  "colorRange": [
+    "#93c5fd",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "yLabel": "差（円）",
+  "yGrid": true,
+  "yDomain": [
+    0,
+    250
+  ]
 }
 ```
 
@@ -275,43 +257,54 @@ SELECT * FROM period_summary
 
 同じ期間に全国の値は730円から1,055円になりました。この全国の値は47都道府県の単純平均ではなく、厚生労働省が公表する全国加重平均額です。
 
-```sql
+```sql id=gap_trend
+WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6501' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024) SELECT year, MAX(v) FILTER (WHERE area_name = '全国') AS national, MAX(v) FILTER (WHERE area_name != '全国') AS highest, MIN(v) FILTER (WHERE area_name != '全国') AS lowest, MAX(v) FILTER (WHERE area_name != '全国') - MIN(v) FILTER (WHERE area_name != '全国') AS gap, ROUND(MAX(v) FILTER (WHERE area_name != '全国') / MIN(v) FILTER (WHERE area_name != '全国'), 3) AS ratio FROM w GROUP BY year ORDER BY year
+```
+
+```sql id=table_3
 SELECT year AS 年度, national AS 全国加重平均, highest AS 最高, lowest AS 最低, gap AS 差, ratio AS 倍率 FROM gap_trend
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_3"
+}
 ```
 
 ## 2024年度は、下位の9県が2円の範囲に並ぶ
 
 2024年度の額を高い順に並べました。棒にカーソルを合わせると、前年度からの引き上げ額と順位の変化が表示されます。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_2024"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "note", "type": "nominal"},
-          {"field": "w2024", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "w2024",
-          "type": "quantitative",
-          "scale": {"domain": [900, 1180], "zero": false, "nice": false},
-          "axis": {"title": "最低賃金（円）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        }
+      "mark": "barX",
+      "data": {
+        "from": "rank_2024"
+      },
+      "x": "w2024",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true,
+      "channels": {
+        "note": "note"
       }
     }
-  ]
+  ],
+  "xLabel": "最低賃金（円）",
+  "xGrid": true,
+  "xDomain": [
+    900,
+    1180
+  ],
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -336,20 +329,8 @@ SELECT year AS 年度, national AS 全国加重平均, highest AS 最高, lowest
 
 Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の労働データのテーブル](/datasets/queria/e_stat/ssds/f_pref_labor)から、自県の最低賃金がどの年度にいくら上がったかを確認できます。
 
-```sql id=vs_tokyo
-WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6501' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024), d AS (SELECT a.area_name, a.year, a.v - b.v AS inc FROM w a JOIN w b ON a.area_name = b.area_name AND b.year = a.year - 1), t AS (SELECT year, inc AS tokyo_inc FROM d WHERE area_name = '東京都') SELECT d.year, t.tokyo_inc, MAX(d.inc) AS max_inc, MIN(d.inc) AS min_inc, COUNT(*) FILTER (WHERE d.inc > t.tokyo_inc) AS n_above, COUNT(*) FILTER (WHERE d.inc = t.tokyo_inc AND d.area_name != '東京都') AS n_equal, COUNT(*) FILTER (WHERE d.inc < t.tokyo_inc) AS n_below FROM d JOIN t ON d.year = t.year GROUP BY d.year, t.tokyo_inc ORDER BY d.year
-```
-
 ```sql id=period_points
 WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6501' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024), p AS (SELECT area_name, MAX(v) FILTER (WHERE year = 2010) AS w2010, MAX(v) FILTER (WHERE year = 2018) AS w2018, MAX(v) FILTER (WHERE year = 2024) AS w2024 FROM w GROUP BY area_name) SELECT area_name, w2010, w2018, w2024, w2018 - w2010 AS inc_2010_2018, w2024 - w2018 AS inc_2018_2024 FROM p ORDER BY area_name
-```
-
-```sql id=period_summary
-WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6501' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024), p AS (SELECT area_name, MAX(v) FILTER (WHERE year = 2010) AS w2010, MAX(v) FILTER (WHERE year = 2018) AS w2018, MAX(v) FILTER (WHERE year = 2024) AS w2024 FROM w GROUP BY area_name), t AS (SELECT w2018 - w2010 AS t1, w2024 - w2018 AS t2 FROM p WHERE area_name = '東京都') SELECT '2010→2018年度' AS "期間", MAX(t.t1) AS "東京都の上げ幅（円）", MAX(w2018 - w2010) AS "最大（円）", MIN(w2018 - w2010) AS "最小（円）", COUNT(*) FILTER (WHERE w2018 - w2010 > t.t1) AS "東京都を上回った県", COUNT(*) FILTER (WHERE w2018 - w2010 < t.t1) AS "東京都を下回った道府県", ROUND(CORR(w2010, w2018 - w2010), 2) AS "期首の額と上げ幅の相関" FROM p, t UNION ALL SELECT '2018→2024年度', MAX(t.t2), MAX(w2024 - w2018), MIN(w2024 - w2018), COUNT(*) FILTER (WHERE w2024 - w2018 > t.t2), COUNT(*) FILTER (WHERE w2024 - w2018 < t.t2), ROUND(CORR(w2018, w2024 - w2018), 2) FROM p, t
-```
-
-```sql id=gap_trend
-WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6501' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024) SELECT year, MAX(v) FILTER (WHERE area_name = '全国') AS national, MAX(v) FILTER (WHERE area_name != '全国') AS highest, MIN(v) FILTER (WHERE area_name != '全国') AS lowest, MAX(v) FILTER (WHERE area_name != '全国') - MIN(v) FILTER (WHERE area_name != '全国') AS gap, ROUND(MAX(v) FILTER (WHERE area_name != '全国') / MIN(v) FILTER (WHERE area_name != '全国'), 3) AS ratio FROM w GROUP BY year ORDER BY year
 ```
 
 ```sql id=rank_2024

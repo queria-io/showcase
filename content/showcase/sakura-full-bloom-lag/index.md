@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 桜は早く咲くようになったが、暖かい地方ほど咲いてから満開までが長くなった
 description: そめいよしのの開花は43地点すべてで早まりました。一方で開花から満開までの日数は33地点で延び、鹿児島では1961〜1990年の平均7.1日が1996〜2025年に10.7日になりました。
 publishedAt: 2026-10-19
@@ -53,200 +54,127 @@ socialAnnounce: |-
 
 定義は気象庁の[さくらの開花日と満開日の観測方法](https://www.data.jma.go.jp/sakura/data/sakura2020.pdf)によります。対象は、そめいよしのを観測している気象台のうち、後半で使う都道府県の気温データと同じ観測点で、1961〜1990年と1996〜2025年の両方に25年以上の記録がある43地点です。「開花から満開までの日数」は、同じ年の満開日から開花日を引いた値です。地域ごとに10年単位で平均したのが次の図です。2020年代は2020〜2025年の6年分です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "region_kyushu"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"decade\"]) && isValid(datum[\"gap\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 49}
+      "mark": "line",
+      "data": {
+        "from": "region_kyushu"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "decade", "type": "quantitative"},
-          {"field": "gap", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "decade",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年代", "values": [1960, 1970, 1980, 1990, 2000, 2010, 2020]}
-        },
-        "y": {
-          "field": "gap",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "開花から満開までの日数（平均）", "grid": true}
-        },
-        "color": {
-          "datum": "九州",
-          "type": "nominal",
-          "scale": {
-            "domain": ["九州", "東海・近畿・中国・四国", "関東・甲信・北陸", "北海道・東北"],
-            "range": ["#ef4444", "#f97316", "#22c55e", "#3b82f6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "decade",
+      "y": "gap",
+      "stroke": {
+        "sql": "'九州'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "region_kyushu"
+      },
+      "x": "decade",
+      "y": "gap",
+      "tip": true,
+      "fill": {
+        "sql": "'九州'"
       }
     },
     {
-      "data": {"name": "region_west"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"decade\"]) && isValid(datum[\"gap\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "region_west"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "decade", "type": "quantitative"},
-          {"field": "gap", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "decade",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年代", "values": [1960, 1970, 1980, 1990, 2000, 2010, 2020]}
-        },
-        "y": {
-          "field": "gap",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "開花から満開までの日数（平均）", "grid": true}
-        },
-        "color": {
-          "datum": "東海・近畿・中国・四国",
-          "type": "nominal",
-          "scale": {
-            "domain": ["九州", "東海・近畿・中国・四国", "関東・甲信・北陸", "北海道・東北"],
-            "range": ["#ef4444", "#f97316", "#22c55e", "#3b82f6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "decade",
+      "y": "gap",
+      "stroke": {
+        "sql": "'東海・近畿・中国・四国'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "region_west"
+      },
+      "x": "decade",
+      "y": "gap",
+      "tip": true,
+      "fill": {
+        "sql": "'東海・近畿・中国・四国'"
       }
     },
     {
-      "data": {"name": "region_east"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"decade\"]) && isValid(datum[\"gap\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "region_east"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "decade", "type": "quantitative"},
-          {"field": "gap", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "decade",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年代", "values": [1960, 1970, 1980, 1990, 2000, 2010, 2020]}
-        },
-        "y": {
-          "field": "gap",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "開花から満開までの日数（平均）", "grid": true}
-        },
-        "color": {
-          "datum": "関東・甲信・北陸",
-          "type": "nominal",
-          "scale": {
-            "domain": ["九州", "東海・近畿・中国・四国", "関東・甲信・北陸", "北海道・東北"],
-            "range": ["#ef4444", "#f97316", "#22c55e", "#3b82f6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "decade",
+      "y": "gap",
+      "stroke": {
+        "sql": "'関東・甲信・北陸'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "region_east"
+      },
+      "x": "decade",
+      "y": "gap",
+      "tip": true,
+      "fill": {
+        "sql": "'関東・甲信・北陸'"
       }
     },
     {
-      "data": {"name": "region_north"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"decade\"]) && isValid(datum[\"gap\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "region_north"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "decade", "type": "quantitative"},
-          {"field": "gap", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "decade",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年代", "values": [1960, 1970, 1980, 1990, 2000, 2010, 2020]}
-        },
-        "y": {
-          "field": "gap",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "開花から満開までの日数（平均）", "grid": true}
-        },
-        "color": {
-          "datum": "北海道・東北",
-          "type": "nominal",
-          "scale": {
-            "domain": ["九州", "東海・近畿・中国・四国", "関東・甲信・北陸", "北海道・東北"],
-            "range": ["#ef4444", "#f97316", "#22c55e", "#3b82f6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "decade",
+      "y": "gap",
+      "stroke": {
+        "sql": "'北海道・東北'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "region_north"
+      },
+      "x": "decade",
+      "y": "gap",
+      "tip": true,
+      "fill": {
+        "sql": "'北海道・東北'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "九州",
+    "東海・近畿・中国・四国",
+    "関東・甲信・北陸",
+    "北海道・東北"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#f97316",
+    "#22c55e",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "年代",
+  "yLabel": "開花から満開までの日数（平均）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -256,70 +184,58 @@ socialAnnounce: |-
 
 30年ずつの平均で、1961〜1990年と1996〜2025年を比較します。開花日は43地点すべてで早まっていて、早まり方は鹿児島の1.5日から松江の8.1日までの幅があります。満開日も42地点で早まっていますが、鹿児島だけは2.1日遅くなりました。開花が早まった分より満開が早まった分が小さい地点では、そのぶん開花から満開までが延びています。地点ごとの延び縮みを並べたのが次の図です。
 
-```chart
+```spec
 {
-  "height": 880,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "shift_down"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "gap_change", "type": "quantitative"},
-          {"field": "station_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "gap_change",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "開花から満開までの日数の変化（日、1961〜1990年平均 → 1996〜2025年平均）", "grid": true}
-        },
-        "y": {
-          "field": "station_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": null},
-          "sort": null
-        },
-        "color": {
-          "datum": "変わらないか短くなった",
-          "type": "nominal",
-          "scale": {"domain": ["変わらないか短くなった", "長くなった"], "range": ["#3b82f6", "#ef4444"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "shift_down"
+      },
+      "x": "gap_change",
+      "y": "station_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'変わらないか短くなった'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "shift_up"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "gap_change", "type": "quantitative"},
-          {"field": "station_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "gap_change",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "開花から満開までの日数の変化（日、1961〜1990年平均 → 1996〜2025年平均）", "grid": true}
-        },
-        "y": {
-          "field": "station_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": null},
-          "sort": null
-        },
-        "color": {
-          "datum": "長くなった",
-          "type": "nominal",
-          "scale": {"domain": ["変わらないか短くなった", "長くなった"], "range": ["#3b82f6", "#ef4444"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "shift_up"
+      },
+      "x": "gap_change",
+      "y": "station_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'長くなった'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "変わらないか短くなった",
+    "長くなった"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "開花から満開までの日数の変化（日、1961〜1990年平均 → 1996〜2025年平均）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": null,
+  "yReverse": true,
+  "height": 880
 }
 ```
 
@@ -329,56 +245,51 @@ socialAnnounce: |-
 
 最も延びた鹿児島を、年ごとに並べます。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "kagoshima"},
-      "mark": {"type": "bar", "color": "#ef4444"},
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "gap", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "gap",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "開花から満開までの日数（鹿児島）", "grid": true}
-        }
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 1952.5, "type": "ordinal"},
-        "x2": {"datum": 2025.5, "type": "ordinal"},
-        "y": {"datum": 10, "type": "quantitative"}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "left",
-        "fontSize": 11,
-        "color": "#64748b"
+      "mark": "barY",
+      "data": {
+        "from": "kagoshima"
       },
-      "encoding": {
-        "x": {"datum": 1953, "type": "ordinal"},
-        "y": {"datum": 10, "type": "quantitative"},
-        "text": {"value": "10日"}
-      }
+      "x": "year",
+      "y": "gap",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#ef4444",
+      "tip": true
+    },
+    {
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 10,
+      "x1": 1952.5,
+      "x2": 2025.5,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 1953,
+      "y": 10,
+      "fill": "#64748b",
+      "text": "10日",
+      "fontSize": 11,
+      "textAnchor": "start"
     }
-  ]
+  ],
+  "xLabel": "年",
+  "yLabel": "開花から満開までの日数（鹿児島）",
+  "yGrid": true,
+  "yZero": true,
+  "xZero": true
 }
 ```
 
@@ -388,87 +299,69 @@ socialAnnounce: |-
 
 延びた地点と縮んだ地点の違いを、冬の冷え込みで比較します。気温は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)の都道府県別データ（`e_stat.ssds.b_pref_land`）の最低気温（`B4103`）を使います。日最低気温を月ごとに平均し、その年で最も低い月の値を取ったものです。都道府県の値は県庁所在地の気象台1地点の観測値（埼玉県は熊谷、滋賀県は彦根）で、さくらを観測している気象台と同じ気象台の値です。次の図は、横軸がその1996〜2014年の平均、縦軸が1996〜2025年の開花から満開までの日数です。東京の気温は[2014年12月の観測点の移転](https://www.jma.go.jp/jma/press/1410/03b/20141003_tokyo_rojo.html)で前後が続かないので、気温はどの地点も1996〜2014年の平均です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "winter_other"},
-      "mark": {"type": "point", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "station_name", "type": "nominal"},
-          {"field": "winter_low", "type": "quantitative"},
-          {"field": "gap_after", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "winter_low",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "最も寒い月の日最低気温の平均（℃、1996〜2014年平均）", "grid": true}
-        },
-        "y": {
-          "field": "gap_after",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "開花から満開までの日数（1996〜2025年平均）", "grid": true}
-        },
-        "color": {
-          "datum": "九州以外",
-          "type": "nominal",
-          "scale": {"domain": ["九州以外", "九州"], "range": ["#94a3b8", "#ef4444"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "winter_other"
+      },
+      "x": "winter_low",
+      "y": "gap_after",
+      "fill": {
+        "sql": "'九州以外'"
+      },
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "station_name": "station_name"
       }
     },
     {
-      "data": {"name": "winter_kyushu"},
-      "mark": {"type": "point", "filled": true, "size": 100},
-      "encoding": {
-        "tooltip": [
-          {"field": "station_name", "type": "nominal"},
-          {"field": "winter_low", "type": "quantitative"},
-          {"field": "gap_after", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "winter_low",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "最も寒い月の日最低気温の平均（℃、1996〜2014年平均）", "grid": true}
-        },
-        "y": {
-          "field": "gap_after",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "開花から満開までの日数（1996〜2025年平均）", "grid": true}
-        },
-        "color": {
-          "datum": "九州",
-          "type": "nominal",
-          "scale": {"domain": ["九州以外", "九州"], "range": ["#94a3b8", "#ef4444"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "winter_kyushu"
+      },
+      "x": "winter_low",
+      "y": "gap_after",
+      "fill": {
+        "sql": "'九州'"
+      },
+      "r": 5.6,
+      "tip": true,
+      "channels": {
+        "station_name": "station_name"
       }
     },
     {
-      "data": {"name": "winter_kyushu"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "winter_low",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "最も寒い月の日最低気温の平均（℃、1996〜2014年平均）", "grid": true}
-        },
-        "y": {
-          "field": "gap_after",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "開花から満開までの日数（1996〜2025年平均）", "grid": true}
-        },
-        "text": {"field": "station_name"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "winter_kyushu"
+      },
+      "x": "winter_low",
+      "y": "gap_after",
+      "text": "station_name",
+      "dy": -6,
+      "lineAnchor": "bottom"
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "九州以外",
+    "九州"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "最も寒い月の日最低気温の平均（℃、1996〜2014年平均）",
+  "xGrid": true,
+  "yLabel": "開花から満開までの日数（1996〜2025年平均）",
+  "yGrid": true
 }
 ```
 
@@ -476,68 +369,68 @@ socialAnnounce: |-
 
 同じ地点の中でも、冬の冷え込みが弱かった年ほど満開まで長くかかっています。1975〜2014年の40年を地点ごとに冷え込みの強い年・中くらいの年・弱い年に3等分して平均すると、次のようになります。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "winter_years_kyushu"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "gap", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "label",
-          "type": "nominal",
-          "axis": {"title": "その地点の40年の中での冬の冷え込み", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "gap",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "開花から満開までの日数（平均）", "grid": true}
-        },
-        "xOffset": {"datum": "九州", "scale": {"domain": ["九州", "九州以外"]}},
-        "color": {
-          "datum": "九州",
-          "type": "nominal",
-          "scale": {"domain": ["九州", "九州以外"], "range": ["#ef4444", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "winter_years_kyushu"
+      },
+      "x": {
+        "sql": "'九州'"
+      },
+      "y": "gap",
+      "sort": {
+        "fx": "data"
+      },
+      "fill": {
+        "sql": "'九州'"
+      },
+      "fx": "label",
+      "tip": true
     },
     {
-      "data": {"name": "winter_years_other"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "gap", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "label",
-          "type": "nominal",
-          "axis": {"title": "その地点の40年の中での冬の冷え込み", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "gap",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "開花から満開までの日数（平均）", "grid": true}
-        },
-        "xOffset": {"datum": "九州以外", "scale": {"domain": ["九州", "九州以外"]}},
-        "color": {
-          "datum": "九州以外",
-          "type": "nominal",
-          "scale": {"domain": ["九州", "九州以外"], "range": ["#ef4444", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "winter_years_other"
+      },
+      "x": {
+        "sql": "'九州以外'"
+      },
+      "y": "gap",
+      "sort": {
+        "fx": "data"
+      },
+      "fill": {
+        "sql": "'九州以外'"
+      },
+      "fx": "label",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "九州",
+    "九州以外"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xAxis": null,
+  "xDomain": [
+    "九州",
+    "九州以外"
+  ],
+  "xLabel": "その地点の40年の中での冬の冷え込み",
+  "yLabel": "開花から満開までの日数（平均）",
+  "yGrid": true,
+  "yZero": true,
+  "fxLabel": "その地点の40年の中での冬の冷え込み"
 }
 ```
 

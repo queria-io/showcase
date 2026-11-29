@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 遠くから来た人の数は、太宰府市・伊勢市・京都市東山区では夜に昼の3〜4割に減り、加賀市や下呂市では夜のほうが多い
 description: 国土交通省の人流オープンデータで、遠くから人が集まる177市区町村の休日の昼と深夜の滞在人口を比較しました。深夜の人数を昼の人数で割った比は町によって0.16から1.56まで分かれ、2019年と2021年の比の相関係数は0.93です。
 publishedAt: 2026-11-13
@@ -35,19 +36,25 @@ socialAnnounce: |-
 
 下の地図は、遠くから人が集まる177市区町村（選び方は次の節）を、2019年の夜と昼の比で色分けしたものです。色が濃いほど、深夜にも遠くからの人が多く滞在しています。
 
-```map
-type: map
-caption: 休日に他の地方から来た人の、深夜の人数 ÷ 昼の人数（2019年、177市区町村）
-layers:
-  - from: ratio_map
-    area: city
-    code: city_code
-    color: ratio
-    label: label
-    name: 夜と昼の比
-lng: 137.5
-lat: 37.5
-zoom: 4.3
+```spec title="休日に他の地方から来た人の、深夜の人数 ÷ 昼の人数（2019年、177市区町村）"
+{
+  "map": [
+    {
+      "mark": "area",
+      "data": {
+        "from": "ratio_map"
+      },
+      "area": "city",
+      "code": "city_code",
+      "fill": "ratio",
+      "label": "label",
+      "name": "夜と昼の比"
+    }
+  ],
+  "lng": 137.5,
+  "lat": 37.5,
+  "zoom": 4.3
+}
 ```
 
 ## 177市区町村の夜と昼の比は0.16から1.56まで分かれ、中央値は0.74
@@ -67,21 +74,28 @@ zoom: 4.3
 
 残る177市区町村の夜と昼の比は0.16から1.56までの範囲にあり、中央値は0.74です。0.5を下回る町が23、1以上の町が23あります。
 
-```chart
+```spec
 {
-  "height": 260,
-  "data": { "name": "towns" },
-  "mark": { "type": "bar", "color": "#3b82f6" },
-  "encoding": {
-    "x": {
-      "field": "ratio",
-      "type": "quantitative",
-      "bin": { "step": 0.1 },
-      "title": "夜と昼の比（深夜の人数 ÷ 昼の人数、2019年）"
-    },
-    "y": { "aggregate": "count", "type": "quantitative", "title": "市区町村の数" },
-    "tooltip": [{ "aggregate": "count", "title": "市区町村の数" }]
-  }
+  "plot": [
+    {
+      "mark": "barY",
+      "data": {
+        "from": "towns"
+      },
+      "x": {
+        "bin": "ratio"
+      },
+      "y": {
+        "count": null
+      },
+      "fill": "#3b82f6",
+      "tip": true
+    }
+  ],
+  "xLabel": "夜と昼の比（深夜の人数 ÷ 昼の人数、2019年）",
+  "yLabel": "市区町村の数",
+  "yZero": true,
+  "height": 260
 }
 ```
 
@@ -89,27 +103,43 @@ zoom: 4.3
 
 比の小さい15市区町村と、大きい15市区町村です。
 
-```chart
+```spec
 {
-  "height": 620,
-  "data": { "name": "ends" },
-  "mark": "bar",
-  "encoding": {
-    "y": { "field": "label", "type": "nominal", "sort": "x", "title": null },
-    "x": { "field": "ratio", "type": "quantitative", "title": "夜と昼の比（2019年）" },
-    "color": {
-      "field": "grp",
-      "type": "nominal",
-      "title": null,
-      "scale": { "domain": ["夜に減る15", "夜に多い15"], "range": ["#f97316", "#7c3aed"] }
+  "plot": [
+    {
+      "mark": "barX",
+      "data": {
+        "from": "ends"
+      },
+      "x": "ratio",
+      "y": "label",
+      "sort": {
+        "y": "x"
+      },
+      "fill": "grp",
+      "tip": true,
+      "channels": {
+        "昼（人）": "far_day",
+        "深夜（人）": "far_night"
+      }
     },
-    "tooltip": [
-      { "field": "label", "title": "市区町村" },
-      { "field": "far_day", "title": "昼（人）", "format": "," },
-      { "field": "far_night", "title": "深夜（人）", "format": "," },
-      { "field": "ratio", "title": "夜と昼の比", "format": ".2f" }
-    ]
-  }
+    {
+      "legend": "color"
+    }
+  ],
+  "colorDomain": [
+    "夜に減る15",
+    "夜に多い15"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#7c3aed"
+  ],
+  "colorLabel": null,
+  "xLabel": "夜と昼の比（2019年）",
+  "xZero": true,
+  "yLabel": null,
+  "height": 620
 }
 ```
 
@@ -120,100 +150,6 @@ zoom: 4.3
 ## 京都市では、区によって0.40から1.22まで分かれる
 
 京都市の11区について、休日の昼と深夜に他の地方（近畿の外）から来た人の数を並べました。
-
-```chart
-{
-  "height": 340,
-  "data": { "name": "kyoto" },
-  "encoding": {
-    "y": {
-      "field": "city_name",
-      "type": "nominal",
-      "sort": { "field": "ratio", "order": "ascending" },
-      "title": null
-    }
-  },
-  "layer": [
-    {
-      "mark": { "type": "rule", "color": "#cbd5e1", "strokeWidth": 3 },
-      "encoding": {
-        "x": { "field": "far_day", "type": "quantitative", "title": "他の地方から来た人（1日あたり、2019年の休日）" },
-        "x2": { "field": "far_night" }
-      }
-    },
-    {
-      "mark": { "type": "point", "filled": true, "size": 90 },
-      "encoding": {
-        "x": { "field": "people", "type": "quantitative" },
-        "color": {
-          "field": "time",
-          "type": "nominal",
-          "title": null,
-          "scale": { "domain": ["昼", "深夜"], "range": ["#f97316", "#7c3aed"] }
-        },
-        "tooltip": [
-          { "field": "city_name", "title": "区" },
-          { "field": "time", "title": "時間帯" },
-          { "field": "people", "title": "人数", "format": "," },
-          { "field": "ratio", "title": "夜と昼の比", "format": ".2f" }
-        ]
-      },
-      "transform": [{ "fold": ["far_day", "far_night"], "as": ["key", "people"] }, { "calculate": "datum.key === 'far_day' ? '昼' : '深夜'", "as": "time" }]
-    }
-  ]
-}
-```
-
-東山区は昼に16,716人いて、深夜には6,684人になります（比0.40）。右京区（0.50）、左京区（0.53）、伏見区（0.62）も深夜に大きく減ります。京都駅のある下京区は昼29,163人・深夜26,699人（0.92）、中京区は1.01で、同じく京都駅のある南区は1.22と深夜のほうが多くなります。京都市全体では0.75です。寺社の多い区では深夜に大きく減り、駅や中心部の区では深夜もほとんど減りません。
-
-## 2019年と2021年の比の相関係数は0.93で、町の順位はほとんど変わらない
-
-177市区町村の休日の昼にいた他の地方の人は、合計で2019年の1日223.7万人から、2021年には105.1万人に減りました。一方で、2019年と2021年の夜と昼の比の相関係数は0.93で、町の順位はほとんど変わりません。比は、その年の人出の多さではなく、宿泊施設の場所や日帰りで来られる範囲のように、年が変わっても変わらない条件で決まっていると考えられます。
-
-```chart
-{
-  "height": 360,
-  "layer": [
-    {
-      "data": { "values": [{ "x": 0.1, "y": 0.1 }, { "x": 1.6, "y": 1.6 }] },
-      "mark": { "type": "line", "color": "#94a3b8", "strokeDash": [4, 4] },
-      "encoding": {
-        "x": { "field": "x", "type": "quantitative" },
-        "y": { "field": "y", "type": "quantitative" }
-      }
-    },
-    {
-      "data": { "name": "towns" },
-      "mark": { "type": "circle", "color": "#3b82f6", "opacity": 0.6, "stroke": "#fff" },
-      "encoding": {
-        "x": { "field": "ratio", "type": "quantitative", "title": "夜と昼の比（2019年）" },
-        "y": { "field": "ratio_2021", "type": "quantitative", "title": "夜と昼の比（2021年）" },
-        "size": { "field": "far_day", "type": "quantitative", "title": "昼の人数（2019年）" },
-        "tooltip": [
-          { "field": "prefecture", "title": "都道府県" },
-          { "field": "city_name", "title": "市区町村" },
-          { "field": "ratio", "title": "2019年", "format": ".2f" },
-          { "field": "ratio_2021", "title": "2021年", "format": ".2f" }
-        ]
-      }
-    }
-  ]
-}
-```
-
-点線より上の町は、2021年に比が上がった町です。2019年に比が0.5を下回っていた23市区町村のうち、20で比が上がりました。この20の町では、遠くからの人が減った2年間に、昼の人数のほうが深夜の人数より大きく減っています。
-
-## 宿泊や滞在の施策での使い方
-
-- 自分の町の夜と昼の比を、同じ県の観光地や、同じような観光資源を持つ町と比較できます。比が小さい町では、昼に来た遠くからの人が深夜には町にいないので、宿泊施設の誘致や夜の催しを検討する材料になります
-- 比が小さい町と、近くの比が大きい町を組み合わせて確認できます。京都市の東山区と下京区のように、昼に人が集まる区と深夜に人がいる区が異なる場合は、宿泊の施策を近くの自治体と周遊の計画として検討する材料になります
-- 宿泊や夜の催しの施策の前後で、夜と昼の比を昼と深夜の人数と一緒に記録できます。比は昼の人数が減っただけでも上がるので、深夜の人数が増えて比が上がったときに、夜まで滞在する人が増えた目安として使えます
-
-## データの出典
-
-本記事は国土交通省の[全国の人流オープンデータ](https://www.geospatial.jp/ckan/dataset/mlit-1km-fromto)のうち、市区町村単位の発地別の滞在人口（2019年1月〜2021年12月）を、2026-11-13 時点で集計しています。元データは、スマートフォンの位置情報から推計した値です。地方の境界を接するかどうかの判定と地図の境界には、国土交通省の[国土数値情報 行政区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2024.html)を使っています。
-
-Queria は、全国の人流オープンデータを、市区町村・月・時間帯・滞在者の居住地ごとに取得できるテーブルにまとめ、列の意味をメタデータに記載して公開しています。本記事で使った[市区町村別・居住地別の滞在人口のテーブル](/datasets/queria/geospatial/people_flow/city_population_by_origin)から、自分の町の昼と夜、平日と休日、月ごとの違いを確認できます。
 
 ```sql id=base
 -- 市区町村（政令指定都市は区）ごと・年ごとの、休日に他の地方から来た人の昼と深夜の人数と、昼の滞在人口の合計（1日あたり、12か月の平均）
@@ -232,6 +168,149 @@ WHERE p.day_type = '休日'
   AND p.year IN (2019, 2021)
 GROUP BY ALL
 ```
+
+```sql id=kyoto
+-- 京都市の11区（2019年）。区は遠くから人が集まる市区町村の条件で絞らない
+SELECT
+  city_name,
+  round(far_day) AS far_day,
+  round(far_night) AS far_night,
+  round(far_night / far_day, 2) AS ratio
+FROM base
+WHERE year = 2019 AND city_code LIKE '261%'
+ORDER BY ratio
+```
+
+```sql id=kyoto_v
+SELECT * FROM "kyoto" ORDER BY "ratio"
+```
+
+```sql id=kyoto_v_2
+SELECT *, CASE WHEN ("key" = 'far_day') THEN '昼' ELSE '深夜' END AS "time" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "kyoto") ON "far_day", "far_night" INTO NAME "key" VALUE "people"))
+```
+
+```sql id=kyoto_v_2_v
+SELECT * FROM "kyoto_v_2" ORDER BY "ratio"
+```
+
+```spec
+{
+  "plot": [
+    {
+      "mark": "ruleY",
+      "data": {
+        "from": "kyoto_v"
+      },
+      "y": "city_name",
+      "x1": "far_day",
+      "x2": "far_night",
+      "sort": {
+        "y": "data"
+      },
+      "stroke": "#cbd5e1",
+      "strokeWidth": 3
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "kyoto_v_2_v"
+      },
+      "x": "people",
+      "y": "city_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "time",
+      "r": 5.4,
+      "tip": true,
+      "channels": {
+        "夜と昼の比": "ratio"
+      }
+    },
+    {
+      "legend": "color"
+    }
+  ],
+  "xLabel": "他の地方から来た人（1日あたり、2019年の休日）",
+  "xZero": true,
+  "yLabel": null,
+  "colorDomain": [
+    "昼",
+    "深夜"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#7c3aed"
+  ],
+  "colorLabel": null,
+  "height": 340
+}
+```
+
+東山区は昼に16,716人いて、深夜には6,684人になります（比0.40）。右京区（0.50）、左京区（0.53）、伏見区（0.62）も深夜に大きく減ります。京都駅のある下京区は昼29,163人・深夜26,699人（0.92）、中京区は1.01で、同じく京都駅のある南区は1.22と深夜のほうが多くなります。京都市全体では0.75です。寺社の多い区では深夜に大きく減り、駅や中心部の区では深夜もほとんど減りません。
+
+## 2019年と2021年の比の相関係数は0.93で、町の順位はほとんど変わらない
+
+177市区町村の休日の昼にいた他の地方の人は、合計で2019年の1日223.7万人から、2021年には105.1万人に減りました。一方で、2019年と2021年の夜と昼の比の相関係数は0.93で、町の順位はほとんど変わりません。比は、その年の人出の多さではなく、宿泊施設の場所や日帰りで来られる範囲のように、年が変わっても変わらない条件で決まっていると考えられます。
+
+```spec
+{
+  "plot": [
+    {
+      "mark": "line",
+      "data": [
+        {
+          "x": 0.1,
+          "y": 0.1
+        },
+        {
+          "x": 1.6,
+          "y": 1.6
+        }
+      ],
+      "x": "x",
+      "y": "y",
+      "stroke": "#94a3b8",
+      "strokeDasharray": "4,4"
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "towns"
+      },
+      "x": "ratio",
+      "y": "ratio_2021",
+      "stroke": "#3b82f6",
+      "r": "far_day",
+      "opacity": 0.6,
+      "tip": true,
+      "channels": {
+        "都道府県": "prefecture",
+        "市区町村": "city_name"
+      }
+    }
+  ],
+  "xZero": true,
+  "yZero": true,
+  "xLabel": "夜と昼の比（2019年）",
+  "yLabel": "夜と昼の比（2021年）",
+  "height": 360
+}
+```
+
+点線より上の町は、2021年に比が上がった町です。2019年に比が0.5を下回っていた23市区町村のうち、20で比が上がりました。この20の町では、遠くからの人が減った2年間に、昼の人数のほうが深夜の人数より大きく減っています。
+
+## 宿泊や滞在の施策での使い方
+
+- 自分の町の夜と昼の比を、同じ県の観光地や、同じような観光資源を持つ町と比較できます。比が小さい町では、昼に来た遠くからの人が深夜には町にいないので、宿泊施設の誘致や夜の催しを検討する材料になります
+- 比が小さい町と、近くの比が大きい町を組み合わせて確認できます。京都市の東山区と下京区のように、昼に人が集まる区と深夜に人がいる区が異なる場合は、宿泊の施策を近くの自治体と周遊の計画として検討する材料になります
+- 宿泊や夜の催しの施策の前後で、夜と昼の比を昼と深夜の人数と一緒に記録できます。比は昼の人数が減っただけでも上がるので、深夜の人数が増えて比が上がったときに、夜まで滞在する人が増えた目安として使えます
+
+## データの出典
+
+本記事は国土交通省の[全国の人流オープンデータ](https://www.geospatial.jp/ckan/dataset/mlit-1km-fromto)のうち、市区町村単位の発地別の滞在人口（2019年1月〜2021年12月）を、2026-11-13 時点で集計しています。元データは、スマートフォンの位置情報から推計した値です。地方の境界を接するかどうかの判定と地図の境界には、国土交通省の[国土数値情報 行政区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2024.html)を使っています。
+
+Queria は、全国の人流オープンデータを、市区町村・月・時間帯・滞在者の居住地ごとに取得できるテーブルにまとめ、列の意味をメタデータに記載して公開しています。本記事で使った[市区町村別・居住地別の滞在人口のテーブル](/datasets/queria/geospatial/people_flow/city_population_by_origin)から、自分の町の昼と夜、平日と休日、月ごとの違いを確認できます。
 
 ```sql id=border
 -- 別の地方の都道府県と境を接する市区町村（政令指定都市は区）
@@ -318,18 +397,6 @@ SELECT
   CASE WHEN lo <= 15 THEN '夜に減る15' ELSE '夜に多い15' END AS grp
 FROM r
 WHERE lo <= 15 OR hi <= 15
-ORDER BY ratio
-```
-
-```sql id=kyoto
--- 京都市の11区（2019年）。区は遠くから人が集まる市区町村の条件で絞らない
-SELECT
-  city_name,
-  round(far_day) AS far_day,
-  round(far_night) AS far_night,
-  round(far_night / far_day, 2) AS ratio
-FROM base
-WHERE year = 2019 AND city_code LIKE '261%'
 ORDER BY ratio
 ```
 

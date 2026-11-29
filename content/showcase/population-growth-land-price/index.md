@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 将来人口の伸びに対して住宅地の地価が安い市区町村は17あり、つくばエクスプレス沿線や熊本の菊池地域に集まる
 description: 将来推計人口と不動産取引価格を市区町村単位で結合しました。住宅地の㎡単価が高い市区町村ほど2025→2035年の人口増減率も高く、人口が増えて地価が安い市区町村はほとんどありません。回帰直線を大きく上回る17市区町村は、つくばエクスプレス沿線・福岡都市圏・沖縄・熊本の菊池地域にあります。
 publishedAt: 2026-06-15
@@ -47,142 +48,93 @@ socialAnnounce: |-
 
 横軸に住宅地㎡単価（対数）、縦軸に2025→2035年の人口増減率を取って1,267市区町村を散布図にし、回帰直線を重ねました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend_line"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"price_man\"]) && isValid(datum[\"y\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "line",
+      "data": {
+        "from": "trend_line"
+      },
+      "x": "price_man",
+      "y": "y",
+      "stroke": {
+        "sql": "'市場のトレンド'"
+      },
+      "strokeWidth": 2,
+      "strokeDasharray": "6,4"
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "scatter_other"
+      },
+      "x": "price_man",
+      "y": "growth",
+      "fill": {
+        "sql": "'その他'"
+      },
+      "r": 2.5,
+      "opacity": 0.6,
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "scatter_target"
+      },
+      "x": "price_man",
+      "y": "growth",
+      "fill": {
+        "sql": "'出遅れ（狙い目）'"
+      },
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "name": "name"
+      }
+    },
+    {
+      "mark": "ruleY",
+      "data": [
+        {}
       ],
-      "mark": {
-        "type": "line",
-        "color": "#475569",
-        "strokeWidth": 2,
-        "strokeDash": [6, 4],
-        "invalid": "break-paths-show-domains"
-      },
-      "encoding": {
-        "x": {
-          "field": "price_man",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "住宅地㎡単価（万円・対数軸）", "grid": true}
-        },
-        "y": {
-          "field": "y",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口増減率 2025→2035（%）", "grid": true}
-        },
-        "color": {
-          "datum": "市場のトレンド",
-          "type": "nominal",
-          "scale": {
-            "domain": ["市場のトレンド", "その他", "出遅れ（狙い目）"],
-            "range": ["#475569", "#cbd5e1", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "y": 0,
+      "stroke": "#94a3b8",
+      "strokeWidth": 1,
+      "strokeDasharray": "2,3"
     },
     {
-      "data": {"name": "scatter_other"},
-      "mark": {"type": "point", "opacity": 0.6, "filled": true, "size": 20},
-      "encoding": {
-        "tooltip": [
-          {"field": "price_man", "type": "quantitative"},
-          {"field": "growth", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "price_man",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "住宅地㎡単価（万円・対数軸）", "grid": true}
-        },
-        "y": {
-          "field": "growth",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口増減率 2025→2035（%）", "grid": true}
-        },
-        "color": {
-          "datum": "その他",
-          "type": "nominal",
-          "scale": {
-            "domain": ["市場のトレンド", "その他", "出遅れ（狙い目）"],
-            "range": ["#475569", "#cbd5e1", "#7c3aed"]
-          },
-          "title": null
-        }
-      }
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "fill": "#7c3aed",
+      "text": "トレンド線より上＝伸びの割に割安（出遅れ）",
+      "fontSize": 12,
+      "textAnchor": "start"
     },
     {
-      "data": {"name": "scatter_target"},
-      "mark": {"type": "point", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "name", "type": "nominal"},
-          {"field": "price_man", "type": "quantitative"},
-          {"field": "growth", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "price_man",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "住宅地㎡単価（万円・対数軸）", "grid": true}
-        },
-        "y": {
-          "field": "growth",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "人口増減率 2025→2035（%）", "grid": true}
-        },
-        "color": {
-          "datum": "出遅れ（狙い目）",
-          "type": "nominal",
-          "scale": {
-            "domain": ["市場のトレンド", "その他", "出遅れ（狙い目）"],
-            "range": ["#475569", "#cbd5e1", "#7c3aed"]
-          },
-          "title": null
-        }
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeWidth": 1, "strokeDash": [2, 3]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 0, "type": "quantitative"}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "left",
-        "fontSize": 12,
-        "color": "#7c3aed"
-      },
-      "encoding": {
-        "x": {"value": {"expr": "width * 0.02"}},
-        "y": {"value": {"expr": "height * (1 - 0.98)"}},
-        "text": {"value": "トレンド線より上＝伸びの割に割安（出遅れ）"}
-      }
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "市場のトレンド",
+    "その他",
+    "出遅れ（狙い目）"
+  ],
+  "colorRange": [
+    "#475569",
+    "#cbd5e1",
+    "#7c3aed"
+  ],
+  "colorLabel": null,
+  "xLabel": "住宅地㎡単価（万円・対数軸）",
+  "xGrid": true,
+  "xScale": "log",
+  "yLabel": "人口増減率 2025→2035（%）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -194,21 +146,33 @@ socialAnnounce: |-
 
 17市区町村を地図にしました。紫が出遅れの市区町村（点の大きさは人口）、灰色は人口が増えるその他の市区町村です。
 
-```map
-type: map
-layers:
-  - from: map_grow
-    lng: lon
-    lat: lat
-    name: "人口増（その他）"
-  - from: map_target
-    lng: lon
-    lat: lat
-    label: name
-    name: "出遅れ（狙い目）"
-lng: 136
-lat: 35
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "dot",
+      "data": {
+        "from": "map_grow"
+      },
+      "lng": "lon",
+      "lat": "lat",
+      "name": "人口増（その他）"
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "map_target"
+      },
+      "lng": "lon",
+      "lat": "lat",
+      "label": "name",
+      "name": "出遅れ（狙い目）"
+    }
+  ],
+  "lng": 136,
+  "lat": 35,
+  "zoom": 4
+}
 ```
 
 出遅れの市区町村は、つくばエクスプレス沿線（茨城県つくばみらい市・守谷市・つくば市、千葉県印西市）、福岡都市圏（福岡県粕屋町・福津市）、沖縄（中城村・八重瀬町など）、半導体関連の工場が集まる熊本県の菊池地域（大津町・菊陽町・合志市）にあります。どれも大都市圏の中心部から離れていて、地価は地方や郊外の水準ですが、人口の伸びが見込まれている地域です。鉄道の開業や工場の立地による需要の増加が、まだ地価に十分反映されていないと考えられます。
@@ -217,43 +181,45 @@ zoom: 4
 
 17市区町村を人口増減率の高い順に並べました。棒の長さが2025→2035年の人口増減率、ラベルが住宅地㎡単価です。
 
-```chart
+```spec
 {
-  "height": 580,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "otarank"},
-      "mark": {"type": "bar", "color": "#7c3aed"},
-      "encoding": {
-        "tooltip": [
-          {"field": "price_label", "type": "nominal"},
-          {"field": "growth", "type": "quantitative"},
-          {"field": "name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "growth",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口増減率 2025→2035（%）", "grid": true}
-        },
-        "y": {"field": "name", "type": "nominal", "axis": {"title": "市区町村"}, "sort": null}
+      "mark": "barX",
+      "data": {
+        "from": "otarank"
+      },
+      "x": "growth",
+      "y": "name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#7c3aed",
+      "tip": true,
+      "channels": {
+        "price_label": "price_label"
       }
     },
     {
-      "data": {"name": "otarank"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "growth",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口増減率 2025→2035（%）", "grid": true}
-        },
-        "y": {"field": "name", "type": "nominal", "axis": {"title": "市区町村"}, "sort": null},
-        "text": {"field": "price_label"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "otarank"
+      },
+      "x": "growth",
+      "y": "name",
+      "sort": {
+        "y": "data"
+      },
+      "text": "price_label",
+      "dx": 4,
+      "textAnchor": "start"
     }
-  ]
+  ],
+  "xLabel": "人口増減率 2025→2035（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "市区町村",
+  "height": 580
 }
 ```
 

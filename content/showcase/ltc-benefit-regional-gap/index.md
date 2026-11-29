@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 介護保険給付費は23年で3倍の11.2兆円、高齢者1人あたりでは大阪府が栃木県の1.4倍
 description: 介護保険給付費（費用額）は2000年度の約3.5兆円から2023年度の約11.2兆円に増えました。都道府県別の総額は東京都が鳥取県の約17倍で、65歳以上1人あたりでは大阪府の36.0万円から栃木県の26.2万円まで約1.4倍の差があります。
 publishedAt: 2026-06-01
@@ -44,48 +45,34 @@ e-Stat「社会・人口統計体系」の都道府県別福祉データ（`j_pr
 
 費用額（`J7102`）はサービスにかかった総費用で、利用者の自己負担も含みます。支給額（`J7103`）はそのうち保険から給付された分です。この記事では、事業者の売上規模に近い費用額を市場規模の指標に使います。全国の費用額の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"fiscal_year\"]) && isValid(datum[\"benefit_oku\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25, "color": "#22c55e"}
+      "mark": "line",
+      "data": {
+        "from": "national_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "fiscal_year", "type": "quantitative"},
-          {"field": "benefit_oku", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fiscal_year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "benefit_oku",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "介護保険給付費（億円）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "fiscal_year",
+      "y": "benefit_oku",
+      "stroke": "#22c55e",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national_trend"
+      },
+      "x": "fiscal_year",
+      "y": "benefit_oku",
+      "tip": true,
+      "fill": "#22c55e"
     }
-  ]
+  ],
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "介護保険給付費（億円）",
+  "yGrid": true
 }
 ```
 
@@ -95,98 +82,75 @@ e-Stat「社会・人口統計体系」の都道府県別福祉データ（`j_pr
 
 2023年度の費用額を都道府県別に並べ、上位10・中間27・下位10に分けました。市場規模を比較するため、給付費の金額（億円）で並べています。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "size_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "benefit_oku", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "benefit_oku",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "介護保険給付費（億円）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "size_top"
+      },
+      "x": "benefit_oku",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "size_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "benefit_oku", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "benefit_oku",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "介護保険給付費（億円）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "size_mid"
+      },
+      "x": "benefit_oku",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "size_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "benefit_oku", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "benefit_oku",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "介護保険給付費（億円）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "size_bottom"
+      },
+      "x": "benefit_oku",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#86efac",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "介護保険給付費（億円）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -196,98 +160,75 @@ e-Stat「社会・人口統計体系」の都道府県別福祉データ（`j_pr
 
 2023年度の費用額を同じ年の65歳以上人口（`A1303`）で割り、高齢者1人あたりの給付費を都道府県別に並べました。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "per_elderly_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_elderly", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_elderly",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "高齢者一人当たり給付費（万円／人）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "per_elderly_top"
+      },
+      "x": "per_elderly",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "per_elderly_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_elderly", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_elderly",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "高齢者一人当たり給付費（万円／人）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "per_elderly_mid"
+      },
+      "x": "per_elderly",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "per_elderly_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_elderly", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_elderly",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "高齢者一人当たり給付費（万円／人）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "per_elderly_bottom"
+      },
+      "x": "per_elderly",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "高齢者一人当たり給付費（万円／人）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -299,52 +240,39 @@ e-Stat「社会・人口統計体系」の都道府県別福祉データ（`j_pr
 
 横軸に65歳以上人口（万人）、縦軸に給付費（億円）をとった散布図です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "size_vs_elderly"},
-      "mark": {"type": "point", "color": "#22c55e", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "pref_name", "type": "nominal"},
-          {"field": "elderly_man", "type": "quantitative"},
-          {"field": "benefit_oku", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "elderly_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "65歳以上人口（万人）", "grid": true}
-        },
-        "y": {
-          "field": "benefit_oku",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "介護保険給付費（億円）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "size_vs_elderly"
+      },
+      "x": "elderly_man",
+      "y": "benefit_oku",
+      "fill": "#22c55e",
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "pref_name": "pref_name"
       }
     },
     {
-      "data": {"name": "size_vs_elderly"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "elderly_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "65歳以上人口（万人）", "grid": true}
-        },
-        "y": {
-          "field": "benefit_oku",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "介護保険給付費（億円）", "grid": true}
-        },
-        "text": {"field": "pref_name"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "size_vs_elderly"
+      },
+      "x": "elderly_man",
+      "y": "benefit_oku",
+      "text": "pref_name",
+      "dy": -6,
+      "lineAnchor": "bottom"
     }
-  ]
+  ],
+  "xLabel": "65歳以上人口（万人）",
+  "xGrid": true,
+  "yLabel": "介護保険給付費（億円）",
+  "yGrid": true
 }
 ```
 

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 全国333の医療の区域の64.0%で2050年の65歳以上人口が減り、千葉県には+32.4%と−23.7%の区域がある
 description: 全国333の二次医療圏で65歳以上の人数を2025年と2050年で比較すると、213区域（64.0%）で減ります。同じ千葉県に+32.4%の区域と−23.7%の区域があります。
 ogDescription: 全国333の二次医療圏で65歳以上の人数を2025年と2050年で比較すると、213区域（64.0%）で減ります。
@@ -62,74 +63,56 @@ socialAnnounce: |-
 
 区域ごとに2025年と2050年の65歳以上人口を計算し、増減率の順に333区域を並べました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "dist_dec"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "bin_mid", "type": "quantitative"},
-          {"field": "areas", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "bin_mid",
-          "type": "ordinal",
-          "axis": {
-            "title": "65歳以上人口の増減率（2025年→2050年、%）",
-            "labelAngle": 0,
-            "labelOverlap": "greedy"
-          },
-          "sort": null
-        },
-        "y": {
-          "field": "areas",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "区域数", "grid": true}
-        },
-        "color": {
-          "datum": "減る区域",
-          "type": "nominal",
-          "scale": {"domain": ["減る区域", "増える区域"], "range": ["#94a3b8", "#3b82f6"]},
-          "title": null
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "dist_dec"
+      },
+      "x": "bin_mid",
+      "y": "areas",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'減る区域'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "dist_inc"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "bin_mid", "type": "quantitative"},
-          {"field": "areas", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "bin_mid",
-          "type": "ordinal",
-          "axis": {
-            "title": "65歳以上人口の増減率（2025年→2050年、%）",
-            "labelAngle": 0,
-            "labelOverlap": "greedy"
-          },
-          "sort": null
-        },
-        "y": {
-          "field": "areas",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "区域数", "grid": true}
-        },
-        "color": {
-          "datum": "増える区域",
-          "type": "nominal",
-          "scale": {"domain": ["減る区域", "増える区域"], "range": ["#94a3b8", "#3b82f6"]},
-          "title": null
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "dist_inc"
+      },
+      "x": "bin_mid",
+      "y": "areas",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'増える区域'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "減る区域",
+    "増える区域"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "65歳以上人口の増減率（2025年→2050年、%）",
+  "yLabel": "区域数",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -145,52 +128,46 @@ socialAnnounce: |-
 
 333区域を2025年の総人口で5等分し、それぞれのグループで65歳以上人口が増える区域の割合を計算しました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "by_size"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "up_pct", "type": "quantitative"},
-          {"field": "size_label", "type": "nominal"}
-        ],
-        "x": {
-          "field": "size_label",
-          "type": "nominal",
-          "axis": {"title": "区域の総人口（2025年）", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "up_pct",
-          "type": "quantitative",
-          "scale": {"domain": [0, 100], "zero": false, "nice": false},
-          "axis": {"title": "65歳以上人口が増える区域の割合（%）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "by_size"
+      },
+      "x": "size_label",
+      "y": "up_pct",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     },
     {
-      "data": {"name": "by_size"},
-      "mark": {"type": "text", "align": "center", "dx": 0, "baseline": "bottom", "dy": -4},
-      "encoding": {
-        "x": {
-          "field": "size_label",
-          "type": "nominal",
-          "axis": {"title": "区域の総人口（2025年）", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "up_pct",
-          "type": "quantitative",
-          "scale": {"domain": [0, 100], "zero": false, "nice": false},
-          "axis": {"title": "65歳以上人口が増える区域の割合（%）", "grid": true}
-        },
-        "text": {"field": "up_pct"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "by_size"
+      },
+      "x": "size_label",
+      "y": "up_pct",
+      "sort": {
+        "x": "data"
+      },
+      "text": "up_pct",
+      "dx": 0,
+      "dy": -4,
+      "textAnchor": "middle",
+      "lineAnchor": "bottom"
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "区域の総人口（2025年）",
+  "yLabel": "65歳以上人口が増える区域の割合（%）",
+  "yGrid": true,
+  "yDomain": [
+    0,
+    100
+  ]
 }
 ```
 
@@ -202,111 +179,92 @@ socialAnnounce: |-
 
 同じ都道府県の中でも、区域によって増えるか減るかが逆になります。県内で最も増える区域と最も減る区域の差が大きい10県です。
 
-```chart
+```spec
 {
-  "height": 440,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "spread_hi"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "chg", "type": "quantitative"},
-          {"field": "pref_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "65歳以上人口の増減率（2025年→2050年、%）", "grid": true}
-        },
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "県内で最も増える区域",
-          "type": "nominal",
-          "scale": {"domain": ["県内で最も増える区域", "県内で最も減る区域"], "range": ["#3b82f6", "#94a3b8"]},
-          "title": null
-        }
+      "mark": "barX",
+      "data": {
+        "from": "spread_hi"
+      },
+      "x": "chg",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'県内で最も増える区域'"
+      },
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "spread_hi"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "65歳以上人口の増減率（2025年→2050年、%）", "grid": true}
-        },
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "text": {"field": "area_name"}
+      "mark": "text",
+      "data": {
+        "from": "spread_hi"
+      },
+      "x": "chg",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "text": "area_name",
+      "dx": 4,
+      "textAnchor": "start"
+    },
+    {
+      "mark": "barX",
+      "data": {
+        "from": "spread_lo"
+      },
+      "x": "chg",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'県内で最も減る区域'"
+      },
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "spread_lo"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "chg", "type": "quantitative"},
-          {"field": "pref_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "65歳以上人口の増減率（2025年→2050年、%）", "grid": true}
-        },
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "県内で最も減る区域",
-          "type": "nominal",
-          "scale": {"domain": ["県内で最も増える区域", "県内で最も減る区域"], "range": ["#3b82f6", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "text",
+      "data": {
+        "from": "spread_lo"
+      },
+      "x": "chg",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "text": "area_name",
+      "dx": 4,
+      "textAnchor": "start"
     },
     {
-      "data": {"name": "spread_lo"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "65歳以上人口の増減率（2025年→2050年、%）", "grid": true}
-        },
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "text": {"field": "area_name"}
-      }
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "県内で最も増える区域",
+    "県内で最も減る区域"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "65歳以上人口の増減率（2025年→2050年、%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 440
 }
 ```
 
@@ -334,195 +292,126 @@ socialAnnounce: |-
 
 65歳以上の人数を比較できるのは2025年と2050年だけですが、総人口は2070年まで5年ごとの値があります。2020年を100として4区域を並べました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "chiba_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"tokatsu_south\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "chiba_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "tokatsu_south", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "tokatsu_south",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "総人口（2020年＝100）", "grid": true}
-        },
-        "color": {
-          "datum": "東葛南部",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東葛南部", "千葉", "山武長生夷隅", "安房"],
-            "range": ["#3b82f6", "#93c5fd", "#f97316", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "tokatsu_south",
+      "stroke": {
+        "sql": "'東葛南部'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "chiba_trend"
+      },
+      "x": "year",
+      "y": "tokatsu_south",
+      "tip": true,
+      "fill": {
+        "sql": "'東葛南部'"
       }
     },
     {
-      "data": {"name": "chiba_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"chiba_city\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#93c5fd",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "chiba_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "chiba_city", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "chiba_city",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "総人口（2020年＝100）", "grid": true}
-        },
-        "color": {
-          "datum": "千葉",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東葛南部", "千葉", "山武長生夷隅", "安房"],
-            "range": ["#3b82f6", "#93c5fd", "#f97316", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "chiba_city",
+      "stroke": {
+        "sql": "'千葉'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "chiba_trend"
+      },
+      "x": "year",
+      "y": "chiba_city",
+      "tip": true,
+      "fill": {
+        "sql": "'千葉'"
       }
     },
     {
-      "data": {"name": "chiba_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"sanbu\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "chiba_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "sanbu", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "sanbu",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "総人口（2020年＝100）", "grid": true}
-        },
-        "color": {
-          "datum": "山武長生夷隅",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東葛南部", "千葉", "山武長生夷隅", "安房"],
-            "range": ["#3b82f6", "#93c5fd", "#f97316", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "sanbu",
+      "stroke": {
+        "sql": "'山武長生夷隅'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "chiba_trend"
+      },
+      "x": "year",
+      "y": "sanbu",
+      "tip": true,
+      "fill": {
+        "sql": "'山武長生夷隅'"
       }
     },
     {
-      "data": {"name": "chiba_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"awa\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "chiba_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "awa", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "awa",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "総人口（2020年＝100）", "grid": true}
-        },
-        "color": {
-          "datum": "安房",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東葛南部", "千葉", "山武長生夷隅", "安房"],
-            "range": ["#3b82f6", "#93c5fd", "#f97316", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "awa",
+      "stroke": {
+        "sql": "'安房'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "chiba_trend"
+      },
+      "x": "year",
+      "y": "awa",
+      "tip": true,
+      "fill": {
+        "sql": "'安房'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "東葛南部",
+    "千葉",
+    "山武長生夷隅",
+    "安房"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#f97316",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "総人口（2020年＝100）",
+  "yGrid": true
 }
 ```
 

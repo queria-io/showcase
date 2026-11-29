@@ -1,4 +1,5 @@
 ---
+format: 2
 title: バス停留所の33.1%はコミュニティバスで、県別では6.0%から63.0%まで差がある
 description: 国土数値情報のバス停留所27.8万件を運行区分で集計しました。コミュニティバスが停まる停留所は33.1%で、県別では6.0%から63.0%まで差があります。可住地面積あたりの密度では、民間路線の停留所が少ない県ほどコミュニティバスの停留所が多いという関係はありませんでした（相関係数0.06）。
 ogTitle: バス停留所の33.1%はコミュニティバスで、県別では6.0%から63.0%まで差がある
@@ -41,33 +42,28 @@ socialAnnounce: |-
 
 ## 停留所の3件に1件はコミュニティバスが停まる
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "classes"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "class_name", "type": "nominal"},
-          {"field": "stops", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "class_name",
-          "type": "nominal",
-          "axis": {"title": "運行区分", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "stops",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "停留所数（件）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "classes"
+      },
+      "x": "class_name",
+      "y": "stops",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "運行区分",
+  "yLabel": "停留所数（件）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 300
 }
 ```
 
@@ -77,80 +73,74 @@ socialAnnounce: |-
 
 停留所に占めるコミュニティバスの割合を都道府県別に集計しました。停留所の所属県は配布ファイルの単位で決まるため、県境をまたぐ路線の停留所はファイルが属する県に入ります。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "comm_pct", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "comm_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "コミュニティバスが停まる停留所の割合（%）", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_top"
+      },
+      "x": "comm_pct",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "comm_pct", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "comm_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "コミュニティバスが停まる停留所の割合（%）", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_mid"
+      },
+      "x": "comm_pct",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "comm_pct", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "comm_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "コミュニティバスが停まる停留所の割合（%）", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_bottom"
+      },
+      "x": "comm_pct",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#86efac",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "コミュニティバスが停まる停留所の割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 
@@ -162,34 +152,31 @@ socialAnnounce: |-
 
 県ごとに、コミュニティバス以外の停留所数（大半は民間・公営の路線バス）と、コミュニティバスの停留所数を、それぞれ可住地面積100km²あたりの密度にしました。可住地面積は[社会・人口統計体系の都道府県データ](https://www.e-stat.go.jp/regional-statistics/ssdsview/prefectures)（`B1103` 可住地面積）を使っています。集計しているのは停留所の数で、便数ではないので、この密度は路線網の広さを表し、運行本数は表しません。自治体のバスが民間路線の少ない地域を補っているのであれば、横軸が小さい県ほど縦軸が大きくなるはずです。
 
-```chart
+```spec
 {
-  "height": 360,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "density"},
-      "mark": {"type": "point", "color": "#3b82f6", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "pref", "type": "nominal"},
-          {"field": "route_per100", "type": "quantitative"},
-          {"field": "comm_per100", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "route_per100",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "コミュニティバス以外の停留所（可住地100km²あたり）", "grid": true}
-        },
-        "y": {
-          "field": "comm_per100",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "コミュニティバスの停留所（可住地100km²あたり）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "density"
+      },
+      "x": "route_per100",
+      "y": "comm_per100",
+      "fill": "#3b82f6",
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "pref": "pref"
       }
     }
-  ]
+  ],
+  "xLabel": "コミュニティバス以外の停留所（可住地100km²あたり）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "コミュニティバスの停留所（可住地100km²あたり）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 360
 }
 ```
 
@@ -201,17 +188,24 @@ socialAnnounce: |-
 
 コミュニティバスの停留所密度を地図にしました。色が濃いほど、可住地面積あたりのコミュニティバスの停留所が多い県です。
 
-```map
-type: map
-layers:
-  - from: map
-    geojson: geojson
-    color: comm_per100
-    label: pref_name
-    name: "停留所数"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "map"
+      },
+      "geometry": "geojson",
+      "fill": "comm_per100",
+      "label": "pref_name",
+      "name": "停留所数"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 最も濃いのは東京都の199.3で、岐阜県180.1、島根県178.7、大分県172.8、愛知県163.9が続きます。割合で上位だった岐阜県・愛知県・長野県（156.8）・三重県（153.6）は密度でも上位に入っています。中部の県では、コミュニティバスの停留所が県内の広い範囲にあることが、割合と密度の両方から分かります。島根県は割合でも10位です。大分県は割合では中位（44.5%）ですが、密度では中部の県と同じ水準です。
@@ -222,33 +216,28 @@ zoom: 4
 
 比較の相手を選ぶ単位は自治体なので、運行主体ごとにも集計しました。コミュニティバスの運行主体は `operator` 列に自治体名で入っているので、主体ごとに停留所を集計すると、自治体ごとの規模が分かります。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "operators"},
-      "mark": {"type": "bar", "color": "#22c55e"},
-      "encoding": {
-        "tooltip": [
-          {"field": "operator", "type": "nominal"},
-          {"field": "stops", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "operator",
-          "type": "nominal",
-          "axis": {"title": "運行主体", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "stops",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "コミュニティバス停留所数（件）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "operators"
+      },
+      "x": "operator",
+      "y": "stops",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#22c55e",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "運行主体",
+  "yLabel": "コミュニティバス停留所数（件）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 300
 }
 ```
 

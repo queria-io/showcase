@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 女性の有業率が男性の水準からの予想を45年ずっと上回る県は11、下回る道県は10ある
 description: 就業構造基本調査の45年分で、都道府県の女性の有業率を集計しました。2022年は東京都の59.0%が最も高く、奈良県の47.3%が最も低い値です。女性の有業率は男性の有業率と0.802の相関があり、男性の水準から予想される値を11回の調査すべてで上回ったのは11県、すべてで下回ったのは10道県です。
 publishedAt: 2026-03-08
@@ -50,97 +51,77 @@ socialAnnounce: |-
 
 収録は1977年から2022年までの11回分で、1982年以降は5年ごとの調査です。全国の推移は次のとおりです。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"female_rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ec4899",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "national_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "female_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "調査年", "format": "d"}
-        },
-        "y": {
-          "field": "female_rate",
-          "type": "quantitative",
-          "scale": {"domain": [40, 85], "zero": false, "nice": false},
-          "axis": {"title": "有業率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "女性",
-          "type": "nominal",
-          "scale": {"domain": ["女性", "男性"], "range": ["#ec4899", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "female_rate",
+      "stroke": {
+        "sql": "'女性'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national_trend"
+      },
+      "x": "year",
+      "y": "female_rate",
+      "tip": true,
+      "fill": {
+        "sql": "'女性'"
       }
     },
     {
-      "data": {"name": "national_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"male_rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "national_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "male_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "調査年", "format": "d"}
-        },
-        "y": {
-          "field": "male_rate",
-          "type": "quantitative",
-          "scale": {"domain": [40, 85], "zero": false, "nice": false},
-          "axis": {"title": "有業率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "男性",
-          "type": "nominal",
-          "scale": {"domain": ["女性", "男性"], "range": ["#ec4899", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "male_rate",
+      "stroke": {
+        "sql": "'男性'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national_trend"
+      },
+      "x": "year",
+      "y": "male_rate",
+      "tip": true,
+      "fill": {
+        "sql": "'男性'"
       }
+    },
+    {
+      "legend": "color"
     }
+  ],
+  "colorDomain": [
+    "女性",
+    "男性"
+  ],
+  "colorRange": [
+    "#ec4899",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "調査年",
+  "xTickFormat": "d",
+  "yLabel": "有業率（%）",
+  "yGrid": true,
+  "yDomain": [
+    40,
+    85
   ]
 }
 ```
@@ -151,34 +132,32 @@ socialAnnounce: |-
 
 ## 2022年は東京都が59.0%で最も高く、奈良県が47.3%で最も低い
 
-```chart
+```spec
 {
-  "height": 780,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "f_rank"},
-      "mark": {"type": "bar", "color": "#ec4899"},
-      "encoding": {
-        "tooltip": [
-          {"field": "female_rate", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "female_rate",
-          "type": "quantitative",
-          "scale": {"domain": [45, 61], "zero": false, "nice": false},
-          "axis": {"title": "女性の有業率（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "f_rank"
+      },
+      "x": "female_rate",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#ec4899",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "女性の有業率（%）",
+  "xGrid": true,
+  "xDomain": [
+    45,
+    61
+  ],
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 780
 }
 ```
 
@@ -190,81 +169,49 @@ socialAnnounce: |-
 
 女性と男性の有業率を都道府県ごとに並べ、点の色に65歳以上の割合を当てます。この割合は有業率の分母に合わせて15歳以上人口を分母に取っており、総人口を分母にする一般的な高齢化率より高く出ます。同じ社会・人口統計体系の人口データ（`a_pref_population`）から、15〜64歳人口の `A1302` と65歳以上人口の `A1303`（どちらも単位は人、1975年から2024年まで収録）を使って求めました。縦軸・横軸の有業率は就業構造基本調査の標本推計、色の年齢構成は[人口推計](https://www.stat.go.jp/data/jinsui/2022np/index.html)に基づく値で、出典が異なります。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "fit_line"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"male_rate\"]) && isValid(datum[\"fitted_female_rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "strokeWidth": 2,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "fit_line"
       },
-      "encoding": {
-        "x": {
-          "field": "male_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "男性の有業率（%）", "grid": true}
-        },
-        "y": {
-          "field": "fitted_female_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "女性の有業率（%）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "male_rate",
+      "y": "fitted_female_rate",
+      "stroke": "#94a3b8",
+      "strokeWidth": 2
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "fm_scatter"
+      },
+      "x": "male_rate",
+      "y": "female_rate",
+      "fill": "senior_share",
+      "r": 6.2,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "fm_scatter"},
-      "mark": {"type": "point", "filled": true, "size": 121},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "male_rate", "type": "quantitative"},
-          {"field": "female_rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "male_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "男性の有業率（%）", "grid": true}
-        },
-        "y": {
-          "field": "female_rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "女性の有業率（%）", "grid": true}
-        },
-        "color": {
-          "field": "senior_share",
-          "type": "quantitative",
-          "scale": {
-            "range": [
-              "rgb(12,51,131)",
-              "rgb(10,136,186)",
-              "rgb(242,211,56)",
-              "rgb(242,143,56)",
-              "rgb(217,30,30)"
-            ]
-          }
-        }
-      }
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "男性の有業率（%）",
+  "xGrid": true,
+  "yLabel": "女性の有業率（%）",
+  "yGrid": true,
+  "colorRange": [
+    "rgb(12,51,131)",
+    "rgb(10,136,186)",
+    "rgb(242,211,56)",
+    "rgb(242,143,56)",
+    "rgb(217,30,30)"
+  ],
+  "colorScale": "linear"
 }
 ```
 
@@ -272,42 +219,48 @@ socialAnnounce: |-
 
 有業率は年齢構成だけでは決まりません。有業率が最も低い奈良県は65歳以上の割合が36.5%と、高いほうから23番目でほぼ真ん中です。長野県は36.8%で19番目に高いにもかかわらず、水準は4位に入っています。
 
-```sql
+```sql id=correlation
+WITH rate AS (SELECT area_name, MAX(CASE WHEN cat01 = 'F120202' THEN value END) / MAX(CASE WHEN cat01 = 'F120102' THEN value END) * 100 AS f, MAX(CASE WHEN cat01 = 'F120201' THEN value END) / MAX(CASE WHEN cat01 = 'F120101' THEN value END) * 100 AS m FROM e_stat.ssds.f_pref_labor WHERE year = 2022 AND area_name <> '全国' AND cat01 IN ('F120101', 'F120102', 'F120201', 'F120202') AND value IS NOT NULL GROUP BY area_name), age AS (SELECT area_name, MAX(CASE WHEN cat01 = 'A1303' THEN value END) / (MAX(CASE WHEN cat01 = 'A1303' THEN value END) + MAX(CASE WHEN cat01 = 'A1302' THEN value END)) * 100 AS senior FROM e_stat.ssds.a_pref_population WHERE year = 2022 AND area_name <> '全国' AND cat01 IN ('A1302', 'A1303') AND value IS NOT NULL GROUP BY area_name), fit AS (SELECT REGR_SLOPE(f, m) AS s, REGR_INTERCEPT(f, m) AS i FROM rate) SELECT ROUND(CORR(r.f, r.m), 3) AS corr_female_male, ROUND(REGR_R2(r.f, r.m), 3) AS r2_female_male, ROUND(CORR(r.f, a.senior), 3) AS corr_female_senior, ROUND(CORR(r.m, a.senior), 3) AS corr_male_senior, ROUND(CORR(r.f - (fit.s * r.m + fit.i), a.senior), 3) AS corr_residual_senior FROM rate r JOIN age a ON a.area_name = r.area_name, fit
+```
+
+```sql id=table_1
 SELECT corr_female_male AS 女性と男性の有業率, r2_female_male AS その決定係数, corr_female_senior AS 女性有業率と65歳以上割合, corr_male_senior AS 男性有業率と65歳以上割合, corr_residual_senior AS 予想との差と65歳以上割合 FROM correlation
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 ## 予想との差で並べ直すと、東京都は12位に下がる
 
 散布図の直線から各都道府県までの縦の差を求めます。プラスなら、その地域の男性の有業率から予想される値より、女性の有業率が高いということです。
 
-```chart
+```spec
 {
-  "height": 780,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "residual_rank"},
-      "mark": {"type": "bar", "color": "#8b5cf6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "residual", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "residual",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "男性の水準から予想される値との差（ポイント）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "residual_rank"
+      },
+      "x": "residual",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#8b5cf6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "男性の水準から予想される値との差（ポイント）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 780
 }
 ```
 
@@ -325,245 +278,152 @@ SELECT corr_female_male AS 女性と男性の有業率, r2_female_male AS その
 
 この2つのグループにも、直線に近い県があります。グループのなかで直線に最も近づいたのは、11県では岐阜県の+0.2ポイント、10道県では山口県の−0.3ポイントです。グループの外にも、同じくらいの差の県があります。11回のうち10回プラスで、外れた1回が−0.1ポイントだった県が山梨県・島根県・徳島県と3つ。逆にプラスが1回だけで、その1回が+0.2ポイントだった大阪府と+0.3ポイントだった秋田県もあります。元データの単位は千人で、有業率は0.1ポイント単位に丸めてあり、そのうえ標本調査なので、この程度の差の県は、グループに入ることも外れることもあると考えてください。21という数は増えることも減ることもあります。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "residual_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"ishikawa\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#0ea5e9",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "residual_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "ishikawa", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "調査年", "format": "d"}
-        },
-        "y": {
-          "field": "ishikawa",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "予想との差（ポイント）", "grid": true}
-        },
-        "color": {
-          "datum": "石川県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["石川県", "高知県", "沖縄県", "東京都", "秋田県"],
-            "range": ["#0ea5e9", "#10b981", "#ec4899", "#f59e0b", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "ishikawa",
+      "stroke": {
+        "sql": "'石川県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "residual_trend"
+      },
+      "x": "year",
+      "y": "ishikawa",
+      "tip": true,
+      "fill": {
+        "sql": "'石川県'"
       }
     },
     {
-      "data": {"name": "residual_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"kochi\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#10b981",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "residual_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "kochi", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "調査年", "format": "d"}
-        },
-        "y": {
-          "field": "kochi",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "予想との差（ポイント）", "grid": true}
-        },
-        "color": {
-          "datum": "高知県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["石川県", "高知県", "沖縄県", "東京都", "秋田県"],
-            "range": ["#0ea5e9", "#10b981", "#ec4899", "#f59e0b", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "kochi",
+      "stroke": {
+        "sql": "'高知県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "residual_trend"
+      },
+      "x": "year",
+      "y": "kochi",
+      "tip": true,
+      "fill": {
+        "sql": "'高知県'"
       }
     },
     {
-      "data": {"name": "residual_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"okinawa\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ec4899",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "residual_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "okinawa", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "調査年", "format": "d"}
-        },
-        "y": {
-          "field": "okinawa",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "予想との差（ポイント）", "grid": true}
-        },
-        "color": {
-          "datum": "沖縄県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["石川県", "高知県", "沖縄県", "東京都", "秋田県"],
-            "range": ["#0ea5e9", "#10b981", "#ec4899", "#f59e0b", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "okinawa",
+      "stroke": {
+        "sql": "'沖縄県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "residual_trend"
+      },
+      "x": "year",
+      "y": "okinawa",
+      "tip": true,
+      "fill": {
+        "sql": "'沖縄県'"
       }
     },
     {
-      "data": {"name": "residual_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"tokyo\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f59e0b",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "residual_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "tokyo", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "調査年", "format": "d"}
-        },
-        "y": {
-          "field": "tokyo",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "予想との差（ポイント）", "grid": true}
-        },
-        "color": {
-          "datum": "東京都",
-          "type": "nominal",
-          "scale": {
-            "domain": ["石川県", "高知県", "沖縄県", "東京都", "秋田県"],
-            "range": ["#0ea5e9", "#10b981", "#ec4899", "#f59e0b", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "tokyo",
+      "stroke": {
+        "sql": "'東京都'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "residual_trend"
+      },
+      "x": "year",
+      "y": "tokyo",
+      "tip": true,
+      "fill": {
+        "sql": "'東京都'"
       }
     },
     {
-      "data": {"name": "residual_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"akita\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#64748b",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "residual_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "akita", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "調査年", "format": "d"}
-        },
-        "y": {
-          "field": "akita",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "予想との差（ポイント）", "grid": true}
-        },
-        "color": {
-          "datum": "秋田県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["石川県", "高知県", "沖縄県", "東京都", "秋田県"],
-            "range": ["#0ea5e9", "#10b981", "#ec4899", "#f59e0b", "#64748b"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "akita",
+      "stroke": {
+        "sql": "'秋田県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "residual_trend"
+      },
+      "x": "year",
+      "y": "akita",
+      "tip": true,
+      "fill": {
+        "sql": "'秋田県'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "石川県",
+    "高知県",
+    "沖縄県",
+    "東京都",
+    "秋田県"
+  ],
+  "colorRange": [
+    "#0ea5e9",
+    "#10b981",
+    "#ec4899",
+    "#f59e0b",
+    "#64748b"
+  ],
+  "colorLabel": null,
+  "xLabel": "調査年",
+  "xTickFormat": "d",
+  "yLabel": "予想との差（ポイント）",
+  "yGrid": true
 }
 ```
 
@@ -575,8 +435,19 @@ SELECT corr_female_male AS 女性と男性の有業率, r2_female_male AS その
 
 2022年に予想との差が大きかった沖縄県・高知県・石川県も、経緯は違います。石川県と高知県は45年間ずっとその側にあり、沖縄県は途中で入れ替わった側です。自分の地域がどちらなのかは、一つの調査年の順位ではなく、符号が続いているかどうかで分かります。下の表の「プラスだった調査回数」がその列です。
 
-```sql
+```sql id=rank_table
+WITH rate AS (SELECT area_name, MAX(CASE WHEN cat01 = 'F120202' THEN value END) / MAX(CASE WHEN cat01 = 'F120102' THEN value END) * 100 AS f, MAX(CASE WHEN cat01 = 'F120201' THEN value END) / MAX(CASE WHEN cat01 = 'F120101' THEN value END) * 100 AS m FROM e_stat.ssds.f_pref_labor WHERE year = 2022 AND area_name <> '全国' AND cat01 IN ('F120101', 'F120102', 'F120201', 'F120202') AND value IS NOT NULL GROUP BY area_name), age AS (SELECT area_name, MAX(CASE WHEN cat01 = 'A1303' THEN value END) / (MAX(CASE WHEN cat01 = 'A1303' THEN value END) + MAX(CASE WHEN cat01 = 'A1302' THEN value END)) * 100 AS senior FROM e_stat.ssds.a_pref_population WHERE year = 2022 AND area_name <> '全国' AND cat01 IN ('A1302', 'A1303') AND value IS NOT NULL GROUP BY area_name), fit AS (SELECT REGR_SLOPE(f, m) AS s, REGR_INTERCEPT(f, m) AS i FROM rate), rate_all AS (SELECT year, area_name, MAX(CASE WHEN cat01 = 'F120202' THEN value END) / MAX(CASE WHEN cat01 = 'F120102' THEN value END) * 100 AS f, MAX(CASE WHEN cat01 = 'F120201' THEN value END) / MAX(CASE WHEN cat01 = 'F120101' THEN value END) * 100 AS m FROM e_stat.ssds.f_pref_labor WHERE area_name <> '全国' AND cat01 IN ('F120101', 'F120102', 'F120201', 'F120202') AND value IS NOT NULL GROUP BY year, area_name), fit_all AS (SELECT year, REGR_SLOPE(f, m) AS s, REGR_INTERCEPT(f, m) AS i FROM rate_all GROUP BY year), signs AS (SELECT r.area_name, COUNT(*) AS surveys, COUNT(*) FILTER (WHERE r.f - (fa.s * r.m + fa.i) > 0) AS positive_surveys, ROUND(MIN(r.f - (fa.s * r.m + fa.i)), 1) AS min_residual, ROUND(MAX(r.f - (fa.s * r.m + fa.i)), 1) AS max_residual FROM rate_all r JOIN fit_all fa ON fa.year = r.year GROUP BY r.area_name), j AS (SELECT r.area_name, ROUND(r.f, 1) AS female_rate, ROUND(r.m, 1) AS male_rate, ROUND(a.senior, 1) AS senior_share, ROUND(r.f - (fit.s * r.m + fit.i), 1) AS residual FROM rate r JOIN age a ON a.area_name = r.area_name, fit) SELECT j.area_name, j.female_rate, RANK() OVER (ORDER BY j.female_rate DESC) AS female_rank, j.male_rate, RANK() OVER (ORDER BY j.male_rate DESC) AS male_rank, j.senior_share, RANK() OVER (ORDER BY j.senior_share DESC) AS senior_rank, j.residual, RANK() OVER (ORDER BY j.residual DESC) AS residual_rank, signs.positive_surveys, signs.surveys FROM j JOIN signs ON signs.area_name = j.area_name ORDER BY female_rank, j.area_name
+```
+
+```sql id=table_2
 SELECT area_name AS 都道府県, female_rate AS 女性の有業率, female_rank AS 女性の順位, male_rate AS 男性の有業率, male_rank AS 男性の順位, senior_share AS 高齢者割合15歳以上人口比, residual AS 予想との差, residual_rank AS 予想との差の順位, positive_surveys AS プラスだった調査回数 FROM rank_table
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 ## まとめ
@@ -615,14 +486,6 @@ WITH rate AS (SELECT area_name, MAX(CASE WHEN cat01 = 'F120202' THEN value END) 
 
 ```sql id=residual_rank
 WITH rate AS (SELECT area_name, MAX(CASE WHEN cat01 = 'F120202' THEN value END) / MAX(CASE WHEN cat01 = 'F120102' THEN value END) * 100 AS f, MAX(CASE WHEN cat01 = 'F120201' THEN value END) / MAX(CASE WHEN cat01 = 'F120101' THEN value END) * 100 AS m FROM e_stat.ssds.f_pref_labor WHERE year = 2022 AND area_name <> '全国' AND cat01 IN ('F120101', 'F120102', 'F120201', 'F120202') AND value IS NOT NULL GROUP BY area_name), fit AS (SELECT REGR_SLOPE(f, m) AS s, REGR_INTERCEPT(f, m) AS i FROM rate) SELECT area_name, ROUND(f - (fit.s * m + fit.i), 1) AS residual FROM rate, fit ORDER BY residual DESC, area_name
-```
-
-```sql id=correlation
-WITH rate AS (SELECT area_name, MAX(CASE WHEN cat01 = 'F120202' THEN value END) / MAX(CASE WHEN cat01 = 'F120102' THEN value END) * 100 AS f, MAX(CASE WHEN cat01 = 'F120201' THEN value END) / MAX(CASE WHEN cat01 = 'F120101' THEN value END) * 100 AS m FROM e_stat.ssds.f_pref_labor WHERE year = 2022 AND area_name <> '全国' AND cat01 IN ('F120101', 'F120102', 'F120201', 'F120202') AND value IS NOT NULL GROUP BY area_name), age AS (SELECT area_name, MAX(CASE WHEN cat01 = 'A1303' THEN value END) / (MAX(CASE WHEN cat01 = 'A1303' THEN value END) + MAX(CASE WHEN cat01 = 'A1302' THEN value END)) * 100 AS senior FROM e_stat.ssds.a_pref_population WHERE year = 2022 AND area_name <> '全国' AND cat01 IN ('A1302', 'A1303') AND value IS NOT NULL GROUP BY area_name), fit AS (SELECT REGR_SLOPE(f, m) AS s, REGR_INTERCEPT(f, m) AS i FROM rate) SELECT ROUND(CORR(r.f, r.m), 3) AS corr_female_male, ROUND(REGR_R2(r.f, r.m), 3) AS r2_female_male, ROUND(CORR(r.f, a.senior), 3) AS corr_female_senior, ROUND(CORR(r.m, a.senior), 3) AS corr_male_senior, ROUND(CORR(r.f - (fit.s * r.m + fit.i), a.senior), 3) AS corr_residual_senior FROM rate r JOIN age a ON a.area_name = r.area_name, fit
-```
-
-```sql id=rank_table
-WITH rate AS (SELECT area_name, MAX(CASE WHEN cat01 = 'F120202' THEN value END) / MAX(CASE WHEN cat01 = 'F120102' THEN value END) * 100 AS f, MAX(CASE WHEN cat01 = 'F120201' THEN value END) / MAX(CASE WHEN cat01 = 'F120101' THEN value END) * 100 AS m FROM e_stat.ssds.f_pref_labor WHERE year = 2022 AND area_name <> '全国' AND cat01 IN ('F120101', 'F120102', 'F120201', 'F120202') AND value IS NOT NULL GROUP BY area_name), age AS (SELECT area_name, MAX(CASE WHEN cat01 = 'A1303' THEN value END) / (MAX(CASE WHEN cat01 = 'A1303' THEN value END) + MAX(CASE WHEN cat01 = 'A1302' THEN value END)) * 100 AS senior FROM e_stat.ssds.a_pref_population WHERE year = 2022 AND area_name <> '全国' AND cat01 IN ('A1302', 'A1303') AND value IS NOT NULL GROUP BY area_name), fit AS (SELECT REGR_SLOPE(f, m) AS s, REGR_INTERCEPT(f, m) AS i FROM rate), rate_all AS (SELECT year, area_name, MAX(CASE WHEN cat01 = 'F120202' THEN value END) / MAX(CASE WHEN cat01 = 'F120102' THEN value END) * 100 AS f, MAX(CASE WHEN cat01 = 'F120201' THEN value END) / MAX(CASE WHEN cat01 = 'F120101' THEN value END) * 100 AS m FROM e_stat.ssds.f_pref_labor WHERE area_name <> '全国' AND cat01 IN ('F120101', 'F120102', 'F120201', 'F120202') AND value IS NOT NULL GROUP BY year, area_name), fit_all AS (SELECT year, REGR_SLOPE(f, m) AS s, REGR_INTERCEPT(f, m) AS i FROM rate_all GROUP BY year), signs AS (SELECT r.area_name, COUNT(*) AS surveys, COUNT(*) FILTER (WHERE r.f - (fa.s * r.m + fa.i) > 0) AS positive_surveys, ROUND(MIN(r.f - (fa.s * r.m + fa.i)), 1) AS min_residual, ROUND(MAX(r.f - (fa.s * r.m + fa.i)), 1) AS max_residual FROM rate_all r JOIN fit_all fa ON fa.year = r.year GROUP BY r.area_name), j AS (SELECT r.area_name, ROUND(r.f, 1) AS female_rate, ROUND(r.m, 1) AS male_rate, ROUND(a.senior, 1) AS senior_share, ROUND(r.f - (fit.s * r.m + fit.i), 1) AS residual FROM rate r JOIN age a ON a.area_name = r.area_name, fit) SELECT j.area_name, j.female_rate, RANK() OVER (ORDER BY j.female_rate DESC) AS female_rank, j.male_rate, RANK() OVER (ORDER BY j.male_rate DESC) AS male_rank, j.senior_share, RANK() OVER (ORDER BY j.senior_share DESC) AS senior_rank, j.residual, RANK() OVER (ORDER BY j.residual DESC) AS residual_rank, signs.positive_surveys, signs.surveys FROM j JOIN signs ON signs.area_name = j.area_name ORDER BY female_rank, j.area_name
 ```
 
 ```sql id=residual_trend

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 財政力の上位10府県は、48年度中43年度で、決まって入るお金のうち決まった支出に回る割合が下位10県より高い
 description: 東京都を除く46道府県を財政力指数で並べると、上位10の経常収支比率は1975〜2022年度の48年度のうち43年度で下位10を上回りました。東京都の経常収支比率は2013年度から10年度続けて47都道府県で最も低い値です。
 publishedAt: 2026-04-05
@@ -37,49 +38,59 @@ socialAnnounce: |-
 
 データは e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別の行政基盤テーブル（`d_pref_administration`）から取っています。都道府県の普通会計について、次の指標が収録されています。
 
-```sql
+```sql id=coverage
+-- 都道府県財政（D21xx）の指標と収録年度
+SELECT cat01 AS "コード", regexp_replace(item_name, '^D[0-9]+_', '') AS "内容", min_year AS "最初の年度", max_year AS "最後の年度"
+FROM e_stat.ssds.series_coverage
+WHERE table_name = 'd_pref_administration' AND cat01 LIKE 'D21%'
+ORDER BY cat01
+```
+
+```sql id=table_1
 SELECT * FROM coverage
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 この記事では財政力指数（`D2101`）と経常収支比率（`D2103`）を使います。財政力指数は、標準的に見込まれる税収などから算定した基準財政収入額を、標準的な行政サービスに要する基準財政需要額で割った値の、過去3年度の平均です。
 
-```chart caption="都道府県の財政力指数（2022年度）"
+```spec title="都道府県の財政力指数（2022年度）"
 {
-  "height": 580,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "fiscal_ranking"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "fiscal_strength", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "fiscal_strength",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "財政力指数", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "fiscal_ranking"
+      },
+      "x": "fiscal_strength",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#ef4444", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 1, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 1,
+      "stroke": "#ef4444",
+      "strokeDasharray": "6,4"
     }
-  ]
+  ],
+  "xLabel": "財政力指数",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 580
 }
 ```
 
@@ -89,245 +100,200 @@ SELECT * FROM coverage
 
 経常収支比率は、人件費・扶助費・公債費のように毎年度決まって出ていく経費に充てた一般財源が、地方税や普通交付税など毎年度決まって入ってくる一般財源（臨時財政対策債などを含む）に占める割合です。高いほど、新しい事業や施設の整備に回せる財源の割合が小さいことを表します。
 
-```chart caption="財政力指数と経常収支比率（2022年度、47都道府県）"
+```spec title="財政力指数と経常収支比率（2022年度、47都道府県）"
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "fs_cr_2022_others"},
-      "mark": {"type": "point", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "fiscal_strength", "type": "quantitative"},
-          {"field": "current_ratio", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fiscal_strength",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "財政力指数", "grid": true}
-        },
-        "y": {
-          "field": "current_ratio",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "経常収支比率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "道府県",
-          "type": "nominal",
-          "scale": {"domain": ["道府県", "東京都"], "range": ["#3b82f6", "#ef4444"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "fs_cr_2022_others"
+      },
+      "x": "fiscal_strength",
+      "y": "current_ratio",
+      "fill": {
+        "sql": "'道府県'"
+      },
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "fs_cr_2022_tokyo"},
-      "mark": {"type": "point", "filled": true, "size": 121},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "fiscal_strength", "type": "quantitative"},
-          {"field": "current_ratio", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fiscal_strength",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "財政力指数", "grid": true}
-        },
-        "y": {
-          "field": "current_ratio",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "経常収支比率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "東京都",
-          "type": "nominal",
-          "scale": {"domain": ["道府県", "東京都"], "range": ["#3b82f6", "#ef4444"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "fs_cr_2022_tokyo"
+      },
+      "x": "fiscal_strength",
+      "y": "current_ratio",
+      "fill": {
+        "sql": "'東京都'"
+      },
+      "r": 6.2,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "fs_cr_2022_tokyo"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "fiscal_strength",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "財政力指数", "grid": true}
-        },
-        "y": {
-          "field": "current_ratio",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "経常収支比率（%）", "grid": true}
-        },
-        "text": {"field": "area_name"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "fs_cr_2022_tokyo"
+      },
+      "x": "fiscal_strength",
+      "y": "current_ratio",
+      "text": "area_name",
+      "dy": -6,
+      "lineAnchor": "bottom"
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "道府県",
+    "東京都"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "財政力指数",
+  "xGrid": true,
+  "yLabel": "経常収支比率（%）",
+  "yGrid": true
 }
 ```
 
 経常収支比率が最も高いのは大阪府（102.2%）で、兵庫県（98.7%）、神奈川県（98.5%）が続きます。3府県とも、財政力指数は47都道府県の中で10位以内です。低い側は東京都（79.5%）を除くと鳥取県（87.4%）、愛媛県（87.6%）、山口県（87.9%）で、財政力指数は47都道府県の中で27位以下です。東京都を除く46道府県で、財政力指数の順位と経常収支比率の順位の相関（1なら順位が完全に一致し、0なら関係がない）は0.44で、財政力指数の高い道府県のほうが経常収支比率も高い傾向があります。
 
-```sql
+```sql id=fs_cr_2022
+-- 2022年度の財政力指数と経常収支比率。順位は財政力指数の高い順と、経常収支比率の高い順
+WITH w AS (
+  SELECT area_name,
+    MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2101') AS fs,
+    MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2103') AS cr
+  FROM e_stat.ssds.d_pref_administration
+  WHERE cat01 IN ('D2101', 'D2103') AND time_name = '2022年度' AND area_name != '全国'
+  GROUP BY 1
+)
+SELECT area_name, ROUND(fs, 3) AS fiscal_strength, ROUND(cr, 1) AS current_ratio,
+  ROW_NUMBER() OVER (ORDER BY fs DESC, area_name) AS fs_rank,
+  RANK() OVER (ORDER BY cr DESC) AS cr_rank_high
+FROM w
+ORDER BY fs DESC
+```
+
+```sql id=corr_2022
+-- 東京都を除く46道府県の、財政力指数の順位と経常収支比率の順位の相関（2022年度）
+WITH r AS (
+  SELECT *, RANK() OVER (ORDER BY fiscal_strength) AS rf, RANK() OVER (ORDER BY current_ratio) AS rc
+  FROM fs_cr_2022
+  WHERE area_name != '東京都'
+)
+SELECT COUNT(*) AS "道府県の数", ROUND(CORR(rf, rc), 2) AS "順位の相関"
+FROM r
+```
+
+```sql id=table_2
 SELECT * FROM corr_2022
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 ## 1975〜2022年度の48年度のうち43年度で、上位10の経常収支比率が下位10を上回る
 
 この傾向が2022年度だけのものかを、48年度分で確認しました。東京都は48年度のうち46年度で財政力指数が47都道府県で最も高く、ほかの道府県と大きく離れているので除いています。残る46道府県を年度ごとに財政力指数で並べ直し、上位10と下位10の経常収支比率の平均を比較しました。
 
-```chart caption="財政力指数の上位10・下位10の経常収支比率の平均（東京都を除く46道府県、年度ごとに並べ直し）"
+```spec title="財政力指数の上位10・下位10の経常収支比率の平均（東京都を除く46道府県、年度ごとに並べ直し）"
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "group_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"top10\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "group_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "top10", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "top10",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "経常収支比率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "財政力指数の上位10",
-          "type": "nominal",
-          "scale": {
-            "domain": ["財政力指数の上位10", "財政力指数の下位10", "全国"],
-            "range": ["#3b82f6", "#94a3b8", "#f97316"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "top10",
+      "stroke": {
+        "sql": "'財政力指数の上位10'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "group_trend"
+      },
+      "x": "year",
+      "y": "top10",
+      "tip": true,
+      "fill": {
+        "sql": "'財政力指数の上位10'"
       }
     },
     {
-      "data": {"name": "group_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"bottom10\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "group_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "bottom10", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "bottom10",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "経常収支比率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "財政力指数の下位10",
-          "type": "nominal",
-          "scale": {
-            "domain": ["財政力指数の上位10", "財政力指数の下位10", "全国"],
-            "range": ["#3b82f6", "#94a3b8", "#f97316"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "bottom10",
+      "stroke": {
+        "sql": "'財政力指数の下位10'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "group_trend"
+      },
+      "x": "year",
+      "y": "bottom10",
+      "tip": true,
+      "fill": {
+        "sql": "'財政力指数の下位10'"
       }
     },
     {
-      "data": {"name": "group_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"national\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "strokeDash": [2, 3],
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "group_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "national", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "national",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "経常収支比率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "全国",
-          "type": "nominal",
-          "scale": {
-            "domain": ["財政力指数の上位10", "財政力指数の下位10", "全国"],
-            "range": ["#3b82f6", "#94a3b8", "#f97316"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "national",
+      "stroke": {
+        "sql": "'全国'"
+      },
+      "strokeDasharray": "2,3",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "財政力指数の上位10",
+    "財政力指数の下位10",
+    "全国"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#94a3b8",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "経常収支比率（%）",
+  "yGrid": true
 }
 ```
 
@@ -335,112 +301,156 @@ SELECT * FROM corr_2022
 
 上位・下位を何団体で区切るかを変えても、2022年度の上位10・下位10の道府県に固定して48年度を集計しても、上位の側が高い年度が大半です。
 
-```sql
+```sql id=pref_yearly
+-- 東京都と全国を除く46道府県の、年度ごとの財政力指数・経常収支比率・一般財源・投資的経費
+SELECT area_name, year,
+  MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2101') AS fs,
+  MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2103') AS cr,
+  MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2109') AS general_revenue,
+  MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2110') AS investment
+FROM e_stat.ssds.d_pref_administration
+WHERE cat01 IN ('D2101', 'D2103', 'D2109', 'D2110') AND area_name NOT IN ('全国', '東京都')
+  AND year BETWEEN 1975 AND 2022
+GROUP BY 1, 2
+```
+
+```sql id=group_summary
+-- 上位・下位を5・10・15・23団体で区切った場合と、2022年度の顔ぶれに固定した場合の比較（判定は丸める前の平均で行う）
+WITH m22 AS (
+  SELECT area_name, ROW_NUMBER() OVER (ORDER BY fs DESC, area_name) AS rn22
+  FROM pref_yearly
+  WHERE year = 2022
+),
+r AS (
+  SELECT p.*, ROW_NUMBER() OVER (PARTITION BY year ORDER BY fs DESC, area_name) AS rn, rn22
+  FROM pref_yearly p JOIN m22 USING (area_name)
+),
+s AS (
+  SELECT k, year,
+    AVG(cr) FILTER (WHERE rn <= k) - AVG(cr) FILTER (WHERE rn > 46 - k) AS d_yearly,
+    AVG(cr) FILTER (WHERE rn22 <= k) - AVG(cr) FILTER (WHERE rn22 > 46 - k) AS d_fixed
+  FROM r, (VALUES (5), (10), (15), (23)) t(k)
+  GROUP BY 1, 2
+)
+SELECT k AS "上位・下位の団体数", COUNT(*) AS "年度数",
+  COUNT(*) FILTER (WHERE d_yearly > 0) AS "上位が高い年度（年度ごとに並べ直し）",
+  STRING_AGG(year::VARCHAR, '・' ORDER BY year) FILTER (WHERE d_yearly <= 0) AS "上位が高くない年度（年度ごとに並べ直し）",
+  COUNT(*) FILTER (WHERE d_fixed > 0) AS "上位が高い年度（2022年度の顔ぶれに固定）"
+FROM s
+GROUP BY 1
+ORDER BY 1
+```
+
+```sql id=table_3
 SELECT * FROM group_summary
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_3"
+}
 ```
 
 年度ごとの順位の相関は、48年度のうち38年度で正でした。中央値は0.30で、財政力指数の順位だけで経常収支比率の順位が決まるほど強い関係ではありません。
 
-```sql
+```sql id=yearly_corr
+-- 年度ごとの、財政力指数の順位と経常収支比率の順位の相関（東京都を除く46道府県）
+WITH r AS (
+  SELECT year, RANK() OVER (PARTITION BY year ORDER BY fs) AS rf, RANK() OVER (PARTITION BY year ORDER BY cr) AS rc
+  FROM pref_yearly
+),
+c AS (
+  SELECT year, CORR(rf, rc) AS rho FROM r GROUP BY year
+)
+SELECT COUNT(*) AS "年度数", COUNT(*) FILTER (WHERE rho > 0) AS "相関が正の年度",
+  ROUND(MEDIAN(rho), 2) AS "中央値", ROUND(MIN(rho), 2) AS "最小", ROUND(MAX(rho), 2) AS "最大"
+FROM c
+```
+
+```sql id=table_4
 SELECT * FROM yearly_corr
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_4"
+}
 ```
 
 ## 投資的経費を一般財源で割った値は、48年度すべてで下位10が高い
 
 同じテーブルの投資的経費（`D2110`、道路や施設の整備などに使った経費）を一般財源（`D2109`）で割ると、48年度すべてで財政力指数の下位10の平均が上位10を上回ります。2022年度は上位10が18.5%、下位10が37.6%です。投資的経費には国庫支出金や地方債で賄う分も含まれるので、この割合は一般財源のうち投資に回った割合そのものではありません。
 
-```chart caption="投資的経費÷一般財源の平均（東京都を除く46道府県、財政力指数で年度ごとに並べ直した上位10・下位10）"
+```spec title="投資的経費÷一般財源の平均（東京都を除く46道府県、財政力指数で年度ごとに並べ直した上位10・下位10）"
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "invest_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"top10\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "invest_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "top10", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "top10",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "投資的経費÷一般財源（%）", "grid": true}
-        },
-        "color": {
-          "datum": "財政力指数の上位10",
-          "type": "nominal",
-          "scale": {"domain": ["財政力指数の上位10", "財政力指数の下位10"], "range": ["#3b82f6", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "top10",
+      "stroke": {
+        "sql": "'財政力指数の上位10'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "invest_trend"
+      },
+      "x": "year",
+      "y": "top10",
+      "tip": true,
+      "fill": {
+        "sql": "'財政力指数の上位10'"
       }
     },
     {
-      "data": {"name": "invest_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"bottom10\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "invest_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "bottom10", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "bottom10",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "投資的経費÷一般財源（%）", "grid": true}
-        },
-        "color": {
-          "datum": "財政力指数の下位10",
-          "type": "nominal",
-          "scale": {"domain": ["財政力指数の上位10", "財政力指数の下位10"], "range": ["#3b82f6", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "bottom10",
+      "stroke": {
+        "sql": "'財政力指数の下位10'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "invest_trend"
+      },
+      "x": "year",
+      "y": "bottom10",
+      "tip": true,
+      "fill": {
+        "sql": "'財政力指数の下位10'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "財政力指数の上位10",
+    "財政力指数の下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "投資的経費÷一般財源（%）",
+  "yGrid": true
 }
 ```
 
@@ -448,53 +458,51 @@ SELECT * FROM yearly_corr
 
 財政力指数が48年度のうち46年度で最も高い東京都の経常収支比率は、時期によって47都道府県の中の順位が大きく変わっています。
 
-```chart caption="東京都の経常収支比率の順位（47都道府県の中で低いほうから数えた順位。1が最も低い）"
+```spec title="東京都の経常収支比率の順位（47都道府県の中で低いほうから数えた順位。1が最も低い）"
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "tokyo_rank"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"cr_rank_low\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "tokyo_rank"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "cr_rank_low", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "cr_rank_low",
-          "type": "quantitative",
-          "scale": {"domain": [48, 0], "zero": false, "nice": false},
-          "axis": {"title": "低いほうからの順位", "grid": true}
-        },
-        "color": {
-          "datum": "東京都",
-          "type": "nominal",
-          "scale": {"domain": ["東京都"], "range": ["#ef4444"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "cr_rank_low",
+      "stroke": {
+        "sql": "'東京都'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "tokyo_rank"
+      },
+      "x": "year",
+      "y": "cr_rank_low",
+      "tip": true,
+      "fill": {
+        "sql": "'東京都'"
       }
+    },
+    {
+      "legend": "color"
     }
+  ],
+  "colorDomain": [
+    "東京都"
+  ],
+  "colorRange": [
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "低いほうからの順位",
+  "yGrid": true,
+  "yDomain": [
+    48,
+    0
   ]
 }
 ```
@@ -515,14 +523,6 @@ SELECT * FROM yearly_corr
 
 Queriaは、e-Stat をはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の行政基盤テーブル](/datasets/queria/e_stat/ssds/d_pref_administration)から、自分の都道府県と財政力指数の近い都道府県の経常収支比率や、1975年度からの推移を確認できます。
 
-```sql id=coverage
--- 都道府県財政（D21xx）の指標と収録年度
-SELECT cat01 AS "コード", regexp_replace(item_name, '^D[0-9]+_', '') AS "内容", min_year AS "最初の年度", max_year AS "最後の年度"
-FROM e_stat.ssds.series_coverage
-WHERE table_name = 'd_pref_administration' AND cat01 LIKE 'D21%'
-ORDER BY cat01
-```
-
 ```sql id=fiscal_ranking
 SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE), 3) AS fiscal_strength
 FROM e_stat.ssds.d_pref_administration
@@ -531,53 +531,12 @@ WHERE cat01 = 'D2101' AND time_name = '2022年度' AND area_name != '全国'
 ORDER BY fiscal_strength ASC, area_name
 ```
 
-```sql id=fs_cr_2022
--- 2022年度の財政力指数と経常収支比率。順位は財政力指数の高い順と、経常収支比率の高い順
-WITH w AS (
-  SELECT area_name,
-    MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2101') AS fs,
-    MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2103') AS cr
-  FROM e_stat.ssds.d_pref_administration
-  WHERE cat01 IN ('D2101', 'D2103') AND time_name = '2022年度' AND area_name != '全国'
-  GROUP BY 1
-)
-SELECT area_name, ROUND(fs, 3) AS fiscal_strength, ROUND(cr, 1) AS current_ratio,
-  ROW_NUMBER() OVER (ORDER BY fs DESC, area_name) AS fs_rank,
-  RANK() OVER (ORDER BY cr DESC) AS cr_rank_high
-FROM w
-ORDER BY fs DESC
-```
-
 ```sql id=fs_cr_2022_others
 SELECT * FROM fs_cr_2022 WHERE area_name != '東京都'
 ```
 
 ```sql id=fs_cr_2022_tokyo
 SELECT * FROM fs_cr_2022 WHERE area_name = '東京都'
-```
-
-```sql id=corr_2022
--- 東京都を除く46道府県の、財政力指数の順位と経常収支比率の順位の相関（2022年度）
-WITH r AS (
-  SELECT *, RANK() OVER (ORDER BY fiscal_strength) AS rf, RANK() OVER (ORDER BY current_ratio) AS rc
-  FROM fs_cr_2022
-  WHERE area_name != '東京都'
-)
-SELECT COUNT(*) AS "道府県の数", ROUND(CORR(rf, rc), 2) AS "順位の相関"
-FROM r
-```
-
-```sql id=pref_yearly
--- 東京都と全国を除く46道府県の、年度ごとの財政力指数・経常収支比率・一般財源・投資的経費
-SELECT area_name, year,
-  MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2101') AS fs,
-  MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2103') AS cr,
-  MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2109') AS general_revenue,
-  MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2110') AS investment
-FROM e_stat.ssds.d_pref_administration
-WHERE cat01 IN ('D2101', 'D2103', 'D2109', 'D2110') AND area_name NOT IN ('全国', '東京都')
-  AND year BETWEEN 1975 AND 2022
-GROUP BY 1, 2
 ```
 
 ```sql id=group_trend
@@ -614,20 +573,6 @@ FROM group_trend
 WHERE year >= 2004
 ```
 
-```sql id=yearly_corr
--- 年度ごとの、財政力指数の順位と経常収支比率の順位の相関（東京都を除く46道府県）
-WITH r AS (
-  SELECT year, RANK() OVER (PARTITION BY year ORDER BY fs) AS rf, RANK() OVER (PARTITION BY year ORDER BY cr) AS rc
-  FROM pref_yearly
-),
-c AS (
-  SELECT year, CORR(rf, rc) AS rho FROM r GROUP BY year
-)
-SELECT COUNT(*) AS "年度数", COUNT(*) FILTER (WHERE rho > 0) AS "相関が正の年度",
-  ROUND(MEDIAN(rho), 2) AS "中央値", ROUND(MIN(rho), 2) AS "最小", ROUND(MAX(rho), 2) AS "最大"
-FROM c
-```
-
 ```sql id=invest_trend
 -- 投資的経費÷一般財源（%）の、財政力指数の上位10・下位10の平均
 WITH r AS (
@@ -645,33 +590,6 @@ ORDER BY year
 ```sql id=invest_summary
 -- 下位10の平均が上位10を上回った年度の数（プロットはしない）
 SELECT COUNT(*) AS "年度数", COUNT(*) FILTER (WHERE bottom10 > top10) AS "下位10が上回った年度" FROM invest_trend
-```
-
-```sql id=group_summary
--- 上位・下位を5・10・15・23団体で区切った場合と、2022年度の顔ぶれに固定した場合の比較（判定は丸める前の平均で行う）
-WITH m22 AS (
-  SELECT area_name, ROW_NUMBER() OVER (ORDER BY fs DESC, area_name) AS rn22
-  FROM pref_yearly
-  WHERE year = 2022
-),
-r AS (
-  SELECT p.*, ROW_NUMBER() OVER (PARTITION BY year ORDER BY fs DESC, area_name) AS rn, rn22
-  FROM pref_yearly p JOIN m22 USING (area_name)
-),
-s AS (
-  SELECT k, year,
-    AVG(cr) FILTER (WHERE rn <= k) - AVG(cr) FILTER (WHERE rn > 46 - k) AS d_yearly,
-    AVG(cr) FILTER (WHERE rn22 <= k) - AVG(cr) FILTER (WHERE rn22 > 46 - k) AS d_fixed
-  FROM r, (VALUES (5), (10), (15), (23)) t(k)
-  GROUP BY 1, 2
-)
-SELECT k AS "上位・下位の団体数", COUNT(*) AS "年度数",
-  COUNT(*) FILTER (WHERE d_yearly > 0) AS "上位が高い年度（年度ごとに並べ直し）",
-  STRING_AGG(year::VARCHAR, '・' ORDER BY year) FILTER (WHERE d_yearly <= 0) AS "上位が高くない年度（年度ごとに並べ直し）",
-  COUNT(*) FILTER (WHERE d_fixed > 0) AS "上位が高い年度（2022年度の顔ぶれに固定）"
-FROM s
-GROUP BY 1
-ORDER BY 1
 ```
 
 ```sql id=tokyo_rank

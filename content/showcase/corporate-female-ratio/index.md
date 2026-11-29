@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 女性従業員比率の平均は、建設業25.1%と医療・福祉70.1%で約2.8倍違う
 description: gBizINFOで女性従業員比率を公表している約2万1000社を集計しました。業種別の平均は建設業の25.1%から医療・福祉の70.1%まで約2.8倍の差があり、企業規模別の差は約6ポイントです
 publishedAt: 2026-06-12
@@ -36,29 +37,27 @@ gBizINFO の法人活動サマリ（`mart_gbizinfo_company`）を使います。
 
 業種は、同じテーブルの事業概要（`business_items`）に含まれる日本標準産業分類の大分類（製造業、建設業など）から取得しています。女性比率が未記入の企業は集計から除いています。まず、開示企業全体の女性比率の分布を集計します。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "dist"},
-      "mark": {"type": "bar", "color": "#ec4899"},
-      "encoding": {
-        "tooltip": [{"field": "band", "type": "nominal"}, {"field": "n", "type": "quantitative"}],
-        "x": {
-          "field": "band",
-          "type": "nominal",
-          "axis": {"title": "女性従業員比率", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "企業数（社）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "dist"
+      },
+      "x": "band",
+      "y": "n",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#ec4899",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "女性従業員比率",
+  "yLabel": "企業数（社）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -70,34 +69,29 @@ gBizINFO の法人活動サマリ（`mart_gbizinfo_company`）を使います。
 
 企業数が100社に満たない業種と、分類不能の産業（分類コード `T`）は除いています。
 
-```chart
+```spec
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "industry"},
-      "mark": {"type": "bar", "color": "#ec4899"},
-      "encoding": {
-        "tooltip": [
-          {"field": "avg_ratio", "type": "quantitative"},
-          {"field": "industry", "type": "nominal"}
-        ],
-        "x": {
-          "field": "avg_ratio",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "女性従業員比率の平均（%）", "grid": true}
-        },
-        "y": {
-          "field": "industry",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "industry"
+      },
+      "x": "avg_ratio",
+      "y": "industry",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#ec4899",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "女性従業員比率の平均（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 400
 }
 ```
 
@@ -109,32 +103,27 @@ gBizINFO の法人活動サマリ（`mart_gbizinfo_company`）を使います。
 
 従業員数が未記入の企業は除いています。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "size"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "size_band", "type": "nominal"},
-          {"field": "avg_ratio", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "size_band",
-          "type": "nominal",
-          "axis": {"title": "従業員数", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "avg_ratio",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "女性従業員比率の平均（%）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "size"
+      },
+      "x": "size_band",
+      "y": "avg_ratio",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "従業員数",
+  "yLabel": "女性従業員比率の平均（%）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 

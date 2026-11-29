@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 江東区の中古マンションの㎡単価は、豊洲の113.1万円より西部の永代の128.0万円が高い
 description: 国勢調査の小地域と不動産取引価格を丁目・町名の単位で集計しました。江東区の中古マンションの㎡単価は永代の128.0万円が最も高く、豊洲は113.1万円です。世帯数密度は1平方キロメートルあたり一桁から2万世帯前後まで、丁目ごとに差があります。
 publishedAt: 2026-05-31
@@ -46,17 +47,24 @@ socialAnnounce: |-
 
 江東区の丁目ごとの世帯数密度（1平方キロメートルあたりの世帯数）を地図にしました。世帯数が0の小地域と、面積が取得できない小地域は除いています。
 
-```map
-type: map
-layers:
-  - from: density_map
-    geojson: geojson
-    color: value
-    label: pref_name
-    name: "世帯密度（世帯/km²）"
-lng: 139.81
-lat: 35.655
-zoom: 11.5
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "density_map"
+      },
+      "geometry": "geojson",
+      "fill": "value",
+      "label": "pref_name",
+      "name": "世帯密度（世帯/km²）"
+    }
+  ],
+  "lng": 139.81,
+  "lat": 35.655,
+  "zoom": 11.5
+}
 ```
 
 北部の住宅地（新大橋・富岡・扇橋など）や大島の集合住宅地区は、1平方キロメートルあたり2万世帯前後です。南部の臨海部は丁目ごとの差が大きく、有明三・四丁目や青海二丁目のように開発途中で世帯数密度が一桁から千台にとどまる地区がある一方、東雲一丁目のようにタワーマンションへの入居が進み1万8千世帯を超える地区もあります。世帯数密度は、その丁目に住む世帯の数、つまり住宅需要の規模を表します。世帯数は2020年の値なので、その後に竣工したマンションへの入居は含みません。
@@ -65,34 +73,29 @@ zoom: 11.5
 
 中古マンションの取引価格から算出した㎡単価の上位15町名です。
 
-```chart
+```spec
 {
-  "height": 440,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "price_rank"},
-      "mark": {"type": "bar", "color": "#7c3aed"},
-      "encoding": {
-        "tooltip": [
-          {"field": "man", "type": "quantitative"},
-          {"field": "district_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "man",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "中古マンション㎡単価（万円）", "grid": true}
-        },
-        "y": {
-          "field": "district_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "price_rank"
+      },
+      "x": "man",
+      "y": "district_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#7c3aed",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "中古マンション㎡単価（万円）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 440
 }
 ```
 
@@ -102,17 +105,24 @@ zoom: 11.5
 
 町名ごとの㎡単価を丁目の境界に塗って地図にしました。丁目名から末尾の「〜丁目」を除いて町名と照合しているので、名称が一致しない丁目と、取引件数が10件に満たない町名の丁目には色が付きません。
 
-```map
-type: map
-layers:
-  - from: price_map
-    geojson: geojson
-    color: value
-    label: pref_name
-    name: "㎡単価（万円）"
-lng: 139.81
-lat: 35.655
-zoom: 11.5
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "price_map"
+      },
+      "geometry": "geojson",
+      "fill": "value",
+      "label": "pref_name",
+      "name": "㎡単価（万円）"
+    }
+  ],
+  "lng": 139.81,
+  "lat": 35.655,
+  "zoom": 11.5
+}
 ```
 
 価格は西部（永代・門前仲町・清澄など）と臨海部（豊洲・有明）で高く、その間の中央部や北部でやや低くなっています。取引のない丁目（工業地区や公園など）には色が付いていません。同じ江東区の中でも、丁目・町名の単位で集計すると、世帯数密度と価格の水準は場所によって少しずつ変わります。

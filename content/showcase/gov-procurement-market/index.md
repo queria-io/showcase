@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 国の公共調達は3月の契約が8月の4倍、半数は500万円未満
 description: gBizINFOの調達実績で、2025年の国の公共調達34,494件を集計しました。3月の契約件数は8月のおよそ4倍で、契約の約半数は500万円未満、国土交通省が全体の24.3%を発注しています。
 publishedAt: 2026-06-07
@@ -36,142 +37,100 @@ socialAnnounce: |-
 
 月ごとの契約件数を、2023年から2025年の3年分で重ねました。集計は発注日が1月1日から12月31日までに入る暦年で、会計年度ではありません。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "season_2023"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"mo\"]) && isValid(datum[\"n\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#93c5fd",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "season_2023"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "mo", "type": "quantitative"},
-          {"field": "n", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "mo",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "月", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "契約件数（件）", "grid": true}
-        },
-        "color": {
-          "datum": "2023年",
-          "type": "nominal",
-          "scale": {
-            "domain": ["2023年", "2024年", "2025年"],
-            "range": ["#93c5fd", "#3b82f6", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "mo",
+      "y": "n",
+      "stroke": {
+        "sql": "'2023年'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "season_2023"
+      },
+      "x": "mo",
+      "y": "n",
+      "tip": true,
+      "fill": {
+        "sql": "'2023年'"
       }
     },
     {
-      "data": {"name": "season_2024"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"mo\"]) && isValid(datum[\"n\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "season_2024"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "mo", "type": "quantitative"},
-          {"field": "n", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "mo",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "月", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "契約件数（件）", "grid": true}
-        },
-        "color": {
-          "datum": "2024年",
-          "type": "nominal",
-          "scale": {
-            "domain": ["2023年", "2024年", "2025年"],
-            "range": ["#93c5fd", "#3b82f6", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "mo",
+      "y": "n",
+      "stroke": {
+        "sql": "'2024年'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "season_2024"
+      },
+      "x": "mo",
+      "y": "n",
+      "tip": true,
+      "fill": {
+        "sql": "'2024年'"
       }
     },
     {
-      "data": {"name": "season_2025"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"mo\"]) && isValid(datum[\"n\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "season_2025"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "mo", "type": "quantitative"},
-          {"field": "n", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "mo",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "月", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "契約件数（件）", "grid": true}
-        },
-        "color": {
-          "datum": "2025年",
-          "type": "nominal",
-          "scale": {
-            "domain": ["2023年", "2024年", "2025年"],
-            "range": ["#93c5fd", "#3b82f6", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "mo",
+      "y": "n",
+      "stroke": {
+        "sql": "'2025年'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "season_2025"
+      },
+      "x": "mo",
+      "y": "n",
+      "tip": true,
+      "fill": {
+        "sql": "'2025年'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "2023年",
+    "2024年",
+    "2025年"
+  ],
+  "colorRange": [
+    "#93c5fd",
+    "#3b82f6",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "月",
+  "xTickFormat": "d",
+  "yLabel": "契約件数（件）",
+  "yGrid": true
 }
 ```
 
@@ -183,37 +142,33 @@ socialAnnounce: |-
 
 2025年の契約金額を、規模帯ごとに件数で分けました。金額が0以下の行は除いています。金額が入っていない契約や単価契約が混ざっていて、そのまま最小の規模帯に入れると分布が実際と違ってしまうためです。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "size_band"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [{"field": "band", "type": "nominal"}, {"field": "n", "type": "quantitative"}],
-        "x": {
-          "field": "band",
-          "type": "nominal",
-          "axis": {"title": "契約金額の規模帯", "labelAngle": 0},
-          "sort": [
-            "100万円未満",
-            "100万〜500万円",
-            "500万〜1000万円",
-            "1000万〜5000万円",
-            "5000万〜1億円",
-            "1億〜5億円",
-            "5億円以上"
-          ]
-        },
-        "y": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "契約件数（件）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "size_band"
+      },
+      "x": "band",
+      "y": "n",
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "契約金額の規模帯",
+  "xDomain": [
+    "100万円未満",
+    "100万〜500万円",
+    "500万〜1000万円",
+    "1000万〜5000万円",
+    "5000万〜1億円",
+    "1億〜5億円",
+    "5億円以上"
+  ],
+  "yLabel": "契約件数（件）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -225,34 +180,29 @@ socialAnnounce: |-
 
 2025年の契約件数が多い順に、上位15機関を並べました。発注機関名（`org_name`）には表記のゆれが残っている可能性があり、同じ機関が別の名前で複数行に分かれる場合があります。
 
-```chart
+```spec
 {
-  "height": 480,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "agency"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "n", "type": "quantitative"},
-          {"field": "org_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "契約件数（件）", "grid": true}
-        },
-        "y": {
-          "field": "org_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "発注機関"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "agency"
+      },
+      "x": "n",
+      "y": "org_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "契約件数（件）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "発注機関",
+  "yReverse": true,
+  "height": 480
 }
 ```
 

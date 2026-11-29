@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 使う量より多くの電気を送り出す市区町村は410あり、最も多いのは水力が最大の電源の166市区町村
 description: 市区町村ごとに送電網へ流した電力量と受け取った電力量を比較しました。2024年度に送り出しが上回ったのは1,741のうち410で、最も多いのは水力が最大の電源の166市区町村、太陽光は65市区町村です。
 ogDescription: 市区町村ごとに送電網へ流した電力量と受け取った電力量を比較しました。2024年度に送り出しが上回ったのは1,741のうち410です。
@@ -46,54 +47,43 @@ socialAnnounce: |-
 
 この410を、その町で最も多く送り出している電源で分類しました。分類には上の9電源すべてを使い、最も量の多い1つをその町の電源としています。
 
-```chart
+```spec
 {
-  "height": 240,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "by_source"},
-      "mark": {"type": "bar", "color": "#22c55e"},
-      "encoding": {
-        "tooltip": [
-          {"field": "towns", "type": "quantitative"},
-          {"field": "lead_src", "type": "nominal"}
-        ],
-        "x": {
-          "field": "towns",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "市区町村数", "grid": true}
-        },
-        "y": {
-          "field": "lead_src",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "最大の電源"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "by_source"
+      },
+      "x": "towns",
+      "y": "lead_src",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#22c55e",
+      "tip": true
     },
     {
-      "data": {"name": "by_source"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "towns",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "市区町村数", "grid": true}
-        },
-        "y": {
-          "field": "lead_src",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "最大の電源"},
-          "sort": null
-        },
-        "text": {"field": "towns"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "by_source"
+      },
+      "x": "towns",
+      "y": "lead_src",
+      "sort": {
+        "y": "data"
+      },
+      "text": "towns",
+      "dx": 4,
+      "textAnchor": "start"
     }
-  ]
+  ],
+  "xLabel": "市区町村数",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "最大の電源",
+  "yReverse": true,
+  "height": 240
 }
 ```
 
@@ -109,93 +99,77 @@ socialAnnounce: |-
 
 このデータは2022年度から3年度分あります。年度ごとに集計すると、送り出しが上回る市区町村は増えています。
 
-```chart
+```sql id=trend
+WITH d AS (SELECT fiscal_year, pref_code, municipality_name, SUM(total_demand_mwh) AS demand FROM enecho.electric_power.power_demand_by_municipality GROUP BY 1, 2, 3), r AS (SELECT fiscal_year, pref_code, municipality_name, SUM(total_mwh) AS rev, SUM(solar_mwh) AS solar, SUM(wind_mwh) AS wind, SUM(hydro_mwh) AS hydro, SUM(thermal_mwh) AS thermal, SUM(biomass_mwh) AS bio, SUM(geothermal_mwh) AS geo, SUM(nuclear_mwh) AS nuc FROM enecho.electric_power.reverse_power_flow_by_municipality GROUP BY 1, 2, 3) SELECT d.fiscal_year, count(*) AS total_towns, count(*) FILTER (WHERE r.rev > d.demand) AS over_towns, count(*) FILTER (WHERE r.rev > d.demand AND greatest(r.solar, r.wind, r.hydro, r.bio, r.geo) > greatest(r.thermal, r.nuc)) AS renewable_towns FROM d JOIN r USING (fiscal_year, pref_code, municipality_name) WHERE d.demand > 0 GROUP BY d.fiscal_year ORDER BY d.fiscal_year
+```
+
+```sql id=trend_v
+SELECT *, CASE "__series" WHEN 'over_towns' THEN 0 WHEN 'renewable_towns' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'over_towns' THEN '送り出しが上回る市区町村' WHEN 'renewable_towns' THEN 'うち再生可能エネルギーが最大の電源' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "trend") ON "over_towns", "renewable_towns" INTO NAME "__series" VALUE "__value")))
+```
+
+```sql id=trend_v_2
+SELECT * FROM (SELECT *, CASE "__series" WHEN 'over_towns' THEN "over_towns" WHEN 'renewable_towns' THEN "renewable_towns" END AS "__text" FROM (SELECT *, CASE "__series" WHEN 'over_towns' THEN 0 WHEN 'renewable_towns' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'over_towns' THEN '送り出しが上回る市区町村' WHEN 'renewable_towns' THEN 'うち再生可能エネルギーが最大の電源' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "trend") ON "over_towns", "renewable_towns" INTO NAME "__series" VALUE "__value"))))) WHERE ("__text" IS NOT NULL AND coalesce(NOT isnan(TRY_CAST("__text" AS DOUBLE)), TRUE))
+```
+
+```spec
 {
-  "height": 260,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"fold": ["over_towns", "renewable_towns"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"over_towns\": \"送り出しが上回る市区町村\", \"renewable_towns\": \"うち再生可能エネルギーが最大の電源\"}[datum.__series]",
-          "as": "__name"
-        },
-        {
-          "calculate": "indexof([\"over_towns\",\"renewable_towns\"], datum.__series)",
-          "as": "__order"
-        }
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "x": {
-          "field": "fiscal_year",
-          "type": "ordinal",
-          "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "市区町村数", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {
-            "domain": ["送り出しが上回る市区町村", "うち再生可能エネルギーが最大の電源"],
-            "range": ["#3b82f6", "#86efac"]
-          },
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "xOffset": {"field": "__name", "sort": ["送り出しが上回る市区町村", "うち再生可能エネルギーが最大の電源"]},
-        "tooltip": [
-          {"field": "fiscal_year", "type": "ordinal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barY",
+      "data": {
+        "from": "trend_v"
+      },
+      "x": "__name",
+      "y": "__value",
+      "sort": {
+        "fx": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fx": "fiscal_year",
+      "tip": true
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"fold": ["over_towns", "renewable_towns"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"over_towns\": \"送り出しが上回る市区町村\", \"renewable_towns\": \"うち再生可能エネルギーが最大の電源\"}[datum.__series]",
-          "as": "__name"
-        },
-        {
-          "calculate": "indexof([\"over_towns\",\"renewable_towns\"], datum.__series)",
-          "as": "__order"
-        },
-        {
-          "calculate": "datum[{\"over_towns\":\"over_towns\",\"renewable_towns\":\"renewable_towns\"}[datum.__series]]",
-          "as": "__text"
-        },
-        {"filter": "isValid(datum.__text)"}
-      ],
-      "mark": {"type": "text", "align": "center", "dx": 0, "baseline": "bottom", "dy": -4},
-      "encoding": {
-        "x": {
-          "field": "fiscal_year",
-          "type": "ordinal",
-          "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "市区町村数", "grid": true}
-        },
-        "xOffset": {"field": "__name", "sort": ["送り出しが上回る市区町村", "うち再生可能エネルギーが最大の電源"]},
-        "text": {"field": "__text"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "trend_v_2"
+      },
+      "x": "__name",
+      "y": "__value",
+      "sort": {
+        "fx": "data"
+      },
+      "text": "__text",
+      "fx": "fiscal_year",
+      "dx": 0,
+      "dy": -4,
+      "textAnchor": "middle",
+      "lineAnchor": "bottom"
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "送り出しが上回る市区町村",
+    "うち再生可能エネルギーが最大の電源"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#86efac"
+  ],
+  "colorLabel": null,
+  "xAxis": null,
+  "xDomain": [
+    "送り出しが上回る市区町村",
+    "うち再生可能エネルギーが最大の電源"
+  ],
+  "xLabel": "年度",
+  "yLabel": "市区町村数",
+  "yGrid": true,
+  "yZero": true,
+  "fxLabel": "年度",
+  "height": 260
 }
 ```
 
@@ -205,17 +179,24 @@ socialAnnounce: |-
 
 410市区町村の分布を都道府県別に地図にしました。色が濃いほど、その都道府県で送り出しが上回る市区町村が多いことを表します。
 
-```map
-type: map
-layers:
-  - from: pref_map
-    geojson: geojson
-    color: over_towns
-    label: pref_name
-    name: "市区町村数"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "pref_map"
+      },
+      "geometry": "geojson",
+      "fill": "over_towns",
+      "label": "pref_name",
+      "name": "市区町村数"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 最も多いのは北海道の55市区町村で、福島県26、長野県24、鹿児島県18、高知県14と続きます。北海道と長野県はもともと市区町村の数が多い県です。宮崎県は26市町村のうち13、つまり半数が該当します。埼玉県と滋賀県はどちらも0で、県内のすべての市区町村が受け取る側です。
@@ -224,162 +205,110 @@ zoom: 4
 
 最大の電源が水力の166市区町村、風力の45市区町村、太陽光の65市区町村について、それぞれのグループの合計で月ごとの比率を出しました。100%の線は、そのグループ全体で送り出しと受け取りが同じになる水準です。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "monthly"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"fy_month\"]) && isValid(datum[\"hydro_ratio\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "monthly"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "fy_month", "type": "quantitative"},
-          {"field": "hydro_ratio", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fy_month",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "月", "values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
-        },
-        "y": {
-          "field": "hydro_ratio",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "逆潮流量 ÷ 需要電力量（%）", "grid": true}
-        },
-        "color": {
-          "datum": "水力の166市区町村",
-          "type": "nominal",
-          "scale": {
-            "domain": ["水力の166市区町村", "風力の45市区町村", "太陽光の65市区町村"],
-            "range": ["#22c55e", "#3b82f6", "#f97316"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "fy_month",
+      "y": "hydro_ratio",
+      "stroke": {
+        "sql": "'水力の166市区町村'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "monthly"
+      },
+      "x": "fy_month",
+      "y": "hydro_ratio",
+      "tip": true,
+      "fill": {
+        "sql": "'水力の166市区町村'"
       }
     },
     {
-      "data": {"name": "monthly"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"fy_month\"]) && isValid(datum[\"wind_ratio\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "monthly"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "fy_month", "type": "quantitative"},
-          {"field": "wind_ratio", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fy_month",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "月", "values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
-        },
-        "y": {
-          "field": "wind_ratio",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "逆潮流量 ÷ 需要電力量（%）", "grid": true}
-        },
-        "color": {
-          "datum": "風力の45市区町村",
-          "type": "nominal",
-          "scale": {
-            "domain": ["水力の166市区町村", "風力の45市区町村", "太陽光の65市区町村"],
-            "range": ["#22c55e", "#3b82f6", "#f97316"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "fy_month",
+      "y": "wind_ratio",
+      "stroke": {
+        "sql": "'風力の45市区町村'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "monthly"
+      },
+      "x": "fy_month",
+      "y": "wind_ratio",
+      "tip": true,
+      "fill": {
+        "sql": "'風力の45市区町村'"
       }
     },
     {
-      "data": {"name": "monthly"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"fy_month\"]) && isValid(datum[\"solar_ratio\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "monthly"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "fy_month", "type": "quantitative"},
-          {"field": "solar_ratio", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fy_month",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "月", "values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
-        },
-        "y": {
-          "field": "solar_ratio",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "逆潮流量 ÷ 需要電力量（%）", "grid": true}
-        },
-        "color": {
-          "datum": "太陽光の65市区町村",
-          "type": "nominal",
-          "scale": {
-            "domain": ["水力の166市区町村", "風力の45市区町村", "太陽光の65市区町村"],
-            "range": ["#22c55e", "#3b82f6", "#f97316"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "fy_month",
+      "y": "solar_ratio",
+      "stroke": {
+        "sql": "'太陽光の65市区町村'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "monthly"
+      },
+      "x": "fy_month",
+      "y": "solar_ratio",
+      "tip": true,
+      "fill": {
+        "sql": "'太陽光の65市区町村'"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 100, "type": "quantitative"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 100,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "水力の166市区町村",
+    "風力の45市区町村",
+    "太陽光の65市区町村"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#3b82f6",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xLabel": "月",
+  "yLabel": "逆潮流量 ÷ 需要電力量（%）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 300
 }
 ```
 
@@ -403,10 +332,6 @@ Queriaは、資源エネルギー庁や国土交通省のオープンデータ�
 
 ```sql id=by_source
 WITH d AS (SELECT pref_code, pref_name, municipality_name, SUM(total_demand_mwh) AS demand FROM enecho.electric_power.power_demand_by_municipality WHERE fiscal_year = 2024 GROUP BY 1, 2, 3), r AS (SELECT pref_code, municipality_name, SUM(total_mwh) AS rev, SUM(solar_mwh) AS solar, SUM(wind_mwh) AS wind, SUM(hydro_mwh) AS hydro, SUM(thermal_mwh) AS thermal, SUM(biomass_mwh) AS bio, SUM(geothermal_mwh) AS geo, SUM(nuclear_mwh) AS nuc, SUM(storage_battery_mwh) AS batt, SUM(other_mwh) AS oth FROM enecho.electric_power.reverse_power_flow_by_municipality WHERE fiscal_year = 2024 GROUP BY 1, 2), j AS (SELECT r.rev / d.demand * 100 AS ratio, CASE greatest(r.solar, r.wind, r.hydro, r.thermal, r.bio, r.geo, r.nuc, r.batt, r.oth) WHEN r.hydro THEN '水力' WHEN r.thermal THEN '火力' WHEN r.solar THEN '太陽光' WHEN r.wind THEN '風力' WHEN r.bio THEN 'バイオマス' WHEN r.nuc THEN '原子力' WHEN r.geo THEN '地熱' END AS lead_src FROM d JOIN r USING (pref_code, municipality_name) WHERE d.demand > 0 AND r.rev > d.demand) SELECT lead_src, count(*) AS towns, CAST(round(median(ratio), 1) AS DOUBLE) AS median_ratio FROM j GROUP BY lead_src ORDER BY towns, lead_src
-```
-
-```sql id=trend
-WITH d AS (SELECT fiscal_year, pref_code, municipality_name, SUM(total_demand_mwh) AS demand FROM enecho.electric_power.power_demand_by_municipality GROUP BY 1, 2, 3), r AS (SELECT fiscal_year, pref_code, municipality_name, SUM(total_mwh) AS rev, SUM(solar_mwh) AS solar, SUM(wind_mwh) AS wind, SUM(hydro_mwh) AS hydro, SUM(thermal_mwh) AS thermal, SUM(biomass_mwh) AS bio, SUM(geothermal_mwh) AS geo, SUM(nuclear_mwh) AS nuc FROM enecho.electric_power.reverse_power_flow_by_municipality GROUP BY 1, 2, 3) SELECT d.fiscal_year, count(*) AS total_towns, count(*) FILTER (WHERE r.rev > d.demand) AS over_towns, count(*) FILTER (WHERE r.rev > d.demand AND greatest(r.solar, r.wind, r.hydro, r.bio, r.geo) > greatest(r.thermal, r.nuc)) AS renewable_towns FROM d JOIN r USING (fiscal_year, pref_code, municipality_name) WHERE d.demand > 0 GROUP BY d.fiscal_year ORDER BY d.fiscal_year
 ```
 
 ```sql id=pref_map

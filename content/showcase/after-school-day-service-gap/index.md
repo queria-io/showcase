@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 放課後等デイサービスは、子ども1万人あたりで鹿児島県が東京都の3.6倍ある
 description: 全国約20万件の障害福祉サービス等事業所から、放課後等デイサービスの事業所数を都道府県別に集計しました。15歳未満人口1万人あたりの事業所数は、鹿児島県の33.0件から東京都の9.2件まで約3.6倍の差があります。
 publishedAt: 2026-07-14
@@ -39,8 +40,15 @@ socialAnnounce: |-
 
 レコード数は209,452件、サービス種類は29で、47都道府県すべての事業所が入っています。件数の多いサービス種類の上位は次のとおりです。
 
-```sql
+```sql id=table_1
 SELECT service_type AS サービス種類, COUNT(*) AS 事業所数 FROM mhlw.shougai.establishment GROUP BY service_type ORDER BY 事業所数 DESC LIMIT 8
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 最も多いのは居宅介護（ホームヘルプ）の25,386件で、放課後等デイサービスが25,020件、重度訪問介護が21,153件、就労継続支援Ｂ型が20,783件と続きます。障害のある子ども向けの通所支援では、放課後等デイサービスと児童発達支援（16,993件）が上位にあります。放課後等デイサービスは主に就学児童（原則6〜18歳）を、児童発達支援は主に未就学児を対象にしています。
@@ -51,17 +59,24 @@ SELECT service_type AS サービス種類, COUNT(*) AS 事業所数 FROM mhlw.sh
 
 15歳未満人口1万人あたりの放課後等デイサービス事業所数を、都道府県ごとに地図にしました。色が濃いほど供給密度が高い県です。
 
-```map
-type: map
-layers:
-  - from: map_density
-    geojson: geojson
-    color: density
-    label: pref_name
-    name: "事業所数 / 15歳未満1万人"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "map_density"
+      },
+      "geometry": "geojson",
+      "fill": "density",
+      "label": "pref_name",
+      "name": "事業所数 / 15歳未満1万人"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 九州・沖縄、北海道、近畿の一部で色が濃く、関東・東北・北陸で薄くなっています。
@@ -70,80 +85,74 @@ zoom: 4
 
 47都道府県を供給密度の高い順に並べ、上位10・中間・下位10を色で分けました。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "v", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "v",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "事業所数 / 15歳未満人口1万人", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#f97316", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "v",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "v", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "v",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "事業所数 / 15歳未満人口1万人", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#f97316", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_mid"
+      },
+      "x": "v",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "v", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "v",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "事業所数 / 15歳未満人口1万人", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#f97316", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_bottom"
+      },
+      "x": "v",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#fca5a5",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "事業所数 / 15歳未満人口1万人",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 
@@ -155,34 +164,29 @@ zoom: 4
 
 都道府県ごとに、放課後等デイサービスと児童発達支援の供給密度（15歳未満人口1万人あたりの事業所数）を散布図にしました。2つのサービスは、同じ事業所が併設していることも少なくありません。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "corr"},
-      "mark": {"type": "point", "color": "#f97316", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "pref", "type": "nominal"},
-          {"field": "jihatsu", "type": "quantitative"},
-          {"field": "houday", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "jihatsu",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "児童発達支援 / 15歳未満1万人", "grid": true}
-        },
-        "y": {
-          "field": "houday",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "放課後等デイサービス / 15歳未満1万人", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "corr"
+      },
+      "x": "jihatsu",
+      "y": "houday",
+      "fill": "#f97316",
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "pref": "pref"
       }
     }
-  ]
+  ],
+  "xLabel": "児童発達支援 / 15歳未満1万人",
+  "xGrid": true,
+  "yLabel": "放課後等デイサービス / 15歳未満1万人",
+  "yGrid": true,
+  "height": 340
 }
 ```
 

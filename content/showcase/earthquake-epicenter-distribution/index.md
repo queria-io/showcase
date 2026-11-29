@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 5年間に記録された地震約130万回のうち、人が揺れを感じたのは0.76%の9,902回
 description: 気象庁の震源カタログから2019〜2023年の約130万件を集計しました。有感地震は9,902回で全体の0.76%、震度6弱以上は7回です。マグニチュード5以上の地震は太平洋側の沖合に集中し、震源は西へ行くほど深くなります。
 ogDescription: 気象庁の震源カタログから2019〜2023年の約130万件を集計しました。有感地震は9,902回で全体の0.76%、震度6弱以上は7回です。
@@ -37,38 +38,42 @@ socialAnnounce: |-
 
 5年間の記録総数と、そのうち有感地震（最大震度が観測された地震）の件数と比率です。最大震度が記録されていない地震は、有感地震に含めていません。
 
-```sql
+```sql id=table_1
 SELECT count(*) AS 記録総数, count(*) FILTER(WHERE max_intensity_code IS NOT NULL AND max_intensity_code <> '') AS 有感地震数, ROUND(count(*) FILTER(WHERE max_intensity_code IS NOT NULL AND max_intensity_code <> '') * 100.0 / count(*), 2) AS 有感率パーセント FROM jma.main.mart_jma_hypocenters
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 約130万件の記録の大半は、観測網では捉えられても人には感じられない微小な地震です。有感地震は9,902回で、全体の0.76%です。5年間で約9,900回なので、1日あたり平均5回以上、日本のどこかで人が揺れを感じています。
 
 有感地震を最大震度別に並べました。最大震度は、その地震で全国のいずれかの観測点が記録した最も強い震度で、特定の地点の揺れではありません。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "intensity"},
-      "mark": {"type": "bar", "color": "#f97316"},
-      "encoding": {
-        "tooltip": [{"field": "label", "type": "nominal"}, {"field": "n", "type": "quantitative"}],
-        "x": {
-          "field": "label",
-          "type": "nominal",
-          "axis": {"title": "最大震度", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "stack": null,
-          "axis": {"title": "地震の回数（対数目盛）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "intensity"
+      },
+      "x": "label",
+      "y": "n",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#f97316",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "最大震度",
+  "yLabel": "地震の回数（対数目盛）",
+  "yGrid": true,
+  "yScale": "log"
 }
 ```
 
@@ -76,8 +81,15 @@ SELECT count(*) AS 記録総数, count(*) FILTER(WHERE max_intensity_code IS NOT
 
 震度6弱以上の7回を個別に並べます。震源地の名称は原データでは英語表記なので、この7件だけ日本語にしています。
 
-```sql
+```sql id=table_2
 SELECT strftime(origin_time, '%Y-%m-%d') AS 発生日, CASE region WHEN 'E OFF FUKUSHIMA PREF' THEN '福島県沖' WHEN 'W OFF YAMAGATA PREF' THEN '山形県沖' WHEN 'NOTO PENINSULA REGION' THEN '能登地方' WHEN 'NORTHERN ARIAKEKAI REG' THEN '有明海' WHEN 'ISHIKARI DEPRESSION' THEN '石狩地方' ELSE region END AS 震源地, ROUND(magnitude, 1) AS マグニチュード, ROUND(depth_km) AS 深さkm, max_intensity AS 最大震度 FROM jma.main.mart_jma_hypocenters WHERE max_intensity_code IN ('C', 'D') ORDER BY origin_time
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 福島県沖では2021年と2022年に続けてマグニチュード7を超える地震が起き、どちらも最大震度6強を記録しています。能登地方では2022年と2023年に強い揺れが繰り返し起きており、この時期にこの地域で地震活動が活発になっていました。強い揺れは特定の時期と地域に集中して起きるので、年間の平均回数だけではこの偏りを把握できません。
@@ -86,17 +98,24 @@ SELECT strftime(origin_time, '%Y-%m-%d') AS 発生日, CASE region WHEN 'E OFF F
 
 マグニチュード5以上の地震の震源を地図にしました。気象庁の震源カタログは海外の大地震も収録しているので、日本周辺（緯度24〜46度・経度122〜149度）に絞っています。この範囲でマグニチュード5以上の地震は552件で、色は震源の深さを表します。
 
-```map
-type: map
-layers:
-  - from: quakemap
-    lng: lon
-    lat: lat
-    color: depth
-    label: mag
-lng: 140
-lat: 37
-zoom: 3.6
+```spec
+{
+  "map": [
+    {
+      "mark": "dot",
+      "data": {
+        "from": "quakemap"
+      },
+      "lng": "lon",
+      "lat": "lat",
+      "fill": "depth",
+      "label": "mag"
+    }
+  ],
+  "lng": 140,
+  "lat": 37,
+  "zoom": 3.6
+}
 ```
 
 震源は太平洋側の沖合に帯状に集中しています。とくに東北から関東の東方沖に多くの点があり、日本の地震活動の中心になっています。太平洋沖の震源は浅く（青）、内陸や日本海側に向かうほど深く（赤）なります。太平洋プレートが日本列島の下に沈み込んでいるため、震源は西へ行くほど深くなります。
@@ -105,29 +124,27 @@ zoom: 3.6
 
 震源の深さは被害の出方に関係します。同じ規模でも、浅い地震は地表の揺れが大きくなりやすく、断層が地表に現れることもあります。日本周辺のマグニチュード3以上の地震を深さ帯別に集計しました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "depthband"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [{"field": "band", "type": "nominal"}, {"field": "n", "type": "quantitative"}],
-        "x": {
-          "field": "band",
-          "type": "nominal",
-          "axis": {"title": "震源の深さ", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "n",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "地震の回数", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "depthband"
+      },
+      "x": "band",
+      "y": "n",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "震源の深さ",
+  "yLabel": "地震の回数",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -137,45 +154,35 @@ zoom: 3.6
 
 有感地震の回数の年ごとの推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "annual"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"y\"]) && isValid(datum[\"felt\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36, "color": "#ef4444"}
+      "mark": "line",
+      "data": {
+        "from": "annual"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "y", "type": "quantitative"},
-          {"field": "felt", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "y",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "felt",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "有感地震の回数", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "y",
+      "y": "felt",
+      "stroke": "#ef4444",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "annual"
+      },
+      "x": "y",
+      "y": "felt",
+      "tip": true,
+      "fill": "#ef4444"
     }
-  ]
+  ],
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "有感地震の回数",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 

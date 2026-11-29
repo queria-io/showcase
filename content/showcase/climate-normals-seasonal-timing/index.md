@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 日平均気温が15℃を下回る日は、札幌と福岡で40日違う
 description: 気象庁のアメダス日別平年値で、日平均気温が秋に初めて15℃を下回る日を地点ごとに求めました。札幌は10月3日、福岡は11月13日で、全国の主要地点では2か月以上の差があります。日最高気温が30℃以上の日は那覇で年101日、仙台と札幌で0日です
 publishedAt: 2026-07-09
@@ -45,270 +46,139 @@ socialAnnounce: |-
 
 観測所コードで観測所マスタ（`mart_jma_stations`）と結合すると、緯度・経度・標高を取得できます。東京（観測所コード `44132`）の年始の平年値で、データの中身を確認します。
 
-```sql
+```sql id=table_1
 SELECT month, day, temp_avg_c, temp_max_c, temp_min_c, precipitation_mm FROM jma.main.mart_jma_normals_daily WHERE station_id = '44132' AND month = 1 AND day <= 5 ORDER BY day
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 ## 日平均気温の平年値は、札幌では冬に−3.6℃まで下がり、那覇では16.8℃までしか下がらない
 
 7つの主要都市について、日平均気温の平年値（`temp_avg_c`）を366日ぶん並べました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "curve_sapporo"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"m\"]) && isValid(datum[\"t\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#3b82f6", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [{"field": "m", "type": "quantitative"}, {"field": "t", "type": "quantitative"}],
-        "x": {
-          "field": "m",
-          "type": "quantitative",
-          "scale": {"domain": [1, 13], "zero": false, "nice": false},
-          "axis": {"title": "月", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "t",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "日平均気温（℃）", "grid": true}
-        },
-        "color": {
-          "datum": "札幌",
-          "type": "nominal",
-          "scale": {
-            "domain": ["札幌", "仙台", "東京", "名古屋", "大阪", "福岡", "那覇"],
-            "range": ["#3b82f6", "#22c55e", "#64748b", "#7c3aed", "#f97316", "#ec4899", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "mark": "line",
+      "data": {
+        "from": "curve_sapporo"
+      },
+      "x": "m",
+      "y": "t",
+      "stroke": {
+        "sql": "'札幌'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "curve_sendai"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"m\"]) && isValid(datum[\"t\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#22c55e", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [{"field": "m", "type": "quantitative"}, {"field": "t", "type": "quantitative"}],
-        "x": {
-          "field": "m",
-          "type": "quantitative",
-          "scale": {"domain": [1, 13], "zero": false, "nice": false},
-          "axis": {"title": "月", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "t",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "日平均気温（℃）", "grid": true}
-        },
-        "color": {
-          "datum": "仙台",
-          "type": "nominal",
-          "scale": {
-            "domain": ["札幌", "仙台", "東京", "名古屋", "大阪", "福岡", "那覇"],
-            "range": ["#3b82f6", "#22c55e", "#64748b", "#7c3aed", "#f97316", "#ec4899", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "mark": "line",
+      "data": {
+        "from": "curve_sendai"
+      },
+      "x": "m",
+      "y": "t",
+      "stroke": {
+        "sql": "'仙台'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "curve_tokyo"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"m\"]) && isValid(datum[\"t\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#64748b", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [{"field": "m", "type": "quantitative"}, {"field": "t", "type": "quantitative"}],
-        "x": {
-          "field": "m",
-          "type": "quantitative",
-          "scale": {"domain": [1, 13], "zero": false, "nice": false},
-          "axis": {"title": "月", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "t",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "日平均気温（℃）", "grid": true}
-        },
-        "color": {
-          "datum": "東京",
-          "type": "nominal",
-          "scale": {
-            "domain": ["札幌", "仙台", "東京", "名古屋", "大阪", "福岡", "那覇"],
-            "range": ["#3b82f6", "#22c55e", "#64748b", "#7c3aed", "#f97316", "#ec4899", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "mark": "line",
+      "data": {
+        "from": "curve_tokyo"
+      },
+      "x": "m",
+      "y": "t",
+      "stroke": {
+        "sql": "'東京'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "curve_nagoya"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"m\"]) && isValid(datum[\"t\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#7c3aed", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [{"field": "m", "type": "quantitative"}, {"field": "t", "type": "quantitative"}],
-        "x": {
-          "field": "m",
-          "type": "quantitative",
-          "scale": {"domain": [1, 13], "zero": false, "nice": false},
-          "axis": {"title": "月", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "t",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "日平均気温（℃）", "grid": true}
-        },
-        "color": {
-          "datum": "名古屋",
-          "type": "nominal",
-          "scale": {
-            "domain": ["札幌", "仙台", "東京", "名古屋", "大阪", "福岡", "那覇"],
-            "range": ["#3b82f6", "#22c55e", "#64748b", "#7c3aed", "#f97316", "#ec4899", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "mark": "line",
+      "data": {
+        "from": "curve_nagoya"
+      },
+      "x": "m",
+      "y": "t",
+      "stroke": {
+        "sql": "'名古屋'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "curve_osaka"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"m\"]) && isValid(datum[\"t\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#f97316", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [{"field": "m", "type": "quantitative"}, {"field": "t", "type": "quantitative"}],
-        "x": {
-          "field": "m",
-          "type": "quantitative",
-          "scale": {"domain": [1, 13], "zero": false, "nice": false},
-          "axis": {"title": "月", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "t",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "日平均気温（℃）", "grid": true}
-        },
-        "color": {
-          "datum": "大阪",
-          "type": "nominal",
-          "scale": {
-            "domain": ["札幌", "仙台", "東京", "名古屋", "大阪", "福岡", "那覇"],
-            "range": ["#3b82f6", "#22c55e", "#64748b", "#7c3aed", "#f97316", "#ec4899", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "mark": "line",
+      "data": {
+        "from": "curve_osaka"
+      },
+      "x": "m",
+      "y": "t",
+      "stroke": {
+        "sql": "'大阪'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "curve_fukuoka"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"m\"]) && isValid(datum[\"t\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#ec4899", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [{"field": "m", "type": "quantitative"}, {"field": "t", "type": "quantitative"}],
-        "x": {
-          "field": "m",
-          "type": "quantitative",
-          "scale": {"domain": [1, 13], "zero": false, "nice": false},
-          "axis": {"title": "月", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "t",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "日平均気温（℃）", "grid": true}
-        },
-        "color": {
-          "datum": "福岡",
-          "type": "nominal",
-          "scale": {
-            "domain": ["札幌", "仙台", "東京", "名古屋", "大阪", "福岡", "那覇"],
-            "range": ["#3b82f6", "#22c55e", "#64748b", "#7c3aed", "#f97316", "#ec4899", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "mark": "line",
+      "data": {
+        "from": "curve_fukuoka"
+      },
+      "x": "m",
+      "y": "t",
+      "stroke": {
+        "sql": "'福岡'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "curve_naha"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"m\"]) && isValid(datum[\"t\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {"type": "line", "color": "#ef4444", "invalid": "break-paths-show-domains"},
-      "encoding": {
-        "tooltip": [{"field": "m", "type": "quantitative"}, {"field": "t", "type": "quantitative"}],
-        "x": {
-          "field": "m",
-          "type": "quantitative",
-          "scale": {"domain": [1, 13], "zero": false, "nice": false},
-          "axis": {"title": "月", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "t",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "日平均気温（℃）", "grid": true}
-        },
-        "color": {
-          "datum": "那覇",
-          "type": "nominal",
-          "scale": {
-            "domain": ["札幌", "仙台", "東京", "名古屋", "大阪", "福岡", "那覇"],
-            "range": ["#3b82f6", "#22c55e", "#64748b", "#7c3aed", "#f97316", "#ec4899", "#ef4444"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "mark": "line",
+      "data": {
+        "from": "curve_naha"
+      },
+      "x": "m",
+      "y": "t",
+      "stroke": {
+        "sql": "'那覇'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "札幌",
+    "仙台",
+    "東京",
+    "名古屋",
+    "大阪",
+    "福岡",
+    "那覇"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#22c55e",
+    "#64748b",
+    "#7c3aed",
+    "#f97316",
+    "#ec4899",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "月",
+  "xTickFormat": "d",
+  "xDomain": [
+    1,
+    13
+  ],
+  "yLabel": "日平均気温（℃）",
+  "yGrid": true
 }
 ```
 
@@ -320,23 +190,35 @@ SELECT month, day, temp_avg_c, temp_max_c, temp_min_c, precipitation_mm FROM jma
 
 各地点で、8月1日以降に日平均気温の平年値が初めて15℃を下回る日を求めました。15℃は気象庁が定めた季節の区切りではなく、季節商材を切り替える時期の目安としてこの記事で置いた基準です。8月以降に限るのは、1月1日から探すと冬の日が該当してしまうためです。対象は気象台・測候所など職員が配置されている主要地点（151地点）で、気温を測っていない無人の観測所を除くためにこの条件にしています。青いほど早く、赤いほど遅く15℃を下回る地点です。
 
-```map
-type: map
-layers:
-  - from: coldmap
-    lng: lon
-    lat: lat
-    color: doy
-    label: name
-    name: "冷え込み到来日"
-  - from: nowinter
-    lng: lon
-    lat: lat
-    label: name
-    name: "冬が来ない地点"
-lng: 136
-lat: 35
-zoom: 3.2
+```spec
+{
+  "map": [
+    {
+      "mark": "dot",
+      "data": {
+        "from": "coldmap"
+      },
+      "lng": "lon",
+      "lat": "lat",
+      "fill": "doy",
+      "label": "name",
+      "name": "冷え込み到来日"
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "nowinter"
+      },
+      "lng": "lon",
+      "lat": "lat",
+      "label": "name",
+      "name": "冬が来ない地点"
+    }
+  ],
+  "lng": 136,
+  "lat": 35,
+  "zoom": 3.2
+}
 ```
 
 15℃を下回る日は、南の地点ほど遅く、同じ地域では標高の低い地点ほど遅くなります。最も早いのは奥日光や旭川などの北日本と山地の地点で、9月中旬から下旬です。関東・近畿の平野部では11月上旬、九州南部や南西諸島では12月に入ってからで、2か月以上の差があります。標高も影響するので、奥日光や軽井沢のような山地の観測所は、緯度が近い平野部の地点より早く15℃を下回ります。
@@ -361,34 +243,29 @@ zoom: 3.2
 
 夏は、暑い日が続く期間の長さに地域差があります。日最高気温の平年値が30℃以上になる日（真夏日に相当する日）を主要都市で集計しました。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "summer"},
-      "mark": {"type": "bar", "color": "#f97316"},
-      "encoding": {
-        "tooltip": [
-          {"field": "days", "type": "quantitative"},
-          {"field": "city", "type": "nominal"}
-        ],
-        "x": {
-          "field": "days",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "真夏日相当の平年日数（日）", "grid": true}
-        },
-        "y": {
-          "field": "city",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都市"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "summer"
+      },
+      "x": "days",
+      "y": "city",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#f97316",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "真夏日相当の平年日数（日）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都市",
+  "yReverse": true,
+  "height": 300
 }
 ```
 

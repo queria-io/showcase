@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 山口県では、工場が自分で作って使う電気が、電力会社の販売量の7割にあたる
 description: 資源エネルギー庁の電力調査統計から、自家用発電所が2025年度に発電した電力量を都道府県別に集計しました。自家消費された電力量は全国では小売電気事業者の販売量の7.5%ですが、山口県では69.8%です。秋田県の自家用発電所は発電量の62.9%が風力で、72.6%を外へ送っています。
 ogDescription: 自家用発電所が2025年度に自家消費した電力量は、山口県では小売電気事業者の販売量の69.8%、全国では7.5%でした。
@@ -53,113 +54,97 @@ socialAnnounce: |-
 
 自家消費された電力量が、その県で小売電気事業者が販売した電力量の何%にあたるかを地図にしました。色が濃いほど、電力会社を通らない電気の比重が大きい県です。
 
-```map
-type: map
-layers:
-  - from: map
-    geojson: geojson
-    color: pct
-    label: pref_name
-    name: "小売販売量に対する割合（%）"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "map"
+      },
+      "geometry": "geojson",
+      "fill": "pct",
+      "label": "pref_name",
+      "name": "小売販売量に対する割合（%）"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 色の濃い県は臨海部に多くあります。割合の高い順に並べると、県ごとの差は次のとおりです。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "pref_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "自家消費量／小売販売量（%）", "grid": true}
-        },
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#f97316", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "pct",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "pref_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "自家消費量／小売販売量（%）", "grid": true}
-        },
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#f97316", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_mid"
+      },
+      "x": "pct",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "pref_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "自家消費量／小売販売量（%）", "grid": true}
-        },
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#f97316", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_bottom"
+      },
+      "x": "pct",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#fca5a5",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "自家消費量／小売販売量（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -173,48 +158,45 @@ zoom: 4
 
 自家用発電所の統計には、原動力別の内訳もあります。2025年度の全国の内訳は次のとおりです。
 
-```sql
+```sql id=table_1
 SELECT CASE WHEN power_source_group = '火力' THEN '火力（計）' WHEN power_source_group = '新エネルギー' AND power_source_name = '計' THEN '新エネルギー（計）' ELSE power_source_name END AS '電源', ROUND(SUM(generation_mwh) / 1000) AS '発電量(GWh)', ROUND(SUM(generation_mwh) / (SELECT SUM(generation_mwh) FROM enecho.electric_power.captive_power_generation_by_prefecture WHERE fiscal_year = 2025 AND power_source_group = '合計') * 100, 1) AS '構成比(%)' FROM enecho.electric_power.captive_power_generation_by_prefecture WHERE fiscal_year = 2025 AND ((power_source_group = '火力' AND power_source_name = '計') OR (power_source_group = '新エネルギー' AND power_source_name IN ('計', '太陽光', '風力', '地熱', 'バイオマス')) OR power_source_group = '水力') GROUP BY 1 ORDER BY 2 DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 全国では火力が82,223GWhで86.6%を占めます。新エネルギーの計は18,988GWhで20.0%です。この表は計と内訳を同じ列に並べているので、構成比を合計すると100%を超えます。また、バイオマスの8,076GWhは新エネルギーの計と火力の計の両方に含まれています。以下では、重複しない太陽光・風力・地熱の3つを合わせた割合を「太陽光・風力・地熱の割合」と呼びます。全国では10,911GWhで、合計の11.5%です。
 
 電源の構成は、発電した電気の行き先と関係しています。横軸に太陽光・風力・地熱の割合、縦軸に発電量のうち外へ送った割合を取り、都道府県を並べました。円の大きさは発電量です。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "mix"},
-      "mark": {"type": "point", "color": "#3b82f6", "opacity": 0.65, "filled": true, "size": 36},
-      "encoding": {
-        "tooltip": [
-          {"field": "pref_name", "type": "nominal"},
-          {"field": "vre_pct", "type": "quantitative"},
-          {"field": "tx_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "vre_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "太陽光・風力・地熱の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "tx_pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "発電量のうち外へ送った割合（%）", "grid": true}
-        },
-        "size": {
-          "field": "bubble",
-          "type": "quantitative",
-          "legend": null,
-          "scale": {"range": [16, 900]}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "mix"
+      },
+      "x": "vre_pct",
+      "y": "tx_pct",
+      "fill": "#3b82f6",
+      "r": "bubble",
+      "opacity": 0.65,
+      "tip": true,
+      "channels": {
+        "pref_name": "pref_name"
       }
     }
-  ]
+  ],
+  "xLabel": "太陽光・風力・地熱の割合（%）",
+  "xGrid": true,
+  "yLabel": "発電量のうち外へ送った割合（%）",
+  "yGrid": true,
+  "height": 340
 }
 ```
 
@@ -232,57 +214,52 @@ SELECT CASE WHEN power_source_group = '火力' THEN '火力（計）' WHEN power
 
 全国では、送電された26,064GWhのうち21,025GWhが電気事業者へ、4,899GWhが特定供給の相手方へ送られています。送電量の多い15県について内訳を示します。
 
-```chart
+```sql id=dest
+WITH t AS (SELECT pref_name, SUM(transmission_to_utilities_mwh) / 1000 AS util, SUM(transmission_to_specified_supply_mwh) / 1000 AS spec, SUM(transmission_to_other_operators_mwh) / 1000 AS other, SUM(transmission_total_mwh) / 1000 AS tot FROM enecho.electric_power.captive_power_generation_by_prefecture WHERE fiscal_year = 2025 AND power_source_group = '合計' GROUP BY 1), r AS (SELECT pref_name, util, spec, other, tot, ROW_NUMBER() OVER (ORDER BY tot DESC, pref_name) AS rn FROM t) SELECT pref_name, ROUND(util, 1) AS util_gwh, ROUND(spec, 1) AS spec_gwh, ROUND(other, 1) AS other_gwh, ROUND(tot, 1) AS tot_gwh, ROUND(spec / NULLIF(tot, 0) * 100, 1) AS spec_share FROM r WHERE rn <= 15 ORDER BY rn
+```
+
+```sql id=dest_v
+SELECT *, CASE "__series" WHEN 'util_gwh' THEN 0 WHEN 'spec_gwh' THEN 1 WHEN 'other_gwh' THEN 2 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'util_gwh' THEN '電気事業者へ' WHEN 'spec_gwh' THEN '特定供給の相手方へ' WHEN 'other_gwh' THEN 'その他の事業者へ' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "dest") ON "util_gwh", "spec_gwh", "other_gwh" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 440,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "dest"},
-      "transform": [
-        {"fold": ["util_gwh", "spec_gwh", "other_gwh"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"util_gwh\": \"電気事業者へ\", \"spec_gwh\": \"特定供給の相手方へ\", \"other_gwh\": \"その他の事業者へ\"}[datum.__series]",
-          "as": "__name"
-        },
-        {
-          "calculate": "indexof([\"util_gwh\",\"spec_gwh\",\"other_gwh\"], datum.__series)",
-          "as": "__order"
-        }
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "送電電力量（GWh）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {
-            "domain": ["電気事業者へ", "特定供給の相手方へ", "その他の事業者へ"],
-            "range": ["#3b82f6", "#22c55e", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "tooltip": [
-          {"field": "pref_name", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "dest_v"
+      },
+      "x": "__value",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "電気事業者へ",
+    "特定供給の相手方へ",
+    "その他の事業者へ"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#22c55e",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "送電電力量（GWh）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 440
 }
 ```
 
@@ -333,6 +310,4 @@ WITH c AS (SELECT pref_name, SUM(self_consumption_mwh) AS self_used FROM enecho.
 WITH b AS (SELECT pref_name, SUM(CASE WHEN power_source_group = '合計' THEN generation_mwh ELSE 0 END) AS tot, SUM(CASE WHEN power_source_group = '合計' THEN transmission_total_mwh ELSE 0 END) AS tx, SUM(CASE WHEN power_source_group = '新エネルギー' AND power_source_name IN ('太陽光', '風力', '地熱') THEN generation_mwh ELSE 0 END) AS vre, SUM(CASE WHEN power_source_group = '火力（燃料別）' AND power_source_name = '石炭' THEN generation_mwh ELSE 0 END) AS coal, SUM(CASE WHEN power_source_group = '新エネルギー' AND power_source_name = '風力' THEN generation_mwh ELSE 0 END) AS wind FROM enecho.electric_power.captive_power_generation_by_prefecture WHERE fiscal_year = 2025 GROUP BY 1) SELECT pref_name, ROUND(vre / NULLIF(tot, 0) * 100, 1) AS vre_pct, ROUND(tx / NULLIF(tot, 0) * 100, 1) AS tx_pct, ROUND(coal / NULLIF(tot, 0) * 100, 1) AS coal_pct, ROUND(wind / NULLIF(tot, 0) * 100, 1) AS wind_pct, ROUND(tot / 1000, 1) AS gen_gwh, ROUND(SQRT(tot / 1000) / 5 + 5, 1) AS bubble FROM b ORDER BY vre_pct DESC
 ```
 
-```sql id=dest
-WITH t AS (SELECT pref_name, SUM(transmission_to_utilities_mwh) / 1000 AS util, SUM(transmission_to_specified_supply_mwh) / 1000 AS spec, SUM(transmission_to_other_operators_mwh) / 1000 AS other, SUM(transmission_total_mwh) / 1000 AS tot FROM enecho.electric_power.captive_power_generation_by_prefecture WHERE fiscal_year = 2025 AND power_source_group = '合計' GROUP BY 1), r AS (SELECT pref_name, util, spec, other, tot, ROW_NUMBER() OVER (ORDER BY tot DESC, pref_name) AS rn FROM t) SELECT pref_name, ROUND(util, 1) AS util_gwh, ROUND(spec, 1) AS spec_gwh, ROUND(other, 1) AS other_gwh, ROUND(tot, 1) AS tot_gwh, ROUND(spec / NULLIF(tot, 0) * 100, 1) AS spec_share FROM r WHERE rn <= 15 ORDER BY rn
-```
+

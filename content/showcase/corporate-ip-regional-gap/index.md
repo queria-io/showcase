@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 特許を持つ会社の割合が一番高いのは富山県、東京は10位。デザインの登録は新潟県が全国一
 description: 全国444万社の登記所在地とgBizINFOの知財情報から、特許・商標・意匠を持つ会社の割合を都道府県別に比較しました。特許を持つ会社の割合は富山県が0.921%で最も高く、東京都は10位です。県の間の差は特許で6.05倍、意匠で10.17倍、商標で2.52倍です。
 ogDescription: 特許を持つ会社の割合は富山県が0.921%で最も高く、東京都は10位でした。全国444万社とgBizINFOの知財情報を法人番号で結合して集計しています。
@@ -42,8 +43,15 @@ socialAnnounce: |-
 
 gBizINFOに収録されるのは登録された権利で、出願から登録までには時間がかかります。最近の出願ほど収録が遅れるので、収録がほぼ済んでいる2014年から2019年に出願され、登録された権利を対象にしました。法人番号で結び付く権利だけが収録されるので、個人名義の出願は含みません。
 
-```sql
+```sql id=table_1
 WITH h AS (SELECT corporate_number, prefecture_name FROM houjin_bangou.main.mart_houjin_bangou WHERE kind IN ('301','302','303','304','305')), src AS (SELECT corporate_number, rights_type FROM gbizinfo.main.mart_gbizinfo_patent WHERE application_date >= DATE '2014-01-01' AND application_date < DATE '2020-01-01'), rd AS (SELECT DISTINCT corporate_number, rights_type FROM src), base AS (SELECT prefecture_name AS pref, COUNT(*) AS firms FROM h GROUP BY prefecture_name), byp AS (SELECT rd.rights_type AS rt, h.prefecture_name AS pref, COUNT(*) AS ip FROM h JOIN rd ON rd.corporate_number = h.corporate_number GROUP BY 1, 2), pc AS (SELECT byp.rt, byp.pref, byp.ip, CAST(byp.ip AS DOUBLE) * 100 / base.firms AS p FROM byp JOIN base ON base.pref = byp.pref) SELECT rt AS '権利の種類', (SELECT SUM(firms) FROM base) AS '対象の会社数', SUM(ip) AS '権利を持つ会社数', ROUND(CAST(SUM(ip) AS DOUBLE) * 100 / (SELECT SUM(firms) FROM base), 3) AS '全国の会社に占める割合(%)', arg_max(pref, p) AS '割合が最も高い県', ROUND(MAX(p), 3) AS '最高(%)', arg_min(pref, p) AS '割合が最も低い県', ROUND(MIN(p), 3) AS '最低(%)', ROUND(MAX(p) / MIN(p), 2) AS '最高と最低の倍率' FROM pc GROUP BY rt ORDER BY SUM(ip) DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 商標を持つ会社は66,050社で、全国の会社の1.488%です。特許は23,466社（0.529%）、意匠は6,763社（0.152%）です。商標を持つ会社は、特許の2.8倍、意匠の9.8倍あります。意匠は、製品の形や模様などのデザインを保護する権利です。
@@ -54,89 +62,75 @@ WITH h AS (SELECT corporate_number, prefecture_name FROM houjin_bangou.main.mart
 
 県内の会社のうち、2014年から2019年に出願して登録された特許を持つ会社の割合です。青が上位10、薄い青が中間の27、グレーが下位10です。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pat_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "pct", "type": "quantitative"}, {"field": "pref", "type": "nominal"}],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "特許を持つ会社の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pat_top"
+      },
+      "x": "pct",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pat_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "pct", "type": "quantitative"}, {"field": "pref", "type": "nominal"}],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "特許を持つ会社の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pat_mid"
+      },
+      "x": "pct",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pat_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [{"field": "pct", "type": "quantitative"}, {"field": "pref", "type": "nominal"}],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "特許を持つ会社の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pat_bottom"
+      },
+      "x": "pct",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "特許を持つ会社の割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -148,8 +142,15 @@ WITH h AS (SELECT corporate_number, prefecture_name FROM houjin_bangou.main.mart
 
 特許を持つ会社の数で見ると、東京都が最も多くなります。
 
-```sql
+```sql id=table_2
 WITH h AS (SELECT corporate_number, prefecture_name FROM houjin_bangou.main.mart_houjin_bangou WHERE kind IN ('301','302','303','304','305')), p AS (SELECT DISTINCT corporate_number FROM gbizinfo.main.mart_gbizinfo_patent WHERE rights_type = '特許' AND application_date >= DATE '2014-01-01' AND application_date < DATE '2020-01-01'), agg AS (SELECT h.prefecture_name AS pref, COUNT(*) AS firms, COUNT(p.corporate_number) AS ip FROM h LEFT JOIN p ON p.corporate_number = h.corporate_number GROUP BY h.prefecture_name) SELECT pref AS '都道府県', ip AS '特許を持つ会社数', ROUND(CAST(ip AS DOUBLE) * 100 / (SELECT SUM(ip) FROM agg), 1) AS '全国に占める割合(%)', firms AS '会社数', ROUND(CAST(firms AS DOUBLE) * 100 / (SELECT SUM(firms) FROM agg), 1) AS '会社数の全国シェア(%)' FROM agg ORDER BY ip DESC LIMIT 5
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 東京都で特許を持つ会社は6,996社で、全国の23,466社の29.8%を占めます。東京都の会社数が全国に占める割合は24.2%なので、特許を持つ会社は会社数の比率より多く東京都に集まっています。支援の対象になる会社の数を見積もるときは社数を、県内でどれだけの会社が特許を持っているかを把握するときは割合を使います。
@@ -158,34 +159,31 @@ WITH h AS (SELECT corporate_number, prefecture_name FROM houjin_bangou.main.mart
 
 横軸に特許を持つ会社の割合、縦軸に商標を持つ会社の割合を取り、47都道府県を並べました。点にカーソルを合わせると県名が表示されます。
 
-```chart
+```spec
 {
-  "height": 360,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "axes"},
-      "mark": {"type": "point", "color": "#7c3aed", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "pref", "type": "nominal"},
-          {"field": "pat_pct", "type": "quantitative"},
-          {"field": "tm_pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "pat_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "特許を持つ会社の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "tm_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "商標を持つ会社の割合（%）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "axes"
+      },
+      "x": "pat_pct",
+      "y": "tm_pct",
+      "fill": "#7c3aed",
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "pref": "pref"
       }
     }
-  ]
+  ],
+  "xLabel": "特許を持つ会社の割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "商標を持つ会社の割合（%）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 360
 }
 ```
 
@@ -199,17 +197,24 @@ WITH h AS (SELECT corporate_number, prefecture_name FROM houjin_bangou.main.mart
 
 意匠は県の間の差が10.17倍で、3つの権利の中で最も大きいので、地図にしました。色が濃いほど、県内の会社に占める割合が高い県です。
 
-```map
-type: map
-layers:
-  - from: design_map
-    geojson: geojson
-    color: pct
-    label: pref_name
-    name: "意匠を持つ会社の割合（%）"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "design_map"
+      },
+      "geometry": "geojson",
+      "fill": "pct",
+      "label": "pref_name",
+      "name": "意匠を持つ会社の割合（%）"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 1位は新潟県で0.340%、2位が奈良県（0.305%）、3位が富山県（0.304%）です。大阪府（0.285%）、岐阜県（0.246%）、福井県（0.244%）が続き、東京都は0.186%で13位です。新潟県から北陸・近畿・東海にかけての県は色が濃く、北海道（0.057%）・東北・九州は色が薄くなっています。最も低い沖縄県は0.033%で、新潟県との差は10.17倍です。

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 足立区の人口は2050年まで+0.6%でも、1kmメッシュでは+11.6%から-23.1%まで分かれる
 description: 1kmメッシュ別の将来推計人口で、東京都足立区の2025年から2050年の人口の増減と高齢化率を集計しました。区全体では+0.6%の横ばいですが、メッシュ別の増減率は+11.6%から-23.1%まで分かれ、2050年の高齢化率は29.0%から38.9%です。
 publishedAt: 2026-07-08
@@ -53,101 +54,82 @@ socialAnnounce: |-
 
 47メッシュの2025年から2050年への人口増減率を、増える順に並べました。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "growth_pos"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rn", "type": "quantitative"},
-          {"field": "g", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "rn",
-          "type": "ordinal",
-          "axis": {
-            "title": "メッシュ（2025→2050 増減率の高い順）",
-            "labelAngle": 0,
-            "labels": false,
-            "labelOverlap": "greedy"
-          },
-          "sort": null
-        },
-        "y": {
-          "field": "g",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口増減率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "人口が増える区画",
-          "type": "nominal",
-          "scale": {"domain": ["人口が増える区画", "人口が減る区画"], "range": ["#3b82f6", "#ef4444"]},
-          "title": null
-        }
-      }
-    },
-    {
-      "data": {"name": "growth_neg"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rn", "type": "quantitative"},
-          {"field": "g", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "rn",
-          "type": "ordinal",
-          "axis": {
-            "title": "メッシュ（2025→2050 増減率の高い順）",
-            "labelAngle": 0,
-            "labels": false,
-            "labelOverlap": "greedy"
-          },
-          "sort": null
-        },
-        "y": {
-          "field": "g",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口増減率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "人口が減る区画",
-          "type": "nominal",
-          "scale": {"domain": ["人口が増える区画", "人口が減る区画"], "range": ["#3b82f6", "#ef4444"]},
-          "title": null
-        }
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 0.5, "type": "ordinal"},
-        "x2": {"datum": 47.5, "type": "ordinal"},
-        "y": {"datum": 0.6, "type": "quantitative"}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "right",
-        "fontSize": 11,
-        "color": "#64748b"
+      "mark": "barY",
+      "data": {
+        "from": "growth_pos"
       },
-      "encoding": {
-        "x": {"datum": 47.5, "type": "ordinal"},
-        "y": {"datum": 0.6, "type": "quantitative"},
-        "text": {"value": "足立区全体 +0.6%"}
-      }
+      "x": "rn",
+      "y": "g",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'人口が増える区画'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "barY",
+      "data": {
+        "from": "growth_neg"
+      },
+      "x": "rn",
+      "y": "g",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'人口が減る区画'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 0.6,
+      "x1": 0.5,
+      "x2": 47.5,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 47.5,
+      "y": 0.6,
+      "fill": "#64748b",
+      "text": "足立区全体 +0.6%",
+      "fontSize": 11,
+      "textAnchor": "end"
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "人口が増える区画",
+    "人口が減る区画"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#ef4444"
+  ],
+  "colorLabel": null,
+  "xLabel": "メッシュ（2025→2050 増減率の高い順）",
+  "xTickFormat": "",
+  "yLabel": "人口増減率（%）",
+  "yGrid": true,
+  "yZero": true,
+  "xZero": true,
+  "height": 300
 }
 ```
 
@@ -157,17 +139,24 @@ socialAnnounce: |-
 
 2050年の高齢化率（65歳以上人口の割合）をメッシュごとに地図にしました。色が濃いほど高齢化率が高いメッシュです。
 
-```map
-type: map
-layers:
-  - from: elderly_map
-    geojson: geojson
-    color: value
-    label: name
-    name: "高齢化率（%）"
-lng: 139.79
-lat: 35.787
-zoom: 11.8
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "elderly_map"
+      },
+      "geometry": "geojson",
+      "fill": "value",
+      "label": "name",
+      "name": "高齢化率（%）"
+    }
+  ],
+  "lng": 139.79,
+  "lat": 35.787,
+  "zoom": 11.8
+}
 ```
 
 足立区ではすべてのメッシュで2050年の高齢化率が29%以上になり、区全体（メッシュの単純平均ではなく人口で加重した平均）では31.9%です。区内でも高齢化率の高いメッシュと低いメッシュが隣り合っていて、シニア向けの需要がどこに多いかは区の平均では分かりません。高齢化率の高いメッシュでは、医療・介護・調剤やシニア向けの小売・宅配の需要が相対的に大きくなると考えられます。
@@ -176,88 +165,78 @@ zoom: 11.8
 
 横軸に人口の増減率、縦軸に2050年の高齢化率を取りました。円の大きさは2025年の人口です。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "segment"},
-      "mark": {"type": "point", "color": "#7c3aed", "opacity": 0.55, "filled": true, "size": 36},
-      "encoding": {
-        "tooltip": [
-          {"field": "name", "type": "nominal"},
-          {"field": "g", "type": "quantitative"},
-          {"field": "e50", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "g",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2025→2050 人口増減率（%）", "grid": true}
-        },
-        "y": {
-          "field": "e50",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2050年 高齢化率（%）", "grid": true}
-        },
-        "size": {
-          "field": "sz",
-          "type": "quantitative",
-          "legend": null,
-          "scale": {"range": [16, 900]}
-        }
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 0, "type": "quantitative"},
-        "y": {"datum": 28, "type": "quantitative"},
-        "y2": {"datum": 40, "type": "quantitative"}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": -25, "type": "quantitative"},
-        "x2": {"datum": 15, "type": "quantitative"},
-        "y": {"datum": 31.9, "type": "quantitative"}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "left",
-        "fontSize": 10,
-        "color": "#64748b"
+      "mark": "dot",
+      "data": {
+        "from": "segment"
       },
-      "encoding": {
-        "x": {"datum": 0, "type": "quantitative"},
-        "y": {"datum": 39.5, "type": "quantitative"},
-        "text": {"value": "増減の境"}
+      "x": "g",
+      "y": "e50",
+      "fill": "#7c3aed",
+      "r": "sz",
+      "opacity": 0.55,
+      "tip": true,
+      "channels": {
+        "name": "name"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "right",
-        "fontSize": 10,
-        "color": "#64748b"
-      },
-      "encoding": {
-        "x": {"datum": 14, "type": "quantitative"},
-        "y": {"datum": 31.9, "type": "quantitative"},
-        "text": {"value": "区平均 高齢化率 31.9%"}
-      }
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 0,
+      "y1": 28,
+      "y2": 40,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 31.9,
+      "x1": -25,
+      "x2": 15,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 0,
+      "y": 39.5,
+      "fill": "#64748b",
+      "text": "増減の境",
+      "fontSize": 10,
+      "textAnchor": "start"
+    },
+    {
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 14,
+      "y": 31.9,
+      "fill": "#64748b",
+      "text": "区平均 高齢化率 31.9%",
+      "fontSize": 10,
+      "textAnchor": "end"
     }
-  ]
+  ],
+  "xLabel": "2025→2050 人口増減率（%）",
+  "xGrid": true,
+  "yLabel": "2050年 高齢化率（%）",
+  "yGrid": true,
+  "xZero": true,
+  "yZero": true,
+  "height": 340
 }
 ```
 

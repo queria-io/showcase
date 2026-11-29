@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 政府調達の落札は件数の75%が最低価格、金額の59%が総合評価
 description: 中央省庁の落札総額は2017年度から2025年度に2倍を超え、約1兆3,300億円になりました。2025年度は件数の74.8%が一般競争・最低価格、金額の59.2%が一般競争・総合評価で、落札総額の30.2%を上位10社が占めます。
 ogDescription: 中央省庁の2025年度の落札は、件数の74.8%が最低価格、金額の59.2%が総合評価の案件でした。
@@ -33,48 +34,34 @@ socialAnnounce: |-
 
 落札額の合計の年度ごとの推移です。年度は会計年度（4月〜翌年3月）で、集計途中の2026年度は除き、2017〜2025年度を対象にしています。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "yearly"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"total_oku\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36, "color": "#3b82f6"}
+      "mark": "line",
+      "data": {
+        "from": "yearly"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "total_oku", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "total_oku",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "落札総額（億円）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "total_oku",
+      "stroke": "#3b82f6",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "yearly"
+      },
+      "x": "year",
+      "y": "total_oku",
+      "tip": true,
+      "fill": "#3b82f6"
     }
-  ]
+  ],
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "落札総額（億円）",
+  "yGrid": true
 }
 ```
 
@@ -93,44 +80,55 @@ socialAnnounce: |-
 
 一般競争入札は公告して広く参加者を募る方式で、新規の事業者も参加できます。総合評価は価格のほかに技術力で点数に差がつく方式で、随意契約は取引実績のある事業者が有利になりやすい方式です。件数の割合と金額の割合を並べました。
 
-```chart
+```sql id=method_share
+WITH g AS (SELECT CASE WHEN bidding_method_name = '一般競争入札・最低価格' THEN '一般競争・最低価格' WHEN bidding_method_name = '一般競争入札・総合評価' THEN '一般競争・総合評価' WHEN bidding_method_name LIKE '随意契約%' THEN '随意契約' ELSE 'その他' END AS method, award_price AS p FROM p_portal.main.procurement_award WHERE fiscal_year = 2025) SELECT method, ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 1) AS cnt_share, ROUND(SUM(p) * 100.0 / SUM(SUM(p)) OVER (), 1) AS amt_share FROM g GROUP BY method ORDER BY cnt_share DESC
+```
+
+```sql id=method_share_v
+SELECT *, CASE "__series" WHEN 'cnt_share' THEN 0 WHEN 'amt_share' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'cnt_share' THEN '件数シェア' WHEN 'amt_share' THEN '金額シェア' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "method_share") ON "cnt_share", "amt_share" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "method_share"},
-      "transform": [
-        {"fold": ["cnt_share", "amt_share"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"cnt_share\": \"件数シェア\", \"amt_share\": \"金額シェア\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"cnt_share\",\"amt_share\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {"field": "method", "type": "nominal", "axis": {"title": "入札方式"}, "sort": null},
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "シェア（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["件数シェア", "金額シェア"], "range": ["#93c5fd", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "yOffset": {"field": "__name", "sort": ["金額シェア", "件数シェア"]},
-        "tooltip": [
-          {"field": "method", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "method_share_v"
+      },
+      "x": "__value",
+      "y": "__name",
+      "sort": {
+        "fy": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fy": "method",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "件数シェア",
+    "金額シェア"
+  ],
+  "colorRange": [
+    "#93c5fd",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "yAxis": null,
+  "yDomain": [
+    "金額シェア",
+    "件数シェア"
+  ],
+  "xLabel": "シェア（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "入札方式",
+  "fyLabel": "入札方式"
 }
 ```
 
@@ -142,28 +140,28 @@ socialAnnounce: |-
 
 落札企業は法人番号で名寄せできるので、同じ企業の複数の落札をまとめて集計できます。2025年度の落札総額を企業別に合計し、上位15社を並べました。法人番号が入っていない案件は、同じ名前の別の事業者を1社として合計しないように除いています。集計は商号（`trade_name`）の単位なので、同じ法人番号でも商号の表記が違えば別の行になります。
 
-```chart
+```spec
 {
-  "height": 480,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "top_companies"},
-      "mark": {"type": "bar", "color": "#7c3aed"},
-      "encoding": {
-        "tooltip": [
-          {"field": "oku", "type": "quantitative"},
-          {"field": "trade_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "oku",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "落札総額（億円）", "grid": true}
-        },
-        "y": {"field": "trade_name", "type": "nominal", "axis": {"title": "落札企業"}, "sort": null}
-      }
+      "mark": "barX",
+      "data": {
+        "from": "top_companies"
+      },
+      "x": "oku",
+      "y": "trade_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#7c3aed",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "落札総額（億円）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "落札企業",
+  "height": 480
 }
 ```
 
@@ -187,10 +185,6 @@ Queriaは、調達ポータルのオープンデータを、落札価格・入�
 
 ```sql id=yearly
 SELECT fiscal_year AS year, ROUND(SUM(award_price) / 1e8) AS total_oku, COUNT(*) AS n FROM p_portal.main.procurement_award WHERE fiscal_year <= 2025 GROUP BY fiscal_year ORDER BY fiscal_year
-```
-
-```sql id=method_share
-WITH g AS (SELECT CASE WHEN bidding_method_name = '一般競争入札・最低価格' THEN '一般競争・最低価格' WHEN bidding_method_name = '一般競争入札・総合評価' THEN '一般競争・総合評価' WHEN bidding_method_name LIKE '随意契約%' THEN '随意契約' ELSE 'その他' END AS method, award_price AS p FROM p_portal.main.procurement_award WHERE fiscal_year = 2025) SELECT method, ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 1) AS cnt_share, ROUND(SUM(p) * 100.0 / SUM(SUM(p)) OVER (), 1) AS amt_share FROM g GROUP BY method ORDER BY cnt_share DESC
 ```
 
 ```sql id=top_companies

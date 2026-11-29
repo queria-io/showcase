@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 2050年までに高齢者が最も増えるのは横浜市で、23.9万人増
 description: 市区町村別の将来推計人口で、2025年から2050年の65歳以上人口の増減を集計しました。増加が最も大きいのは横浜市の23.9万人で、川崎市・福岡市・名古屋市が続きます。2025年の高齢化率が40%以上の273市区町村では、すべてで高齢者が減ります
 publishedAt: 2026-06-30
@@ -49,8 +50,19 @@ socialAnnounce: |-
 
 このテーブルには65歳以上人口の実数が入っていないので、本記事の「高齢者人口」は総人口に高齢化率を掛けて求めています。高齢化率は小数第1位までの値なので、求めた人数には丸めの誤差が含まれ、1人単位の比較には使えません。全国の合計で、総人口と高齢者人口の増減を集計しました。
 
-```sql
+```sql id=national
+SELECT '総人口' AS "区分", ROUND(SUM(population_2025) / 10000) AS "2025年（万人）", ROUND(SUM(population_2050) / 10000) AS "2050年（万人）", ROUND(SUM(population_2050) / SUM(population_2025) * 100 - 100, 1) AS "増減率（%）" FROM nlftp.population.future_population_municipality UNION ALL SELECT '高齢者人口（65歳以上）', ROUND(SUM(population_2025 * elderly_ratio_2025 / 100.0) / 10000), ROUND(SUM(population_2050 * elderly_ratio_2050 / 100.0) / 10000), ROUND(SUM(population_2050 * elderly_ratio_2050 / 100.0) / SUM(population_2025 * elderly_ratio_2025 / 100.0) * 100 - 100, 1) FROM nlftp.population.future_population_municipality
+```
+
+```sql id=table_1
 SELECT * FROM national
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 全国の総人口は2025年から2050年にかけて15.1%減り、高齢者人口は6.4%増えます。高齢者の増加は地域によって大きく異なります。
@@ -59,17 +71,24 @@ SELECT * FROM national
 
 2050年時点の高齢者人口を都道府県別に地図にしました。色が濃いほど高齢者の人数が多い地域です。
 
-```map
-type: map
-layers:
-  - from: map_data
-    geojson: geojson
-    color: value
-    label: pref_name
-    name: "高齢者人口<br>2050年（万人）"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "map_data"
+      },
+      "geometry": "geojson",
+      "fill": "value",
+      "label": "pref_name",
+      "name": "高齢者人口<br>2050年（万人）"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 高齢者人口が最も多いのは東京都で、2050年には425.8万人に達します。神奈川・大阪・埼玉・愛知・千葉といった大都市圏の府県が続きます。高齢化率が高い地方の県は、色が薄く、高齢者の人数は少なくなっています。
@@ -78,80 +97,74 @@ zoom: 4
 
 2025年から2050年の高齢者人口の増減率を都道府県別に並べました。47都道府県を、増減率の上位10・中間・下位10の3つに色分けしています。値は令和2年国勢調査時点の人口構成と移動の傾向をもとにした推計で、大規模な再開発や施設の立地による転入は含まれていません。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "chg", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "高齢者人口の増減率 2025→2050（%）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "chg",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "chg", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "高齢者人口の増減率 2025→2050（%）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_mid"
+      },
+      "x": "chg",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "chg", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "高齢者人口の増減率 2025→2050（%）", "grid": true}
-        },
-        "y": {"field": "area_name", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#ef4444", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_bottom"
+      },
+      "x": "chg",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#fca5a5",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "高齢者人口の増減率 2025→2050（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 
@@ -161,41 +174,39 @@ zoom: 4
 
 人口1万人以上の1,334市区町村について、横軸に2025年の高齢化率、縦軸に2025年から2050年の高齢者実数の増減率をとって散布図にしました。人口1万人未満の市区町村は、高齢者が数十人増減するだけで増減率が大きく変わるので除いています。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "scatter"},
-      "mark": {"type": "point", "color": "#7c3aed", "opacity": 0.4, "filled": true, "size": 25},
-      "encoding": {
-        "tooltip": [
-          {"field": "ratio25", "type": "quantitative"},
-          {"field": "chg", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "ratio25",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "高齢化率 2025年（%）", "grid": true}
-        },
-        "y": {
-          "field": "chg",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "高齢者人口の増減率 2025→2050（%）", "grid": true}
-        }
-      }
+      "mark": "dot",
+      "data": {
+        "from": "scatter"
+      },
+      "x": "ratio25",
+      "y": "chg",
+      "fill": "#7c3aed",
+      "r": 2.8,
+      "opacity": 0.4,
+      "tip": true
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 10, "type": "quantitative"},
-        "x2": {"datum": 60, "type": "quantitative"},
-        "y": {"datum": 0, "type": "quantitative"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 0,
+      "x1": 10,
+      "x2": 60,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
     }
-  ]
+  ],
+  "xLabel": "高齢化率 2025年（%）",
+  "xGrid": true,
+  "yLabel": "高齢者人口の増減率 2025→2050（%）",
+  "yGrid": true,
+  "xZero": true,
+  "yZero": true
 }
 ```
 
@@ -205,31 +216,29 @@ zoom: 4
 
 高齢者人口の増加が大きい自治体を集計しました。このテーブルは政令指定都市を行政区の単位で収録しているので、そのままでは1つの市が複数の区に分かれ、東京23区の各区と同じ単位で比較できません。e-Statの[市区町村マスタ](/datasets/queria/e_stat/code/municipality)の `municipality_code` で行政区を市にまとめてから、2025年から2050年の増加分の上位15を並べました。
 
-```chart
+```spec
 {
-  "height": 440,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "top_inc"},
-      "mark": {"type": "bar", "color": "#ef4444"},
-      "encoding": {
-        "tooltip": [{"field": "inc", "type": "quantitative"}, {"field": "name", "type": "nominal"}],
-        "x": {
-          "field": "inc",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "高齢者人口の増加分 2025→2050（万人）", "grid": true}
-        },
-        "y": {
-          "field": "name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "top_inc"
+      },
+      "x": "inc",
+      "y": "name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#ef4444",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "高齢者人口の増加分 2025→2050（万人）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 440
 }
 ```
 
@@ -248,10 +257,6 @@ zoom: 4
 本記事は国土交通省の[国土数値情報「1kmメッシュ別将来推計人口（令和6年国政局推計）」](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh1000r6.html)を市区町村単位に集計した[将来推計人口（市区町村別）](/datasets/queria/nlftp/population/future_population_municipality)を、2026年8月20日時点で集計しています。推計値の基礎は令和2年国勢調査と、国立社会保障・人口問題研究所の[日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)です。政令指定都市の行政区を市単位にまとめる対応は、総務省の[統計に用いる標準地域コード](https://www.soumu.go.jp/toukei_toukatsu/index/seido/9-5.htm)から作った[市区町村マスタ](/datasets/queria/e_stat/code/municipality)を使いました。
 
 Queriaは、国土数値情報の将来推計人口を、列名・単位・文字コードと地域コードの体系を統一し、テーブルと列の説明を付けて公開しています。本記事のように[将来推計人口テーブル](/datasets/queria/nlftp/population/future_population_municipality)と[市区町村マスタ](/datasets/queria/e_stat/code/municipality)を結合して、対象エリアの高齢者人口の増減を集計できます。
-
-```sql id=national
-SELECT '総人口' AS "区分", ROUND(SUM(population_2025) / 10000) AS "2025年（万人）", ROUND(SUM(population_2050) / 10000) AS "2050年（万人）", ROUND(SUM(population_2050) / SUM(population_2025) * 100 - 100, 1) AS "増減率（%）" FROM nlftp.population.future_population_municipality UNION ALL SELECT '高齢者人口（65歳以上）', ROUND(SUM(population_2025 * elderly_ratio_2025 / 100.0) / 10000), ROUND(SUM(population_2050 * elderly_ratio_2050 / 100.0) / 10000), ROUND(SUM(population_2050 * elderly_ratio_2050 / 100.0) / SUM(population_2025 * elderly_ratio_2025 / 100.0) * 100 - 100, 1) FROM nlftp.population.future_population_municipality
-```
 
 ```sql id=map_data
 WITH agg AS (SELECT prefecture_code AS pcode, SUM(population_2050 * elderly_ratio_2050 / 100.0) AS s50 FROM nlftp.population.future_population_municipality GROUP BY 1) SELECT p.prefecture_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, ROUND(agg.s50 / 10000, 1) AS value, ROW_NUMBER() OVER (ORDER BY p.prefecture_name) - 1 AS row_id FROM agg JOIN nlftp.boundary.prefecture p ON agg.pcode = p.prefecture_code

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 1事業所あたりの製造品出荷額は山口県の39.0億円が最も多く、出荷額3位の大阪府は37位
 description: 2023年の都道府県別の製造品出荷額は愛知県の58.0兆円が最も多く、1事業所あたりの出荷額では山口県の39.0億円が1位です。出荷額3位の大阪府は1事業所あたりでは37位（10.4億円）、東京都は46位（5.6億円）です。
 ogDescription: 1事業所あたりの製造品出荷額は山口県の39.0億円が1位で、出荷額3位の大阪府は37位（10.4億円）です。2023年の都道府県別データで集計しました。
@@ -52,98 +53,75 @@ socialAnnounce: |-
 
 2023年の事業所数（`C3403`）と従業者数（`C3404`）は6月1日時点、製造品出荷額等（`C3401`）は暦年の合計です。3つの指標とも[経済構造実態調査の製造業事業所調査](https://www.meti.go.jp/statistics/tyo/kkj/gaiyo.html)の値で、この調査の対象は、法人の製造業事業所のうち産業分類ごとに出荷額の上位9割を占める範囲です。個人経営の事業所は含みません。2023年の値を使い、製造品出荷額等を事業所数で割って「1事業所あたり出荷額」を求めます。まず、47都道府県の製造品出荷額の順位です。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "total_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "shipment", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "shipment",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "製造品出荷額等（兆円）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "total_top"
+      },
+      "x": "shipment",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "total_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "shipment", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "shipment",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "製造品出荷額等（兆円）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "total_mid"
+      },
+      "x": "shipment",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "total_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "shipment", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "shipment",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "製造品出荷額等（兆円）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "total_bottom"
+      },
+      "x": "shipment",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "製造品出荷額等（兆円）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -153,98 +131,75 @@ socialAnnounce: |-
 
 製造品出荷額を事業所数で割ると、順位は次のように変わります。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pe_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_estab", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_estab",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "一事業所あたり出荷額（億円）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pe_top"
+      },
+      "x": "per_estab",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pe_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_estab", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_estab",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "一事業所あたり出荷額（億円）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pe_mid"
+      },
+      "x": "per_estab",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pe_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "per_estab", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "per_estab",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "一事業所あたり出荷額（億円）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#22c55e", "#86efac", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pe_bottom"
+      },
+      "x": "per_estab",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#86efac",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "一事業所あたり出荷額（億円）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -258,72 +213,55 @@ socialAnnounce: |-
 
 全国の製造品出荷額の推移を1975年から並べました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"shipment\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
+      "mark": "line",
+      "data": {
+        "from": "national_trend"
+      },
+      "x": "year",
+      "y": "shipment",
+      "stroke": "#ef4444",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national_trend"
+      },
+      "x": "year",
+      "y": "shipment",
+      "tip": true,
+      "fill": "#ef4444"
+    },
+    {
+      "mark": "ruleX",
+      "data": [
+        {}
       ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16, "color": "#ef4444"}
-      },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "shipment", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "shipment",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "製造品出荷額等（兆円）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": 2008,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 2008, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
-    },
-    {
-      "data": {"values": [{}]},
-      "mark": {
-        "type": "text",
-        "lineBreak": "\n",
-        "align": "center",
-        "fontSize": 11,
-        "color": "#64748b"
-      },
-      "encoding": {
-        "x": {"datum": 2008, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 1)"}},
-        "text": {"value": "リーマンショック"}
-      }
+      "mark": "text",
+      "data": [
+        {}
+      ],
+      "x": 2008,
+      "fill": "#64748b",
+      "text": "リーマンショック",
+      "fontSize": 11,
+      "textAnchor": "middle"
     }
-  ]
+  ],
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "製造品出荷額等（兆円）",
+  "yGrid": true,
+  "xZero": true
 }
 ```
 

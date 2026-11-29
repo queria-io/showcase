@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 2010年代に岐阜市で建った建物の65%は、洪水で3m以上浸かると想定される場所にあります
 description: 3D都市モデルPLATEAUの建物の建築年と洪水の浸水深を重ねました。岐阜市では2010年代に建った建物の65.3%が3m以上浸かる想定の場所にあり、1950〜2000年代に建った建物の50.5%を上回ります。
 publishedAt: 2026-11-15
@@ -48,100 +49,6 @@ socialAnnounce: |-
 
 次の図は、建った年代ごとに、3m以上浸かると想定される場所に建つ建物の割合を示しています。
 
-```chart caption="洪水で3m以上浸かると想定される場所に建つ建物の割合（建った年代別）"
-{
-  "data": {"name": "buildings"},
-  "height": 320,
-  "transform": [
-    {"calculate": "datum.city === '岐阜県 岐阜市' ? '岐阜市' : datum.city === '岡山県 岡山市' ? '岡山市' : 'ほかの95市町村'", "as": "series"},
-    {"calculate": "datum.depth_class === '3m以上' ? datum.buildings : 0", "as": "deep"},
-    {"aggregate": [{"op": "sum", "field": "deep", "as": "deep"}, {"op": "sum", "field": "buildings", "as": "total"}], "groupby": ["series", "decade"]},
-    {"calculate": "datum.deep / datum.total * 100", "as": "pct"},
-    {"calculate": "datum.decade + '年代'", "as": "label"}
-  ],
-  "mark": {"type": "line", "point": true},
-  "encoding": {
-    "x": {"field": "label", "type": "ordinal", "title": "建った年代"},
-    "y": {"field": "pct", "type": "quantitative", "title": "3m以上浸かる想定の場所に建つ割合（%）"},
-    "color": {"field": "series", "type": "nominal", "title": null, "sort": ["岐阜市", "岡山市", "ほかの95市町村"]},
-    "tooltip": [
-      {"field": "series", "title": "市町村"},
-      {"field": "label", "title": "建った年代"},
-      {"field": "pct", "title": "割合（%）", "format": ".1f"},
-      {"field": "deep", "title": "3m以上の場所の棟数", "format": ","},
-      {"field": "total", "title": "棟数", "format": ","}
-    ]
-  }
-}
-```
-
-岐阜市では、1950〜2000年代に建った建物の50.5%が3m以上浸かる想定の場所にあります。2010年代に建った建物では65.3%で、18,830棟のうち12,305棟です。2000年代の56.8%からも上がっています。岡山市も、1950〜2000年代の28.7%に対して2010年代は39.2%です。
-
-ほかの95市町村をまとめると、割合は1970年代から2010年代まで7.0〜7.4%の間にあり、下がっていません。97市町村の合計では、1950〜2000年代に建った建物の11.1%に対して、2010年代は11.7%です。1950〜60年代は12.7%ですが、この年代に建って取り壊された建物は数に入らないので、当時建った建物全体の割合とは比較できません。1980〜2000年代の10.7〜10.8%から2010年代に上がった分は、岐阜市と岡山市によるものです。
-
-## 32市町のうち21で、2010年代に建った建物のほうが深い場所にある
-
-3m以上浸かる想定の場所に、建築年の分かる建物が1,000棟以上ある32市町について、1950〜2000年代に建った建物と2010年代に建った建物で、3m以上の場所に建つ割合を比較しました。灰色の点が1950〜2000年代、色の付いた点が2010年代で、色は2010年代のほうが高いか低いかを表します。
-
-```chart caption="3m以上浸かる想定の場所に建つ建物の割合。1950〜2000年代に建った建物と2010年代に建った建物（3m以上の場所に建築年の分かる建物が1,000棟以上ある32市町）"
-{
-  "data": {"name": "buildings"},
-  "height": 640,
-  "transform": [
-    {"calculate": "datum.decade >= 2010 ? 'new' : 'old'", "as": "period"},
-    {"calculate": "datum.depth_class === '3m以上' ? datum.buildings : 0", "as": "deep"},
-    {"aggregate": [{"op": "sum", "field": "deep", "as": "deep"}, {"op": "sum", "field": "buildings", "as": "total"}], "groupby": ["city", "period"]},
-    {"joinaggregate": [{"op": "sum", "field": "deep", "as": "deep_all"}], "groupby": ["city"]},
-    {"filter": "datum.deep_all >= 1000"},
-    {"calculate": "datum.deep / datum.total * 100", "as": "pct"},
-    {"pivot": "period", "value": "pct", "groupby": ["city"]},
-    {"calculate": "datum.new >= datum.old ? '2010年代のほうが高い' : '2010年代のほうが低い'", "as": "dir"}
-  ],
-  "encoding": {
-    "y": {"field": "city", "type": "nominal", "sort": {"field": "new", "order": "descending"}, "title": null}
-  },
-  "layer": [
-    {
-      "mark": {"type": "rule", "strokeWidth": 3},
-      "encoding": {
-        "x": {"field": "old", "type": "quantitative", "title": "3m以上浸かる想定の場所に建つ割合（%）"},
-        "x2": {"field": "new"},
-        "color": {"field": "dir", "type": "nominal", "title": null, "scale": {"domain": ["2010年代のほうが高い", "2010年代のほうが低い"], "range": ["#2166ac", "#b2182b"]}}
-      }
-    },
-    {
-      "mark": {"type": "point", "filled": true, "size": 60, "color": "#94a3b8"},
-      "encoding": {
-        "x": {"field": "old", "type": "quantitative"},
-        "tooltip": [{"field": "city", "title": "市町"}, {"field": "old", "title": "1950〜2000年代（%）", "format": ".1f"}, {"field": "new", "title": "2010年代（%）", "format": ".1f"}]
-      }
-    },
-    {
-      "mark": {"type": "point", "filled": true, "size": 80},
-      "encoding": {
-        "x": {"field": "new", "type": "quantitative"},
-        "color": {"field": "dir", "type": "nominal"},
-        "tooltip": [{"field": "city", "title": "市町"}, {"field": "old", "title": "1950〜2000年代（%）", "format": ".1f"}, {"field": "new", "title": "2010年代（%）", "format": ".1f"}]
-      }
-    }
-  ]
-}
-```
-
-32市町のうち21で、2010年代に建った建物のほうが3m以上の場所に建つ割合が高くなっています。岐阜市・岡山市のほか、大阪府守口市は50.6%から65.1%、広島県竹原市は28.1%から44.3%、埼玉県吉見町は44.7%から64.1%、高知県いの町は65.7%から83.0%です。下がったのは11市町で、埼玉県戸田市は67.2%から58.3%、富士見市は27.9%から19.3%になりました。
-
-## 自分の市町村で集計するには
-
-- 防災指針で居住誘導区域から浸水の深い区域を外すかを検討するとき、その区域にある建物を建った年代で分けると、古い市街地の建物が中心なのか、新しい住宅地が広がっているのかが分かります。新しい住宅地が広がっている区域は、建て替えの時期を待って移転を促すことが難しいので、避難の計画を先に詰める対象になります
-- 岐阜市・岡山市のように2010年代の建物の割合が上がっている市では、`building` の代表点（`lng`・`lat`）で2010年代に建った建物を地図に置き、浸水深の区分で色を分けると、深い場所で建物が増えた地区を特定できます
-- 2010年代に深い場所に建った建物を `building` の用途と階数で分けると、深く浸かったときに上の階へ逃げられない平屋の住宅のように、避難計画で対策が必要な新しい建物を集計できます
-
-## データの出典
-
-本記事は国土交通省の [3D都市モデル PLATEAU](https://www.mlit.go.jp/plateau/open-data/) の建物データ（建築年は各市町村の都市計画基礎調査、浸水深は[洪水浸水想定区域](https://www.mlit.go.jp/river/bousai/main/saigai/tisiki/syozaiti/index.html)の想定最大規模）を、2026-11-15 時点で集計しています。
-
-Queriaは、PLATEAU の建物を1棟1行のテーブルにし、浸水・土砂災害の想定を建物ごとに結合して公開しています。本記事で使った[建物のテーブル](/datasets/queria/plateau/bldg/building)と[建物ごとの浸水深のテーブル](/datasets/queria/plateau/bldg/building_risk)から、自分の市町村の建物を年代や用途で分けて集計できます。
-
 ```sql id=buildings
 -- 建った年代・浸水深の区分ごとの棟数（市町村別）
 -- 対象: 建築年が分かり、洪水（想定最大規模）の想定が付き、都市計画基礎調査が2021年以降の市町村
@@ -170,3 +77,153 @@ WHERE b.year_of_construction BETWEEN 1950 AND 2019
 GROUP BY ALL
 ORDER BY city, decade, depth_class
 ```
+
+```sql id=buildings_v
+SELECT *, ("decade" || '年代') AS "label" FROM (SELECT *, (("deep" / "total") * 100) AS "pct" FROM (SELECT "series", "decade", sum("deep") AS "deep", sum("buildings") AS "total" FROM (SELECT *, CASE WHEN ("depth_class" = '3m以上') THEN "buildings" ELSE 0 END AS "deep" FROM (SELECT *, CASE WHEN ("city" = '岐阜県 岐阜市') THEN '岐阜市' ELSE CASE WHEN ("city" = '岡山県 岡山市') THEN '岡山市' ELSE 'ほかの95市町村' END END AS "series" FROM (SELECT * FROM "buildings"))) GROUP BY "series", "decade"))
+```
+
+```spec title="洪水で3m以上浸かると想定される場所に建つ建物の割合（建った年代別）"
+{
+  "plot": [
+    {
+      "mark": "line",
+      "data": {
+        "from": "buildings_v"
+      },
+      "x": "label",
+      "y": "pct",
+      "stroke": "series",
+      "tip": true,
+      "channels": {
+        "3m以上の場所の棟数": "deep",
+        "棟数": "total"
+      }
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "buildings_v"
+      },
+      "x": "label",
+      "y": "pct",
+      "tip": true,
+      "channels": {
+        "3m以上の場所の棟数": "deep",
+        "棟数": "total"
+      },
+      "fill": "series"
+    },
+    {
+      "legend": "color"
+    }
+  ],
+  "colorLabel": null,
+  "xLabel": "建った年代",
+  "yLabel": "3m以上浸かる想定の場所に建つ割合（%）",
+  "yZero": true,
+  "height": 320
+}
+```
+
+岐阜市では、1950〜2000年代に建った建物の50.5%が3m以上浸かる想定の場所にあります。2010年代に建った建物では65.3%で、18,830棟のうち12,305棟です。2000年代の56.8%からも上がっています。岡山市も、1950〜2000年代の28.7%に対して2010年代は39.2%です。
+
+ほかの95市町村をまとめると、割合は1970年代から2010年代まで7.0〜7.4%の間にあり、下がっていません。97市町村の合計では、1950〜2000年代に建った建物の11.1%に対して、2010年代は11.7%です。1950〜60年代は12.7%ですが、この年代に建って取り壊された建物は数に入らないので、当時建った建物全体の割合とは比較できません。1980〜2000年代の10.7〜10.8%から2010年代に上がった分は、岐阜市と岡山市によるものです。
+
+## 32市町のうち21で、2010年代に建った建物のほうが深い場所にある
+
+3m以上浸かる想定の場所に、建築年の分かる建物が1,000棟以上ある32市町について、1950〜2000年代に建った建物と2010年代に建った建物で、3m以上の場所に建つ割合を比較しました。灰色の点が1950〜2000年代、色の付いた点が2010年代で、色は2010年代のほうが高いか低いかを表します。
+
+```sql id=buildings_v_2
+SELECT *, CASE WHEN ("new" >= "old") THEN '2010年代のほうが高い' ELSE '2010年代のほうが低い' END AS "dir" FROM (SELECT * FROM (PIVOT (SELECT *, (("deep" / "total") * 100) AS "pct" FROM (SELECT * FROM (SELECT *, sum("deep") OVER (PARTITION BY "city") AS "deep_all" FROM (SELECT "city", "period", sum("deep") AS "deep", sum("buildings") AS "total" FROM (SELECT *, CASE WHEN ("depth_class" = '3m以上') THEN "buildings" ELSE 0 END AS "deep" FROM (SELECT *, CASE WHEN ("decade" >= 2010) THEN 'new' ELSE 'old' END AS "period" FROM (SELECT * FROM "buildings"))) GROUP BY "city", "period")) WHERE ("deep_all" >= 1000))) ON "period" USING first("pct") GROUP BY "city"))
+```
+
+```sql id=buildings_v_2_v
+SELECT * FROM "buildings_v_2" ORDER BY "new" DESC
+```
+
+```spec title="3m以上浸かる想定の場所に建つ建物の割合。1950〜2000年代に建った建物と2010年代に建った建物（3m以上の場所に建築年の分かる建物が1,000棟以上ある32市町）"
+{
+  "plot": [
+    {
+      "mark": "ruleY",
+      "data": {
+        "from": "buildings_v_2_v"
+      },
+      "y": "city",
+      "x1": "old",
+      "x2": "new",
+      "sort": {
+        "y": "data"
+      },
+      "stroke": "dir",
+      "strokeWidth": 3
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "buildings_v_2_v"
+      },
+      "x": "old",
+      "y": "city",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#94a3b8",
+      "r": 4.4,
+      "tip": true,
+      "channels": {
+        "2010年代（%）": "new"
+      }
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "buildings_v_2_v"
+      },
+      "x": "new",
+      "y": "city",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "dir",
+      "r": 5,
+      "tip": true,
+      "channels": {
+        "1950〜2000年代（%）": "old"
+      }
+    },
+    {
+      "legend": "color"
+    }
+  ],
+  "colorDomain": [
+    "2010年代のほうが高い",
+    "2010年代のほうが低い"
+  ],
+  "colorRange": [
+    "#2166ac",
+    "#b2182b"
+  ],
+  "colorLabel": null,
+  "xLabel": "3m以上浸かる想定の場所に建つ割合（%）",
+  "xZero": true,
+  "yLabel": null,
+  "height": 640
+}
+```
+
+32市町のうち21で、2010年代に建った建物のほうが3m以上の場所に建つ割合が高くなっています。岐阜市・岡山市のほか、大阪府守口市は50.6%から65.1%、広島県竹原市は28.1%から44.3%、埼玉県吉見町は44.7%から64.1%、高知県いの町は65.7%から83.0%です。下がったのは11市町で、埼玉県戸田市は67.2%から58.3%、富士見市は27.9%から19.3%になりました。
+
+## 自分の市町村で集計するには
+
+- 防災指針で居住誘導区域から浸水の深い区域を外すかを検討するとき、その区域にある建物を建った年代で分けると、古い市街地の建物が中心なのか、新しい住宅地が広がっているのかが分かります。新しい住宅地が広がっている区域は、建て替えの時期を待って移転を促すことが難しいので、避難の計画を先に詰める対象になります
+- 岐阜市・岡山市のように2010年代の建物の割合が上がっている市では、`building` の代表点（`lng`・`lat`）で2010年代に建った建物を地図に置き、浸水深の区分で色を分けると、深い場所で建物が増えた地区を特定できます
+- 2010年代に深い場所に建った建物を `building` の用途と階数で分けると、深く浸かったときに上の階へ逃げられない平屋の住宅のように、避難計画で対策が必要な新しい建物を集計できます
+
+## データの出典
+
+本記事は国土交通省の [3D都市モデル PLATEAU](https://www.mlit.go.jp/plateau/open-data/) の建物データ（建築年は各市町村の都市計画基礎調査、浸水深は[洪水浸水想定区域](https://www.mlit.go.jp/river/bousai/main/saigai/tisiki/syozaiti/index.html)の想定最大規模）を、2026-11-15 時点で集計しています。
+
+Queriaは、PLATEAU の建物を1棟1行のテーブルにし、浸水・土砂災害の想定を建物ごとに結合して公開しています。本記事で使った[建物のテーブル](/datasets/queria/plateau/bldg/building)と[建物ごとの浸水深のテーブル](/datasets/queria/plateau/bldg/building_risk)から、自分の市町村の建物を年代や用途で分けて集計できます。
+
+

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 全域が過疎地域の83市町村にも市街地があり、函館市では21.6万人が住む
 description: 過疎地域に指定された816市町村の区域と、国勢調査の人口集中地区を重ねました。全域が指定された83市町村には市街地があり1,532,897人が住み、京都市は市域の26.3%が過疎地域です。
 ogDescription: 過疎地域に指定された816市町村の区域と、国勢調査の人口集中地区を重ねました。全域が指定された83市町村には市街地があり、1,532,897人が住んでいます。
@@ -58,17 +59,24 @@ socialAnnounce: |-
 
 都道府県ごとの区域数です。
 
-```map
-type: map
-layers:
-  - from: pref_map
-    geojson: geojson
-    color: z_val
-    label: pref_name
-    name: "区域数"
-lng: 137.5
-lat: 38.2
-zoom: 4.1
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "pref_map"
+      },
+      "geometry": "geojson",
+      "fill": "z_val",
+      "label": "pref_name",
+      "name": "区域数"
+    }
+  ],
+  "lng": 137.5,
+  "lat": 38.2,
+  "zoom": 4.1
+}
 ```
 
 最も多いのは北海道の149区域で、鹿児島県41、長野県37、福島県31が続きます。指定が1つもないのは神奈川県だけで、残りの46都道府県には過疎地域があります。東京都には6区域あり、大島町・三宅村・新島村・青ヶ島村の島しょ部と、奥多摩町・檜原村が入ります。大阪府は千早赤阪村の1区域です。
@@ -81,31 +89,29 @@ zoom: 4.1
 
 結果は83市町村・89地区で、1,532,897人が住んでいます。市街地の面積は合わせて435.4km²です。市街地の人口が多い順に並べると、上位は次のとおりです。
 
-```chart
+```spec
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "did_cities"},
-      "mark": {"type": "bar", "color": "#f97316"},
-      "encoding": {
-        "tooltip": [{"field": "pop", "type": "quantitative"}, {"field": "city", "type": "nominal"}],
-        "x": {
-          "field": "pop",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "人口集中地区の人口（人）", "grid": true}
-        },
-        "y": {
-          "field": "city",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "did_cities"
+      },
+      "x": "pop",
+      "y": "city",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#f97316",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "人口集中地区の人口（人）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 400
 }
 ```
 
@@ -119,31 +125,29 @@ zoom: 4.1
 
 83市町村のうち7市町村では、市街地の人口が増えています。増えた7市町村と、減り方の大きい8市町村を並べます。
 
-```chart
+```spec
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "did_change"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [{"field": "chg", "type": "quantitative"}, {"field": "city", "type": "nominal"}],
-        "x": {
-          "field": "chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "市街地人口の変化率（2015年→2020年、%）", "grid": true}
-        },
-        "y": {
-          "field": "city",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "did_change"
+      },
+      "x": "chg",
+      "y": "city",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "市街地人口の変化率（2015年→2020年、%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 400
 }
 ```
 
@@ -157,31 +161,29 @@ zoom: 4.1
 
 2020年国勢調査の人口が多い順に15市を並べます。
 
-```chart
+```spec
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "partial_big"},
-      "mark": {"type": "bar", "color": "#7c3aed"},
-      "encoding": {
-        "tooltip": [{"field": "pct", "type": "quantitative"}, {"field": "city", "type": "nominal"}],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "市域に占める指定区域の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "city",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "partial_big"
+      },
+      "x": "pct",
+      "y": "city",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#7c3aed",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "市域に占める指定区域の割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 400
 }
 ```
 

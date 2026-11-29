@@ -1,4 +1,5 @@
 ---
+format: 2
 title: サービス産業の活動量は2019年を上回ったが、金融業・保険業は37.0%増え、卸売業は21.3%減った
 description: 第3次産業活動指数の直近12か月（2025年8月〜2026年7月）は2019年平均を1.9%上回りました。業種別では金融業・保険業が37.0%増、卸売業は21.3%減で、13業種のうち2019年を上回るのは5業種です。
 publishedAt: 2026-07-21
@@ -40,8 +41,15 @@ socialAnnounce: |-
 
 Queriaのデータセットには大分類から細かい品目までが収録されています。このうち日本標準産業分類に対応した13業種と、その合計である「第3次産業総合」を使います。経済産業省が主系列としているのは日本標準産業分類を組み替えた10業種で、13業種は参考系列として公表されているものです。各業種には産業規模に応じたウエイトが与えられ、合計が10000になります。ウエイトは全体値を計算するときの重みであると同時に、その業種がサービス産業に占める大きさの目安にもなります。
 
-```sql
+```sql id=table_1
 WITH j AS (SELECT item_name, weight, year_month, index_value FROM meti.main.tertiary_industry_activity_index WHERE series_type = 'original' AND item_code LIKE 'J%' AND item_code <> 'J000000I') SELECT item_name AS 業種, CAST(weight AS INTEGER) AS ウエイト, ROUND(AVG(CASE WHEN year_month BETWEEN '202508' AND '202607' THEN index_value END) / AVG(CASE WHEN year_month BETWEEN '201901' AND '201912' THEN index_value END) * 100 - 100, 1) AS '2019年平均比（%）' FROM j GROUP BY 1, weight ORDER BY weight DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 ウエイトは業種によって大きく異なります。卸売業・小売業だけで全体の4分の1近くを占め、最小の複合サービス事業とは3桁の開きがあります。
@@ -50,8 +58,15 @@ WITH j AS (SELECT item_name, weight, year_month, index_value FROM meti.main.tert
 
 この統計は「2020年基準」と呼ばれますが、指数が100になるのは2020年ではありません。2020年は感染症の影響で活動が大きく落ち込んだ年のため、[2020年基準改定の概要](https://www.meti.go.jp/statistics/tyo/sanzi/result/pdf/b2020_ITA_ovvj.pdf)で基準時が2019年と2020年の2年平均とされています。
 
-```sql
+```sql id=table_2
 SELECT item_name AS 業種, ROUND(AVG(CASE WHEN year = 2019 THEN index_value END), 1) AS '2019年平均', ROUND(AVG(CASE WHEN year = 2020 THEN index_value END), 1) AS '2020年平均', ROUND((AVG(CASE WHEN year = 2019 THEN index_value END) + AVG(CASE WHEN year = 2020 THEN index_value END)) / 2, 2) AS '2年平均' FROM meti.main.tertiary_industry_activity_index WHERE series_type = 'original' AND (item_code LIKE 'J%' AND item_code <> 'J000000I' OR item_code = 'K1D000000I') GROUP BY 1 ORDER BY 2 DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 どの業種も、2019年と2020年を平均すると100に戻ります。13業種と第3次産業総合のいずれも99.99から100.01の範囲に収まっており、丸めの誤差の範囲で100です。
@@ -64,99 +79,53 @@ SELECT item_name AS 業種, ROUND(AVG(CASE WHEN year = 2019 THEN index_value END
 
 このデータには、系列種別（`series_type`）として原指数（`original`）と季節調整済指数（`seasonally_adjusted`）の2つが収録されています。原指数は観測されたままの値で、季節調整済指数はそこから毎年繰り返す季節変動を取り除いた値です。全体値で両者を並べました。
 
-```chart
+```spec
 {
-  "height": 280,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "total_monthly"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"t\"]) && isValid(datum[\"original\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#bfdbfe",
-        "strokeWidth": 1,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "total_monthly"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "t", "type": "quantitative"},
-          {"field": "original", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "t",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "original",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年平均=100", "grid": true}
-        },
-        "color": {
-          "datum": "原指数",
-          "type": "nominal",
-          "scale": {"domain": ["原指数", "季節調整済指数"], "range": ["#bfdbfe", "#2563eb"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "t",
+      "y": "original",
+      "stroke": {
+        "sql": "'原指数'"
+      },
+      "strokeWidth": 1,
+      "tip": true
     },
     {
-      "data": {"name": "total_monthly"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"t\"]) && isValid(datum[\"adjusted\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#2563eb",
-        "strokeWidth": 3,
-        "invalid": "break-paths-show-domains"
+      "mark": "line",
+      "data": {
+        "from": "total_monthly"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "t", "type": "quantitative"},
-          {"field": "adjusted", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "t",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "adjusted",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年平均=100", "grid": true}
-        },
-        "color": {
-          "datum": "季節調整済指数",
-          "type": "nominal",
-          "scale": {"domain": ["原指数", "季節調整済指数"], "range": ["#bfdbfe", "#2563eb"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "t",
+      "y": "adjusted",
+      "stroke": {
+        "sql": "'季節調整済指数'"
+      },
+      "strokeWidth": 3,
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "原指数",
+    "季節調整済指数"
+  ],
+  "colorRange": [
+    "#bfdbfe",
+    "#2563eb"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "2019年平均=100",
+  "yGrid": true,
+  "height": 280
 }
 ```
 
@@ -168,105 +137,87 @@ SELECT item_name AS 業種, ROUND(AVG(CASE WHEN year = 2019 THEN index_value END
 
 季節変動の大きさは業種によってまったく違います。2023年から2025年の月別平均をとり、13業種それぞれの最大と最小の幅を並べます。
 
-```sql
+```sql id=table_3
 WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.main.tertiary_industry_activity_index WHERE series_type = 'original' AND year = 2019 GROUP BY 1), m AS (SELECT t.item_name, t.month, AVG(t.index_value / b.base * 100) AS v FROM meti.main.tertiary_industry_activity_index t JOIN b USING (item_code) WHERE t.series_type = 'original' AND t.year BETWEEN 2023 AND 2025 AND t.item_code LIKE 'J%' AND t.item_code <> 'J000000I' GROUP BY 1, 2) SELECT item_name AS 業種, ROUND(MAX(v), 1) AS '月別平均の最大', ROUND(MIN(v), 1) AS '月別平均の最小', ROUND(MAX(v) - MIN(v), 1) AS '幅' FROM m GROUP BY 1 ORDER BY 4 DESC, 1
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_3"
+}
 ```
 
 幅が最も大きいのは情報通信業の50.2ポイント、最も小さいのは医療・福祉の8.8ポイントです。この2業種の月別平均を並べます。
 
-```chart
+```spec
 {
-  "height": 240,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "seasonal"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"month\"]) && isValid(datum[\"infocomm\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "seasonal"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "month", "type": "quantitative"},
-          {"field": "infocomm", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "month",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "月", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "infocomm",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年平均=100", "grid": true}
-        },
-        "color": {
-          "datum": "情報通信業",
-          "type": "nominal",
-          "scale": {"domain": ["情報通信業", "医療、福祉"], "range": ["#22c55e", "#7c3aed"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "month",
+      "y": "infocomm",
+      "stroke": {
+        "sql": "'情報通信業'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "seasonal"
+      },
+      "x": "month",
+      "y": "infocomm",
+      "tip": true,
+      "fill": {
+        "sql": "'情報通信業'"
       }
     },
     {
-      "data": {"name": "seasonal"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"month\"]) && isValid(datum[\"health\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#7c3aed",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "seasonal"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "month", "type": "quantitative"},
-          {"field": "health", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "month",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "月", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "health",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年平均=100", "grid": true}
-        },
-        "color": {
-          "datum": "医療、福祉",
-          "type": "nominal",
-          "scale": {"domain": ["情報通信業", "医療、福祉"], "range": ["#22c55e", "#7c3aed"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "month",
+      "y": "health",
+      "stroke": {
+        "sql": "'医療、福祉'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "seasonal"
+      },
+      "x": "month",
+      "y": "health",
+      "tip": true,
+      "fill": {
+        "sql": "'医療、福祉'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "情報通信業",
+    "医療、福祉"
+  ],
+  "colorRange": [
+    "#22c55e",
+    "#7c3aed"
+  ],
+  "colorLabel": null,
+  "xLabel": "月",
+  "yLabel": "2019年平均=100",
+  "yGrid": true,
+  "height": 240
 }
 ```
 
@@ -278,34 +229,29 @@ WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.main.tertiary_in
 
 直近12か月（2025年8月〜2026年7月）の平均を、2019年の平均と比較します。
 
-```chart
+```spec
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "change_rate"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "item_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2019年平均比（%）", "grid": true}
-        },
-        "y": {
-          "field": "item_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "change_rate"
+      },
+      "x": "pct",
+      "y": "item_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "2019年平均比（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 400
 }
 ```
 
@@ -319,296 +265,181 @@ WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.main.tertiary_in
 
 代表的な業種について、2018年からの年平均の推移をたどります。2026年はまだ7か月分なので、年平均は2025年までです。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "yearly"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"total\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#64748b",
-        "strokeWidth": 3,
-        "strokeDash": [2, 3],
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "yearly"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "total", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "total",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年平均=100", "grid": true}
-        },
-        "color": {
-          "datum": "第3次産業総合",
-          "type": "nominal",
-          "scale": {
-            "domain": ["第3次産業総合", "金融業、保険業", "情報通信業", "卸売業、小売業", "運輸業、郵便業", "宿泊業、飲食サービス業"],
-            "range": ["#64748b", "#3b82f6", "#22c55e", "#ef4444", "#7c3aed", "#ec4899"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "total",
+      "stroke": {
+        "sql": "'第3次産業総合'"
+      },
+      "strokeWidth": 3,
+      "strokeDasharray": "2,3",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "yearly"
+      },
+      "x": "year",
+      "y": "total",
+      "tip": true,
+      "fill": {
+        "sql": "'第3次産業総合'"
       }
     },
     {
-      "data": {"name": "yearly"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"finance\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "yearly"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "finance", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "finance",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年平均=100", "grid": true}
-        },
-        "color": {
-          "datum": "金融業、保険業",
-          "type": "nominal",
-          "scale": {
-            "domain": ["第3次産業総合", "金融業、保険業", "情報通信業", "卸売業、小売業", "運輸業、郵便業", "宿泊業、飲食サービス業"],
-            "range": ["#64748b", "#3b82f6", "#22c55e", "#ef4444", "#7c3aed", "#ec4899"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "finance",
+      "stroke": {
+        "sql": "'金融業、保険業'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "yearly"
+      },
+      "x": "year",
+      "y": "finance",
+      "tip": true,
+      "fill": {
+        "sql": "'金融業、保険業'"
       }
     },
     {
-      "data": {"name": "yearly"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"infocomm\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "yearly"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "infocomm", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "infocomm",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年平均=100", "grid": true}
-        },
-        "color": {
-          "datum": "情報通信業",
-          "type": "nominal",
-          "scale": {
-            "domain": ["第3次産業総合", "金融業、保険業", "情報通信業", "卸売業、小売業", "運輸業、郵便業", "宿泊業、飲食サービス業"],
-            "range": ["#64748b", "#3b82f6", "#22c55e", "#ef4444", "#7c3aed", "#ec4899"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "infocomm",
+      "stroke": {
+        "sql": "'情報通信業'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "yearly"
+      },
+      "x": "year",
+      "y": "infocomm",
+      "tip": true,
+      "fill": {
+        "sql": "'情報通信業'"
       }
     },
     {
-      "data": {"name": "yearly"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"retail\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "yearly"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "retail", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "retail",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年平均=100", "grid": true}
-        },
-        "color": {
-          "datum": "卸売業、小売業",
-          "type": "nominal",
-          "scale": {
-            "domain": ["第3次産業総合", "金融業、保険業", "情報通信業", "卸売業、小売業", "運輸業、郵便業", "宿泊業、飲食サービス業"],
-            "range": ["#64748b", "#3b82f6", "#22c55e", "#ef4444", "#7c3aed", "#ec4899"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "retail",
+      "stroke": {
+        "sql": "'卸売業、小売業'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "yearly"
+      },
+      "x": "year",
+      "y": "retail",
+      "tip": true,
+      "fill": {
+        "sql": "'卸売業、小売業'"
       }
     },
     {
-      "data": {"name": "yearly"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"transport\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#7c3aed",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "yearly"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "transport", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "transport",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年平均=100", "grid": true}
-        },
-        "color": {
-          "datum": "運輸業、郵便業",
-          "type": "nominal",
-          "scale": {
-            "domain": ["第3次産業総合", "金融業、保険業", "情報通信業", "卸売業、小売業", "運輸業、郵便業", "宿泊業、飲食サービス業"],
-            "range": ["#64748b", "#3b82f6", "#22c55e", "#ef4444", "#7c3aed", "#ec4899"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "transport",
+      "stroke": {
+        "sql": "'運輸業、郵便業'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "yearly"
+      },
+      "x": "year",
+      "y": "transport",
+      "tip": true,
+      "fill": {
+        "sql": "'運輸業、郵便業'"
       }
     },
     {
-      "data": {"name": "yearly"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"hotel\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ec4899",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "yearly"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "hotel", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d", "tickMinStep": 1}
-        },
-        "y": {
-          "field": "hotel",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "2019年平均=100", "grid": true}
-        },
-        "color": {
-          "datum": "宿泊業、飲食サービス業",
-          "type": "nominal",
-          "scale": {
-            "domain": ["第3次産業総合", "金融業、保険業", "情報通信業", "卸売業、小売業", "運輸業、郵便業", "宿泊業、飲食サービス業"],
-            "range": ["#64748b", "#3b82f6", "#22c55e", "#ef4444", "#7c3aed", "#ec4899"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "hotel",
+      "stroke": {
+        "sql": "'宿泊業、飲食サービス業'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "yearly"
+      },
+      "x": "year",
+      "y": "hotel",
+      "tip": true,
+      "fill": {
+        "sql": "'宿泊業、飲食サービス業'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "第3次産業総合",
+    "金融業、保険業",
+    "情報通信業",
+    "卸売業、小売業",
+    "運輸業、郵便業",
+    "宿泊業、飲食サービス業"
+  ],
+  "colorRange": [
+    "#64748b",
+    "#3b82f6",
+    "#22c55e",
+    "#ef4444",
+    "#7c3aed",
+    "#ec4899"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "2019年平均=100",
+  "yGrid": true,
+  "height": 340
 }
 ```
 
@@ -620,8 +451,15 @@ WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.main.tertiary_in
 
 「卸売業、小売業」の大分類の下には、卸売業と小売業が別々の系列として収録されています。2つを分けて、大分類の値と並べました。
 
-```sql
+```sql id=table_4
 WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.main.tertiary_industry_activity_index WHERE series_type = 'original' AND year = 2019 GROUP BY 1) SELECT t.item_name AS 業種, ROUND(AVG(CASE WHEN t.year = 2020 THEN t.index_value / b.base * 100 END), 1) AS '2020年', ROUND(AVG(CASE WHEN t.year_month BETWEEN '202508' AND '202607' THEN t.index_value / b.base * 100 END), 1) AS '直近12か月' FROM meti.main.tertiary_industry_activity_index t JOIN b USING (item_code) WHERE t.series_type = 'original' AND t.item_code IN ('K1D000000I', 'JI00000I', 'DD00000I', 'DG00000I') GROUP BY 1 ORDER BY 3
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_4"
+}
 ```
 
 低下の大半は卸売業で起きています。卸売業は2019年平均を100として直近12か月が78.7で、21.3%低い水準です。小売業は93.9で6.1%減にとどまります。「卸売業、小売業」の85.5は、動きの違う2つの業種を平均した値です。
@@ -636,34 +474,29 @@ WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.main.tertiary_in
 
 業種ごとの変化が全体値をどれだけ動かしたかを分解します。各業種の指数の変化幅にウエイトを掛けて10000で割ると、全体値の変化に対する寄与が求められます。すべての業種の寄与を足し合わせると、全体値の変化幅になります。
 
-```chart
+```spec
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "contribution"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "contrib", "type": "quantitative"},
-          {"field": "item_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "contrib",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "全体値への寄与（ポイント）", "grid": true}
-        },
-        "y": {
-          "field": "item_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "contribution"
+      },
+      "x": "contrib",
+      "y": "item_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "全体値への寄与（ポイント）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 400
 }
 ```
 

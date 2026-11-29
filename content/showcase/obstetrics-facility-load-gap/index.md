@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 産婦人科は48年で6割減り、1施設が受け持つ妊娠の数は東京で増え秋田で半分以下になった
 description: 産婦人科を掲げる病院と診療所は1975年度の9,579施設から2023年度の3,845施設へ約6割減りました。妊娠の届出数で割った1施設あたりの件数は、東京都で31.2%増え、秋田県で56.1%減っています。
 ogDescription: 産婦人科を掲げる施設は48年で約6割減りました。1施設あたりの妊娠の届出数は東京都で31.2%増え、秋田県で56.1%減っています。
@@ -47,48 +48,48 @@ socialAnnounce: |-
 
 同じテーブルには産科（`I530121`）と婦人科（`I530122`）を掲げる一般病院数も別に収録されていますが、収録は1998年度からです。以下で「産婦人科の施設」と呼ぶのは、1975年度から値がある産婦人科（`I530120`・`I530216`）の2つを合わせた数です。診療科目別一般診療所数は3年ごとの医療施設静態調査でしか集計されないので、1975年度から2023年度までの3年ごとの年度を並べています。
 
-```chart
+```sql id=facilities
+WITH s AS (SELECT year, SUM(CASE WHEN cat01 = 'I530120' THEN TRY_CAST(value AS DOUBLE) END) AS hosp, SUM(CASE WHEN cat01 = 'I530216' THEN TRY_CAST(value AS DOUBLE) END) AS clinic FROM e_stat.ssds.i_pref_health WHERE area_name = '全国' AND cat01 IN ('I530120', 'I530216') GROUP BY year) SELECT year, hosp, clinic, hosp + clinic AS total FROM s WHERE clinic IS NOT NULL AND year <= 2023 ORDER BY year
+```
+
+```sql id=facilities_v
+SELECT *, CASE "__series" WHEN 'hosp' THEN 0 WHEN 'clinic' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'hosp' THEN '一般病院' WHEN 'clinic' THEN '一般診療所' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "facilities") ON "hosp", "clinic" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "facilities"},
-      "transform": [
-        {"fold": ["hosp", "clinic"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"hosp\": \"一般病院\", \"clinic\": \"一般診療所\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"hosp\",\"clinic\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年度", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "施設数（施設）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["一般病院", "一般診療所"], "range": ["#3b82f6", "#93c5fd"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "tooltip": [
-          {"field": "year", "type": "ordinal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barY",
+      "data": {
+        "from": "facilities_v"
+      },
+      "x": "year",
+      "y": "__value",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "一般病院",
+    "一般診療所"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd"
+  ],
+  "colorLabel": null,
+  "xLabel": "年度",
+  "yLabel": "施設数（施設）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -100,48 +101,34 @@ socialAnnounce: |-
 
 妊娠の届出数を施設数で割った件数を年度ごとに並べました。妊娠の届出は、母子保健法にもとづいて妊婦が住んでいる市町村に出すもので、その年度に把握された妊娠の件数です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "load_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"per_fac\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ec4899",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36, "color": "#ec4899"}
+      "mark": "line",
+      "data": {
+        "from": "load_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "per_fac", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年度", "format": "d"}
-        },
-        "y": {
-          "field": "per_fac",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1施設あたりの妊娠の届出数（件）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "per_fac",
+      "stroke": "#ec4899",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "load_trend"
+      },
+      "x": "year",
+      "y": "per_fac",
+      "tip": true,
+      "fill": "#ec4899"
     }
-  ]
+  ],
+  "xLabel": "年度",
+  "xTickFormat": "d",
+  "yLabel": "1施設あたりの妊娠の届出数（件）",
+  "yGrid": true
 }
 ```
 
@@ -155,69 +142,58 @@ socialAnnounce: |-
 
 都道府県別に、1975年度と2023年度の1施設あたり件数を比較しました。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "chg_down"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "chg", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1施設あたり妊娠の届出数の変化率（%、1975年度→2023年度）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "減った県",
-          "type": "nominal",
-          "scale": {"domain": ["減った県", "増えた県"], "range": ["#94a3b8", "#ec4899"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "chg_down"
+      },
+      "x": "chg",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'減った県'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "chg_up"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "chg", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "chg",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1施設あたり妊娠の届出数の変化率（%、1975年度→2023年度）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "増えた県",
-          "type": "nominal",
-          "scale": {"domain": ["減った県", "増えた県"], "range": ["#94a3b8", "#ec4899"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "chg_up"
+      },
+      "x": "chg",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'増えた県'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "減った県",
+    "増えた県"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#ec4899"
+  ],
+  "colorLabel": null,
+  "xLabel": "1施設あたり妊娠の届出数の変化率（%、1975年度→2023年度）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -229,131 +205,96 @@ socialAnnounce: |-
 
 施設が少ない県では、残った施設が広い範囲を受け持つので、1施設あたりの件数が少なくても産婦人科が足りているとは限りません。2023年度について、1施設あたりの可住地面積と1施設あたりの妊娠の届出数を並べました。可住地面積は同じ社会・人口統計体系の都道府県別自然環境データ（`b_pref_land`）の可住地面積（`B1103`）で、総面積から林野と湖沼を除いた面積です。
 
-```chart
+```spec
 {
-  "height": 440,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "reach_2023"},
-      "mark": {"type": "point", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "km2_per_fac", "type": "quantitative"},
-          {"field": "per_fac", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "km2_per_fac",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "1施設あたりの可住地面積（km²、対数目盛）", "grid": true}
-        },
-        "y": {
-          "field": "per_fac",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1施設あたりの妊娠の届出数（件）", "grid": true}
-        },
-        "color": {
-          "datum": "全47県",
-          "type": "nominal",
-          "scale": {"domain": ["全47県", "本文で触れる県"], "range": ["#94a3b8", "#7c3aed"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "reach_2023"
+      },
+      "x": "km2_per_fac",
+      "y": "per_fac",
+      "fill": {
+        "sql": "'全47県'"
+      },
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "reach_named"},
-      "mark": {"type": "point", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "km2_per_fac", "type": "quantitative"},
-          {"field": "per_fac", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "km2_per_fac",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "1施設あたりの可住地面積（km²、対数目盛）", "grid": true}
-        },
-        "y": {
-          "field": "per_fac",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1施設あたりの妊娠の届出数（件）", "grid": true}
-        },
-        "color": {
-          "datum": "本文で触れる県",
-          "type": "nominal",
-          "scale": {"domain": ["全47県", "本文で触れる県"], "range": ["#94a3b8", "#7c3aed"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "reach_named"
+      },
+      "x": "km2_per_fac",
+      "y": "per_fac",
+      "fill": {
+        "sql": "'本文で触れる県'"
+      },
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "reach_named"},
-      "mark": {"type": "text", "align": "left", "dx": 6},
-      "encoding": {
-        "x": {
-          "field": "km2_per_fac",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "1施設あたりの可住地面積（km²、対数目盛）", "grid": true}
-        },
-        "y": {
-          "field": "per_fac",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1施設あたりの妊娠の届出数（件）", "grid": true}
-        },
-        "text": {"field": "area_name"}
+      "mark": "text",
+      "data": {
+        "from": "reach_named"
+      },
+      "x": "km2_per_fac",
+      "y": "per_fac",
+      "text": "area_name",
+      "dx": 6,
+      "textAnchor": "start"
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "reach_named_left"
+      },
+      "x": "km2_per_fac",
+      "y": "per_fac",
+      "fill": "#7c3aed",
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "reach_named_left"},
-      "mark": {"type": "point", "color": "#7c3aed", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "km2_per_fac", "type": "quantitative"},
-          {"field": "per_fac", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "km2_per_fac",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "1施設あたりの可住地面積（km²、対数目盛）", "grid": true}
-        },
-        "y": {
-          "field": "per_fac",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1施設あたりの妊娠の届出数（件）", "grid": true}
-        }
-      }
+      "mark": "text",
+      "data": {
+        "from": "reach_named_left"
+      },
+      "x": "km2_per_fac",
+      "y": "per_fac",
+      "text": "area_name",
+      "dx": -6,
+      "textAnchor": "end"
     },
     {
-      "data": {"name": "reach_named_left"},
-      "mark": {"type": "text", "align": "right", "dx": -6},
-      "encoding": {
-        "x": {
-          "field": "km2_per_fac",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "1施設あたりの可住地面積（km²、対数目盛）", "grid": true}
-        },
-        "y": {
-          "field": "per_fac",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1施設あたりの妊娠の届出数（件）", "grid": true}
-        },
-        "text": {"field": "area_name"}
-      }
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "全47県",
+    "本文で触れる県"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#7c3aed"
+  ],
+  "colorLabel": null,
+  "xLabel": "1施設あたりの可住地面積（km²、対数目盛）",
+  "xGrid": true,
+  "xScale": "log",
+  "yLabel": "1施設あたりの妊娠の届出数（件）",
+  "yGrid": true,
+  "height": 440
 }
 ```
 
@@ -377,10 +318,6 @@ socialAnnounce: |-
 本記事は総務省統計局の[社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)の都道府県別データを2026年8月17日時点で集計しています。産婦人科の施設数の元データは厚生労働省の[医療施設調査](https://www.mhlw.go.jp/toukei/list/79-1.html)、妊娠の届出数は[地域保健・健康増進事業報告](https://www.mhlw.go.jp/toukei/list/32-19.html)で、可住地面積は同じ社会・人口統計体系の自然環境データです。数値はすべて年度の値で、収録は1975年度から2023年度までです。
 
 Queriaは、社会・人口統計体系のように分野ごとに公表される統計を、列名・単位・年度の表記を統一し、カテゴリコードの意味をメタデータとして付けて公開しています。本記事で使った[健康・医療テーブル](/datasets/queria/e_stat/ssds/i_pref_health)と[自然環境テーブル](/datasets/queria/e_stat/ssds/b_pref_land)から、自分の県の施設数と妊娠の届出数の推移を確認したり、近隣の県と並べたりできます。
-
-```sql id=facilities
-WITH s AS (SELECT year, SUM(CASE WHEN cat01 = 'I530120' THEN TRY_CAST(value AS DOUBLE) END) AS hosp, SUM(CASE WHEN cat01 = 'I530216' THEN TRY_CAST(value AS DOUBLE) END) AS clinic FROM e_stat.ssds.i_pref_health WHERE area_name = '全国' AND cat01 IN ('I530120', 'I530216') GROUP BY year) SELECT year, hosp, clinic, hosp + clinic AS total FROM s WHERE clinic IS NOT NULL AND year <= 2023 ORDER BY year
-```
 
 ```sql id=load_trend
 WITH s AS (SELECT year, SUM(CASE WHEN cat01 IN ('I530120', 'I530216') THEN TRY_CAST(value AS DOUBLE) END) AS fac, SUM(CASE WHEN cat01 = 'I2201' THEN TRY_CAST(value AS DOUBLE) END) AS preg, SUM(CASE WHEN cat01 = 'I530216' THEN TRY_CAST(value AS DOUBLE) END) AS clinic FROM e_stat.ssds.i_pref_health WHERE area_name = '全国' AND cat01 IN ('I530120', 'I530216', 'I2201') GROUP BY year) SELECT year, fac, preg, ROUND(preg / fac, 1) AS per_fac FROM s WHERE clinic IS NOT NULL AND year <= 2023 ORDER BY year

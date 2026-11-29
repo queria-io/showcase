@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 昼より夜にトラックが多い高速道路の地点は全国の21.9%で、東京・大阪の周りにはほとんどない
 description: 道路交通センサスの時間帯別交通量で、全国の高速道路の観測地点ごとに大型車を昼と夜に分けて集計しました。夜のほうが多い地点は1,388地点のうち304地点（21.9%）で、新東名高速道路は夜のトラックが昼の約2倍です。東京都・埼玉県・千葉県・大阪府では154地点のうち5地点でした。
 publishedAt: 2026-10-25
@@ -38,152 +39,118 @@ socialAnnounce: |-
 
 下の図は、通った車のうち大型車が何%かを、時間帯ごとに道路の種類別に出したものです。
 
-```chart caption="時間帯ごとの大型車の割合（24時間観測した地点の合計、2021年）"
+```spec title="時間帯ごとの大型車の割合（24時間観測した地点の合計、2021年）"
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "hourly_share"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"hour_label\"]) && isValid(datum[\"expressway\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "hourly_share"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "hour_label", "type": "nominal"},
-          {"field": "expressway", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "hour_label",
-          "type": "nominal",
-          "axis": {"title": "時間帯（7時台から翌6時台）", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "expressway",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "大型車の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "高速自動車国道",
-          "type": "nominal",
-          "scale": {
-            "domain": ["高速自動車国道", "一般国道", "都道府県道"],
-            "range": ["#3b82f6", "#f97316", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "hour_label",
+      "y": "expressway",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'高速自動車国道'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "hourly_share"
+      },
+      "x": "hour_label",
+      "y": "expressway",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'高速自動車国道'"
       }
     },
     {
-      "data": {"name": "hourly_share"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"hour_label\"]) && isValid(datum[\"national\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "hourly_share"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "hour_label", "type": "nominal"},
-          {"field": "national", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "hour_label",
-          "type": "nominal",
-          "axis": {"title": "時間帯（7時台から翌6時台）", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "national",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "大型車の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "一般国道",
-          "type": "nominal",
-          "scale": {
-            "domain": ["高速自動車国道", "一般国道", "都道府県道"],
-            "range": ["#3b82f6", "#f97316", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "hour_label",
+      "y": "national",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'一般国道'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "hourly_share"
+      },
+      "x": "hour_label",
+      "y": "national",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'一般国道'"
       }
     },
     {
-      "data": {"name": "hourly_share"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"hour_label\"]) && isValid(datum[\"prefectural\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "hourly_share"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "hour_label", "type": "nominal"},
-          {"field": "prefectural", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "hour_label",
-          "type": "nominal",
-          "axis": {"title": "時間帯（7時台から翌6時台）", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "prefectural",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "大型車の割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "都道府県道",
-          "type": "nominal",
-          "scale": {
-            "domain": ["高速自動車国道", "一般国道", "都道府県道"],
-            "range": ["#3b82f6", "#f97316", "#94a3b8"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "hour_label",
+      "y": "prefectural",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'都道府県道'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "hourly_share"
+      },
+      "x": "hour_label",
+      "y": "prefectural",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'都道府県道'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "高速自動車国道",
+    "一般国道",
+    "都道府県道"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#f97316",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "時間帯（7時台から翌6時台）",
+  "yLabel": "大型車の割合（%）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -195,142 +162,118 @@ socialAnnounce: |-
 
 下の図は、都県内の高速道路の観測地点で、その日に通った大型車のうち何%がその時間帯に通ったかを、首都圏の東京都、九州の福岡県、その間にある静岡県で比較したものです。
 
-```chart caption="1日の大型車のうち、各時間帯に通った割合（高速自動車国道、2021年）"
+```spec title="1日の大型車のうち、各時間帯に通った割合（高速自動車国道、2021年）"
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_profile"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"hour_label\"]) && isValid(datum[\"tokyo\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "pref_profile"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "hour_label", "type": "nominal"},
-          {"field": "tokyo", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "hour_label",
-          "type": "nominal",
-          "axis": {"title": "時間帯（7時台から翌6時台）", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "tokyo",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1日の大型車に占める割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "東京都",
-          "type": "nominal",
-          "scale": {"domain": ["東京都", "静岡県", "福岡県"], "range": ["#94a3b8", "#ef4444", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "hour_label",
+      "y": "tokyo",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'東京都'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "pref_profile"
+      },
+      "x": "hour_label",
+      "y": "tokyo",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'東京都'"
       }
     },
     {
-      "data": {"name": "pref_profile"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"hour_label\"]) && isValid(datum[\"shizuoka\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "pref_profile"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "hour_label", "type": "nominal"},
-          {"field": "shizuoka", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "hour_label",
-          "type": "nominal",
-          "axis": {"title": "時間帯（7時台から翌6時台）", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "shizuoka",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1日の大型車に占める割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "静岡県",
-          "type": "nominal",
-          "scale": {"domain": ["東京都", "静岡県", "福岡県"], "range": ["#94a3b8", "#ef4444", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "hour_label",
+      "y": "shizuoka",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'静岡県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "pref_profile"
+      },
+      "x": "hour_label",
+      "y": "shizuoka",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'静岡県'"
       }
     },
     {
-      "data": {"name": "pref_profile"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"hour_label\"]) && isValid(datum[\"fukuoka\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "pref_profile"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "hour_label", "type": "nominal"},
-          {"field": "fukuoka", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "hour_label",
-          "type": "nominal",
-          "axis": {"title": "時間帯（7時台から翌6時台）", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "fukuoka",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "1日の大型車に占める割合（%）", "grid": true}
-        },
-        "color": {
-          "datum": "福岡県",
-          "type": "nominal",
-          "scale": {"domain": ["東京都", "静岡県", "福岡県"], "range": ["#94a3b8", "#ef4444", "#3b82f6"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "hour_label",
+      "y": "fukuoka",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'福岡県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "pref_profile"
+      },
+      "x": "hour_label",
+      "y": "fukuoka",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'福岡県'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "東京都",
+    "静岡県",
+    "福岡県"
+  ],
+  "colorRange": [
+    "#94a3b8",
+    "#ef4444",
+    "#3b82f6"
+  ],
+  "colorLabel": null,
+  "xLabel": "時間帯（7時台から翌6時台）",
+  "yLabel": "1日の大型車に占める割合（%）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -342,18 +285,24 @@ socialAnnounce: |-
 
 下の地図は、その1,388地点を夜昼比で色分けしたものです。色が濃いほど夜のほうが多い地点です。点は観測した区間の中心に置いています。
 
-```map
-type: map
-caption: "高速自動車国道の観測地点ごとの夜昼比（夜の大型車 ÷ 昼の大型車、2021年）"
-layers:
-  - from: units
-    lng: lng
-    lat: lat
-    color: night_day_ratio
-    label: route_name
-lng: 136.5
-lat: 36.5
-zoom: 4.3
+```spec title="高速自動車国道の観測地点ごとの夜昼比（夜の大型車 ÷ 昼の大型車、2021年）"
+{
+  "map": [
+    {
+      "mark": "dot",
+      "data": {
+        "from": "units"
+      },
+      "lng": "lng",
+      "lat": "lat",
+      "fill": "night_day_ratio",
+      "label": "route_name"
+    }
+  ],
+  "lng": 136.5,
+  "lat": 36.5,
+  "zoom": 4.3
+}
 ```
 
 夜昼比の高い地点は、新東名高速道路が通る静岡県、長野県・新潟県・富山県・福井県、東北自動車道が通る福島県、岡山県から山口県へ続く山陽自動車道の沿線に並んでいます。東京都・埼玉県・千葉県・大阪府では、夜昼比が1を超えた地点は4都府県の154地点のうち5地点にとどまります。
@@ -368,64 +317,58 @@ zoom: 4.3
 
 下の図は、24時間観測した地点が20以上ある路線について、路線全体の夜昼比を並べたものです。
 
-```chart caption="路線ごとの夜昼比（高速自動車国道、24時間観測した地点が20以上の路線、2021年）"
+```spec title="路線ごとの夜昼比（高速自動車国道、24時間観測した地点が20以上の路線、2021年）"
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "route_ratio"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "night_day_ratio", "type": "quantitative"},
-          {"field": "route_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "night_day_ratio",
-          "type": "quantitative",
-          "scale": {"domain": [0, 2.3], "zero": false, "nice": false},
-          "axis": {"title": "夜昼比（夜の大型車 ÷ 昼の大型車）", "grid": true}
-        },
-        "y": {
-          "field": "route_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": null},
-          "sort": null
-        },
-        "color": {"field": "color", "scale": null, "legend": null}
+      "mark": "barX",
+      "data": {
+        "from": "route_ratio"
+      },
+      "x": "night_day_ratio",
+      "y": "route_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "color",
+      "tip": true,
+      "channels": {
+        "label": "label"
       }
     },
     {
-      "data": {"name": "route_ratio"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "night_day_ratio",
-          "type": "quantitative",
-          "scale": {"domain": [0, 2.3], "zero": false, "nice": false},
-          "axis": {"title": "夜昼比（夜の大型車 ÷ 昼の大型車）", "grid": true}
-        },
-        "y": {
-          "field": "route_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": null},
-          "sort": null
-        },
-        "text": {"field": "label"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "route_ratio"
+      },
+      "x": "night_day_ratio",
+      "y": "route_name",
+      "sort": {
+        "y": "data"
+      },
+      "text": "label",
+      "dx": 4,
+      "textAnchor": "start"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 1, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 1,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
     }
-  ]
+  ],
+  "xLabel": "夜昼比（夜の大型車 ÷ 昼の大型車）",
+  "xGrid": true,
+  "xDomain": [
+    0,
+    2.3
+  ],
+  "yLabel": null,
+  "yReverse": true,
+  "xZero": true
 }
 ```
 

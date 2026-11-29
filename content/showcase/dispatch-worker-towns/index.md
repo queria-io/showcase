@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 派遣社員の割合が全国平均を上回る街には、女性が65.0%の東京の通勤圏と、48.4%の工場の町がある
 description: 2020年の国勢調査で派遣社員152万人を市区町村別に集計しました。割合が最も高いのは工場のある町ですが、工場のない東京の通勤圏でも全国平均を上回ります。派遣社員に占める女性の割合は、製造業の職場が少ない市区町村で65.0%、多い市区町村で48.4%です。
 ogDescription: 2020年の国勢調査で派遣社員152万人を市区町村別に集計しました。割合が最も高いのは工場のある町ですが、工場のない東京の通勤圏でも全国平均を上回り、女性の割合は65.0%から48.4%まで差があります。
@@ -40,8 +41,19 @@ socialAnnounce: |-
 
 従業上の地位は11のコードで区別されていて、全国の就業者を次のように分けています。
 
-```sql
+```sql id=status_mix
+WITH t AS (SELECT employment_status_code AS code, employment_status AS name, value FROM e_stat.census.census_municipality_employment_status WHERE area_name = '全国' AND sex_code = '0' AND is_reprint = false) SELECT code AS 'コード', name AS '従業上の地位', value AS '就業者数（人）', ROUND(value * 100.0 / (SELECT value FROM t WHERE code = '0'), 2) AS '就業者に占める割合（%）' FROM t ORDER BY CASE code WHEN '0' THEN 1 WHEN '1' THEN 2 WHEN '11' THEN 3 WHEN '12' THEN 4 WHEN '13' THEN 5 WHEN '2' THEN 6 WHEN '3' THEN 7 WHEN '4' THEN 8 WHEN '5' THEN 9 WHEN '6' THEN 10 ELSE 11 END
+```
+
+```sql id=table_1
 SELECT * FROM status_mix
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 全国の就業者57,643,225人のうち、労働者派遣事業所の派遣社員（`12`）は1,522,141人で、割合は2.64%、およそ38人に1人です。正規の職員・従業員（`11`、30,796,831人）やパート・アルバイト・その他（`13`、14,623,249人）と比較すると、雇用者の中で派遣社員は少数です。この3つは雇用者（`1`、46,942,221人）の内訳で、合計すると雇用者の数になります。以下では、派遣社員の人数を就業者の総数（`0`）で割った値を「派遣社員の割合」と呼びます。
@@ -50,17 +62,24 @@ SELECT * FROM status_mix
 
 市区町村ごとの割合を地図にしました。色が濃いほど、その市区町村に住む就業者のうち派遣社員の割合が高い地域です。色の上限は6%で、それを超える市区町村はすべて同じ濃さです。就業者の少ない町村は数十人の増減で割合が動くので、単独で濃い点が混じります（福島県の富岡町8.00%・浪江町7.66%は、どちらも就業者が1,500人に満たない町です）。
 
-```map
-type: map
-layers:
-  - from: city_map
-    geojson: geojson
-    color: dispatch_pct
-    label: city_name
-    name: "派遣社員の割合（%）"
-lng: 137.5
-lat: 36.3
-zoom: 4.4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "city_map"
+      },
+      "geometry": "geojson",
+      "fill": "dispatch_pct",
+      "label": "city_name",
+      "name": "派遣社員の割合（%）"
+    }
+  ],
+  "lng": 137.5,
+  "lat": 36.3,
+  "zoom": 4.4
+}
 ```
 
 色が濃いのは、静岡県から愛知県・三重県・滋賀県にかけての一帯と、群馬県・栃木県の北関東です。北海道・東北・四国・九州南部は、一部の市町村を除いて色が薄くなっています。
@@ -69,54 +88,43 @@ zoom: 4.4
 
 就業者が5,000人以上の市区町村を、派遣社員の割合の高い順に並べました。東京23区は、区ごとの行と「特別区部」の合計行の両方があるので、二重に集計しないよう特別区部の1件として扱っています。
 
-```chart
+```spec
 {
-  "height": 500,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "top20"},
-      "mark": {"type": "bar", "color": "#f97316"},
-      "encoding": {
-        "tooltip": [
-          {"field": "dispatch_pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "dispatch_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "派遣社員の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "市区町村"},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "top20"
+      },
+      "x": "dispatch_pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#f97316",
+      "tip": true
     },
     {
-      "data": {"name": "top20"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "dispatch_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "派遣社員の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "市区町村"},
-          "sort": null
-        },
-        "text": {"field": "dispatch_pct"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "top20"
+      },
+      "x": "dispatch_pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "text": "dispatch_pct",
+      "dx": 4,
+      "textAnchor": "start"
     }
-  ]
+  ],
+  "xLabel": "派遣社員の割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "市区町村",
+  "yReverse": true,
+  "height": 500
 }
 ```
 
@@ -128,98 +136,75 @@ zoom: 4.4
 
 同じ割合を都道府県別に集計しました。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "dispatch_pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "dispatch_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "派遣社員の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#f97316", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_top"
+      },
+      "x": "dispatch_pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "dispatch_pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "dispatch_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "派遣社員の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#f97316", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_mid"
+      },
+      "x": "dispatch_pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "dispatch_pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "dispatch_pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "派遣社員の割合（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#f97316", "#fca5a5", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_bottom"
+      },
+      "x": "dispatch_pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#fca5a5",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "派遣社員の割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -231,93 +216,72 @@ zoom: 4.4
 
 グループ1が製造業の職場が最も少ない市区町村、グループ5が最も多い市区町村です。棒が派遣社員の割合、折れ線が派遣社員に占める女性の割合です。
 
-```chart
+```spec
 {
-  "height": 310,
-  "layer": [
+  "plot": [
     {
-      "layer": [
-        {
-          "data": {"name": "mfg_group"},
-          "mark": {"type": "bar"},
-          "encoding": {
-            "tooltip": [
-              {"field": "band", "type": "nominal"},
-              {"field": "dispatch_pct", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "band",
-              "type": "nominal",
-              "axis": {"title": "人口100人あたりの製造業従業者数", "labelAngle": 0},
-              "sort": null
-            },
-            "y": {
-              "field": "dispatch_pct",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "派遣社員の割合（%）", "grid": true}
-            },
-            "color": {
-              "datum": "派遣社員の割合",
-              "type": "nominal",
-              "scale": {"domain": ["派遣社員の割合", "派遣社員の女性割合"], "range": ["#93c5fd", "#ec4899"]},
-              "title": null
-            }
-          }
-        }
-      ]
+      "mark": "barY",
+      "data": {
+        "from": "mfg_group"
+      },
+      "x": "band",
+      "y": "dispatch_pct",
+      "sort": {
+        "x": "data"
+      },
+      "fill": {
+        "sql": "'派遣社員の割合'"
+      },
+      "tip": true
     },
     {
-      "layer": [
-        {
-          "data": {"name": "mfg_group"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"band\"]) && isValid(datum[\"female_pct\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {
-            "type": "line",
-            "color": "#ec4899",
-            "invalid": "break-paths-show-domains",
-            "point": {"filled": true, "size": 64}
-          },
-          "encoding": {
-            "tooltip": [
-              {"field": "band", "type": "nominal"},
-              {"field": "female_pct", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "band",
-              "type": "nominal",
-              "axis": {"title": "人口100人あたりの製造業従業者数", "labelAngle": 0},
-              "sort": null
-            },
-            "y": {
-              "field": "female_pct",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "派遣社員の女性割合（%）", "grid": false, "orient": "right"}
-            },
-            "color": {
-              "datum": "派遣社員の女性割合",
-              "type": "nominal",
-              "scale": {"domain": ["派遣社員の割合", "派遣社員の女性割合"], "range": ["#93c5fd", "#ec4899"]},
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "line",
+      "data": {
+        "from": "mfg_group"
+      },
+      "x": "band",
+      "y": "female_pct",
+      "sort": {
+        "x": "data"
+      },
+      "stroke": {
+        "sql": "'派遣社員の女性割合'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "mfg_group"
+      },
+      "x": "band",
+      "y": "female_pct",
+      "sort": {
+        "x": "data"
+      },
+      "tip": true,
+      "fill": {
+        "sql": "'派遣社員の女性割合'"
+      }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "resolve": {"scale": {"y": "independent"}},
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "派遣社員の割合",
+    "派遣社員の女性割合"
+  ],
+  "colorRange": [
+    "#93c5fd",
+    "#ec4899"
+  ],
+  "colorLabel": null,
+  "xLabel": "人口100人あたりの製造業従業者数",
+  "yLabel": "派遣社員の割合（%）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 310
 }
 ```
 
@@ -327,8 +291,19 @@ zoom: 4.4
 
 代表的な市区町村を並べました。
 
-```sql
+```sql id=contrast
+WITH h AS (SELECT area, area_name, MAX(CASE WHEN employment_status_code = '12' AND sex_code = '0' THEN value END) AS hk, MAX(CASE WHEN employment_status_code = '12' AND sex_code = '2' THEN value END) AS hk_f, MAX(CASE WHEN employment_status_code = '0' AND sex_code = '0' THEN value END) AS tot FROM e_stat.census.census_municipality_employment_status WHERE area_level IN ('city', 'town_village') GROUP BY 1, 2), pr AS (SELECT DISTINCT LEFT(area, 2) AS pcode, area_name AS pref FROM e_stat.census.census_municipality_employment_status WHERE area_level = 'prefecture'), m AS (SELECT area, value AS mfg FROM e_stat.ssds.c_municipal_economy WHERE cat01 = 'C3404' AND year = 2020), p AS (SELECT area, value AS pop FROM e_stat.ssds.a_municipal_population WHERE cat01 = 'A1101' AND year = 2020) SELECT pr.pref || ' ' || h.area_name AS '市区町村', ROUND(m.mfg * 100.0 / p.pop, 1) AS '人口100人あたり製造業従業者（人）', h.hk AS '派遣社員（人）', ROUND(h.hk * 100.0 / h.tot, 2) AS '就業者に占める割合（%）', ROUND(h.hk_f * 100.0 / h.hk, 1) AS '派遣社員の女性割合（%）' FROM h JOIN pr ON LEFT(h.area, 2) = pr.pcode JOIN m ON m.area = h.area JOIN p ON p.area = h.area WHERE h.area IN ('25384', '22221', '40621', '10524', '23225', '12204', '12207', '12203', '12227', '13208', '13224') ORDER BY m.mfg / p.pop DESC
+```
+
+```sql id=table_2
 SELECT * FROM contrast
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 滋賀県の竜王町は、人口100人あたりの製造業従業者が63.6人でこの11市区町村の中で最も多く、派遣社員の割合も7.97%と高い一方、派遣社員525人のうち女性は17.5%です。東京都の調布市は製造業従業者が人口100人あたり0.8人で、派遣社員の割合は3.31%、女性が71.4%です。千葉県の浦安市（72.4%）・市川市（64.8%）・船橋市（63.4%）も女性のほうが多くなっています。竜王町の派遣社員は525人なので、1つの事業所の男女構成で女性の割合が大きく変わります。
@@ -353,10 +328,6 @@ SELECT MAX(CASE WHEN employment_status_code = '0' AND sex_code = '0' THEN value 
 
 ```sql id=coverage
 SELECT COUNT(DISTINCT area) AS areas, COUNT(DISTINCT CASE WHEN area_level = 'prefecture' THEN area END) AS prefectures, COUNT(DISTINCT CASE WHEN area_level IN ('city', 'town_village') THEN area END) AS cities FROM e_stat.census.census_municipality_employment_status
-```
-
-```sql id=status_mix
-WITH t AS (SELECT employment_status_code AS code, employment_status AS name, value FROM e_stat.census.census_municipality_employment_status WHERE area_name = '全国' AND sex_code = '0' AND is_reprint = false) SELECT code AS 'コード', name AS '従業上の地位', value AS '就業者数（人）', ROUND(value * 100.0 / (SELECT value FROM t WHERE code = '0'), 2) AS '就業者に占める割合（%）' FROM t ORDER BY CASE code WHEN '0' THEN 1 WHEN '1' THEN 2 WHEN '11' THEN 3 WHEN '12' THEN 4 WHEN '13' THEN 5 WHEN '2' THEN 6 WHEN '3' THEN 7 WHEN '4' THEN 8 WHEN '5' THEN 9 WHEN '6' THEN 10 ELSE 11 END
 ```
 
 ```sql id=small_towns
@@ -399,6 +370,4 @@ WITH h AS (SELECT area, MAX(CASE WHEN employment_status_code = '12' AND sex_code
 WITH h AS (SELECT area, MAX(CASE WHEN employment_status_code = '12' AND sex_code = '0' THEN value END) AS hk, MAX(CASE WHEN employment_status_code = '12' AND sex_code = '2' THEN value END) AS hk_f, MAX(CASE WHEN employment_status_code = '0' AND sex_code = '0' THEN value END) AS tot FROM e_stat.census.census_municipality_employment_status WHERE area_level IN ('city', 'town_village') GROUP BY 1), m AS (SELECT area, value AS mfg FROM e_stat.ssds.c_municipal_economy WHERE cat01 = 'C3404' AND year = 2020), p AS (SELECT area, value AS pop FROM e_stat.ssds.a_municipal_population WHERE cat01 = 'A1101' AND year = 2020), j AS (SELECT h.hk, h.hk_f, h.tot, m.mfg * 100.0 / p.pop AS mfg_per100, NTILE(5) OVER (ORDER BY m.mfg / p.pop) AS q FROM h JOIN m ON m.area = h.area JOIN p ON p.area = h.area WHERE h.tot >= 5000 AND p.pop > 0 AND h.hk IS NOT NULL) SELECT q, COUNT(*) AS cities, CAST(ROUND(MIN(mfg_per100), 1) AS VARCHAR) || '〜' || CAST(ROUND(MAX(mfg_per100), 1) AS VARCHAR) || '人' AS band, ROUND(SUM(hk) * 100.0 / SUM(tot), 2) AS dispatch_pct, ROUND(SUM(hk_f) * 100.0 / SUM(hk), 1) AS female_pct FROM j GROUP BY q ORDER BY q
 ```
 
-```sql id=contrast
-WITH h AS (SELECT area, area_name, MAX(CASE WHEN employment_status_code = '12' AND sex_code = '0' THEN value END) AS hk, MAX(CASE WHEN employment_status_code = '12' AND sex_code = '2' THEN value END) AS hk_f, MAX(CASE WHEN employment_status_code = '0' AND sex_code = '0' THEN value END) AS tot FROM e_stat.census.census_municipality_employment_status WHERE area_level IN ('city', 'town_village') GROUP BY 1, 2), pr AS (SELECT DISTINCT LEFT(area, 2) AS pcode, area_name AS pref FROM e_stat.census.census_municipality_employment_status WHERE area_level = 'prefecture'), m AS (SELECT area, value AS mfg FROM e_stat.ssds.c_municipal_economy WHERE cat01 = 'C3404' AND year = 2020), p AS (SELECT area, value AS pop FROM e_stat.ssds.a_municipal_population WHERE cat01 = 'A1101' AND year = 2020) SELECT pr.pref || ' ' || h.area_name AS '市区町村', ROUND(m.mfg * 100.0 / p.pop, 1) AS '人口100人あたり製造業従業者（人）', h.hk AS '派遣社員（人）', ROUND(h.hk * 100.0 / h.tot, 2) AS '就業者に占める割合（%）', ROUND(h.hk_f * 100.0 / h.hk, 1) AS '派遣社員の女性割合（%）' FROM h JOIN pr ON LEFT(h.area, 2) = pr.pcode JOIN m ON m.area = h.area JOIN p ON p.area = h.area WHERE h.area IN ('25384', '22221', '40621', '10524', '23225', '12204', '12207', '12203', '12227', '13208', '13224') ORDER BY m.mfg / p.pop DESC
-```
+

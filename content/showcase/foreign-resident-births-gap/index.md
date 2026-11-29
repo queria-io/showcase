@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 外国人が同じ数だけ住む町でも、1年に生まれる子どもの数は8倍違う
 description: 住民基本台帳で外国人住民の人口・世帯数・出生数を市区町村別に追いました。2026年時点で、外国人が4,000人規模住む町でも1年間の出生数は6人から52人まで開いています。
 publishedAt: 2026-09-04
@@ -44,92 +45,74 @@ socialAnnounce: |-
 
 ここでは外国人住民（`foreign`）だけを使います。外国人住民が住民基本台帳の対象になったのは2012年7月で、日本人と分けて集計できるのは2013年以降です。調査期日が1月1日に統一され、出生数が1月から12月までの1年間を表すようになるのは2014年からです。全国の外国人住民の人口と世帯数を年ごとに集計しました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"pop\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "national"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "pop", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "pop",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": null, "grid": true}
-        },
-        "color": {
-          "datum": "人口（人）",
-          "type": "nominal",
-          "scale": {"domain": ["人口（人）", "世帯数（世帯）"], "range": ["#3b82f6", "#f97316"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "pop",
+      "stroke": {
+        "sql": "'人口（人）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national"
+      },
+      "x": "year",
+      "y": "pop",
+      "tip": true,
+      "fill": {
+        "sql": "'人口（人）'"
       }
     },
     {
-      "data": {"name": "national"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {"calculate": "isValid(datum[\"year\"]) && isValid(datum[\"hh\"]) ? 0 : 1", "as": "__gap"},
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "national"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "hh", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "hh",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": null, "grid": true}
-        },
-        "color": {
-          "datum": "世帯数（世帯）",
-          "type": "nominal",
-          "scale": {"domain": ["人口（人）", "世帯数（世帯）"], "range": ["#3b82f6", "#f97316"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "hh",
+      "stroke": {
+        "sql": "'世帯数（世帯）'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national"
+      },
+      "x": "year",
+      "y": "hh",
+      "tip": true,
+      "fill": {
+        "sql": "'世帯数（世帯）'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "人口（人）",
+    "世帯数（世帯）"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": null,
+  "yGrid": true
 }
 ```
 
@@ -141,98 +124,75 @@ socialAnnounce: |-
 
 出生数（`births`）は、前年の1月から12月までに住民票へ記載された出生者の数です。外国人住民の区分では、外国人として住民登録された新生児が含まれます。人口規模の違う県を比較するため、外国人住民1,000人あたりの年間出生数を求めました。分母は全年齢・男女あわせた外国人住民の数なので、この値には20代・30代の住民の割合の違いも含まれます。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "pref_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "外国人住民1,000人あたりの年間出生数（人）", "grid": true}
-        },
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_top"
+      },
+      "x": "rate",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "pref_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "外国人住民1,000人あたりの年間出生数（人）", "grid": true}
-        },
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_mid"
+      },
+      "x": "rate",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "pref_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "rate", "type": "quantitative"},
-          {"field": "pref_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "外国人住民1,000人あたりの年間出生数（人）", "grid": true}
-        },
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "pref_bottom"
+      },
+      "x": "rate",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "外国人住民1,000人あたりの年間出生数（人）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -242,98 +202,74 @@ socialAnnounce: |-
 
 2026年に1,000人あたりの出生数が多い上位10県と少ない下位10県について、2014年までさかのぼって集計しました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "top_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "top_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "外国人住民1,000人あたりの年間出生数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "上位10県",
-          "type": "nominal",
-          "scale": {"domain": ["上位10県", "下位10県"], "range": ["#3b82f6", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "rate",
+      "stroke": {
+        "sql": "'上位10県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "top_trend"
+      },
+      "x": "year",
+      "y": "rate",
+      "tip": true,
+      "fill": {
+        "sql": "'上位10県'"
       }
     },
     {
-      "data": {"name": "bottom_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"rate\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "bottom_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "外国人住民1,000人あたりの年間出生数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "下位10県",
-          "type": "nominal",
-          "scale": {"domain": ["上位10県", "下位10県"], "range": ["#3b82f6", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "rate",
+      "stroke": {
+        "sql": "'下位10県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "bottom_trend"
+      },
+      "x": "year",
+      "y": "rate",
+      "tip": true,
+      "fill": {
+        "sql": "'下位10県'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10県",
+    "下位10県"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "外国人住民1,000人あたりの年間出生数（人）",
+  "yGrid": true
 }
 ```
 
@@ -345,33 +281,29 @@ socialAnnounce: |-
 
 県の平均には、県内の市区町村の差は表れません。外国人住民が3,000人から5,000人いる104市区町村に絞り、1世帯あたりの人数と出生数の関係を集計しました。市区町村の集計では、政令指定都市を1団体として数え、行政区を二重に数えないように標準地域コードで絞っています。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "band"},
-      "mark": {"type": "point", "color": "#ec4899", "opacity": 0.7, "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "name", "type": "nominal"},
-          {"field": "per_hh", "type": "quantitative"},
-          {"field": "rate", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "per_hh",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "外国人住民の1世帯あたり人数（人）", "grid": true}
-        },
-        "y": {
-          "field": "rate",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "外国人住民1,000人あたりの年間出生数（人）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "band"
+      },
+      "x": "per_hh",
+      "y": "rate",
+      "fill": "#ec4899",
+      "r": 4.5,
+      "opacity": 0.7,
+      "tip": true,
+      "channels": {
+        "name": "name"
       }
     }
-  ]
+  ],
+  "xLabel": "外国人住民の1世帯あたり人数（人）",
+  "xGrid": true,
+  "yLabel": "外国人住民1,000人あたりの年間出生数（人）",
+  "yGrid": true
 }
 ```
 

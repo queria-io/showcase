@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 地元で使う量より多くの太陽光の電気を送り出している市区町村が、全国に63あります
 description: 資源エネルギー庁の市町村別データで、太陽光が系統に送り出した電気を地域の電力需要と比較しました。2024年度に需要を上回ったのは63市区町村で、全国の需要の0.66%のこの地域から、太陽光の電気の8.8%が送り出されています。
 publishedAt: 2026-08-11
@@ -47,43 +48,41 @@ socialAnnounce: |-
 
 2024年度でこの比率を計算し、高いほうから20市区町村を並べたのが次の図です。破線が100%、つまり送り出した太陽光の電気と、その市区町村に供給された電気がちょうど同じ量になる線です。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "top"},
-      "mark": {"type": "bar", "color": "#f97316"},
-      "encoding": {
-        "tooltip": [
-          {"field": "area", "type": "nominal"},
-          {"field": "muni", "type": "nominal"},
-          {"field": "pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "muni",
-          "type": "nominal",
-          "axis": {"title": "", "labelAngle": -45},
-          "sort": null
-        },
-        "y": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "太陽光の逆潮流量 ÷ 需要電力量（%）", "grid": true}
-        }
+      "mark": "barY",
+      "data": {
+        "from": "top"
+      },
+      "x": "muni",
+      "y": "pct",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#f97316",
+      "tip": true,
+      "channels": {
+        "area": "area"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 100, "type": "quantitative"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 100,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
     }
-  ]
+  ],
+  "xLabel": "",
+  "xTickRotate": -45,
+  "yLabel": "太陽光の逆潮流量 ÷ 需要電力量（%）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 340
 }
 ```
 
@@ -99,17 +98,24 @@ socialAnnounce: |-
 
 同じ比率を都道府県単位で計算しました。
 
-```map
-type: map
-layers:
-  - from: pref
-    geojson: geojson
-    color: pct
-    label: pref
-    name: "太陽光 ÷ 需要（%）"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "pref"
+      },
+      "geometry": "geojson",
+      "fill": "pct",
+      "label": "pref",
+      "name": "太陽光 ÷ 需要（%）"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 高いのは鹿児島県（31.2%）・福島県（30.0%）・宮崎県（29.2%）・茨城県（28.1%）・栃木県（27.6%）です。低いのは東京都（0.7%）・神奈川県（1.9%）・大阪府（2.2%）で、上位と下位では40倍以上の差があります。都市部は需要が大きく、まとまった設置場所も少ないため、この比率が低くなると考えられます。
@@ -118,108 +124,85 @@ zoom: 4
 
 電気は発電と同時に使われるので、需給の関係は月ごとに確認する必要があります。100%を超えた63市区町村を合計して、月別の比率を全国と並べたのが次の図です。値が10倍以上違うので、縦軸は対数目盛にしています。線の傾きが同じなら、増え方・減り方も同じです。破線は先ほどと同じ100%の線です。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "monthly"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"seq\"]) && isValid(datum[\"pct_surplus\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#f97316",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "monthly"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "seq", "type": "quantitative"},
-          {"field": "pct_surplus", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "seq",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "月（2024年度）", "values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
-        },
-        "y": {
-          "field": "pct_surplus",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "太陽光の逆潮流量 ÷ 需要電力量（%）", "grid": true}
-        },
-        "color": {
-          "datum": "需要を上回った63市区町村",
-          "type": "nominal",
-          "scale": {"domain": ["需要を上回った63市区町村", "全国"], "range": ["#f97316", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "seq",
+      "y": "pct_surplus",
+      "stroke": {
+        "sql": "'需要を上回った63市区町村'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "monthly"
+      },
+      "x": "seq",
+      "y": "pct_surplus",
+      "tip": true,
+      "fill": {
+        "sql": "'需要を上回った63市区町村'"
       }
     },
     {
-      "data": {"name": "monthly"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"seq\"]) && isValid(datum[\"pct_all\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "monthly"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "seq", "type": "quantitative"},
-          {"field": "pct_all", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "seq",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "月（2024年度）", "values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
-        },
-        "y": {
-          "field": "pct_all",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "太陽光の逆潮流量 ÷ 需要電力量（%）", "grid": true}
-        },
-        "color": {
-          "datum": "全国",
-          "type": "nominal",
-          "scale": {"domain": ["需要を上回った63市区町村", "全国"], "range": ["#f97316", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "seq",
+      "y": "pct_all",
+      "stroke": {
+        "sql": "'全国'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "monthly"
+      },
+      "x": "seq",
+      "y": "pct_all",
+      "tip": true,
+      "fill": {
+        "sql": "'全国'"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#64748b", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 2, "type": "quantitative"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 2,
+      "stroke": "#64748b",
+      "strokeDasharray": "6,4"
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "需要を上回った63市区町村",
+    "全国"
+  ],
+  "colorRange": [
+    "#f97316",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "月（2024年度）",
+  "yLabel": "太陽光の逆潮流量 ÷ 需要電力量（%）",
+  "yGrid": true,
+  "yScale": "log",
+  "yZero": true,
+  "height": 300
 }
 ```
 

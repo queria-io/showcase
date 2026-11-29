@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 商業地の㎡単価は、東京都の87万円と秋田県の1.8万円で約48倍違う
 description: 国土交通省の不動産取引価格情報から、商業地として取引された宅地の㎡単価中央値を都道府県別に集計しました。2024年は東京都が87.0万円、秋田県が1.8万円で約48倍の差があります。全国の中央値は2013年の6.6万円を底に、2022年以降は上がっています
 publishedAt: 2026-05-27
@@ -50,48 +51,34 @@ socialAnnounce: |-
 
 全国の商業地の㎡単価中央値の推移です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national_trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"unit_price_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36, "color": "#3b82f6"}
+      "mark": "line",
+      "data": {
+        "from": "national_trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "unit_price_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "unit_price_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "㎡単価中央値（万円）", "grid": true}
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
-      }
+      "x": "year",
+      "y": "unit_price_man",
+      "stroke": "#3b82f6",
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national_trend"
+      },
+      "x": "year",
+      "y": "unit_price_man",
+      "tip": true,
+      "fill": "#3b82f6"
     }
-  ]
+  ],
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "㎡単価中央値（万円）",
+  "yGrid": true
 }
 ```
 
@@ -103,80 +90,74 @@ socialAnnounce: |-
 
 2024年の商業地の取引から、都道府県別の㎡単価中央値を算出しました。取引が10件以上ある都道府県が対象です。47都道府県を上位10・中間27・下位10の3グループに色分けしています。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "unit_price_man", "type": "quantitative"},
-          {"field": "prefecture", "type": "nominal"}
-        ],
-        "x": {
-          "field": "unit_price_man",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "㎡単価中央値（万円）", "grid": true}
-        },
-        "y": {"field": "prefecture", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "unit_price_man",
+      "y": "prefecture",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "unit_price_man", "type": "quantitative"},
-          {"field": "prefecture", "type": "nominal"}
-        ],
-        "x": {
-          "field": "unit_price_man",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "㎡単価中央値（万円）", "grid": true}
-        },
-        "y": {"field": "prefecture", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_mid"
+      },
+      "x": "unit_price_man",
+      "y": "prefecture",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "unit_price_man", "type": "quantitative"},
-          {"field": "prefecture", "type": "nominal"}
-        ],
-        "x": {
-          "field": "unit_price_man",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "㎡単価中央値（万円）", "grid": true}
-        },
-        "y": {"field": "prefecture", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_bottom"
+      },
+      "x": "unit_price_man",
+      "y": "prefecture",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "㎡単価中央値（万円）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 
@@ -188,17 +169,24 @@ socialAnnounce: |-
 
 同じ2024年のデータを地図にしました。色が濃いほど商業地の㎡単価が高い県です。
 
-```map
-type: map
-layers:
-  - from: price_map
-    geojson: geojson
-    color: unit_price_man
-    label: pref_name
-    name: "㎡単価（万円）"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "price_map"
+      },
+      "geometry": "geojson",
+      "fill": "unit_price_man",
+      "label": "pref_name",
+      "name": "㎡単価（万円）"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 色の濃い県は首都圏・近畿圏・福岡県の周辺にあり、東北から日本海側にかけての県は色が薄くなっています。この中央値は区画の位置・面積・接道条件・容積率を調整していないので、同じ県の中の駅前の繁華街と郊外の沿道の商業地が混ざった値です。出店を検討する最初の段階で、候補の県が何万円/㎡の水準かを把握する目安として使えます。
@@ -207,240 +195,152 @@ zoom: 4
 
 商業地の取引件数が多い東京都・神奈川県・大阪府・愛知県・福岡県の推移を比較します。取引が20件以上ある年だけを対象にしています。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend_tokyo"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"unit_price_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "trend_tokyo"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "unit_price_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "unit_price_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "㎡単価中央値（万円）", "grid": true}
-        },
-        "color": {
-          "datum": "東京都",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "神奈川県", "大阪府", "愛知県", "福岡県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "unit_price_man",
+      "stroke": {
+        "sql": "'東京都'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend_tokyo"
+      },
+      "x": "year",
+      "y": "unit_price_man",
+      "tip": true,
+      "fill": {
+        "sql": "'東京都'"
       }
     },
     {
-      "data": {"name": "trend_kanagawa"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"unit_price_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "trend_kanagawa"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "unit_price_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "unit_price_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "㎡単価中央値（万円）", "grid": true}
-        },
-        "color": {
-          "datum": "神奈川県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "神奈川県", "大阪府", "愛知県", "福岡県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "unit_price_man",
+      "stroke": {
+        "sql": "'神奈川県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend_kanagawa"
+      },
+      "x": "year",
+      "y": "unit_price_man",
+      "tip": true,
+      "fill": {
+        "sql": "'神奈川県'"
       }
     },
     {
-      "data": {"name": "trend_osaka"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"unit_price_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "trend_osaka"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "unit_price_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "unit_price_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "㎡単価中央値（万円）", "grid": true}
-        },
-        "color": {
-          "datum": "大阪府",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "神奈川県", "大阪府", "愛知県", "福岡県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "unit_price_man",
+      "stroke": {
+        "sql": "'大阪府'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend_osaka"
+      },
+      "x": "year",
+      "y": "unit_price_man",
+      "tip": true,
+      "fill": {
+        "sql": "'大阪府'"
       }
     },
     {
-      "data": {"name": "trend_aichi"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"unit_price_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "trend_aichi"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "unit_price_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "unit_price_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "㎡単価中央値（万円）", "grid": true}
-        },
-        "color": {
-          "datum": "愛知県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "神奈川県", "大阪府", "愛知県", "福岡県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "unit_price_man",
+      "stroke": {
+        "sql": "'愛知県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend_aichi"
+      },
+      "x": "year",
+      "y": "unit_price_man",
+      "tip": true,
+      "fill": {
+        "sql": "'愛知県'"
       }
     },
     {
-      "data": {"name": "trend_fukuoka"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"unit_price_man\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 16}
+      "mark": "line",
+      "data": {
+        "from": "trend_fukuoka"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "unit_price_man", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "unit_price_man",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "㎡単価中央値（万円）", "grid": true}
-        },
-        "color": {
-          "datum": "福岡県",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都", "神奈川県", "大阪府", "愛知県", "福岡県"],
-            "range": ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "unit_price_man",
+      "stroke": {
+        "sql": "'福岡県'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend_fukuoka"
+      },
+      "x": "year",
+      "y": "unit_price_man",
+      "tip": true,
+      "fill": {
+        "sql": "'福岡県'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "東京都",
+    "神奈川県",
+    "大阪府",
+    "愛知県",
+    "福岡県"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#ef4444",
+    "#10b981",
+    "#f59e0b",
+    "#8b5cf6"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "㎡単価中央値（万円）",
+  "yGrid": true
 }
 ```
 

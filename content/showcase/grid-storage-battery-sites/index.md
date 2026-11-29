@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 送電網につながる蓄電池は3年2か月で14倍の169か所になり、最大出力の6割は4つの道県にある
 description: 経済産業省の電力調査統計から、送電網につながる蓄電池の箇所数と最大出力を都道府県別・月ごとに集計しました。2023年4月から2026年6月までに12か所から169か所へ増え、最大出力の60.2%は鹿児島県・宮崎県・宮城県・北海道の4道県にあります。
 ogDescription: 電力調査統計から蓄電池の箇所数と最大出力を都道府県別・月ごとに集計。2023年4月から2026年6月までに12か所から169か所へ増えた一方、最大出力の6割は4道県に集まっています。
@@ -39,8 +40,15 @@ socialAnnounce: |-
 
 大きな区分は水力・火力・原子力・新エネルギー等・その他の5つで、蓄電池は「新エネルギー等」の内訳として風力・太陽光・地熱と並んでいます。次の表の6行のうち、太陽光・風力・蓄電池はこの内訳にあたるので、水力・火力・原子力と合計しても都道府県の発電所総数にはなりません。蓄電池の収録は2023年4月分から始まり、それより前の月には欄そのものがありません。
 
-```sql
+```sql id=table_1
 SELECT '水力' AS '電源', SUM(hydro_plants) AS '箇所数', ROUND(SUM(hydro_capacity_kw)) AS '最大出力(kW)' FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month = '202606' UNION ALL SELECT '火力', SUM(thermal_plants), ROUND(SUM(thermal_capacity_kw)) FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month = '202606' UNION ALL SELECT '原子力', SUM(nuclear_plants), ROUND(SUM(nuclear_capacity_kw)) FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month = '202606' UNION ALL SELECT '太陽光', SUM(solar_plants), ROUND(SUM(solar_capacity_kw)) FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month = '202606' UNION ALL SELECT '風力', SUM(wind_plants), ROUND(SUM(wind_capacity_kw)) FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month = '202606' UNION ALL SELECT '蓄電池', SUM(storage_battery_plants), ROUND(SUM(storage_battery_capacity_kw)) FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month = '202606'
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 蓄電池は169か所・1,800,990kWです。箇所数では原子力の15か所より多く風力の406か所より少なく、最大出力では太陽光19,007,140kWの1割弱にあたります。
@@ -49,98 +57,58 @@ SELECT '水力' AS '電源', SUM(hydro_plants) AS '箇所数', ROUND(SUM(hydro_c
 
 蓄電池が収録され始めた2023年4月から2026年6月まで、全国の箇所数と最大出力を月ごとに並べます。左の軸が箇所数、右の軸が最大出力です。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "layer": [
-        {
-          "data": {"name": "trend"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {
-              "calculate": "isValid(datum[\"t\"]) && isValid(datum[\"plants\"]) ? 0 : 1",
-              "as": "__gap"
-            },
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {"type": "line", "color": "#3b82f6", "invalid": "break-paths-show-domains"},
-          "encoding": {
-            "tooltip": [
-              {"field": "label", "type": "nominal"},
-              {"field": "t", "type": "quantitative"},
-              {"field": "plants", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "t",
-              "type": "quantitative",
-              "scale": {"zero": false},
-              "axis": {"title": "年", "format": "d", "tickMinStep": 1}
-            },
-            "y": {
-              "field": "plants",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "箇所数", "grid": true}
-            },
-            "color": {
-              "datum": "箇所数",
-              "type": "nominal",
-              "scale": {"domain": ["箇所数", "最大出力"], "range": ["#3b82f6", "#f97316"]},
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "line",
+      "data": {
+        "from": "trend"
+      },
+      "x": "t",
+      "y": "plants",
+      "stroke": {
+        "sql": "'箇所数'"
+      },
+      "tip": true,
+      "channels": {
+        "label": "label"
+      }
     },
     {
-      "layer": [
-        {
-          "data": {"name": "trend"},
-          "transform": [
-            {"window": [{"op": "row_number", "as": "__row"}]},
-            {"calculate": "isValid(datum[\"t\"]) && isValid(datum[\"mw\"]) ? 0 : 1", "as": "__gap"},
-            {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-            {"filter": "datum.__gap == 0"}
-          ],
-          "mark": {"type": "line", "color": "#f97316", "invalid": "break-paths-show-domains"},
-          "encoding": {
-            "tooltip": [
-              {"field": "label", "type": "nominal"},
-              {"field": "t", "type": "quantitative"},
-              {"field": "mw", "type": "quantitative"}
-            ],
-            "x": {
-              "field": "t",
-              "type": "quantitative",
-              "scale": {"zero": false},
-              "axis": {"title": "年", "format": "d", "tickMinStep": 1}
-            },
-            "y": {
-              "field": "mw",
-              "type": "quantitative",
-              "scale": {"zero": true},
-              "axis": {"title": "最大出力（MW）", "grid": false, "orient": "right"}
-            },
-            "color": {
-              "datum": "最大出力",
-              "type": "nominal",
-              "scale": {"domain": ["箇所数", "最大出力"], "range": ["#3b82f6", "#f97316"]},
-              "title": null
-            },
-            "order": {"field": "__row", "type": "quantitative"},
-            "detail": {"field": "__segment"}
-          }
-        }
-      ]
+      "mark": "line",
+      "data": {
+        "from": "trend"
+      },
+      "x": "t",
+      "y": "mw",
+      "stroke": {
+        "sql": "'最大出力'"
+      },
+      "tip": true,
+      "channels": {
+        "label": "label"
+      }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "resolve": {"scale": {"y": "independent"}},
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "箇所数",
+    "最大出力"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "箇所数",
+  "yGrid": true,
+  "yZero": true,
+  "height": 300
 }
 ```
 
@@ -152,55 +120,46 @@ SELECT '水力' AS '電源', SUM(hydro_plants) AS '箇所数', ROUND(SUM(hydro_c
 
 次に、2026年6月時点の最大出力を都道府県別に並べます。棒の中の数字は、その道県にある箇所数です。
 
-```chart
+```spec
 {
-  "height": 780,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "pref_capacity"},
-      "mark": {"type": "bar", "color": "#f97316"},
-      "encoding": {
-        "tooltip": [
-          {"field": "site_label", "type": "nominal"},
-          {"field": "mw", "type": "quantitative"},
-          {"field": "pref_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "mw",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "蓄電池の最大出力（MW）", "grid": true}
-        },
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        }
+      "mark": "barX",
+      "data": {
+        "from": "pref_capacity"
+      },
+      "x": "mw",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#f97316",
+      "tip": true,
+      "channels": {
+        "site_label": "site_label"
       }
     },
     {
-      "data": {"name": "pref_capacity"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "mw",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "蓄電池の最大出力（MW）", "grid": true}
-        },
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "text": {"field": "site_label"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "pref_capacity"
+      },
+      "x": "mw",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "text": "site_label",
+      "dx": 4,
+      "textAnchor": "start"
     }
-  ]
+  ],
+  "xLabel": "蓄電池の最大出力（MW）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 780
 }
 ```
 
@@ -208,8 +167,19 @@ SELECT '水力' AS '電源', SUM(hydro_plants) AS '箇所数', ROUND(SUM(hydro_c
 
 この4道県の割合は、大きな設備が加わった2025年9〜10月を経て、10月から2026年4月までは66.9〜70.7%で推移していましたが、5月に66.3%、6月に60.2%へ下がりました。4月から6月の2か月で全国の最大出力は252,840kW増え、そのうち山口県が99,900kW、福島県が68,465kW、青森県が42,275kWを占めます。宮城県と北海道は、この2か月で出力がわずかに減っています。
 
-```sql
+```sql id=recent_change
+SELECT a.pref_name AS "都道府県", CAST(b.storage_battery_plants AS INTEGER) AS "箇所数（2026年4月）", CAST(a.storage_battery_plants AS INTEGER) AS "箇所数（2026年6月）", CAST(b.storage_battery_capacity_kw AS DOUBLE) AS "最大出力kW（2026年4月）", CAST(a.storage_battery_capacity_kw AS DOUBLE) AS "最大出力kW（2026年6月）", CAST(a.storage_battery_capacity_kw - b.storage_battery_capacity_kw AS DOUBLE) AS "増減kW" FROM enecho.electric_power.power_plants_by_prefecture a JOIN enecho.electric_power.power_plants_by_prefecture b ON a.pref_name = b.pref_name WHERE a.year_month = '202606' AND b.year_month = '202604' AND a.storage_battery_capacity_kw != b.storage_battery_capacity_kw ORDER BY "増減kW" DESC
+```
+
+```sql id=table_2
 SELECT * FROM recent_change
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_2"
+}
 ```
 
 表の山形県の40kW減と山梨県の40kW増は同じ大きさで、1件の記録が県をまたいで移ったものと考えられます。徳島県は2026年4月分に、箇所数0のまま最大出力1,999kWが記録されていました。月ごとの記録には、こうした誤差が含まれます。
@@ -220,34 +190,31 @@ SELECT * FROM recent_change
 
 蓄電池が1か所だけの府県では、その1か所の最大出力がそのまま記録されているので、設備1つの規模を直接比較できます。横軸は目盛の幅が一定ではない対数目盛です。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "single_site"},
-      "mark": {"type": "point", "color": "#7c3aed", "filled": true, "size": 121},
-      "encoding": {
-        "tooltip": [
-          {"field": "kw", "type": "quantitative"},
-          {"field": "pref_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "kw",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "その1か所の最大出力（kW・対数目盛）", "grid": true, "tickMinStep": 1}
-        },
-        "y": {
-          "field": "pref_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県", "grid": true},
-          "sort": null
-        }
-      }
+      "mark": "dot",
+      "data": {
+        "from": "single_site"
+      },
+      "x": "kw",
+      "y": "pref_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#7c3aed",
+      "r": 6.2,
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "その1か所の最大出力（kW・対数目盛）",
+  "xGrid": true,
+  "xScale": "log",
+  "yLabel": "都道府県",
+  "yGrid": true,
+  "yReverse": true,
+  "height": 340
 }
 ```
 
@@ -259,17 +226,24 @@ SELECT * FROM recent_change
 
 都道府県ごとの箇所数を地図にしました。色が濃いほど箇所数の多い都道府県です。
 
-```map
-type: map
-layers:
-  - from: pref_map
-    geojson: geojson
-    color: plants
-    label: pref_name
-    name: "箇所数"
-lng: 137.5
-lat: 38
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "pref_map"
+      },
+      "geometry": "geojson",
+      "fill": "plants",
+      "label": "pref_name",
+      "name": "箇所数"
+    }
+  ],
+  "lng": 137.5,
+  "lat": 38,
+  "zoom": 4
+}
 ```
 
 蓄電池が1か所以上あるのは41都道府県で、2023年4月の9都道府県から4倍以上に広がりました。2026年6月時点で1か所もないのは、山形県・神奈川県・富山県・福井県・京都府・高知県の6府県です。
@@ -302,10 +276,6 @@ SELECT pref_name, CAST(storage_battery_plants AS INTEGER) AS plants, CAST(storag
 
 ```sql id=single_site
 SELECT pref_name, CAST(storage_battery_capacity_kw AS DOUBLE) AS kw FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month = '202606' AND storage_battery_plants = 1 ORDER BY kw ASC
-```
-
-```sql id=recent_change
-SELECT a.pref_name AS "都道府県", CAST(b.storage_battery_plants AS INTEGER) AS "箇所数（2026年4月）", CAST(a.storage_battery_plants AS INTEGER) AS "箇所数（2026年6月）", CAST(b.storage_battery_capacity_kw AS DOUBLE) AS "最大出力kW（2026年4月）", CAST(a.storage_battery_capacity_kw AS DOUBLE) AS "最大出力kW（2026年6月）", CAST(a.storage_battery_capacity_kw - b.storage_battery_capacity_kw AS DOUBLE) AS "増減kW" FROM enecho.electric_power.power_plants_by_prefecture a JOIN enecho.electric_power.power_plants_by_prefecture b ON a.pref_name = b.pref_name WHERE a.year_month = '202606' AND b.year_month = '202604' AND a.storage_battery_capacity_kw != b.storage_battery_capacity_kw ORDER BY "増減kW" DESC
 ```
 
 ```sql id=pref_map

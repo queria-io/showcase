@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 私立高校の割合は東京都の55.6％から徳島県の7.7％まで、7.2倍の差がある
 description: 国土数値情報の学校データから、都道府県別の私立高校の割合を比較しました。最も高い東京都は55.6％、最も低い徳島県は7.7％です。1人当たり県民所得との相関係数は0.50で、栃木県・富山県・群馬県・徳島県は、所得が中央値より高いのに私立高校の割合が低い県です
 publishedAt: 2026-06-29
@@ -39,32 +40,27 @@ socialAnnounce: |-
 
 幼稚園から大学まで、教育段階ごとに私立（管理者が民間）の割合を算出しました。比較の対象は幼稚園・小学校・中学校・高等学校・大学の5種別で、高等専門学校や専修学校などは含めていません。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "ladder"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "school_class", "type": "nominal"},
-          {"field": "pct", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "school_class",
-          "type": "nominal",
-          "axis": {"title": "学校種別", "labelAngle": 0},
-          "sort": null
-        },
-        "y": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "私立の割合（％）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "ladder"
+      },
+      "x": "school_class",
+      "y": "pct",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "学校種別",
+  "yLabel": "私立の割合（％）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -76,98 +72,75 @@ socialAnnounce: |-
 
 2021年時点の私立高校の割合を47都道府県で比較しました。上位10・中間・下位10を色分けしています。この割合は学校の数の割合で、生徒数の割合とは一致しません。私立高校の1校あたりの生徒数は、公立より多い場合も少ない場合もあるためです。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "私立高校比率（％）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "私立高校比率（％）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "中間",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_mid"
+      },
+      "x": "pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "私立高校比率（％）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "都道府県"},
-          "sort": null
-        },
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間", "下位10"], "range": ["#3b82f6", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_bottom"
+      },
+      "x": "pct",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間",
+    "下位10"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "私立高校比率（％）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "yReverse": true,
+  "height": 980
 }
 ```
 
@@ -177,17 +150,24 @@ socialAnnounce: |-
 
 同じ割合を地図にしました。色が濃いほど私立高校の割合が高い県です。
 
-```map
-type: map
-layers:
-  - from: map_data
-    geojson: geojson
-    color: value
-    label: pref_name
-    name: "私立高校比率（％）"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "map_data"
+      },
+      "geometry": "geojson",
+      "fill": "value",
+      "label": "pref_name",
+      "name": "私立高校比率（％）"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 三大都市圏と福岡県の色が濃く、人口の多い都市部で私立高校の割合が高くなっています。私立高校は一定の生徒数が見込める都市部に多く、学校の選択肢が多い地域ほど私立を選ぶ家庭も多いと考えられます。東北・四国・沖縄などは色が薄く、公立高校が進路の中心になっている地域です。出店候補地がどちらに当たるかによって、私立の中高一貫校の受験対策と、公立の進学校や内申点の対策のどちらが求められるかが変わります。
@@ -196,51 +176,48 @@ zoom: 4
 
 横軸に私立高校の割合、縦軸に2021年度の1人当たり県民所得（`C122101`）を取り、47都道府県を散布図にしました。点線は47都道府県の中央値（私立高校の割合24.7％、1人当たり県民所得2,949千円）です。1人当たり県民所得は県内で生じた所得を人口で割った値で、家計の可処分所得とは異なります。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "scatter"},
-      "mark": {"type": "point", "color": "#3b82f6", "filled": true, "size": 81},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "pct", "type": "quantitative"},
-          {"field": "income", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "pct",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "私立高校比率（％）", "grid": true}
-        },
-        "y": {
-          "field": "income",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "1人当たり県民所得（千円・2021年度）", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "scatter"
+      },
+      "x": "pct",
+      "y": "income",
+      "fill": "#3b82f6",
+      "r": 5.1,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"datum": 24.7, "type": "quantitative"},
-        "y": {"value": {"expr": "height * (1 - 0)"}},
-        "y2": {"value": {"expr": "height * (1 - 1)"}}
-      }
+      "mark": "ruleX",
+      "data": [
+        {}
+      ],
+      "x": 24.7,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
     },
     {
-      "data": {"values": [{}]},
-      "mark": {"type": "rule", "color": "#94a3b8", "strokeDash": [6, 4]},
-      "encoding": {
-        "x": {"value": {"expr": "width * 0"}},
-        "x2": {"value": {"expr": "width * 1"}},
-        "y": {"datum": 2949, "type": "quantitative"}
-      }
+      "mark": "ruleY",
+      "data": [
+        {}
+      ],
+      "y": 2949,
+      "stroke": "#94a3b8",
+      "strokeDasharray": "6,4"
     }
-  ]
+  ],
+  "xLabel": "私立高校比率（％）",
+  "xGrid": true,
+  "yLabel": "1人当たり県民所得（千円・2021年度）",
+  "yGrid": true,
+  "xZero": true,
+  "yZero": true
 }
 ```
 

@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 住む人が100人未満で1,000人以上が働く1km区画の45.7%は、ベッドタウンとされる市区町村にある
 description: 従業者が1,000人以上で夜間人口が100人未満の1kmメッシュを全国で集計しました。市区町村を特定できた451か所のうち206か所（45.7%）は、昼夜間人口比率が100を下回る市区町村の中にあります。
 publishedAt: 2026-08-03
@@ -50,69 +51,63 @@ socialAnnounce: |-
 
 全国で人口または事業所が記録されている1kmメッシュは184,209か所あります。横軸に市区町村の昼夜間人口比率（`A6108`、2020年）、縦軸にその市区町村の中で最も従業者が多い1kmメッシュの従業者数を取り、1,739市区町村を並べました。政令指定都市の昼夜間人口比率は、行政区ごとではなく市全体の値です。
 
-```chart
+```spec
 {
-  "height": 340,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "low"},
-      "mark": {"type": "point", "opacity": 0.55, "filled": true, "size": 25},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "ratio", "type": "quantitative"},
-          {"field": "max_emp", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "市区町村の昼夜間人口比率", "grid": true}
-        },
-        "y": {
-          "field": "max_emp",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "市区町村内で最大の1kmメッシュ従業者数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "昼夜間人口比率が100未満",
-          "type": "nominal",
-          "scale": {"domain": ["昼夜間人口比率が100未満", "100以上"], "range": ["#3b82f6", "#94a3b8"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "low"
+      },
+      "x": "ratio",
+      "y": "max_emp",
+      "fill": {
+        "sql": "'昼夜間人口比率が100未満'"
+      },
+      "r": 2.8,
+      "opacity": 0.55,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
     },
     {
-      "data": {"name": "high"},
-      "mark": {"type": "point", "opacity": 0.55, "filled": true, "size": 25},
-      "encoding": {
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "ratio", "type": "quantitative"},
-          {"field": "max_emp", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "市区町村の昼夜間人口比率", "grid": true}
-        },
-        "y": {
-          "field": "max_emp",
-          "type": "quantitative",
-          "scale": {"type": "log"},
-          "axis": {"title": "市区町村内で最大の1kmメッシュ従業者数（人）", "grid": true}
-        },
-        "color": {
-          "datum": "100以上",
-          "type": "nominal",
-          "scale": {"domain": ["昼夜間人口比率が100未満", "100以上"], "range": ["#3b82f6", "#94a3b8"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "high"
+      },
+      "x": "ratio",
+      "y": "max_emp",
+      "fill": {
+        "sql": "'100以上'"
+      },
+      "r": 2.8,
+      "opacity": 0.55,
+      "tip": true,
+      "channels": {
+        "area_name": "area_name"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "昼夜間人口比率が100未満",
+    "100以上"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "市区町村の昼夜間人口比率",
+  "xGrid": true,
+  "xScale": "log",
+  "yLabel": "市区町村内で最大の1kmメッシュ従業者数（人）",
+  "yGrid": true,
+  "yScale": "log",
+  "height": 340
 }
 ```
 
@@ -128,34 +123,29 @@ socialAnnounce: |-
 
 比率100未満の市区町村について、該当メッシュの従業者数を合計し、上位15市区町村を並べました。
 
-```chart
+```spec
 {
-  "height": 440,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "bedtown"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "emp", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "emp",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "該当メッシュの従業者数の合計（人）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "bedtown"
+      },
+      "x": "emp",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "該当メッシュの従業者数の合計（人）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 440
 }
 ```
 
@@ -169,8 +159,15 @@ socialAnnounce: |-
 
 働く人だけの区画でも、少数の大きな事業所が占めている区画と、小さな事業所が集まっている区画があります。昼夜間人口比率が100未満の市区町村にある該当メッシュを、従業者数の多い順に10件並べ、事業所数と1事業所あたりの従業者数を求めました。
 
-```sql
+```sql id=table_1
 WITH c AS (SELECT area_code, pref_name || ' ' || COALESCE(NULLIF(designated_city_name, ''), municipality_name) AS area_name FROM soumu.code.municipality WHERE area_kind IN ('municipality','ward','designated_city')), r AS (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS ratio FROM e_stat.ssds.a_municipal_population WHERE cat01 = 'A6108' AND year = 2020 GROUP BY area_name) SELECT m.mesh_code AS 'メッシュコード', c.area_name AS '市区町村', r.ratio AS '昼夜間人口比率', m.nighttime_population AS '夜間人口(人)', m.employees AS '従業者数(人)', m.establishments AS '事業所数', ROUND(CAST(m.employees AS DOUBLE) / m.establishments, 0) AS '1事業所あたり(人)' FROM e_stat.census.daytime_population_mesh_1km m JOIN c ON m.city_code = c.area_code JOIN r ON c.area_name = r.area_name WHERE m.employees >= 1000 AND m.nighttime_population < 100 AND r.ratio < 100 ORDER BY m.employees DESC LIMIT 10
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 1事業所あたりの従業者数は、浦安市のメッシュで321人、埼玉県狭山市で189人、千葉県君津市で175人です。大田区の中でも、メッシュ`53392652`は185事業所で1事業所あたり168人、`53392690`は339事業所で17人と、10倍近い差があります。
@@ -181,17 +178,24 @@ WITH c AS (SELECT area_code, pref_name || ' ' || COALESCE(NULLIF(designated_city
 
 該当メッシュ451か所を都道府県別に集計しました。色が濃いほど該当メッシュが多い都道府県です。
 
-```map
-type: map
-layers:
-  - from: pref_map
-    geojson: geojson
-    color: n
-    label: pref_name
-    name: "該当メッシュ数"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "pref_map"
+      },
+      "geometry": "geojson",
+      "fill": "n",
+      "label": "pref_name",
+      "name": "該当メッシュ数"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 最も多いのは愛知県の43か所で、千葉県38か所、北海道30か所、兵庫県28か所、神奈川県27か所と続きます。東京都は18か所で8番目で、京都府・奈良県・高知県は0か所でした。件数は面積や総従業者数で割っていない実数なので、県の広さや経済規模の違いを含みます。従業者数に公務が含まれないので、官庁が集まる都府県では件数が小さくなります。

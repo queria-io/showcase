@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 指定緊急避難場所の17.6%は1種類の災害にしか対応していない
 description: 国土地理院の指定緊急避難場所データ11万5,540か所を、8つの災害種別ごとに集計しました。地震に対応する場所は76.4%、火山現象は9.3%で、対応する災害が1種類だけの場所は17.6%です。津波に対応する場所は、海に面していない5県では0か所でした。
 publishedAt: 2026-07-13
@@ -49,55 +50,46 @@ socialAnnounce: |-
 
 災害の種類ごとに、対応する場所の数を集計しました。1か所が複数の災害に対応する場合はそれぞれの種類に数えているので、割合の合計は100%を超えます。割合の分母はどの種類でも全11万5,540か所です。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "hazard_totals"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "pct", "type": "quantitative"},
-          {"field": "cnt", "type": "quantitative"},
-          {"field": "hazard", "type": "nominal"}
-        ],
-        "x": {
-          "field": "cnt",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "指定数（か所）", "grid": true}
-        },
-        "y": {
-          "field": "hazard",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
+      "mark": "barX",
+      "data": {
+        "from": "hazard_totals"
+      },
+      "x": "cnt",
+      "y": "hazard",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true,
+      "channels": {
+        "pct": "pct"
       }
     },
     {
-      "data": {"name": "hazard_totals"},
-      "mark": {"type": "text", "align": "left", "dx": 4},
-      "encoding": {
-        "x": {
-          "field": "cnt",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "指定数（か所）", "grid": true}
-        },
-        "y": {
-          "field": "hazard",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "text": {"field": "pct"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "hazard_totals"
+      },
+      "x": "cnt",
+      "y": "hazard",
+      "sort": {
+        "y": "data"
+      },
+      "text": "pct",
+      "dx": 4,
+      "textAnchor": "start"
     }
-  ]
+  ],
+  "xLabel": "指定数（か所）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 300
 }
 ```
 
@@ -107,32 +99,27 @@ socialAnnounce: |-
 
 1か所が対応する災害の種類の数を集計しました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "haz_count"},
-      "mark": {"type": "bar", "color": "#22c55e"},
-      "encoding": {
-        "tooltip": [
-          {"field": "n_haz", "type": "quantitative"},
-          {"field": "sites", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "n_haz",
-          "type": "ordinal",
-          "axis": {"title": "1か所が対応する災害の種類数", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "sites",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "指定緊急避難場所の数（か所）", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "haz_count"
+      },
+      "x": "n_haz",
+      "y": "sites",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#22c55e",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "1か所が対応する災害の種類数",
+  "yLabel": "指定緊急避難場所の数（か所）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -142,17 +129,24 @@ socialAnnounce: |-
 
 都道府県ごとに、指定緊急避難場所のうち津波に対応している場所の割合を地図にしました。都道府県は、市区町村名（`muni_name`）の先頭から取り出しています。北海道・東京都・京都府・大阪府は個別に判定し、それ以外は先頭から「県」までを取り出しています。この方法で都道府県名を取り出せなかった行は、地図に含まれません。
 
-```map
-type: map
-layers:
-  - from: map_data
-    geojson: geojson
-    color: value
-    label: pref_name
-    name: "津波指定率（％）"
-lng: 137
-lat: 37.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "map_data"
+      },
+      "geometry": "geojson",
+      "fill": "value",
+      "label": "pref_name",
+      "name": "津波指定率（％）"
+    }
+  ],
+  "lng": 137,
+  "lat": 37.5,
+  "zoom": 4
+}
 ```
 
 沿岸の県ほど津波に対応する場所の割合が高く、沖縄県では80.7%、石川県では80.0%の避難場所が津波に対応しています。海に面していない県では、津波への指定はほとんどありません。長野県・岐阜県・埼玉県・群馬県・栃木県の5県では、津波に対応する指定緊急避難場所は0か所です。これは海に面していないためで、避難場所の整備が遅れていることを表すものではありません。
@@ -161,34 +155,29 @@ zoom: 4
 
 火山現象に対応する指定緊急避難場所が多い上位10都道府県です。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "volcano_top"},
-      "mark": {"type": "bar", "color": "#f97316"},
-      "encoding": {
-        "tooltip": [
-          {"field": "volcano_sites", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "volcano_sites",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "火山現象に対応する指定数（か所）", "grid": true}
-        },
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "volcano_top"
+      },
+      "x": "volcano_sites",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#f97316",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "火山現象に対応する指定数（か所）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 300
 }
 ```
 

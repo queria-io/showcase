@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 人口あたりの病床数は、高知県が神奈川県の3.0倍
 description: 国土数値情報の医療機関データを都道府県境界と空間結合し、人口10万人あたりの病床数と診療所数を比較しました。病床数は高知県の2,430床が最も多く、神奈川県の807床の約3.0倍です。診療所数は和歌山県の116.6施設が最も多く、病床数の多い県とは一致しません。
 publishedAt: 2026-06-25
@@ -39,8 +40,15 @@ socialAnnounce: |-
 
 使うのは[国土数値情報の医療機関データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P04-v3_0.html)（`nlftp.facility.medical_institution`）です。全国の医療機関が緯度経度付きの点データとして収録されており、施設ごとに病院・診療所・歯科診療所の種別（`medical_class`）、病床数（`bed_count`）、開設者種別（`establisher_type`）、診療科目（`departments`）などの列があります。
 
-```sql
+```sql id=table_1
 SELECT medical_class AS 種別, COUNT(*) AS 施設数, SUM(bed_count) AS 病床数 FROM nlftp.facility.medical_institution GROUP BY medical_class ORDER BY 施設数 DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 施設数は診療所が最も多く、次いで歯科診療所、病院の順です。病床数は病院に集中しており、診療所の病床は一部の有床診療所に限られます。歯科診療所はほぼ無床です。入院医療の供給量は病院の病床数で、外来医療の窓口の多さは診療所の数で比較します。この記事では、病床数は病院（`medical_class_code = 1`）だけ、診療所数は診療所（`medical_class_code = 2`）だけを集計しています。
@@ -51,17 +59,24 @@ SELECT medical_class AS 種別, COUNT(*) AS 施設数, SUM(bed_count) AS 病床�
 
 病院の病床数を人口10万人あたりの値にして地図にしました。色が濃いほど、人口に対して病床が多い県です。
 
-```map
-type: map
-layers:
-  - from: map_beds
-    geojson: geojson
-    color: beds
-    label: pref_name
-    name: "病床数 / 10万人"
-lng: 137
-lat: 36.5
-zoom: 4
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "map_beds"
+      },
+      "geometry": "geojson",
+      "fill": "beds",
+      "label": "pref_name",
+      "name": "病床数 / 10万人"
+    }
+  ],
+  "lng": 137,
+  "lat": 36.5,
+  "zoom": 4
+}
 ```
 
 色の濃い県は四国・九州・中国地方に多く、首都圏や中部の太平洋側の県は色が薄くなっています。人口あたりの病床数は西日本で多く、東日本、とくに大都市圏で少なくなっています。
@@ -70,80 +85,74 @@ zoom: 4
 
 同じ指標を47都道府県で並べ、上位10・中間27・下位10の3グループに色分けしました。
 
-```chart
+```spec
 {
-  "height": 980,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "beds", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "beds",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "病床数 / 人口10万人", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "上位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間27", "下位10"], "range": ["#2563eb", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "beds",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "beds", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "beds",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "病床数 / 人口10万人", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "中間27",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間27", "下位10"], "range": ["#2563eb", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_mid"
+      },
+      "x": "beds",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'中間27'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_bottom"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "beds", "type": "quantitative"},
-          {"field": "pref", "type": "nominal"}
-        ],
-        "x": {
-          "field": "beds",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "病床数 / 人口10万人", "grid": true}
-        },
-        "y": {"field": "pref", "type": "nominal", "axis": {"title": "都道府県"}, "sort": null},
-        "color": {
-          "datum": "下位10",
-          "type": "nominal",
-          "scale": {"domain": ["上位10", "中間27", "下位10"], "range": ["#2563eb", "#93c5fd", "#94a3b8"]},
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_bottom"
+      },
+      "x": "beds",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'下位10'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10",
+    "中間27",
+    "下位10"
+  ],
+  "colorRange": [
+    "#2563eb",
+    "#93c5fd",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "病床数 / 人口10万人",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "都道府県",
+  "height": 980
 }
 ```
 
@@ -155,53 +164,39 @@ zoom: 4
 
 横軸に人口10万人あたりの病床数、縦軸に人口10万人あたりの診療所数をとり、47都道府県を散布図にしました。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "scatter"},
-      "mark": {"type": "point", "color": "#7c3aed", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "label", "type": "nominal"},
-          {"field": "beds_per", "type": "quantitative"},
-          {"field": "clinic_per", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "beds_per",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "病床数 / 人口10万人", "grid": true}
-        },
-        "y": {
-          "field": "clinic_per",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "診療所数 / 人口10万人", "grid": true}
-        }
+      "mark": "dot",
+      "data": {
+        "from": "scatter"
+      },
+      "x": "beds_per",
+      "y": "clinic_per",
+      "fill": "#7c3aed",
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "label": "label"
       }
     },
     {
-      "data": {"name": "scatter"},
-      "mark": {"type": "text", "baseline": "bottom", "dy": -6},
-      "encoding": {
-        "x": {
-          "field": "beds_per",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "病床数 / 人口10万人", "grid": true}
-        },
-        "y": {
-          "field": "clinic_per",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "診療所数 / 人口10万人", "grid": true}
-        },
-        "text": {"field": "label"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "scatter"
+      },
+      "x": "beds_per",
+      "y": "clinic_per",
+      "text": "label",
+      "dy": -6,
+      "lineAnchor": "bottom"
     }
   ],
-  "config": {"legend": {"disable": true}}
+  "xLabel": "病床数 / 人口10万人",
+  "xGrid": true,
+  "yLabel": "診療所数 / 人口10万人",
+  "yGrid": true
 }
 ```
 

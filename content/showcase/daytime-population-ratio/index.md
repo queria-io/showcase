@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 千代田区の昼夜間人口比率は2374%から1355%に下がったが、昼間人口は5.7%増えた
 description: 2020年の昼夜間人口比率は千代田区が1355.4%で全国最高です。2000年から比率は下がり続けましたが、昼間人口は5.7%増え、常住人口が1.85倍になっています。e-Stat の市区町村別データで、比率と通勤の流入・流出を比較しました。
 publishedAt: 2026-06-22
@@ -45,34 +46,29 @@ socialAnnounce: |-
 
 昼夜間人口比率（`A6108`）は「昼間人口 ÷ 常住人口 × 100」で、100を超えると昼間に人が流れ込む「流入超過」、100を下回ると昼間に人が出ていく「流出超過」の街であることを示します。このテーブルは政令指定都市を市の合計と行政区の両方で収録しています。次のランキングには行政区のほうを並べているので、大阪市中央区や名古屋市中区のように区単位で出てきます。2020年の比率が高い上位15市区町村です。
 
-```chart
+```spec
 {
-  "height": 500,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "ratio_rank"},
-      "mark": {"type": "bar", "color": "#3b82f6"},
-      "encoding": {
-        "tooltip": [
-          {"field": "ratio", "type": "quantitative"},
-          {"field": "area_name", "type": "nominal"}
-        ],
-        "x": {
-          "field": "ratio",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "昼夜間人口比率（%）", "grid": true}
-        },
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "ratio_rank"
+      },
+      "x": "ratio",
+      "y": "area_name",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "#3b82f6",
+      "tip": true
     }
-  ]
+  ],
+  "xLabel": "昼夜間人口比率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 500
 }
 ```
 
@@ -84,51 +80,57 @@ socialAnnounce: |-
 
 昼夜間人口比率は、通勤・通学で入ってくる人と出ていく人の差で決まります。同じテーブルの流入人口（`A6105`・`A6106`の合計）と流出人口（`A6103`・`A6104`の合計）を比較すると、その市区町村に人が集まるのか、人が出ていくのかが分かります。比率が高い都心の区から、比率が100前後の市、ベッドタウンまで8市区を、比率の低い順に並べます。図の並びは流山市の78.7%から千代田区の1355.4%までです。
 
-```chart
+```sql id=flows
+SELECT area_name, inflow, outflow, ratio FROM (SELECT area_name, MAX(CASE WHEN cat01 = 'A6105' THEN v END) + MAX(CASE WHEN cat01 = 'A6106' THEN v END) AS inflow, MAX(CASE WHEN cat01 = 'A6103' THEN v END) + MAX(CASE WHEN cat01 = 'A6104' THEN v END) AS outflow, MAX(CASE WHEN cat01 = 'A6108' THEN v END) AS ratio FROM (SELECT area_name, cat01, TRY_CAST(value AS DOUBLE) v FROM e_stat.ssds.a_municipal_population WHERE year = 2020 AND cat01 IN ('A6105', 'A6106', 'A6103', 'A6104', 'A6108')) WHERE area_name IN ('東京都 千代田区', '大阪府 大阪市 中央区', '東京都 渋谷区', '東京都 武蔵野市', '埼玉県 和光市', '奈良県 生駒市', '神奈川県 川崎市 麻生区', '千葉県 流山市') GROUP BY area_name) ORDER BY ratio ASC
+```
+
+```sql id=flows_v
+SELECT *, CASE "__series" WHEN 'inflow' THEN 0 WHEN 'outflow' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'inflow' THEN '流入人口' WHEN 'outflow' THEN '流出人口' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "flows") ON "inflow", "outflow" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 400,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "flows"},
-      "transform": [
-        {"fold": ["inflow", "outflow"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"inflow\": \"流入人口\", \"outflow\": \"流出人口\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"inflow\",\"outflow\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "従業・通学による人口（人）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["流入人口", "流出人口"], "range": ["#3b82f6", "#f97316"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "yOffset": {"field": "__name", "sort": ["流出人口", "流入人口"]},
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "flows_v"
+      },
+      "x": "__value",
+      "y": "__name",
+      "sort": {
+        "fy": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fy": "area_name",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "流入人口",
+    "流出人口"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "yAxis": null,
+  "yDomain": [
+    "流出人口",
+    "流入人口"
+  ],
+  "xLabel": "従業・通学による人口（人）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "fyLabel": "",
+  "height": 400
 }
 ```
 
@@ -140,199 +142,127 @@ socialAnnounce: |-
 
 比率がとくに高い都心の4市区について、2000年から2020年までの昼夜間人口比率の推移です。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"chiyoda\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "chiyoda", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "chiyoda",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "昼夜間人口比率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "東京都 千代田区",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都 千代田区", "大阪市 中央区", "東京都 中央区", "東京都 港区"],
-            "range": ["#ef4444", "#3b82f6", "#22c55e", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "chiyoda",
+      "stroke": {
+        "sql": "'東京都 千代田区'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "chiyoda",
+      "tip": true,
+      "fill": {
+        "sql": "'東京都 千代田区'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"osaka\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "osaka", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "osaka",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "昼夜間人口比率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "大阪市 中央区",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都 千代田区", "大阪市 中央区", "東京都 中央区", "東京都 港区"],
-            "range": ["#ef4444", "#3b82f6", "#22c55e", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "osaka",
+      "stroke": {
+        "sql": "'大阪市 中央区'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "osaka",
+      "tip": true,
+      "fill": {
+        "sql": "'大阪市 中央区'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"chuo\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#22c55e",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "chuo", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "chuo",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "昼夜間人口比率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "東京都 中央区",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都 千代田区", "大阪市 中央区", "東京都 中央区", "東京都 港区"],
-            "range": ["#ef4444", "#3b82f6", "#22c55e", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "chuo",
+      "stroke": {
+        "sql": "'東京都 中央区'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "chuo",
+      "tip": true,
+      "fill": {
+        "sql": "'東京都 中央区'"
       }
     },
     {
-      "data": {"name": "trend"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"minato\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#7c3aed",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "trend"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "minato", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "minato",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "昼夜間人口比率（%）", "grid": true}
-        },
-        "color": {
-          "datum": "東京都 港区",
-          "type": "nominal",
-          "scale": {
-            "domain": ["東京都 千代田区", "大阪市 中央区", "東京都 中央区", "東京都 港区"],
-            "range": ["#ef4444", "#3b82f6", "#22c55e", "#7c3aed"]
-          },
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "minato",
+      "stroke": {
+        "sql": "'東京都 港区'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "trend"
+      },
+      "x": "year",
+      "y": "minato",
+      "tip": true,
+      "fill": {
+        "sql": "'東京都 港区'"
       }
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "東京都 千代田区",
+    "大阪市 中央区",
+    "東京都 中央区",
+    "東京都 港区"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6",
+    "#22c55e",
+    "#7c3aed"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "昼夜間人口比率（%）",
+  "yGrid": true,
+  "height": 300
 }
 ```
 
@@ -340,51 +270,57 @@ socialAnnounce: |-
 
 比率は昼間人口を常住人口で割った値なので、昼間人口が減っても常住人口が増えても下がります。同じ4市区の、昼間人口（`A6107`）と常住人口（`A1101`）それぞれの2000年から2020年への変化率です。
 
-```chart
+```sql id=cbd_change
+WITH d AS (SELECT area_name, year, MAX(CASE WHEN cat01 = 'A6107' THEN TRY_CAST(value AS DOUBLE) END) AS day_pop, MAX(CASE WHEN cat01 = 'A1101' THEN TRY_CAST(value AS DOUBLE) END) AS night_pop FROM e_stat.ssds.a_municipal_population WHERE cat01 IN ('A6107', 'A1101') AND area_name IN ('東京都 千代田区', '東京都 中央区', '東京都 港区', '大阪府 大阪市 中央区') AND year IN (2000, 2020) GROUP BY area_name, year) SELECT a.area_name AS area_name, ROUND((b.day_pop / a.day_pop - 1) * 100, 1) AS day_chg, ROUND((b.night_pop / a.night_pop - 1) * 100, 1) AS night_chg, a.day_pop AS day_2000, b.day_pop AS day_2020, a.night_pop AS night_2000, b.night_pop AS night_2020 FROM d a JOIN d b ON a.area_name = b.area_name AND a.year = 2000 AND b.year = 2020 ORDER BY day_chg
+```
+
+```sql id=cbd_change_v
+SELECT *, CASE "__series" WHEN 'day_chg' THEN 0 WHEN 'night_chg' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'day_chg' THEN '昼間人口' WHEN 'night_chg' THEN '常住人口' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "cbd_change") ON "day_chg", "night_chg" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 280,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "cbd_change"},
-      "transform": [
-        {"fold": ["day_chg", "night_chg"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"day_chg\": \"昼間人口\", \"night_chg\": \"常住人口\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"day_chg\",\"night_chg\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "area_name",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "2000年から2020年への変化率（%）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["昼間人口", "常住人口"], "range": ["#3b82f6", "#f97316"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "yOffset": {"field": "__name", "sort": ["常住人口", "昼間人口"]},
-        "tooltip": [
-          {"field": "area_name", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barX",
+      "data": {
+        "from": "cbd_change_v"
+      },
+      "x": "__value",
+      "y": "__name",
+      "sort": {
+        "fy": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fy": "area_name",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "昼間人口",
+    "常住人口"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "yAxis": null,
+  "yDomain": [
+    "常住人口",
+    "昼間人口"
+  ],
+  "xLabel": "2000年から2020年への変化率（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "fyLabel": "",
+  "height": 280
 }
 ```
 
@@ -413,14 +349,8 @@ Queriaは、e-Statをはじめとする官公庁のオープンデータを、�
 SELECT area_name, ratio, night_pop FROM (WITH src AS (SELECT area_name, MAX(CASE WHEN cat01 = 'A6108' THEN TRY_CAST(value AS DOUBLE) END) AS ratio, MAX(CASE WHEN cat01 = 'A1101' THEN TRY_CAST(value AS DOUBLE) END) AS night_pop FROM e_stat.ssds.a_municipal_population WHERE cat01 IN ('A6108', 'A1101') AND year = 2020 AND area_name LIKE '% %' AND area_name NOT LIKE '%特別区部%' GROUP BY area_name), parents AS (SELECT DISTINCT regexp_replace(area_name, ' [^ ]+$', '') AS p FROM src WHERE area_name LIKE '% % %') SELECT area_name, ratio, night_pop FROM src WHERE ratio IS NOT NULL AND area_name NOT IN (SELECT p FROM parents) ORDER BY ratio DESC LIMIT 15) ORDER BY ratio ASC
 ```
 
-```sql id=flows
-SELECT area_name, inflow, outflow, ratio FROM (SELECT area_name, MAX(CASE WHEN cat01 = 'A6105' THEN v END) + MAX(CASE WHEN cat01 = 'A6106' THEN v END) AS inflow, MAX(CASE WHEN cat01 = 'A6103' THEN v END) + MAX(CASE WHEN cat01 = 'A6104' THEN v END) AS outflow, MAX(CASE WHEN cat01 = 'A6108' THEN v END) AS ratio FROM (SELECT area_name, cat01, TRY_CAST(value AS DOUBLE) v FROM e_stat.ssds.a_municipal_population WHERE year = 2020 AND cat01 IN ('A6105', 'A6106', 'A6103', 'A6104', 'A6108')) WHERE area_name IN ('東京都 千代田区', '大阪府 大阪市 中央区', '東京都 渋谷区', '東京都 武蔵野市', '埼玉県 和光市', '奈良県 生駒市', '神奈川県 川崎市 麻生区', '千葉県 流山市') GROUP BY area_name) ORDER BY ratio ASC
-```
-
 ```sql id=trend
 SELECT year, MAX(CASE WHEN area_name = '東京都 千代田区' THEN v END) AS chiyoda, MAX(CASE WHEN area_name = '東京都 中央区' THEN v END) AS chuo, MAX(CASE WHEN area_name = '東京都 港区' THEN v END) AS minato, MAX(CASE WHEN area_name = '大阪府 大阪市 中央区' THEN v END) AS osaka FROM (SELECT area_name, year, TRY_CAST(value AS DOUBLE) v FROM e_stat.ssds.a_municipal_population WHERE cat01 = 'A6108' AND year <= 2020) GROUP BY year ORDER BY year
 ```
 
-```sql id=cbd_change
-WITH d AS (SELECT area_name, year, MAX(CASE WHEN cat01 = 'A6107' THEN TRY_CAST(value AS DOUBLE) END) AS day_pop, MAX(CASE WHEN cat01 = 'A1101' THEN TRY_CAST(value AS DOUBLE) END) AS night_pop FROM e_stat.ssds.a_municipal_population WHERE cat01 IN ('A6107', 'A1101') AND area_name IN ('東京都 千代田区', '東京都 中央区', '東京都 港区', '大阪府 大阪市 中央区') AND year IN (2000, 2020) GROUP BY area_name, year) SELECT a.area_name AS area_name, ROUND((b.day_pop / a.day_pop - 1) * 100, 1) AS day_chg, ROUND((b.night_pop / a.night_pop - 1) * 100, 1) AS night_chg, a.day_pop AS day_2000, b.day_pop AS day_2020, a.night_pop AS night_2000, b.night_pop AS night_2020 FROM d a JOIN d b ON a.area_name = b.area_name AND a.year = 2000 AND b.year = 2020 ORDER BY day_chg
-```
+

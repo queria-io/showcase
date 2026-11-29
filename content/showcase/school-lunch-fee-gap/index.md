@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 小学校の給食費が0円の市が、全国81市のうち11。2019年までは最も高い市でも安い市の1.5倍でした
 description: 公立小学校の給食費を市別に2015年から2025年まで並べました。2019年まで最大1.5倍だった81市の差は、2025年には0円の市が11、最高は年68,405円に開いています。
 ogDescription: 公立小学校の給食費を市別に2015年から2025年まで並べました。2019年まで最大1.5倍だった81市の差は、2025年には0円の市が11、最高は年68,405円です。
@@ -43,143 +44,101 @@ socialAnnounce: |-
 
 まず学校給食(小学校)（`02182`）を使います。調査対象は都道府県庁所在市と人口15万以上の市で、2015年以降は81市です。値は年額で、年額は2015年分から入っています。次の図は、各年の最高値・中央値・最低値です。
 
-```chart
+```spec
 {
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "spread"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"max_fee\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#ef4444",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "spread"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "max_fee", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "max_fee",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "給食費の年額（円）", "grid": true}
-        },
-        "color": {
-          "datum": "最高値",
-          "type": "nominal",
-          "scale": {"domain": ["最高値", "中央値", "最低値"], "range": ["#ef4444", "#3b82f6", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "max_fee",
+      "stroke": {
+        "sql": "'最高値'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "spread"
+      },
+      "x": "year",
+      "y": "max_fee",
+      "tip": true,
+      "fill": {
+        "sql": "'最高値'"
       }
     },
     {
-      "data": {"name": "spread"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"med_fee\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#3b82f6",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "spread"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "med_fee", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "med_fee",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "給食費の年額（円）", "grid": true}
-        },
-        "color": {
-          "datum": "中央値",
-          "type": "nominal",
-          "scale": {"domain": ["最高値", "中央値", "最低値"], "range": ["#ef4444", "#3b82f6", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "med_fee",
+      "stroke": {
+        "sql": "'中央値'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "spread"
+      },
+      "x": "year",
+      "y": "med_fee",
+      "tip": true,
+      "fill": {
+        "sql": "'中央値'"
       }
     },
     {
-      "data": {"name": "spread"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"min_fee\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 25}
+      "mark": "line",
+      "data": {
+        "from": "spread"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "min_fee", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "min_fee",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "給食費の年額（円）", "grid": true}
-        },
-        "color": {
-          "datum": "最低値",
-          "type": "nominal",
-          "scale": {"domain": ["最高値", "中央値", "最低値"], "range": ["#ef4444", "#3b82f6", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "min_fee",
+      "stroke": {
+        "sql": "'最低値'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "spread"
+      },
+      "x": "year",
+      "y": "min_fee",
+      "tip": true,
+      "fill": {
+        "sql": "'最低値'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "最高値",
+    "中央値",
+    "最低値"
+  ],
+  "colorRange": [
+    "#ef4444",
+    "#3b82f6",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "給食費の年額（円）",
+  "yGrid": true,
+  "yZero": true
 }
 ```
 
@@ -193,8 +152,15 @@ socialAnnounce: |-
 
 2025年に給食費が0円の11市について、2019年と2023年の額を並べます。
 
-```sql
+```sql id=table_1
 SELECT regexp_replace(p25.area_name, '【.*$', '') AS '市', CAST(ROUND(p19.value) AS BIGINT) AS '2019年（円）', CAST(ROUND(p23.value) AS BIGINT) AS '2023年（円）', CAST(ROUND(p25.value) AS BIGINT) AS '2025年（円）' FROM e_stat.retail_price.item_price p25 JOIN e_stat.retail_price.item_price p19 ON p19.area = p25.area AND p19.cat02 = p25.cat02 AND p19.year = 2019 JOIN e_stat.retail_price.item_price p23 ON p23.area = p25.area AND p23.cat02 = p25.cat02 AND p23.year = 2023 WHERE p25.cat02 = '02182' AND p25.year = 2025 AND p25.value = 0 ORDER BY p19.value DESC
+```
+
+```spec
+{
+  "input": "table",
+  "from": "table_1"
+}
 ```
 
 11市の2019年の額は、日立市の年42,240円から郡山市の年52,695円までです。同じ年の81市の中央値は47,300円なので、0円になった市が、もともと負担の軽い市だったわけではありません。
@@ -205,107 +171,75 @@ SELECT regexp_replace(p25.area_name, '【.*$', '') AS '市', CAST(ROUND(p19.valu
 
 2025年の年額で81市を並べます。上の10本の濃い青が上位10市です。下の11行は0円なので、棒がなく市の名前だけが並びます。
 
-```chart
+```spec
 {
-  "height": 1830,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "rank_top"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "value", "type": "quantitative"},
-          {"field": "city", "type": "nominal"}
-        ],
-        "x": {
-          "field": "value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "給食費の年額（円）", "grid": true}
-        },
-        "y": {
-          "field": "city",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "市"},
-          "sort": null
-        },
-        "color": {
-          "datum": "上位10市",
-          "type": "nominal",
-          "scale": {
-            "domain": ["上位10市", "負担のある60市", "0円の11市"],
-            "range": ["#3b82f6", "#93c5fd", "#22c55e"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_top"
+      },
+      "x": "value",
+      "y": "city",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'上位10市'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_mid"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "value", "type": "quantitative"},
-          {"field": "city", "type": "nominal"}
-        ],
-        "x": {
-          "field": "value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "給食費の年額（円）", "grid": true}
-        },
-        "y": {
-          "field": "city",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "市"},
-          "sort": null
-        },
-        "color": {
-          "datum": "負担のある60市",
-          "type": "nominal",
-          "scale": {
-            "domain": ["上位10市", "負担のある60市", "0円の11市"],
-            "range": ["#3b82f6", "#93c5fd", "#22c55e"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_mid"
+      },
+      "x": "value",
+      "y": "city",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'負担のある60市'"
+      },
+      "tip": true
     },
     {
-      "data": {"name": "rank_free"},
-      "mark": {"type": "bar"},
-      "encoding": {
-        "tooltip": [
-          {"field": "value", "type": "quantitative"},
-          {"field": "city", "type": "nominal"}
-        ],
-        "x": {
-          "field": "value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "給食費の年額（円）", "grid": true}
-        },
-        "y": {
-          "field": "city",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": "市"},
-          "sort": null
-        },
-        "color": {
-          "datum": "0円の11市",
-          "type": "nominal",
-          "scale": {
-            "domain": ["上位10市", "負担のある60市", "0円の11市"],
-            "range": ["#3b82f6", "#93c5fd", "#22c55e"]
-          },
-          "title": null
-        }
-      }
+      "mark": "barX",
+      "data": {
+        "from": "rank_free"
+      },
+      "x": "value",
+      "y": "city",
+      "sort": {
+        "y": "data"
+      },
+      "fill": {
+        "sql": "'0円の11市'"
+      },
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
-  ]
+  ],
+  "colorDomain": [
+    "上位10市",
+    "負担のある60市",
+    "0円の11市"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#93c5fd",
+    "#22c55e"
+  ],
+  "colorLabel": null,
+  "xLabel": "給食費の年額（円）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "市",
+  "yReverse": true,
+  "height": 1830
 }
 ```
 
@@ -319,51 +253,56 @@ SELECT regexp_replace(p25.area_name, '【.*$', '') AS '市', CAST(ROUND(p19.valu
 
 同じテーブルには学校給食(中学校)（`02183`）も入っています。対象の市は2021年以降が81市で、それより前は77市から80市です。小学校と中学校で、0円の市の数を並べます。
 
-```chart
+```sql id=grade
+SELECT year, COUNT(*) FILTER (WHERE cat02 = '02182' AND value = 0) AS elem_free, COUNT(*) FILTER (WHERE cat02 = '02183' AND value = 0) AS jhs_free, COUNT(*) FILTER (WHERE cat02 = '02182') AS elem_n, COUNT(*) FILTER (WHERE cat02 = '02183') AS jhs_n, ROUND(MEDIAN(value) FILTER (WHERE cat02 = '02182')) AS elem_med, ROUND(MEDIAN(value) FILTER (WHERE cat02 = '02183')) AS jhs_med FROM e_stat.retail_price.item_price WHERE cat02 IN ('02182', '02183') AND year BETWEEN 2015 AND 2025 AND value IS NOT NULL GROUP BY year ORDER BY year
+```
+
+```sql id=grade_v
+SELECT *, CASE "__series" WHEN 'elem_free' THEN 0 WHEN 'jhs_free' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'elem_free' THEN '小学校' WHEN 'jhs_free' THEN '中学校' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "grade") ON "elem_free", "jhs_free" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
 {
-  "height": 260,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "grade"},
-      "transform": [
-        {"fold": ["elem_free", "jhs_free"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"elem_free\": \"小学校\", \"jhs_free\": \"中学校\"}[datum.__series]",
-          "as": "__name"
-        },
-        {"calculate": "indexof([\"elem_free\",\"jhs_free\"], datum.__series)", "as": "__order"}
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "0円になった市の数", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["小学校", "中学校"], "range": ["#3b82f6", "#f97316"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "xOffset": {"field": "__name", "sort": ["小学校", "中学校"]},
-        "tooltip": [
-          {"field": "year", "type": "ordinal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
+      "mark": "barY",
+      "data": {
+        "from": "grade_v"
+      },
+      "x": "__name",
+      "y": "__value",
+      "sort": {
+        "fx": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "fx": "year",
+      "tip": true
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "小学校",
+    "中学校"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#f97316"
+  ],
+  "colorLabel": null,
+  "xAxis": null,
+  "xDomain": [
+    "小学校",
+    "中学校"
+  ],
+  "xLabel": "年",
+  "yLabel": "0円になった市の数",
+  "yGrid": true,
+  "yZero": true,
+  "fxLabel": "年",
+  "height": 260
 }
 ```
 
@@ -375,70 +314,60 @@ SELECT regexp_replace(p25.area_name, '【.*$', '') AS '市', CAST(ROUND(p19.valu
 
 給食費をなくすかどうかには、市の財源も関係します。総務省の[地方財政状況調査](https://www.e-stat.go.jp/stat-search/files?toukei=00200251)には市区町村ごとの財政力指数が入っているので、2024年度決算の値と2025年の給食費を並べます。財政力指数は基準財政収入額を基準財政需要額で割った値の3か年平均で、1を超えると地方交付税を受けない水準です。小売物価統計の「特別区部」は東京23区をまとめた1つの地域で、区ごとの財政力指数と対応しないので、この図はそれを除いた80市で、0円の市は10市です。
 
-```chart
+```spec
 {
-  "height": 300,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "fci_paid"},
-      "mark": {"type": "point", "filled": true, "size": 64},
-      "encoding": {
-        "tooltip": [
-          {"field": "city", "type": "nominal"},
-          {"field": "fci", "type": "quantitative"},
-          {"field": "fee", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fci",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "財政力指数（2024年度決算）", "grid": true}
-        },
-        "y": {
-          "field": "fee",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "給食費の年額（円）", "grid": true}
-        },
-        "color": {
-          "datum": "負担のある70市",
-          "type": "nominal",
-          "scale": {"domain": ["負担のある70市", "0円の10市"], "range": ["#3b82f6", "#22c55e"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "fci_paid"
+      },
+      "x": "fci",
+      "y": "fee",
+      "fill": {
+        "sql": "'負担のある70市'"
+      },
+      "r": 4.5,
+      "tip": true,
+      "channels": {
+        "city": "city"
       }
     },
     {
-      "data": {"name": "fci_free"},
-      "mark": {"type": "point", "filled": true, "size": 100},
-      "encoding": {
-        "tooltip": [
-          {"field": "city", "type": "nominal"},
-          {"field": "fci", "type": "quantitative"},
-          {"field": "fee", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "fci",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "財政力指数（2024年度決算）", "grid": true}
-        },
-        "y": {
-          "field": "fee",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "給食費の年額（円）", "grid": true}
-        },
-        "color": {
-          "datum": "0円の10市",
-          "type": "nominal",
-          "scale": {"domain": ["負担のある70市", "0円の10市"], "range": ["#3b82f6", "#22c55e"]},
-          "title": null
-        }
+      "mark": "dot",
+      "data": {
+        "from": "fci_free"
+      },
+      "x": "fci",
+      "y": "fee",
+      "fill": {
+        "sql": "'0円の10市'"
+      },
+      "r": 5.6,
+      "tip": true,
+      "channels": {
+        "city": "city"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "負担のある70市",
+    "0円の10市"
+  ],
+  "colorRange": [
+    "#3b82f6",
+    "#22c55e"
+  ],
+  "colorLabel": null,
+  "xLabel": "財政力指数（2024年度決算）",
+  "xGrid": true,
+  "yLabel": "給食費の年額（円）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 300
 }
 ```
 
@@ -470,10 +399,6 @@ WITH ranked AS (SELECT regexp_replace(area_name, '【.*$', '') AS city, value, R
 
 ```sql id=rank_free
 WITH ranked AS (SELECT regexp_replace(area_name, '【.*$', '') AS city, value, ROW_NUMBER() OVER (ORDER BY value DESC, area_name) AS rn FROM e_stat.retail_price.item_price WHERE cat02 = '02182' AND year = 2025 AND value IS NOT NULL) SELECT city, value FROM ranked WHERE rn > 70 ORDER BY rn
-```
-
-```sql id=grade
-SELECT year, COUNT(*) FILTER (WHERE cat02 = '02182' AND value = 0) AS elem_free, COUNT(*) FILTER (WHERE cat02 = '02183' AND value = 0) AS jhs_free, COUNT(*) FILTER (WHERE cat02 = '02182') AS elem_n, COUNT(*) FILTER (WHERE cat02 = '02183') AS jhs_n, ROUND(MEDIAN(value) FILTER (WHERE cat02 = '02182')) AS elem_med, ROUND(MEDIAN(value) FILTER (WHERE cat02 = '02183')) AS jhs_med FROM e_stat.retail_price.item_price WHERE cat02 IN ('02182', '02183') AND year BETWEEN 2015 AND 2025 AND value IS NOT NULL GROUP BY year ORDER BY year
 ```
 
 ```sql id=jhs_only

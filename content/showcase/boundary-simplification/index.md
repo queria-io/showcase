@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 237MBの市区町村ポリゴンを3.6MBに簡素化すると、ブラウザで日本地図を描ける
 description: 国土数値情報の行政区域データは、市区町村単位で頂点1,541万・WKB 237MBあり、ブラウザのDuckDB WASMではメモリ不足になります。小島除去とST_CoverageSimplifyを組み合わせると3.6MB（98.5%減）になり、隣接する境界に隙間のない地図を描けます。
 publishedAt: 2026-04-05
@@ -53,15 +54,22 @@ socialAnnounce: |-
 
 次の地図は、頂点の間引きだけを適用したものです。本土の海岸線は滑らかになっていますが、小島や岩礁が大量の点として残っています。この比較では、間引きのみの `prefecture_thinned` と最終版の `prefecture` を同じ縮尺・同じ中心座標で並べ、差が処理の違いだけになるようにしています。
 
-```map
-type: map
-layers:
-  - from: thinned_pref
-    geojson: geojson
-    label: pref_name
-lng: 128.8
-lat: 32.8
-zoom: 9
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "thinned_pref"
+      },
+      "geometry": "geojson",
+      "label": "pref_name"
+    }
+  ],
+  "lng": 128.8,
+  "lat": 32.8,
+  "zoom": 9
+}
 ```
 
 長崎県の周辺を拡大すると、五島列島の周りに小さなポリゴンが多数散らばっています。これらがサイズの大部分を占めており、地図を読むうえでは役に立っていません。
@@ -87,45 +95,66 @@ zoom: 9
 
 同じ長崎県の周辺で、小島の除去とカバレッジ簡素化を行った後の地図です。小さな点は消え、五島列島・対馬・壱岐など主な離島だけが残っています。
 
-```map
-type: map
-layers:
-  - from: simplified_pref
-    geojson: geojson
-    label: pref_name
-lng: 128.8
-lat: 32.8
-zoom: 9
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "simplified_pref"
+      },
+      "geometry": "geojson",
+      "label": "pref_name"
+    }
+  ],
+  "lng": 128.8,
+  "lat": 32.8,
+  "zoom": 9
+}
 ```
 
 ## 簡素化した後も、市区町村の境界には隙間が出ない
 
 市区町村の段階でも、`ST_CoverageSimplify` によって隣接する境界にずれがないことを確認します。次の地図は `prefecture_code = '14'` で神奈川県だけに絞っています。全国1,898の市区町村を1枚に描くと、境界のずれがあるかどうかが縮尺の中で見えなくなるためです。海岸線やカーブの細部は丸められていますが、市区町村どうしが共有する境界は同じ形に簡素化されており、隙間は発生していません。
 
-```map
-type: map
-layers:
-  - from: kanagawa_muni
-    geojson: geojson
-    label: name
-lng: 139.5
-lat: 35.45
-zoom: 10
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "kanagawa_muni"
+      },
+      "geometry": "geojson",
+      "label": "name"
+    }
+  ],
+  "lng": 139.5,
+  "lat": 35.45,
+  "zoom": 10
+}
 ```
 
 ## 政令指定都市の区を市に統合したテーブルもある
 
 `nlftp.boundary.municipality` は、政令指定都市の区（横浜市鶴見区、横浜市神奈川区など）を個別に持っています。市の単位で集計したい場合のために、区を統合した `nlftp.boundary.designated_city` も提供しています。東京23区（特別区）は独立した地方公共団体なので統合していません。
 
-```map
-type: map
-layers:
-  - from: kanagawa_designated
-    geojson: geojson
-    label: name
-lng: 139.5
-lat: 35.45
-zoom: 10
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "kanagawa_designated"
+      },
+      "geometry": "geojson",
+      "label": "name"
+    }
+  ],
+  "lng": 139.5,
+  "lat": 35.45,
+  "zoom": 10
+}
 ```
 
 前の節の神奈川県の地図（58市区町村）と比較すると、横浜市・川崎市・相模原市の区の境界が消え、市の単位（33市町村）になっています。

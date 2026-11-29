@@ -1,4 +1,5 @@
 ---
+format: 2
 title: 有料老人ホームの定員が特養を上回る県は、10年で14から36に増えた
 description: 有料老人ホームと特養の定員を、都道府県別に2014年から2024年まで比較しました。有料老人ホームのほうが多い県は14から36に増え、75歳以上1,000人あたりの有料老人ホームの定員は県によって3.5倍違います。
 publishedAt: 2026-10-03
@@ -48,52 +49,47 @@ socialAnnounce: |-
 
 特養の定員には、定員29人以下の地域密着型の特養を含みません。地域密着型を加えると特養の定員は増えるので、次の図の県の数は、有料老人ホームと特養の差が小さい県の分だけ多く出ている可能性があります。反対に、有料老人ホームのうちサービス付き高齢者向け住宅であるもの（2024年は全国で222,874人分）を除くと、有料老人ホームが上回る県は2014年の10から2024年の21になります。県の数はどこまでを有料老人ホームに含めるかで変わりますが、どちらの集計でも10年で2倍以上に増えています。
 
-```chart
+```spec
 {
-  "height": 260,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "cross_count"},
-      "mark": {"type": "bar", "color": "#7c3aed"},
-      "encoding": {
-        "tooltip": [
-          {"field": "prefs", "type": "quantitative"},
-          {"field": "year", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "prefs",
-          "type": "quantitative",
-          "scale": {"domain": [0, 47], "zero": false, "nice": false},
-          "axis": {"title": "有料老人ホームの定員が特養を上回る都道府県の数", "grid": true}
-        }
-      }
+      "mark": "barY",
+      "data": {
+        "from": "cross_count"
+      },
+      "x": "year",
+      "y": "prefs",
+      "sort": {
+        "x": "data"
+      },
+      "fill": "#7c3aed",
+      "tip": true
     },
     {
-      "data": {"name": "cross_count"},
-      "mark": {"type": "text", "align": "center", "dx": 0, "baseline": "bottom", "dy": -4},
-      "encoding": {
-        "x": {
-          "field": "year",
-          "type": "ordinal",
-          "axis": {"title": "年", "labelAngle": 0, "labelOverlap": "greedy"},
-          "sort": null
-        },
-        "y": {
-          "field": "prefs",
-          "type": "quantitative",
-          "scale": {"domain": [0, 47], "zero": false, "nice": false},
-          "axis": {"title": "有料老人ホームの定員が特養を上回る都道府県の数", "grid": true}
-        },
-        "text": {"field": "prefs"}
-      }
+      "mark": "text",
+      "data": {
+        "from": "cross_count"
+      },
+      "x": "year",
+      "y": "prefs",
+      "sort": {
+        "x": "data"
+      },
+      "text": "prefs",
+      "dx": 0,
+      "dy": -4,
+      "textAnchor": "middle",
+      "lineAnchor": "bottom"
     }
-  ]
+  ],
+  "xLabel": "年",
+  "yLabel": "有料老人ホームの定員が特養を上回る都道府県の数",
+  "yGrid": true,
+  "yDomain": [
+    0,
+    47
+  ],
+  "height": 260
 }
 ```
 
@@ -105,100 +101,76 @@ socialAnnounce: |-
 
 施設に入る人の多くは75歳以上なので、総務省統計局の[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)から都道府県別の75歳以上人口（`A1419`）を取得し、75歳以上1,000人あたりの定員を計算しました。75歳以上人口は2015年と2020年が国勢調査、それ以外の年は推計人口なので、図の2019年から2020年に段差があります。
 
-```chart
+```spec
 {
-  "height": 280,
-  "layer": [
+  "plot": [
     {
-      "data": {"name": "national"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"yuryo_per_1000\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#7c3aed",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "national"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "yuryo_per_1000", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "yuryo_per_1000",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "75歳以上1,000人あたりの定員（人分）", "grid": true}
-        },
-        "color": {
-          "datum": "有料老人ホーム",
-          "type": "nominal",
-          "scale": {"domain": ["有料老人ホーム", "特養"], "range": ["#7c3aed", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "yuryo_per_1000",
+      "stroke": {
+        "sql": "'有料老人ホーム'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national"
+      },
+      "x": "year",
+      "y": "yuryo_per_1000",
+      "tip": true,
+      "fill": {
+        "sql": "'有料老人ホーム'"
       }
     },
     {
-      "data": {"name": "national"},
-      "transform": [
-        {"window": [{"op": "row_number", "as": "__row"}]},
-        {
-          "calculate": "isValid(datum[\"year\"]) && isValid(datum[\"tokuyo_per_1000\"]) ? 0 : 1",
-          "as": "__gap"
-        },
-        {"window": [{"op": "sum", "field": "__gap", "as": "__segment"}]},
-        {"filter": "datum.__gap == 0"}
-      ],
-      "mark": {
-        "type": "line",
-        "color": "#94a3b8",
-        "invalid": "break-paths-show-domains",
-        "point": {"filled": true, "size": 36}
+      "mark": "line",
+      "data": {
+        "from": "national"
       },
-      "encoding": {
-        "tooltip": [
-          {"field": "year", "type": "quantitative"},
-          {"field": "tokuyo_per_1000", "type": "quantitative"}
-        ],
-        "x": {
-          "field": "year",
-          "type": "quantitative",
-          "scale": {"zero": false},
-          "axis": {"title": "年", "format": "d"}
-        },
-        "y": {
-          "field": "tokuyo_per_1000",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "75歳以上1,000人あたりの定員（人分）", "grid": true}
-        },
-        "color": {
-          "datum": "特養",
-          "type": "nominal",
-          "scale": {"domain": ["有料老人ホーム", "特養"], "range": ["#7c3aed", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__row", "type": "quantitative"},
-        "detail": {"field": "__segment"}
+      "x": "year",
+      "y": "tokuyo_per_1000",
+      "stroke": {
+        "sql": "'特養'"
+      },
+      "tip": true
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "national"
+      },
+      "x": "year",
+      "y": "tokuyo_per_1000",
+      "tip": true,
+      "fill": {
+        "sql": "'特養'"
       }
+    },
+    {
+      "legend": "color"
     }
   ],
-  "config": {"legend": {"orient": "bottom"}}
+  "colorDomain": [
+    "有料老人ホーム",
+    "特養"
+  ],
+  "colorRange": [
+    "#7c3aed",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "年",
+  "xTickFormat": "d",
+  "yLabel": "75歳以上1,000人あたりの定員（人分）",
+  "yGrid": true,
+  "yZero": true,
+  "height": 280
 }
 ```
 
@@ -209,73 +181,6 @@ socialAnnounce: |-
 ## 75歳以上あたりの有料老人ホームの定員が多いのは、沖縄県・大分県・宮崎県
 
 都道府県ごとに、2024年の75歳以上1,000人あたりの定員を並べました。紫が有料老人ホーム、灰色が特養で、有料老人ホームの多い順です。
-
-```chart
-{
-  "height": 980,
-  "layer": [
-    {
-      "data": {"name": "rank2024"},
-      "transform": [
-        {"fold": ["yuryo_per_1000", "tokuyo_per_1000"], "as": ["__series", "__value"]},
-        {
-          "calculate": "{\"yuryo_per_1000\": \"有料老人ホーム\", \"tokuyo_per_1000\": \"特養\"}[datum.__series]",
-          "as": "__name"
-        },
-        {
-          "calculate": "indexof([\"yuryo_per_1000\",\"tokuyo_per_1000\"], datum.__series)",
-          "as": "__order"
-        }
-      ],
-      "mark": {"type": "bar"},
-      "encoding": {
-        "y": {
-          "field": "pref",
-          "type": "nominal",
-          "scale": {"reverse": true},
-          "axis": {"title": ""},
-          "sort": null
-        },
-        "x": {
-          "field": "__value",
-          "type": "quantitative",
-          "scale": {"zero": true},
-          "axis": {"title": "75歳以上1,000人あたりの定員（人分、2024年）", "grid": true}
-        },
-        "color": {
-          "field": "__name",
-          "type": "nominal",
-          "scale": {"domain": ["有料老人ホーム", "特養"], "range": ["#7c3aed", "#94a3b8"]},
-          "title": null
-        },
-        "order": {"field": "__order", "type": "quantitative"},
-        "tooltip": [
-          {"field": "pref", "type": "nominal"},
-          {"field": "__name", "type": "nominal", "title": "系列"},
-          {"field": "__value", "type": "quantitative", "title": "値"}
-        ]
-      }
-    }
-  ],
-  "config": {"legend": {"orient": "bottom"}}
-}
-```
-
-有料老人ホームの定員が75歳以上1,000人あたりで最も多いのは沖縄県の76.1人分で、大分県73.8人分、宮崎県72.6人分が続きます。大阪府（66.3人分）と福岡県（65.2人分）が続くので都市部も多い側に入りますが、東京都は45.7人分で15位です。最も少ないのは山梨県と福井県の21.7人分で、沖縄県とは3.5倍の差があります。
-
-特養は、最も多い新潟県の40.4人分から最も少ない大分県の22.8人分まで、差は1.8倍です。大分県は有料老人ホームの定員が特養の3.2倍あり、特養が少ない県で有料老人ホームが多い組み合わせになっています。反対に、75歳以上あたりの特養が最も多い新潟県（40.4人分）と2番目の福島県（40.1人分）は、有料老人ホームが少ないほうから3番目と6番目です。47都道府県で両者の相関係数を取ると-0.42で、特養の多い県ほど有料老人ホームが少ない傾向があります。有料老人ホームの定員の多さは、都市か地方かだけでは決まらず、その県で特養がどれだけ整備されてきたかとも関係していると考えられます。
-
-## 開設エリアを検討するときの使い方
-
-- 候補の県の75歳以上1,000人あたりの有料老人ホーム定員を、2024年の都道府県の中央値（37.6人分）と比較します。中央値を大きく上回る県では、既存の有料老人ホームと入居者を取り合うことを前提に、自社の入居実績から需要を確認する必要があります。下回る県では、特養と合わせた定員が75歳以上1,000人あたり何人分あるかを先に確認します
-- 定員がこの10年で急に増えた県は、増加の倍率で分かります。75歳以上あたりの有料老人ホームの定員が最も伸びたのは富山県で、8.5人分から29.1人分へ3.45倍になりました。岐阜県が2.88倍、徳島県が2.67倍で続き、3県とも2014年には75歳以上1,000人あたり15人分に届いていませんでした。3県とも2024年の値は中央値以下ですが、この10年で競合の開設が続いてきた県です
-- 介護付きと住宅型の内訳や入居率はこのデータにないので、自社の入居実績や自治体の介護保険事業計画と合わせて判断します
-
-## データの出典
-
-本記事は厚生労働省の[社会福祉施設等調査](https://www.mhlw.go.jp/toukei/saikin/hw/fukushi/24/index.html)・[介護サービス施設・事業所調査](https://www.mhlw.go.jp/toukei/saikin/hw/kaigo/service24/index.html)と、総務省統計局の[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別データを、2026-10-03時点で集計しています。施設の定員はいずれも各年10月1日現在の値です。
-
-Queriaは、有料老人ホームと特養の定員を収録した2つの調査と人口統計を、列名・単位を統一し、テーブルと列の説明を付けて公開しています。本記事で使った[社会福祉施設等調査のテーブル](/datasets/e_stat/welfare_facility/facility_statistics)と[介護保険施設のテーブル](/datasets/e_stat/kaigo_service/insurance_facility)から、開設を検討している県の定員の推移を確認したり、市区町村ごとに特養の定員を集計したりできます。
 
 ```sql id=caps
 -- 都道府県×年の有料老人ホーム・特養の定員と75歳以上人口（2014〜2024年）
@@ -309,6 +214,79 @@ JOIN yuryo y ON y.yr = t.yr AND y.pc = t.pc
 JOIN pop p ON p.yr = t.yr AND p.pref = t.pref
 ```
 
+```sql id=rank2024
+SELECT
+  RANK() OVER (ORDER BY ROUND(1000 * yuryo / pop75, 1) DESC) AS yuryo_rank,
+  pref,
+  yuryo,
+  tokuyo,
+  ROUND(1000 * yuryo / pop75, 1) AS yuryo_per_1000,
+  ROUND(1000 * tokuyo / pop75, 1) AS tokuyo_per_1000,
+  ROUND(yuryo / tokuyo, 2) AS yuryo_to_tokuyo
+FROM caps
+WHERE year = 2024
+ORDER BY yuryo / pop75 DESC, prefecture_code
+```
+
+```sql id=rank2024_v
+SELECT *, CASE "__series" WHEN 'yuryo_per_1000' THEN 0 WHEN 'tokuyo_per_1000' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'yuryo_per_1000' THEN '有料老人ホーム' WHEN 'tokuyo_per_1000' THEN '特養' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "rank2024") ON "yuryo_per_1000", "tokuyo_per_1000" INTO NAME "__series" VALUE "__value")))
+```
+
+```spec
+{
+  "plot": [
+    {
+      "mark": "barX",
+      "data": {
+        "from": "rank2024_v"
+      },
+      "x": "__value",
+      "y": "pref",
+      "sort": {
+        "y": "data"
+      },
+      "fill": "__name",
+      "order": "__order",
+      "tip": true
+    },
+    {
+      "legend": "color"
+    }
+  ],
+  "colorDomain": [
+    "有料老人ホーム",
+    "特養"
+  ],
+  "colorRange": [
+    "#7c3aed",
+    "#94a3b8"
+  ],
+  "colorLabel": null,
+  "xLabel": "75歳以上1,000人あたりの定員（人分、2024年）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": "",
+  "yReverse": true,
+  "height": 980
+}
+```
+
+有料老人ホームの定員が75歳以上1,000人あたりで最も多いのは沖縄県の76.1人分で、大分県73.8人分、宮崎県72.6人分が続きます。大阪府（66.3人分）と福岡県（65.2人分）が続くので都市部も多い側に入りますが、東京都は45.7人分で15位です。最も少ないのは山梨県と福井県の21.7人分で、沖縄県とは3.5倍の差があります。
+
+特養は、最も多い新潟県の40.4人分から最も少ない大分県の22.8人分まで、差は1.8倍です。大分県は有料老人ホームの定員が特養の3.2倍あり、特養が少ない県で有料老人ホームが多い組み合わせになっています。反対に、75歳以上あたりの特養が最も多い新潟県（40.4人分）と2番目の福島県（40.1人分）は、有料老人ホームが少ないほうから3番目と6番目です。47都道府県で両者の相関係数を取ると-0.42で、特養の多い県ほど有料老人ホームが少ない傾向があります。有料老人ホームの定員の多さは、都市か地方かだけでは決まらず、その県で特養がどれだけ整備されてきたかとも関係していると考えられます。
+
+## 開設エリアを検討するときの使い方
+
+- 候補の県の75歳以上1,000人あたりの有料老人ホーム定員を、2024年の都道府県の中央値（37.6人分）と比較します。中央値を大きく上回る県では、既存の有料老人ホームと入居者を取り合うことを前提に、自社の入居実績から需要を確認する必要があります。下回る県では、特養と合わせた定員が75歳以上1,000人あたり何人分あるかを先に確認します
+- 定員がこの10年で急に増えた県は、増加の倍率で分かります。75歳以上あたりの有料老人ホームの定員が最も伸びたのは富山県で、8.5人分から29.1人分へ3.45倍になりました。岐阜県が2.88倍、徳島県が2.67倍で続き、3県とも2014年には75歳以上1,000人あたり15人分に届いていませんでした。3県とも2024年の値は中央値以下ですが、この10年で競合の開設が続いてきた県です
+- 介護付きと住宅型の内訳や入居率はこのデータにないので、自社の入居実績や自治体の介護保険事業計画と合わせて判断します
+
+## データの出典
+
+本記事は厚生労働省の[社会福祉施設等調査](https://www.mhlw.go.jp/toukei/saikin/hw/fukushi/24/index.html)・[介護サービス施設・事業所調査](https://www.mhlw.go.jp/toukei/saikin/hw/kaigo/service24/index.html)と、総務省統計局の[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別データを、2026-10-03時点で集計しています。施設の定員はいずれも各年10月1日現在の値です。
+
+Queriaは、有料老人ホームと特養の定員を収録した2つの調査と人口統計を、列名・単位を統一し、テーブルと列の説明を付けて公開しています。本記事で使った[社会福祉施設等調査のテーブル](/datasets/e_stat/welfare_facility/facility_statistics)と[介護保険施設のテーブル](/datasets/e_stat/kaigo_service/insurance_facility)から、開設を検討している県の定員の推移を確認したり、市区町村ごとに特養の定員を集計したりできます。
+
 ```sql id=cross_count
 SELECT
   year,
@@ -333,20 +311,6 @@ SELECT
 FROM caps
 GROUP BY year
 ORDER BY year
-```
-
-```sql id=rank2024
-SELECT
-  RANK() OVER (ORDER BY ROUND(1000 * yuryo / pop75, 1) DESC) AS yuryo_rank,
-  pref,
-  yuryo,
-  tokuyo,
-  ROUND(1000 * yuryo / pop75, 1) AS yuryo_per_1000,
-  ROUND(1000 * tokuyo / pop75, 1) AS tokuyo_per_1000,
-  ROUND(yuryo / tokuyo, 2) AS yuryo_to_tokuyo
-FROM caps
-WHERE year = 2024
-ORDER BY yuryo / pop75 DESC, prefecture_code
 ```
 
 ```sql id=change_2014_2024
