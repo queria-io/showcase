@@ -202,7 +202,6 @@ SELECT * FROM summary
       ],
       "xLabel": "年度",
       "xTickFormat": "d",
-      "xZero": true,
       "yLabel": "最多÷最少（倍）"
     },
     {
@@ -230,7 +229,6 @@ SELECT * FROM summary
         }
       ],
       "xTickFormat": "d",
-      "xZero": true,
       "yLabel": "変動係数（破線）"
     }
   ]
@@ -281,7 +279,6 @@ SELECT * FROM summary
   "colorLabel": null,
   "xLabel": "年度",
   "xTickFormat": "d",
-  "xZero": true,
   "yLabel": "人口10万人あたりの薬局数",
   "yZero": true
 }

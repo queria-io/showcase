@@ -262,8 +262,7 @@ socialAnnounce: |-
   "xLabel": "年",
   "xTickFormat": "d",
   "yLabel": "製造品出荷額等（兆円）",
-  "yGrid": true,
-  "xZero": true
+  "yGrid": true
 }
 ```
 

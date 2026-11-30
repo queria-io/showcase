@@ -407,8 +407,7 @@ SELECT * FROM latest_extremes
   "xLabel": "年",
   "xTickFormat": "d",
   "yLabel": "年間の日照時間（時間）",
-  "yGrid": true,
-  "xZero": true
+  "yGrid": true
 }
 ```
 

@@ -80,8 +80,7 @@ agentHint: 流山市の出生数と15歳未満人口の推移を並べて、TX�
   "xLabel": "年度",
   "xTickFormat": "d",
   "yLabel": "人口（人）",
-  "yGrid": true,
-  "xZero": true
+  "yGrid": true
 }
 ```
 
@@ -255,7 +254,6 @@ TX沿線の柏市、近隣の松戸市・船橋市・野田市と比較しまし
   "xTickFormat": "d",
   "yLabel": "人口指数（2005年度=100）",
   "yGrid": true,
-  "xZero": true,
   "yZero": true
 }
 ```
@@ -368,8 +366,7 @@ TX沿線の柏市、近隣の松戸市・船橋市・野田市と比較しまし
   "xLabel": "年度",
   "xTickFormat": "d",
   "yLabel": "人数（人）",
-  "yGrid": true,
-  "xZero": true
+  "yGrid": true
 }
 ```
 
@@ -430,8 +427,7 @@ TX開業前の2004年度は、転出者が転入者を1,328人上回る転出超
   "xLabel": "年度",
   "xTickFormat": "d",
   "yLabel": "出生数（人）",
-  "yGrid": true,
-  "xZero": true
+  "yGrid": true
 }
 ```
 
@@ -594,8 +590,7 @@ SELECT *, ("__below" + "population") AS "__top" FROM (SELECT *, ("__b0" + "__b1"
   "xLabel": "年度",
   "xTickFormat": "d",
   "yLabel": "保育所等数",
-  "yGrid": true,
-  "xZero": true
+  "yGrid": true
 }
 ```
 
@@ -652,8 +647,7 @@ SELECT *, ("__below" + "population") AS "__top" FROM (SELECT *, ("__b0" + "__b1"
   "xLabel": "年度",
   "xTickFormat": "d",
   "yLabel": "保育所等在所児数（人）",
-  "yGrid": true,
-  "xZero": true
+  "yGrid": true
 }
 ```
 
@@ -735,7 +729,6 @@ SELECT *, ("__below" + "population") AS "__top" FROM (SELECT *, ("__b0" + "__b1"
   "xTickFormat": "d",
   "yLabel": "小学校児童数（人）",
   "yGrid": true,
-  "xZero": true,
   "yZero": true
 }
 ```
@@ -777,8 +770,7 @@ SELECT *, ("__below" + "population") AS "__top" FROM (SELECT *, ("__b0" + "__b1"
   "xLabel": "年度",
   "yLabel": "着工新設住宅（戸）",
   "yGrid": true,
-  "yZero": true,
-  "xZero": true
+  "yZero": true
 }
 ```
 
@@ -981,8 +973,7 @@ SELECT *, ("__below" + "commuters") AS "__top" FROM (SELECT *, ("__b0" + "__b1")
   "xLabel": "年度",
   "xTickFormat": "d",
   "yLabel": "金額（億円）",
-  "yGrid": true,
-  "xZero": true
+  "yGrid": true
 }
 ```
 

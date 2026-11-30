@@ -406,8 +406,7 @@ SELECT * FROM step_check
   "xLabel": "調査年",
   "yLabel": "片道1時間以上の世帯の割合（%）",
   "yGrid": true,
-  "yZero": true,
-  "xZero": true
+  "yZero": true
 }
 ```
 

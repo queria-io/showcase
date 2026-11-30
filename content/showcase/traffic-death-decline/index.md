@@ -101,8 +101,7 @@ socialAnnounce: |-
   "xLabel": "年",
   "xTickFormat": "d",
   "yLabel": "死者数（人）",
-  "yGrid": true,
-  "xZero": true
+  "yGrid": true
 }
 ```
 

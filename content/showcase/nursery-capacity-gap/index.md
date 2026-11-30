@@ -315,8 +315,7 @@ socialAnnounce: |-
   "xLabel": "年度",
   "xTickFormat": "d",
   "yLabel": "待機児童数（人）",
-  "yGrid": true,
-  "xZero": true
+  "yGrid": true
 }
 ```
 
