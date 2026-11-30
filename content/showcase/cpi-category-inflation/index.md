@@ -96,7 +96,7 @@ WITH m AS (
   WHERE tab_name = '指数' AND area_name = '全国' AND time_name LIKE '%月' AND cat01 >= '1000'
     AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2026
 )
-SELECT printf('%04d-%02d', a.year, a.mon) AS month, a.year, a.mon,
+SELECT make_date(a.year, a.mon, 1) AS month, a.year, a.mon,
   COUNT(*) AS items,
   COUNT(*) FILTER (WHERE a.v > b.v) AS up_items,
   COUNT(*) FILTER (WHERE a.v < b.v) AS down_items,
@@ -371,7 +371,7 @@ SELECT month, up_pct, down_pct FROM monthly_share WHERE year >= 2019 ORDER BY ye
 ```
 
 ```sql id=rice_monthly
-SELECT printf('%04d-%02d', year, CAST(regexp_extract(time_name, '年([0-9]+)月', 1) AS INTEGER)) AS month, TRY_CAST(value AS DOUBLE) AS idx
+SELECT make_date(year, CAST(regexp_extract(time_name, '年([0-9]+)月', 1) AS INTEGER), 1) AS month, TRY_CAST(value AS DOUBLE) AS idx
 FROM e_stat.cpi.price_index
 WHERE tab_name = '指数' AND area_name = '全国' AND cat01 = '0004' AND time_name LIKE '%月'
   AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2020 AND 2026

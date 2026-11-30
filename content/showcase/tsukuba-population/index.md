@@ -108,8 +108,7 @@ SELECT * FROM data_coverage
   "xLabel": "年（10月1日時点）",
   "xTickFormat": "d",
   "yLabel": "住民基本台帳人口（人）",
-  "yGrid": true,
-  "xZero": true
+  "yGrid": true
 }
 ```
 
@@ -333,8 +332,7 @@ SELECT * FROM growth_concentration
       "xLabel": "年度",
       "yLabel": "着工新設住宅（戸）",
       "yGrid": true,
-      "yZero": true,
-      "xZero": true
+      "yZero": true
     },
     {
       "plot": [

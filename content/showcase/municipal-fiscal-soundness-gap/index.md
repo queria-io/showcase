@@ -121,8 +121,7 @@ SELECT * FROM coverage
   "xTickFormat": "d",
   "yLabel": "実質公債費比率の平均（%）",
   "yGrid": true,
-  "yZero": true,
-  "xZero": true
+  "yZero": true
 }
 ```
 

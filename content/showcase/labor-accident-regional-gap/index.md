@@ -101,8 +101,7 @@ socialAnnounce: |-
   "xLabel": "年",
   "xTickFormat": "d",
   "yLabel": "度数率（死傷者数/100万時間）",
-  "yGrid": true,
-  "xZero": true
+  "yGrid": true
 }
 ```
 

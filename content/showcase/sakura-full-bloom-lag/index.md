@@ -290,8 +290,7 @@ socialAnnounce: |-
   "xLabel": "年",
   "yLabel": "開花から満開までの日数（鹿児島）",
   "yGrid": true,
-  "yZero": true,
-  "xZero": true
+  "yZero": true
 }
 ```
 

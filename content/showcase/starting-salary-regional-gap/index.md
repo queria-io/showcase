@@ -174,8 +174,7 @@ SELECT * FROM ends
   "xLabel": "年",
   "xTickFormat": "d",
   "yLabel": "倍",
-  "yGrid": true,
-  "xZero": true
+  "yGrid": true
 }
 ```
 
