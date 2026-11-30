@@ -234,9 +234,10 @@ SELECT * FROM "groups" ORDER BY "grp"
       },
       "x": "inflow_pct",
       "y": "birth_chg",
-      "stroke": "kind",
+      "fill": "kind",
       "r": "b0",
-      "opacity": 0.6,
+      "fillOpacity": 0.7,
+      "stroke": "white",
       "strokeWidth": 0.5,
       "tip": true,
       "channels": {
