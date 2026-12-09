@@ -21,7 +21,7 @@ sources:
   - title: 令和2年国勢調査
     url: https://www.stat.go.jp/data/kokusei/2020/index.html
     publisher: 総務省統計局
-agentHint: 未割当ポリゴン(HCODE=8101でKEY_CODEが2桁)を都道府県別に集計して、面積の合計が大きい都道府県を出して
+agentHint: 未割当ポリゴン(key_codeが2桁)を都道府県別に集計して、面積の合計が大きい都道府県を出して
 socialAnnounce: |-
   e-Stat 国勢調査の境界データに、定義書に記載のない87件のポリゴンが含まれています。
 
@@ -35,25 +35,25 @@ e-Stat の[令和2年国勢調査 町丁字等別境界データ](https://www.e-
 
 ## 町丁字の KEY_CODE は通常9桁か11桁
 
-町丁字等別境界データの各レコードには、ポリゴン（境界形状）とともに以下のフィールドが設定されています。
+町丁字等別境界データの各レコードには、ポリゴン（境界形状）とともに以下のフィールドが設定されています。Queria の `small_area_boundaries` テーブルでは、右の列名で読めます。
 
-| フィールド                     | 内容                            | 例                             |
-| ------------------------------ | ------------------------------- | ------------------------------ |
-| KEY_CODE                       | 町丁字コード（PREF + KEYCODE2） | 13101001000                    |
-| KEYCODE2                       | マッチング番号                  | 101001000                      |
-| HCODE                          | 分類コード                      | 8101=町丁字等、8154=水面調査区 |
-| PREF_NAME / CITY_NAME / S_NAME | 名称                            | 東京都 / 千代田区 / 永田町     |
-| JINKO / SETAI                  | 人口・世帯数                    | 3056 / 2049                    |
-| AREA                           | 面積（㎡）                      | 523849.2                       |
+| 元データのフィールド           | 内容                            | 例                         | Queria の列名                              |
+| ------------------------------ | ------------------------------- | -------------------------- | ------------------------------------------ |
+| KEY_CODE                       | 町丁字コード（PREF + KEYCODE2） | 13101001000                | key_code                                   |
+| KEYCODE2                       | マッチング番号                  | 101001000                  | なし                                       |
+| HCODE                          | 分類コード                      | 8101=町丁字等              | なし（8101 の行だけを収録）                |
+| PREF_NAME / CITY_NAME / S_NAME | 名称                            | 東京都 / 千代田区 / 永田町 | prefecture / city_and_county / area_name   |
+| JINKO / SETAI                  | 人口・世帯数                    | 3056 / 2049                | population / households                    |
+| AREA                           | 面積（㎡）                      | 523849.2                   | area_m2                                    |
 
 KEY_CODE は都道府県コード（2桁）と KEYCODE2 を連結した値で、統計データとのリンクキーになります。通常は9桁（大字・町）または11桁（字・丁目）です。
 
 ## KEY_CODE が2桁しかないポリゴンは87件ある
 
-HCODE=8101（町丁字等）のレコードのうち、KEY_CODE が都道府県コード（2桁）しかないものを抽出します。これらは KEYCODE2 が NULL のため、統計データと結合できません。水面調査区（HCODE=8154）は定義書に記載のある区分なので、対象に含めていません。
+HCODE=8101（町丁字等）のレコードのうち、KEY_CODE が都道府県コード（2桁）しかないものを抽出します。これらは KEYCODE2 が NULL のため、統計データと結合できません。水面調査区（HCODE=8154）は定義書に記載のある区分なので、対象に含めていません。`small_area_boundaries` は HCODE=8101 の行だけを収録しているので、key_code の桁数だけで絞り込めます。
 
 ```sql id=table_1
-SELECT KEY_CODE, PREF_NAME, CITY_NAME, S_NAME, KEYCODE2, S_AREA, KIHON1, KIHON2, HCODE, JINKO, SETAI, ROUND(AREA) AS area_m2 FROM e_stat.boundary.raw_census_boundary WHERE HCODE = 8101 AND LENGTH(KEY_CODE) = 2 ORDER BY PREF_NAME, CITY_NAME
+SELECT key_code, prefecture, city_and_county, area_name, population, households, ROUND(area_m2) AS area_m2 FROM e_stat.boundary.small_area_boundaries WHERE LENGTH(key_code) = 2 ORDER BY prefecture, city_and_county
 ```
 
 ```spec
@@ -63,7 +63,7 @@ SELECT KEY_CODE, PREF_NAME, CITY_NAME, S_NAME, KEYCODE2, S_AREA, KIHON1, KIHON2,
 }
 ```
 
-令和2年のデータでは87件が該当します。別の年次のデータでは、件数も対象の市区町村も変わります。すべてのレコードで S_NAME（町丁字名称）が NULL、JINKO（人口）と SETAI（世帯数）が0です。S_AREA・KIHON1・KIHON2 もゼロ埋め（000000・0000・00）で、町丁字への帰属情報が一切ありません。
+令和2年のデータでは87件が該当します。別の年次のデータでは、件数も対象の市区町村も変わります。すべてのレコードで area_name（町丁字名称）が NULL、population（人口）と households（世帯数）が0です。元データでは S_AREA・KIHON1・KIHON2 もゼロ埋め（000000・0000・00）で、町丁字への帰属情報が一切ありません。
 
 これらのレコードに共通する特徴をまとめます。
 
@@ -104,7 +104,7 @@ SELECT KEY_CODE, PREF_NAME, CITY_NAME, S_NAME, KEYCODE2, S_AREA, KIHON1, KIHON2,
 
 ## 塩竈市の未割当ポリゴンは、海岸線沿いの細い領域にある
 
-8件がある宮城県塩竈市の未割当ポリゴンを地図に表示します。地図には列名を正規化した `stg_census_boundary` テーブルを使い、ほかの集計では元データの列名のままの `raw_census_boundary` テーブルを使っています。赤色が未割当ポリゴン、青色が通常の町丁字ポリゴンです。
+8件がある宮城県塩竈市の未割当ポリゴンを地図に表示します。赤色が未割当ポリゴン、青色が通常の町丁字ポリゴンです。
 
 ```spec
 {
@@ -138,7 +138,7 @@ SELECT KEY_CODE, PREF_NAME, CITY_NAME, S_NAME, KEYCODE2, S_AREA, KIHON1, KIHON2,
 
 ## 大半は1万㎡以下だが、須崎市には約10km²のものがある
 
-元データの AREA フィールド（図郭から算出された面積）で、87件の面積の分布を確認します。AREA の値をそのまま使っているので、ジオメトリから計算した測地面積とは一致しません。
+area_m2 列（元データの AREA フィールド。図郭から算出された面積）で、87件の面積の分布を確認します。AREA の値をそのまま使っているので、ジオメトリから計算した測地面積とは一致しません。
 
 ```spec
 {
@@ -185,14 +185,10 @@ SELECT KEY_CODE, PREF_NAME, CITY_NAME, S_NAME, KEYCODE2, S_AREA, KIHON1, KIHON2,
 
 ## 統計と結合するときは除外し、面積を計算するときは含める
 
-未割当ポリゴンを含めるかどうかは、分析の目的によって決めます。町丁字等の統計データと結合する場合は、KEYCODE2 が NULL のレコードを除外します。
+未割当ポリゴンを含めるかどうかは、分析の目的によって決めます。町丁字等の統計データと結合する場合は、key_code が2桁のレコードを除外します。
 
 ```sql
--- KEYCODE2 が存在するレコードのみ使う
-SELECT * FROM e_stat.boundary.raw_census_boundary WHERE KEYCODE2 IS NOT NULL;
-
--- または KEY_CODE の桁数で判定する
-SELECT * FROM e_stat.boundary.raw_census_boundary WHERE LENGTH(KEY_CODE) > 2;
+SELECT * FROM e_stat.boundary.small_area_boundaries WHERE LENGTH(key_code) > 2;
 ```
 
 市区町村の空間カバレッジを正確に把握したい場合や、ポリゴン間に隙間がないことを前提とした面積計算を行う場合は、未割当ポリゴンを含めたほうが適切です。
@@ -220,17 +216,17 @@ SELECT * FROM e_stat.boundary.raw_census_boundary WHERE LENGTH(KEY_CODE) > 2;
 Queriaは、[国勢調査の小地域境界データ](/datasets/queria/e_stat)をはじめとする官公庁のオープンデータを、列名を正規化し、テーブルと列の説明を付けて公開しています。この記事の SQL をそのまま実行して、自分の地域の未割当ポリゴンを確認したり、手元のポイントデータとの空間結合で除外条件を試したりできます。
 
 ```sql id=gap_by_muni
-SELECT PREF_NAME || ' ' || COALESCE(CITY_NAME, '(不明)') AS municipality, COUNT(*) AS cnt FROM e_stat.boundary.raw_census_boundary WHERE HCODE = 8101 AND LENGTH(KEY_CODE) = 2 GROUP BY municipality ORDER BY cnt DESC
+SELECT prefecture || ' ' || COALESCE(city_and_county, '(不明)') AS municipality, COUNT(*) AS cnt FROM e_stat.boundary.small_area_boundaries WHERE LENGTH(key_code) = 2 GROUP BY municipality ORDER BY cnt DESC
 ```
 
 ```sql id=shiogama_normal
-SELECT ST_AsGeoJSON(geometry) AS geojson, 1 AS z_val FROM e_stat.boundary.stg_census_boundary WHERE hcode = 8101 AND LENGTH(key_code) > 2 AND prefecture_name = '宮城県' AND city_name = '塩竈市'
+SELECT ST_AsGeoJSON(geometry) AS geojson, 1 AS z_val FROM e_stat.boundary.small_area_boundaries WHERE LENGTH(key_code) > 2 AND prefecture = '宮城県' AND city_and_county = '塩竈市'
 ```
 
 ```sql id=shiogama_gap
-SELECT ST_AsGeoJSON(geometry) AS geojson, 1 AS z_val FROM e_stat.boundary.stg_census_boundary WHERE hcode = 8101 AND LENGTH(key_code) = 2 AND city_name = '塩竈市'
+SELECT ST_AsGeoJSON(geometry) AS geojson, 1 AS z_val FROM e_stat.boundary.small_area_boundaries WHERE LENGTH(key_code) = 2 AND city_and_county = '塩竈市'
 ```
 
 ```sql id=gap_area_dist
-SELECT PREF_NAME || ' ' || COALESCE(CITY_NAME, '(不明)') AS municipality, ROUND(AREA) AS area_m2, 0 AS y_val FROM e_stat.boundary.raw_census_boundary WHERE HCODE = 8101 AND LENGTH(KEY_CODE) = 2 ORDER BY AREA DESC
+SELECT prefecture || ' ' || COALESCE(city_and_county, '(不明)') AS municipality, ROUND(area_m2) AS area_m2, 0 AS y_val FROM e_stat.boundary.small_area_boundaries WHERE LENGTH(key_code) = 2 ORDER BY area_m2 DESC
 ```
