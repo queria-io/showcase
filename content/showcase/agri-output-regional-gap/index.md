@@ -227,22 +227,22 @@ agentHint: 農業産出額(C3101)を1990年と2023年で都道府県別に比べ
 
 ## データの出典
 
-本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview/prefectures)の都道府県別経済データ（`c_pref_economy`）を2026-07-11時点で集計しています。対象は全国と47都道府県の1975年から2023年です。
+本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview/prefectures)の都道府県別経済データ（`economic_base_by_prefecture_annual`）を2026-07-11時点で集計しています。対象は全国と47都道府県の1975年から2023年です。
 
-Queriaは、e-Statをはじめとする官公庁のデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別経済データのテーブル](/datasets/queria/e_stat/ssds/c_pref_economy)から、地域や年次を切り替えて同じ集計ができます。
+Queriaは、e-Statをはじめとする官公庁のデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別経済データのテーブル](/datasets/queria/e_stat/social_demographic_statistics/economic_base_by_prefecture_annual)から、地域や年次を切り替えて同じ集計ができます。
 
 ```sql id=trend
-SELECT year, MAX(TRY_CAST(value AS DOUBLE)) AS agri_output FROM e_stat.ssds.c_pref_economy WHERE cat01 = 'C3101' AND area_name = '全国' AND year <= 2023 GROUP BY year ORDER BY year
+SELECT year, MAX(TRY_CAST(value AS DOUBLE)) AS agri_output FROM e_stat.social_demographic_statistics.economic_base_by_prefecture_annual WHERE item_code = 'C3101' AND area_name = '全国' AND year <= 2023 GROUP BY year ORDER BY year
 ```
 
 ```sql id=ranking
-SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS agri_output FROM e_stat.ssds.c_pref_economy WHERE cat01 = 'C3101' AND area_name != '全国' AND year = 2023 GROUP BY area_name ORDER BY agri_output DESC
+SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS agri_output FROM e_stat.social_demographic_statistics.economic_base_by_prefecture_annual WHERE item_code = 'C3101' AND area_name != '全国' AND year = 2023 GROUP BY area_name ORDER BY agri_output DESC
 ```
 
 ```sql id=scatter
-WITH agri AS ( SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS agri_output FROM e_stat.ssds.c_pref_economy WHERE cat01 = 'C3101' AND year = 2023 GROUP BY area_name ), land AS ( SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS farmland FROM e_stat.ssds.c_pref_economy WHERE cat01 = 'C3107' AND year = 2023 GROUP BY area_name ) SELECT agri.area_name, land.farmland, agri.agri_output, ROUND(agri.agri_output * 100.0 / land.farmland) AS output_per_ha_10kyen, nat.national_slope FROM agri JOIN land ON agri.area_name = land.area_name CROSS JOIN ( SELECT ROUND(a.v / l.v, 2) AS national_slope FROM (SELECT MAX(TRY_CAST(value AS DOUBLE)) AS v FROM e_stat.ssds.c_pref_economy WHERE cat01 = 'C3101' AND year = 2023 AND area_name = '全国') a, (SELECT MAX(TRY_CAST(value AS DOUBLE)) AS v FROM e_stat.ssds.c_pref_economy WHERE cat01 = 'C3107' AND year = 2023 AND area_name = '全国') l ) nat WHERE land.farmland > 0 AND agri.area_name != '全国' ORDER BY agri_output DESC
+WITH agri AS ( SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS agri_output FROM e_stat.social_demographic_statistics.economic_base_by_prefecture_annual WHERE item_code = 'C3101' AND year = 2023 GROUP BY area_name ), land AS ( SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS farmland FROM e_stat.social_demographic_statistics.economic_base_by_prefecture_annual WHERE item_code = 'C3107' AND year = 2023 GROUP BY area_name ) SELECT agri.area_name, land.farmland, agri.agri_output, ROUND(agri.agri_output * 100.0 / land.farmland) AS output_per_ha_10kyen, nat.national_slope FROM agri JOIN land ON agri.area_name = land.area_name CROSS JOIN ( SELECT ROUND(a.v / l.v, 2) AS national_slope FROM (SELECT MAX(TRY_CAST(value AS DOUBLE)) AS v FROM e_stat.social_demographic_statistics.economic_base_by_prefecture_annual WHERE item_code = 'C3101' AND year = 2023 AND area_name = '全国') a, (SELECT MAX(TRY_CAST(value AS DOUBLE)) AS v FROM e_stat.social_demographic_statistics.economic_base_by_prefecture_annual WHERE item_code = 'C3107' AND year = 2023 AND area_name = '全国') l ) nat WHERE land.farmland > 0 AND agri.area_name != '全国' ORDER BY agri_output DESC
 ```
 
 ```sql id=productivity
-WITH agri AS ( SELECT year, MAX(TRY_CAST(value AS DOUBLE)) AS agri_output FROM e_stat.ssds.c_pref_economy WHERE cat01 = 'C3101' AND area_name = '全国' AND year <= 2023 GROUP BY year ), land AS ( SELECT year, MAX(TRY_CAST(value AS DOUBLE)) AS farmland FROM e_stat.ssds.c_pref_economy WHERE cat01 = 'C3107' AND area_name = '全国' AND year <= 2023 GROUP BY year ) SELECT agri.year, agri.agri_output, land.farmland, ROUND(agri.agri_output * 100.0 / land.farmland) AS output_per_ha_10kyen FROM agri JOIN land ON agri.year = land.year ORDER BY agri.year
+WITH agri AS ( SELECT year, MAX(TRY_CAST(value AS DOUBLE)) AS agri_output FROM e_stat.social_demographic_statistics.economic_base_by_prefecture_annual WHERE item_code = 'C3101' AND area_name = '全国' AND year <= 2023 GROUP BY year ), land AS ( SELECT year, MAX(TRY_CAST(value AS DOUBLE)) AS farmland FROM e_stat.social_demographic_statistics.economic_base_by_prefecture_annual WHERE item_code = 'C3107' AND area_name = '全国' AND year <= 2023 GROUP BY year ) SELECT agri.year, agri.agri_output, land.farmland, ROUND(agri.agri_output * 100.0 / land.farmland) AS output_per_ha_10kyen FROM agri JOIN land ON agri.year = land.year ORDER BY agri.year
 ```

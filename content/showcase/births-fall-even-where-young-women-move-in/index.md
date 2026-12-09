@@ -39,9 +39,9 @@ socialAnnounce: |-
 
 ## 転入超過が大きい町でも、出生数は中央値で18.7%減った
 
-出生数は、厚生労働省の[人口動態統計](https://www.mhlw.go.jp/toukei/list/81-1.html)を市区町村ごとに2015年から2024年まで収録した[人口動態のテーブル](/datasets/queria/e_stat/vital_statistics/vital_events)から取りました。集計しているのは日本人の子どもの出生で、母の住所がある市区町村に計上されます。1年ごとの値は町によって上下するので、2015〜17年と2022〜24年の3年平均どうしを比較します。対象は、2015〜17年の平均で1年に100人以上生まれていた1,028市区町村です。政令指定都市は市全体で1つ、東京23区は区ごとに集計しています。
+出生数は、厚生労働省の[人口動態統計](https://www.mhlw.go.jp/toukei/list/81-1.html)を市区町村ごとに2015年から2024年まで収録した[人口動態のテーブル](/datasets/queria/e_stat/vital_statistics/vital_events_by_city_annual)から取りました。集計しているのは日本人の子どもの出生で、母の住所がある市区町村に計上されます。1年ごとの値は町によって上下するので、2015〜17年と2022〜24年の3年平均どうしを比較します。対象は、2015〜17年の平均で1年に100人以上生まれていた1,028市区町村です。政令指定都市は市全体で1つ、東京23区は区ごとに集計しています。
 
-女性の転入は、総務省統計局の[住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/index.html)を年齢5歳階級別に収録した[人口移動のテーブル](/datasets/queria/e_stat/migration/municipality_migration_age)から取りました。25〜29歳・30〜34歳・35〜39歳の日本人女性の転入者数から転出者数を引いた転入超過数を、2015年から2024年までの10年分合計しています。これを[2025年国勢調査の年齢別人口](/datasets/queria/e_stat/census/census_municipality_age_2025)にある同じ年齢の日本人女性の人数で割り、町の人口規模の違いを除いた「転入超過の割合」とします。たとえば流山市は10年間の転入超過が9,708人で、2025年の25〜39歳の日本人女性19,731人の49.2%にあたります。
+女性の転入は、総務省統計局の[住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/index.html)を年齢5歳階級別に収録した[人口移動のテーブル](/datasets/queria/e_stat/migration/movers_by_age_and_city_annual)から取りました。25〜29歳・30〜34歳・35〜39歳の日本人女性の転入者数から転出者数を引いた転入超過数を、2015年から2024年までの10年分合計しています。これを[2025年国勢調査の年齢別人口](/datasets/queria/e_stat/census/population_by_age_and_city_2025)にある同じ年齢の日本人女性の人数で割り、町の人口規模の違いを除いた「転入超過の割合」とします。たとえば流山市は10年間の転入超過が9,708人で、2025年の25〜39歳の日本人女性19,731人の49.2%にあたります。
 
 この割合の小さい順に1,028市区町村を5つのグループに分け、グループごとに出生数の増減率の中央値を出しました。
 
@@ -56,27 +56,27 @@ WITH b AS (
     avg(births) FILTER (WHERE year BETWEEN 2022 AND 2024) AS b1,
     count(births) FILTER (WHERE year BETWEEN 2015 AND 2017) AS n0,
     count(births) FILTER (WHERE year BETWEEN 2022 AND 2024) AS n1
-  FROM e_stat.vital_statistics.vital_events
+  FROM e_stat.vital_statistics.vital_events_by_city_annual
   WHERE area_kind IN ('municipality', 'designated_city') AND year <= 2024
   GROUP BY area_code
 ),
 m AS (
-  SELECT area, sum(net_inflow) AS net_f
-  FROM e_stat.migration.municipality_migration_age
-  WHERE (area_level = 'municipality' OR (area_level = 'ward' AND area LIKE '131%'))
+  SELECT area_code, sum(net_inflow) AS net_f
+  FROM e_stat.migration.movers_by_age_and_city_annual
+  WHERE (area_level = 'municipality' OR (area_level = 'ward' AND area_code LIKE '131%'))
     AND sex_code = '2' AND nationality_code = '61000'
     AND age_code IN ('206', '207', '208') AND year BETWEEN 2015 AND 2024
-  GROUP BY area
+  GROUP BY area_code
 ),
 w AS (
-  SELECT area, sum(population_japanese_female) AS f2025
-  FROM e_stat.census.census_municipality_age_2025
+  SELECT area_code, sum(population_japanese_female) AS f2025
+  FROM e_stat.census.population_by_age_and_city_2025
   WHERE area_level IN ('city', 'town_village', 'ward') AND age_code IN ('06', '07', '08')
-  GROUP BY area
+  GROUP BY area_code
 ),
 p AS (
-  SELECT left(area, 2) AS pref_code, area_name AS pref_name
-  FROM e_stat.census.census_municipality_age_2025
+  SELECT left(area_code, 2) AS pref_code, area_name AS pref_name
+  FROM e_stat.census.population_by_age_and_city_2025
   WHERE area_level = 'prefecture' AND age_code = '06'
 ),
 j AS (
@@ -85,8 +85,8 @@ j AS (
     round(100.0 * m.net_f / w.f2025, 1) AS inflow_pct,
     round(100.0 * (b.b1 / b.b0 - 1), 1) AS birth_chg
   FROM b
-  JOIN m ON m.area = b.area_code
-  JOIN w ON w.area = b.area_code
+  JOIN m ON m.area_code = b.area_code
+  JOIN w ON w.area_code = b.area_code
   JOIN p ON p.pref_code = b.pref_code
   -- 2015〜17年の平均出生数が100人以上で、両方の3年がそろう市区町村（途中でコードが変わった団体は落ちる）
   WHERE b.b0 >= 100 AND b.n0 = 3 AND b.n1 = 3
@@ -309,12 +309,12 @@ SELECT * FROM "groups" ORDER BY "grp"
 
 本記事は、厚生労働省の[人口動態統計](https://www.mhlw.go.jp/toukei/list/81-1.html)と、総務省統計局の[住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/index.html)と[令和7年国勢調査](https://www.stat.go.jp/data/kokusei/2025/index.html)を、2026-11-17 時点で集計しています。
 
-Queriaは、人口動態統計・住民基本台帳人口移動報告・国勢調査を、地域コードと列名を統一し、項目の意味をメタデータとして付けて公開しています。本記事で使った[人口動態のテーブル](/datasets/queria/e_stat/vital_statistics/vital_events)と[人口移動のテーブル](/datasets/queria/e_stat/migration/municipality_migration_age)から、自分の町と近隣の町の出生数と転入超過の推移を確認できます。
+Queriaは、人口動態統計・住民基本台帳人口移動報告・国勢調査を、地域コードと列名を統一し、項目の意味をメタデータとして付けて公開しています。本記事で使った[人口動態のテーブル](/datasets/queria/e_stat/vital_statistics/vital_events_by_city_annual)と[人口移動のテーブル](/datasets/queria/e_stat/migration/movers_by_age_and_city_annual)から、自分の町と近隣の町の出生数と転入超過の推移を確認できます。
 
 ```sql id=trend
 -- 各市区町村の出生数を2015〜17年平均＝100にして、グループごとの中央値を年ごとに
 SELECT g.grp, g.label, v.year, round(median(100.0 * v.births / m.b0), 1) AS idx
-FROM e_stat.vital_statistics.vital_events v
+FROM e_stat.vital_statistics.vital_events_by_city_annual v
 JOIN muni m ON m.area_code = v.area_code
 JOIN groups g ON g.grp = m.grp
 WHERE v.area_kind IN ('municipality', 'designated_city') AND v.year BETWEEN 2015 AND 2024
@@ -348,12 +348,12 @@ FROM muni
 ```sql id=muni_map
 -- 政令指定都市は市全体の値を各区のコードに配る
 WITH wards AS (
-  SELECT DISTINCT area, parent_area
-  FROM e_stat.census.census_municipality_age_2025
+  SELECT DISTINCT area_code, parent_area
+  FROM e_stat.census.population_by_age_and_city_2025
   WHERE area_level = 'ward'
 )
 SELECT
-  coalesce(wards.area, muni.area_code) AS code,
+  coalesce(wards.area_code, muni.area_code) AS code,
   muni.birth_chg,
   muni.pref_name || muni.name || '：' || muni.birth_chg || '%' AS label
 FROM muni

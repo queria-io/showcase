@@ -24,7 +24,7 @@ sources:
   - title: 人口動態調査
     url: https://www.mhlw.go.jp/toukei/list/81-1a.html
     publisher: 厚生労働省
-agentHint: a_pref_population の cat01=A4101 を都道府県ごとに2005年と2015年で比べて、増えた県と減った県を全部出して。そのうえで自分の県について1980年から2023年までの推移を並べ、出生数が最も多かった年と、そこからの減少率を確かめて
+agentHint: population_and_households_by_prefecture_annual の item_code=A4101 を都道府県ごとに2005年と2015年で比べて、増えた県と減った県を全部出して。そのうえで自分の県について1980年から2023年までの推移を並べ、出生数が最も多かった年と、そこからの減少率を確かめて
 socialAnnounce: |-
   全国の出生数の前年比を1980年から43回並べると、最大の落ち込みは2019年の-5.8%でした。
 
@@ -36,7 +36,7 @@ socialAnnounce: |-
 
 2026年は干支の「丙午（ひのえうま）」にあたります。「丙午生まれの女性は気性が荒い」という言い伝えから、前回の1966年には出産を控える人が多く、出生数が大きく減ったとされています。2026年の出生数が丙午で減ったかどうかを判断するには、通常の年に出生数がどれくらい増減するかを知っておく必要があります。
 
-使ったのは e-Stat「社会・人口統計体系」の都道府県別データ（`a_pref_population`）の出生数（`A4101`）と総人口（`A1101`）です。出生数は[項目定義](https://www.e-stat.go.jp/koumoku/koumoku_teigi/A)にあるとおり[人口動態調査](https://www.mhlw.go.jp/toukei/list/81-1a.html)の「出生数」で、1月1日から12月31日までの暦年計です。収録は1980年から2023年までで、前回の丙午の1966年は含まれません。
+使ったのは e-Stat「社会・人口統計体系」の都道府県別データ（`population_and_households_by_prefecture_annual`）の出生数（`A4101`）と総人口（`A1101`）です。出生数は[項目定義](https://www.e-stat.go.jp/koumoku/koumoku_teigi/A)にあるとおり[人口動態調査](https://www.mhlw.go.jp/toukei/list/81-1a.html)の「出生数」で、1月1日から12月31日までの暦年計です。収録は1980年から2023年までで、前回の丙午の1966年は含まれません。
 
 ## 全国の出生数は、43年で53.9%減った
 
@@ -412,54 +412,54 @@ socialAnnounce: |-
 
 ## データの出典
 
-本記事は e-Stat[「社会・人口統計体系」](https://www.stat.go.jp/data/ssds/1.html)の都道府県別データ（`a_pref_population`）から、出生数（`A4101`）と総人口（`A1101`）を2026年9月20日時点で集計しています。出生数の元データは厚生労働省の[人口動態調査](https://www.mhlw.go.jp/toukei/list/81-1a.html)で、収録は1980年から2023年までです。総人口は国勢調査および人口推計の10月1日現在の値です。全国の値は都道府県の合算ではなく、データに含まれる「全国」の行を使っています。
+本記事は e-Stat[「社会・人口統計体系」](https://www.stat.go.jp/data/ssds/1.html)の都道府県別データ（`population_and_households_by_prefecture_annual`）から、出生数（`A4101`）と総人口（`A1101`）を2026年9月20日時点で集計しています。出生数の元データは厚生労働省の[人口動態調査](https://www.mhlw.go.jp/toukei/list/81-1a.html)で、収録は1980年から2023年までです。総人口は国勢調査および人口推計の10月1日現在の値です。全国の値は都道府県の合算ではなく、データに含まれる「全国」の行を使っています。
 
-Queriaは、行政のオープンデータを、列名・単位・カテゴリコードの体系を統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の人口・出生統計テーブル](/datasets/queria/e_stat/ssds/a_pref_population)から、担当地域の出生数を年別に並べたり、転入超過や住宅着工と組み合わせたりできます。
+Queriaは、行政のオープンデータを、列名・単位・カテゴリコードの体系を統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の人口・出生統計テーブル](/datasets/queria/e_stat/social_demographic_statistics/population_and_households_by_prefecture_annual)から、担当地域の出生数を年別に並べたり、転入超過や住宅着工と組み合わせたりできます。
 
 ```sql id=trend
-SELECT year, ROUND(TRY_CAST(value AS DOUBLE)) AS births FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A4101' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
+SELECT year, ROUND(TRY_CAST(value AS DOUBLE)) AS births FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A4101' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
 ```
 
 ```sql id=change_rate
-WITH yearly AS ( SELECT year, ROUND(TRY_CAST(value AS DOUBLE)) AS births FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A4101' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ), with_change AS ( SELECT year, births, ROUND((births - LAG(births) OVER (ORDER BY year)) * 100.0 / LAG(births) OVER (ORDER BY year), 1) AS change_pct FROM yearly ) SELECT * FROM with_change WHERE change_pct IS NOT NULL ORDER BY year
+WITH yearly AS ( SELECT year, ROUND(TRY_CAST(value AS DOUBLE)) AS births FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A4101' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ), with_change AS ( SELECT year, births, ROUND((births - LAG(births) OVER (ORDER BY year)) * 100.0 / LAG(births) OVER (ORDER BY year), 1) AS change_pct FROM yearly ) SELECT * FROM with_change WHERE change_pct IS NOT NULL ORDER BY year
 ```
 
 ```sql id=rise_top
-WITH b AS ( SELECT area_name, MAX(CASE WHEN year = 2005 THEN TRY_CAST(value AS DOUBLE) END) AS y05, MAX(CASE WHEN year = 2015 THEN TRY_CAST(value AS DOUBLE) END) AS y15 FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A4101' AND area_name <> '全国' GROUP BY area_name ) SELECT area_name, ROUND((y15 / y05 - 1) * 100, 1) AS pct FROM b ORDER BY pct DESC, area_name LIMIT 10
+WITH b AS ( SELECT area_name, MAX(CASE WHEN year = 2005 THEN TRY_CAST(value AS DOUBLE) END) AS y05, MAX(CASE WHEN year = 2015 THEN TRY_CAST(value AS DOUBLE) END) AS y15 FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A4101' AND area_name <> '全国' GROUP BY area_name ) SELECT area_name, ROUND((y15 / y05 - 1) * 100, 1) AS pct FROM b ORDER BY pct DESC, area_name LIMIT 10
 ```
 
 ```sql id=rise_bottom
-SELECT area_name, pct FROM ( WITH b AS ( SELECT area_name, MAX(CASE WHEN year = 2005 THEN TRY_CAST(value AS DOUBLE) END) AS y05, MAX(CASE WHEN year = 2015 THEN TRY_CAST(value AS DOUBLE) END) AS y15 FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A4101' AND area_name <> '全国' GROUP BY area_name ) SELECT area_name, ROUND((y15 / y05 - 1) * 100, 1) AS pct FROM b ORDER BY pct ASC, area_name LIMIT 10 ) ORDER BY pct DESC, area_name
+SELECT area_name, pct FROM ( WITH b AS ( SELECT area_name, MAX(CASE WHEN year = 2005 THEN TRY_CAST(value AS DOUBLE) END) AS y05, MAX(CASE WHEN year = 2015 THEN TRY_CAST(value AS DOUBLE) END) AS y15 FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A4101' AND area_name <> '全国' GROUP BY area_name ) SELECT area_name, ROUND((y15 / y05 - 1) * 100, 1) AS pct FROM b ORDER BY pct ASC, area_name LIMIT 10 ) ORDER BY pct DESC, area_name
 ```
 
 ```sql id=birth_tokyo
-SELECT year, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A4101' AND area_name = '東京都' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A4101' AND area_name = '東京都' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
 ```
 
 ```sql id=birth_osaka
-SELECT year, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A4101' AND area_name = '大阪府' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A4101' AND area_name = '大阪府' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
 ```
 
 ```sql id=birth_aichi
-SELECT year, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A4101' AND area_name = '愛知県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A4101' AND area_name = '愛知県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
 ```
 
 ```sql id=birth_okinawa
-SELECT year, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A4101' AND area_name = '沖縄県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A4101' AND area_name = '沖縄県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
 ```
 
 ```sql id=birth_akita
-SELECT year, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A4101' AND area_name = '秋田県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A4101' AND area_name = '秋田県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
 ```
 
 ```sql id=birth_top
-WITH births AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A4101' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND TRY_CAST(value AS DOUBLE) > 0 ) SELECT b.area_name, ROUND(b.births / p.population * 100, 2) AS birth_rate FROM births b JOIN pop p ON b.area_name = p.area_name ORDER BY birth_rate DESC, b.area_name LIMIT 10
+WITH births AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A4101' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND TRY_CAST(value AS DOUBLE) > 0 ) SELECT b.area_name, ROUND(b.births / p.population * 100, 2) AS birth_rate FROM births b JOIN pop p ON b.area_name = p.area_name ORDER BY birth_rate DESC, b.area_name LIMIT 10
 ```
 
 ```sql id=birth_bottom
-SELECT area_name, birth_rate FROM ( WITH births AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A4101' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND TRY_CAST(value AS DOUBLE) > 0 ) SELECT b.area_name, ROUND(b.births / p.population * 100, 2) AS birth_rate FROM births b JOIN pop p ON b.area_name = p.area_name ORDER BY birth_rate ASC, b.area_name LIMIT 10 ) ORDER BY birth_rate DESC, area_name
+SELECT area_name, birth_rate FROM ( WITH births AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A4101' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND TRY_CAST(value AS DOUBLE) > 0 ) SELECT b.area_name, ROUND(b.births / p.population * 100, 2) AS birth_rate FROM births b JOIN pop p ON b.area_name = p.area_name ORDER BY birth_rate ASC, b.area_name LIMIT 10 ) ORDER BY birth_rate DESC, area_name
 ```
 
 ```sql id=birth_rate_tokyo
-WITH births AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A4101' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND TRY_CAST(value AS DOUBLE) > 0 ), ranked AS ( SELECT b.area_name, ROUND(b.births / p.population * 100, 2) AS birth_rate, RANK() OVER (ORDER BY b.births / p.population DESC) AS rank FROM births b JOIN pop p ON b.area_name = p.area_name ) SELECT area_name, birth_rate, rank FROM ranked WHERE area_name = '東京都'
+WITH births AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A4101' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND TRY_CAST(value AS DOUBLE) > 0 ), ranked AS ( SELECT b.area_name, ROUND(b.births / p.population * 100, 2) AS birth_rate, RANK() OVER (ORDER BY b.births / p.population DESC) AS rank FROM births b JOIN pop p ON b.area_name = p.area_name ) SELECT area_name, birth_rate, rank FROM ranked WHERE area_name = '東京都'
 ```

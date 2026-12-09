@@ -21,7 +21,7 @@ sources:
   - title: 令和2年国勢調査
     url: https://www.stat.go.jp/data/kokusei/2020/index.html
     publisher: 総務省統計局
-agentHint: 大田区の町丁字別に運輸・郵便業（cat01='0100'）の就業者比率を出して、羽田周辺が突出しているか確かめて
+agentHint: 大田区の町丁字別に運輸・郵便業（item_code='0100'）の就業者比率を出して、羽田周辺が突出しているか確かめて
 socialAnnounce: |-
   国勢調査の小地域データで、住民が働く産業の構成を町丁字単位で可視化しました。
 
@@ -35,12 +35,12 @@ socialAnnounce: |-
 
 ## 使用するデータ
 
-e-Stat「[令和2年国勢調査](https://www.e-stat.go.jp/gis)」の小地域（町丁・字等）別 産業大分類別就業者数（`census_small_area_industry`）を使います。就業者を農林業から公務まで20の産業大分類（`cat01`）に分けて収録しており、値は就業者数（人）です。小地域では就業者数が少ない産業の値が秘匿されるので、集計区分（`cat02`）が「無し（開示）」のセルだけを使います。地区の識別コード（`area`）は同じデータセットの境界データ（`small_area`）と共通で、`key_code` で結合すると地図に描けます。
+e-Stat「[令和2年国勢調査](https://www.e-stat.go.jp/gis)」の小地域（町丁・字等）別 産業大分類別就業者数（`employed_persons_by_industry_and_small_area`）を使います。就業者を農林業から公務まで20の産業大分類（`item_code`）に分けて収録しており、値は就業者数（人）です。小地域では就業者数が少ない産業の値が秘匿されるので、集計区分（`cat02`）が「無し（開示）」のセルだけを使います。地区の識別コード（`area_code`）は同じデータセットの境界データ（`small_area_boundaries`）と共通で、`key_code` で結合すると地図に描けます。
 
 大田区全体（就業者約35万人）の産業構成を集計しました。
 
 ```sql id=table_1
-WITH a AS (SELECT cat01, industry, value FROM e_stat.census.census_small_area_industry WHERE cat02 = '1' AND area = '13111'), t AS (SELECT value AS total FROM a WHERE cat01 = '0010') SELECT a.industry AS 産業大分類, CAST(a.value AS BIGINT) AS 就業者数, ROUND(a.value / t.total * 100, 1) AS 構成比 FROM a, t WHERE a.cat01 IN ('0110', '0070', '0090', '0180', '0100', '0200', '0140', '0060', '0120') ORDER BY a.value DESC
+WITH a AS (SELECT item_code, industry, value FROM e_stat.census.employed_persons_by_industry_and_small_area WHERE cat02 = '1' AND area_code = '13111'), t AS (SELECT value AS total FROM a WHERE item_code = '0010') SELECT a.industry AS 産業大分類, CAST(a.value AS BIGINT) AS 就業者数, ROUND(a.value / t.total * 100, 1) AS 構成比 FROM a, t WHERE a.item_code IN ('0110', '0070', '0090', '0180', '0100', '0200', '0140', '0060', '0120') ORDER BY a.value DESC
 ```
 
 ```spec
@@ -160,7 +160,7 @@ WITH a AS (SELECT cat01, industry, value FROM e_stat.census.census_small_area_in
 比率の高い町丁・字と低い町丁・字を5つずつ並べました。
 
 ```sql id=table_2
-WITH c AS (SELECT area_name, MAX(CASE WHEN cat01 = '0010' THEN value END) AS total, SUM(CASE WHEN cat01 IN ('0090', '0120', '0140') THEN value END) AS knowledge FROM e_stat.census.census_small_area_industry WHERE cat02 = '1' AND area LIKE '13111%' AND LENGTH(area) = 11 GROUP BY area_name), r AS (SELECT REPLACE(area_name, '大田区', '') AS 町丁字, CAST(total AS BIGINT) AS 就業者数, ROUND(100.0 * knowledge / total, 1) AS 知識産業比率, ROW_NUMBER() OVER (ORDER BY 100.0 * knowledge / total DESC) AS rn, COUNT(*) OVER () AS n FROM c WHERE total >= 500) SELECT 町丁字, 就業者数, 知識産業比率 FROM r WHERE rn <= 5 OR rn > n - 5 ORDER BY 知識産業比率 DESC
+WITH c AS (SELECT area_name, MAX(CASE WHEN item_code = '0010' THEN value END) AS total, SUM(CASE WHEN item_code IN ('0090', '0120', '0140') THEN value END) AS knowledge FROM e_stat.census.employed_persons_by_industry_and_small_area WHERE cat02 = '1' AND area_code LIKE '13111%' AND LENGTH(area_code) = 11 GROUP BY area_name), r AS (SELECT REPLACE(area_name, '大田区', '') AS 町丁字, CAST(total AS BIGINT) AS 就業者数, ROUND(100.0 * knowledge / total, 1) AS 知識産業比率, ROW_NUMBER() OVER (ORDER BY 100.0 * knowledge / total DESC) AS rn, COUNT(*) OVER () AS n FROM c WHERE total >= 500) SELECT 町丁字, 就業者数, 知識産業比率 FROM r WHERE rn <= 5 OR rn > n - 5 ORDER BY 知識産業比率 DESC
 ```
 
 ```spec
@@ -177,7 +177,7 @@ WITH c AS (SELECT area_name, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot
 知識産業の割合が高い田園調布と低い羽田について、産業構成を比較しました。地名ごとに全丁目を合算し、主な産業大分類の構成比を集計しています。
 
 ```sql id=profile
-WITH base AS (SELECT CASE WHEN area_name LIKE '大田区田園調布%' THEN 'denen' WHEN area_name LIKE '大田区羽田%' THEN 'haneda' END AS zone, cat01, value FROM e_stat.census.census_small_area_industry WHERE cat02 = '1' AND LENGTH(area) = 11 AND (area_name LIKE '大田区田園調布%' OR area_name LIKE '大田区羽田%')), agg AS (SELECT zone, cat01, SUM(value) AS v FROM base GROUP BY zone, cat01), tot AS (SELECT zone, v AS total FROM agg WHERE cat01 = '0010'), pct AS (SELECT a.zone, a.cat01, ROUND(a.v / t.total * 100, 1) AS p FROM agg a JOIN tot t USING (zone)) SELECT ind.name AS industry, MAX(CASE WHEN pct.zone = 'denen' THEN pct.p END) AS denen_pct, MAX(CASE WHEN pct.zone = 'haneda' THEN pct.p END) AS haneda_pct FROM (VALUES ('0060', '建設業'), ('0070', '製造業'), ('0090', '情報通信業'), ('0100', '運輸・郵便業'), ('0110', '卸売・小売業'), ('0120', '金融・保険業'), ('0140', '学術・専門技術'), ('0180', '医療・福祉')) AS ind (code, name) JOIN pct ON pct.cat01 = ind.code GROUP BY ind.name, ind.code ORDER BY ind.code
+WITH base AS (SELECT CASE WHEN area_name LIKE '大田区田園調布%' THEN 'denen' WHEN area_name LIKE '大田区羽田%' THEN 'haneda' END AS zone, item_code, value FROM e_stat.census.employed_persons_by_industry_and_small_area WHERE cat02 = '1' AND LENGTH(area_code) = 11 AND (area_name LIKE '大田区田園調布%' OR area_name LIKE '大田区羽田%')), agg AS (SELECT zone, item_code, SUM(value) AS v FROM base GROUP BY zone, item_code), tot AS (SELECT zone, v AS total FROM agg WHERE item_code = '0010'), pct AS (SELECT a.zone, a.item_code, ROUND(a.v / t.total * 100, 1) AS p FROM agg a JOIN tot t USING (zone)) SELECT ind.name AS industry, MAX(CASE WHEN pct.zone = 'denen' THEN pct.p END) AS denen_pct, MAX(CASE WHEN pct.zone = 'haneda' THEN pct.p END) AS haneda_pct FROM (VALUES ('0060', '建設業'), ('0070', '製造業'), ('0090', '情報通信業'), ('0100', '運輸・郵便業'), ('0110', '卸売・小売業'), ('0120', '金融・保険業'), ('0140', '学術・専門技術'), ('0180', '医療・福祉')) AS ind (code, name) JOIN pct ON pct.item_code = ind.code GROUP BY ind.name, ind.code ORDER BY ind.code
 ```
 
 ```sql id=profile_v
@@ -249,22 +249,22 @@ SELECT *, CASE "__series" WHEN 'denen_pct' THEN 0 WHEN 'haneda_pct' THEN 1 ELSE 
 
 本記事は総務省統計局の[令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)の小地域集計（[統計GIS](https://www.e-stat.go.jp/gis)）を、2026年7月11日時点で取得して集計しています。調査時点は2020年10月1日です。
 
-Queriaは、統計GISの国勢調査の小地域集計を、産業分類コードや秘匿区分の説明を付け、境界データと同じコードで結合できる形で公開しています。本記事で使った[産業別就業者数テーブル](/datasets/queria/e_stat/census/census_small_area_industry)と[町丁・字境界テーブル](/datasets/queria/e_stat/boundary/small_area)から、対象エリアの産業構成を町丁・字単位で集計できます。
+Queriaは、統計GISの国勢調査の小地域集計を、産業分類コードや秘匿区分の説明を付け、境界データと同じコードで結合できる形で公開しています。本記事で使った[産業別就業者数テーブル](/datasets/queria/e_stat/census/employed_persons_by_industry_and_small_area)と[町丁・字境界テーブル](/datasets/queria/e_stat/boundary/small_area_boundaries)から、対象エリアの産業構成を町丁・字単位で集計できます。
 
 ```sql id=ku_top
-WITH w AS (SELECT area_name, MAX(CASE WHEN cat01 = '0010' THEN value END) AS total, SUM(CASE WHEN cat01 IN ('0090', '0120', '0140') THEN value END) AS knowledge FROM e_stat.census.census_small_area_industry WHERE cat02 = '1' AND area IN ('13101', '13102', '13103', '13104', '13105', '13106', '13107', '13108', '13109', '13110', '13111', '13112', '13113', '13114', '13115', '13116', '13117', '13118', '13119', '13120', '13121', '13122', '13123') GROUP BY area_name) SELECT area_name, ROUND(knowledge / total * 100, 1) AS pct FROM w ORDER BY knowledge / total DESC, area_name LIMIT 7
+WITH w AS (SELECT area_name, MAX(CASE WHEN item_code = '0010' THEN value END) AS total, SUM(CASE WHEN item_code IN ('0090', '0120', '0140') THEN value END) AS knowledge FROM e_stat.census.employed_persons_by_industry_and_small_area WHERE cat02 = '1' AND area_code IN ('13101', '13102', '13103', '13104', '13105', '13106', '13107', '13108', '13109', '13110', '13111', '13112', '13113', '13114', '13115', '13116', '13117', '13118', '13119', '13120', '13121', '13122', '13123') GROUP BY area_name) SELECT area_name, ROUND(knowledge / total * 100, 1) AS pct FROM w ORDER BY knowledge / total DESC, area_name LIMIT 7
 ```
 
 ```sql id=ku_mid
-WITH w AS (SELECT area_name, MAX(CASE WHEN cat01 = '0010' THEN value END) AS total, SUM(CASE WHEN cat01 IN ('0090', '0120', '0140') THEN value END) AS knowledge FROM e_stat.census.census_small_area_industry WHERE cat02 = '1' AND area IN ('13101', '13102', '13103', '13104', '13105', '13106', '13107', '13108', '13109', '13110', '13111', '13112', '13113', '13114', '13115', '13116', '13117', '13118', '13119', '13120', '13121', '13122', '13123') GROUP BY area_name) SELECT area_name, ROUND(knowledge / total * 100, 1) AS pct FROM w ORDER BY knowledge / total DESC, area_name LIMIT 9 OFFSET 7
+WITH w AS (SELECT area_name, MAX(CASE WHEN item_code = '0010' THEN value END) AS total, SUM(CASE WHEN item_code IN ('0090', '0120', '0140') THEN value END) AS knowledge FROM e_stat.census.employed_persons_by_industry_and_small_area WHERE cat02 = '1' AND area_code IN ('13101', '13102', '13103', '13104', '13105', '13106', '13107', '13108', '13109', '13110', '13111', '13112', '13113', '13114', '13115', '13116', '13117', '13118', '13119', '13120', '13121', '13122', '13123') GROUP BY area_name) SELECT area_name, ROUND(knowledge / total * 100, 1) AS pct FROM w ORDER BY knowledge / total DESC, area_name LIMIT 9 OFFSET 7
 ```
 
 ```sql id=ku_bottom
-WITH w AS (SELECT area_name, MAX(CASE WHEN cat01 = '0010' THEN value END) AS total, SUM(CASE WHEN cat01 IN ('0090', '0120', '0140') THEN value END) AS knowledge FROM e_stat.census.census_small_area_industry WHERE cat02 = '1' AND area IN ('13101', '13102', '13103', '13104', '13105', '13106', '13107', '13108', '13109', '13110', '13111', '13112', '13113', '13114', '13115', '13116', '13117', '13118', '13119', '13120', '13121', '13122', '13123') GROUP BY area_name) SELECT area_name, ROUND(knowledge / total * 100, 1) AS pct FROM w ORDER BY knowledge / total DESC, area_name OFFSET 16
+WITH w AS (SELECT area_name, MAX(CASE WHEN item_code = '0010' THEN value END) AS total, SUM(CASE WHEN item_code IN ('0090', '0120', '0140') THEN value END) AS knowledge FROM e_stat.census.employed_persons_by_industry_and_small_area WHERE cat02 = '1' AND area_code IN ('13101', '13102', '13103', '13104', '13105', '13106', '13107', '13108', '13109', '13110', '13111', '13112', '13113', '13114', '13115', '13116', '13117', '13118', '13119', '13120', '13121', '13122', '13123') GROUP BY area_name) SELECT area_name, ROUND(knowledge / total * 100, 1) AS pct FROM w ORDER BY knowledge / total DESC, area_name OFFSET 16
 ```
 
 ```sql id=ota_map
-WITH c AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS total, SUM(CASE WHEN cat01 IN ('0090', '0120', '0140') THEN value END) AS knowledge FROM e_stat.census.census_small_area_industry WHERE cat02 = '1' AND area LIKE '13111%' AND LENGTH(area) = 11 GROUP BY area) SELECT b.area_name AS town, ST_AsGeoJSON(ST_Simplify(b.geometry, 0.0002)) AS geojson, ROUND(100.0 * c.knowledge / c.total, 1) AS rate, ROW_NUMBER() OVER (ORDER BY b.key_code) - 1 AS row_id FROM c JOIN e_stat.boundary.small_area b ON c.area = b.key_code WHERE b.city_name = '大田区' AND c.total >= 100 AND c.knowledge IS NOT NULL
+WITH c AS (SELECT area_code, MAX(CASE WHEN item_code = '0010' THEN value END) AS total, SUM(CASE WHEN item_code IN ('0090', '0120', '0140') THEN value END) AS knowledge FROM e_stat.census.employed_persons_by_industry_and_small_area WHERE cat02 = '1' AND area_code LIKE '13111%' AND LENGTH(area_code) = 11 GROUP BY area_code) SELECT b.area_name AS town, ST_AsGeoJSON(ST_Simplify(b.geometry, 0.0002)) AS geojson, ROUND(100.0 * c.knowledge / c.total, 1) AS rate, ROW_NUMBER() OVER (ORDER BY b.key_code) - 1 AS row_id FROM c JOIN e_stat.boundary.small_area_boundaries b ON c.area_code = b.key_code WHERE b.city_and_county = '大田区' AND c.total >= 100 AND c.knowledge IS NOT NULL
 ```
 
 

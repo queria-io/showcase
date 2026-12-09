@@ -43,17 +43,17 @@ socialAnnounce: |
 
 ## 地方の平均では、東北が2013年、北陸が2015年に近畿を上回った
 
-使うのは、国土交通省の公共工事設計労務単価を収録したテーブル（`mlit.construction.design_labor_unit_price`）です。2012年4月から2026年3月まで15回分の改定について、47都道府県と51職種の単価を持ちます。単価が設定されていない職種と県の組には行がありません。
+使うのは、国土交通省の公共工事設計労務単価を収録したテーブル（`mlit.construction.design_labor_unit_prices_by_prefecture`）です。2012年4月から2026年3月まで15回分の改定について、47都道府県と51職種の単価を持ちます。単価が設定されていない職種と県の組には行がありません。
 
 県ごとに設定される職種が違うので、15回すべてで47都道府県に単価がある28職種だけを使い、その単価を1日分ずつ合計した額で県を比較します。28職種は下の表のとおりです。土木工事の職種が中心で、大工や内装工のように一部の県で単価が設定されていない建築の職種は入りません。
 
 ```sql id=occ_list
 -- 比べる28職種の一覧（プロットはしない）
 SELECT string_agg(occupation, '、' ORDER BY occupation_code) AS trades, count(*) AS n,
-  (SELECT count(DISTINCT occupation_code) FROM mlit.construction.design_labor_unit_price WHERE applied_from <= DATE '2026-03-01') AS n_all
+  (SELECT count(DISTINCT occupation_code) FROM mlit.construction.design_labor_unit_prices_by_prefecture WHERE applied_from <= DATE '2026-03-01') AS n_all
 FROM (
   SELECT occupation_code, any_value(occupation) AS occupation
-  FROM mlit.construction.design_labor_unit_price
+  FROM mlit.construction.design_labor_unit_prices_by_prefecture
   WHERE applied_from <= DATE '2026-03-01'
   GROUP BY occupation_code
   HAVING count(DISTINCT prefecture_code || CAST(applied_from AS VARCHAR)) = 47 * 15
@@ -79,20 +79,20 @@ SELECT trades AS "比べる28職種", n AS "職種の数", n_all AS "収録し�
 -- 15回すべてで47都道府県に単価がある職種だけを使い、県ごとに単価を足す
 WITH occ AS (
   SELECT occupation_code
-  FROM mlit.construction.design_labor_unit_price
+  FROM mlit.construction.design_labor_unit_prices_by_prefecture
   WHERE applied_from <= DATE '2026-03-01'
   GROUP BY occupation_code
   HAVING count(DISTINCT prefecture_code || CAST(applied_from AS VARCHAR)) = 47 * 15
 ), b AS (
-  SELECT applied_from, region, prefecture_code, prefecture_name, sum(unit_price) AS basket, count(*) AS n_trades
-  FROM mlit.construction.design_labor_unit_price
+  SELECT applied_from, region, prefecture_code, prefecture, sum(unit_price) AS basket, count(*) AS n_trades
+  FROM mlit.construction.design_labor_unit_prices_by_prefecture
   WHERE occupation_code IN (SELECT occupation_code FROM occ) AND applied_from <= DATE '2026-03-01'
-  GROUP BY applied_from, region, prefecture_code, prefecture_name
+  GROUP BY applied_from, region, prefecture_code, prefecture
 )
-SELECT b.applied_from, year(b.applied_from) AS y, b.region, b.prefecture_code, b.prefecture_name, b.basket, b.n_trades,
+SELECT b.applied_from, year(b.applied_from) AS y, b.region, b.prefecture_code, b.prefecture, b.basket, b.n_trades,
   round(b.basket / t.basket, 3) AS ratio,
   rank() OVER (PARTITION BY b.applied_from ORDER BY b.basket DESC) AS rnk
-FROM b JOIN b AS t ON t.prefecture_name = '東京都' AND t.applied_from = b.applied_from
+FROM b JOIN b AS t ON t.prefecture = '東京都' AND t.applied_from = b.applied_from
 ```
 
 ```sql id=region_trend
@@ -191,7 +191,7 @@ SELECT *, CASE "key" WHEN 'tohoku' THEN '東北' WHEN 'hokuriku' THEN '北陸' W
 下の図は、28職種の合計額が東京都の何倍かを、2012年4月（灰色）と2026年3月（色付き）で並べたものです。2026年3月の値が大きい県ほど上にあります。赤は東北と北陸の県、青は近畿の府県です。
 
 ```sql id=pref_change
-SELECT a.prefecture_code, a.prefecture_name, a.region,
+SELECT a.prefecture_code, a.prefecture, a.region,
   CASE WHEN a.region IN ('東北', '北陸') THEN '#ef4444' WHEN a.region = '近畿' THEN '#3b82f6' ELSE '#64748b' END AS color,
   a.ratio AS ratio_2012, c.ratio AS ratio_2026, a.rnk AS rank_2012, c.rnk AS rank_2026,
   a.basket AS basket_2012, c.basket AS basket_2026,
@@ -199,7 +199,7 @@ SELECT a.prefecture_code, a.prefecture_name, a.region,
 FROM basket a
 JOIN basket c ON c.prefecture_code = a.prefecture_code AND c.applied_from = DATE '2026-03-01'
 WHERE a.applied_from = DATE '2012-04-01'
-ORDER BY c.ratio, a.prefecture_name
+ORDER BY c.ratio, a.prefecture
 ```
 
 ```sql id=pref_change_v
@@ -214,7 +214,7 @@ SELECT * FROM "pref_change" ORDER BY "ratio_2026" DESC
       "data": {
         "from": "pref_change_v"
       },
-      "y": "prefecture_name",
+      "y": "prefecture",
       "x1": "ratio_2012",
       "x2": "ratio_2026",
       "sort": {
@@ -229,7 +229,7 @@ SELECT * FROM "pref_change" ORDER BY "ratio_2026" DESC
         "from": "pref_change_v"
       },
       "x": "ratio_2012",
-      "y": "prefecture_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -243,7 +243,7 @@ SELECT * FROM "pref_change" ORDER BY "ratio_2026" DESC
         "from": "pref_change_v"
       },
       "x": "ratio_2026",
-      "y": "prefecture_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -279,7 +279,7 @@ SELECT * FROM "pref_change" ORDER BY "ratio_2026" DESC
 金額では、28職種を1日ずつ合計した額は2026年3月で東京都が95万2,600円、宮城県が99万3,400円、青森県が93万2,900円、大阪府が88万4,500円です。14年の上昇率は東北6県がいずれも110%を超え、近畿の7府県は81.6〜84.3%で、全国で上昇率が低い順の1位から7位を占めます。
 
 ```sql id=table_2
-SELECT prefecture_name AS "都道府県", basket_2012 AS "2012年4月（円）", basket_2026 AS "2026年3月（円）", rise_pct AS "上昇率（%）", rank_2012 AS "2012年の順位", rank_2026 AS "2026年の順位" FROM pref_change WHERE prefecture_name IN ('東京都', '宮城県', '石川県', '青森県', '大阪府', '兵庫県', '京都府') ORDER BY basket_2026 DESC
+SELECT prefecture AS "都道府県", basket_2012 AS "2012年4月（円）", basket_2026 AS "2026年3月（円）", rise_pct AS "上昇率（%）", rank_2012 AS "2012年の順位", rank_2026 AS "2026年の順位" FROM pref_change WHERE prefecture IN ('東京都', '宮城県', '石川県', '青森県', '大阪府', '兵庫県', '京都府') ORDER BY basket_2026 DESC
 ```
 
 ```spec
@@ -294,8 +294,8 @@ SELECT prefecture_name AS "都道府県", basket_2012 AS "2012年4月（円）",
 ```sql id=above_tokyo
 SELECT applied_from, y,
   count(*) FILTER (WHERE ratio > 1) AS n_above_tokyo,
-  max(rnk) FILTER (WHERE prefecture_name = '東京都') AS tokyo_rank,
-  max(rnk) FILTER (WHERE prefecture_name = '大阪府') AS osaka_rank
+  max(rnk) FILTER (WHERE prefecture = '東京都') AS tokyo_rank,
+  max(rnk) FILTER (WHERE prefecture = '大阪府') AS osaka_rank
 FROM basket
 GROUP BY applied_from, y
 ORDER BY applied_from
@@ -314,7 +314,7 @@ SELECT y AS "適用開始の年", n_above_tokyo AS "東京都を上回る県の�
 
 ## 職人の単価は、46道府県すべてで一般の給与より東京都との差が小さい
 
-職人の単価を、ほかの仕事を含めた一般の給与と並べます。e-Stat「[社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)」の都道府県別労働データ（`f_pref_labor`）にある所定内給与額（男）（`F620217`）は、厚生労働省の[賃金構造基本統計調査](https://www.mhlw.go.jp/toukei/list/chinginkouzou.html)による男性の一般労働者の月額で、全産業の値です。同じテーブルには女性の値（`F620218`）や、残業代を含む「きまって支給する現金給与額」（`F620215`・`F620216`）もあります。
+職人の単価を、ほかの仕事を含めた一般の給与と並べます。e-Stat「[社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)」の都道府県別労働データ（`labor_by_prefecture_annual`）にある所定内給与額（男）（`F620217`）は、厚生労働省の[賃金構造基本統計調査](https://www.mhlw.go.jp/toukei/list/chinginkouzou.html)による男性の一般労働者の月額で、全産業の値です。同じテーブルには女性の値（`F620218`）や、残業代を含む「きまって支給する現金給与額」（`F620215`・`F620216`）もあります。
 
 下の図は、横軸に2024年6月の所定内給与額（男）、縦軸に28職種の単価の合計を、どちらも東京都との比で置いたものです。単価は、2024年度の調査をもとに2025年3月から適用された値を使い、調査した年を統一しています。
 
@@ -333,7 +333,7 @@ SELECT y AS "適用開始の年", n_above_tokyo AS "東京都を上回る県の�
       "opacity": 0.8,
       "tip": true,
       "channels": {
-        "都道府県": "prefecture_name"
+        "都道府県": "prefecture"
       }
     },
     {
@@ -364,16 +364,16 @@ SELECT y AS "適用開始の年", n_above_tokyo AS "東京都を上回る県の�
 ```sql id=wage_vs_price
 WITH w AS (
   SELECT area_name, TRY_CAST(value AS DOUBLE) AS wage
-  FROM e_stat.ssds.f_pref_labor
-  WHERE cat01 = 'F620217' AND year = 2024 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL
+  FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual
+  WHERE item_code = 'F620217' AND year = 2024 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL
 )
-SELECT b.prefecture_name, w.wage, round(w.wage / t.wage, 3) AS wage_ratio, b.ratio AS price_ratio,
+SELECT b.prefecture, w.wage, round(w.wage / t.wage, 3) AS wage_ratio, b.ratio AS price_ratio,
   rank() OVER (ORDER BY w.wage DESC) AS wage_rank, b.rnk AS price_rank,
-  b.prefecture_name IN ('東京都', '神奈川県', '大阪府', '宮城県', '秋田県', '青森県') AS highlight,
-  CASE WHEN b.prefecture_name IN ('東京都', '神奈川県', '大阪府', '宮城県', '秋田県', '青森県') THEN b.prefecture_name ELSE '' END AS label,
+  b.prefecture IN ('東京都', '神奈川県', '大阪府', '宮城県', '秋田県', '青森県') AS highlight,
+  CASE WHEN b.prefecture IN ('東京都', '神奈川県', '大阪府', '宮城県', '秋田県', '青森県') THEN b.prefecture ELSE '' END AS label,
   CASE WHEN b.region IN ('東北', '北陸') THEN '#ef4444' WHEN b.region = '近畿' THEN '#3b82f6' ELSE '#94a3b8' END AS color
 FROM basket b
-JOIN w ON w.area_name = b.prefecture_name
+JOIN w ON w.area_name = b.prefecture
 JOIN w AS t ON t.area_name = '東京都'
 WHERE b.applied_from = DATE '2025-03-01'
 ORDER BY wage_ratio DESC
@@ -382,12 +382,12 @@ ORDER BY wage_ratio DESC
 ```sql id=wage_summary
 -- 一般の給与と職人の単価の東京都との比をまとめる（プロットはしない）
 SELECT round(corr(wage_ratio, price_ratio), 2) AS corr_ratio,
-  min(wage_ratio) FILTER (WHERE prefecture_name <> '東京都') AS wage_min, max(wage_ratio) FILTER (WHERE prefecture_name <> '東京都') AS wage_max,
-  min(price_ratio) FILTER (WHERE prefecture_name <> '東京都') AS price_min, max(price_ratio) FILTER (WHERE prefecture_name <> '東京都') AS price_max,
+  min(wage_ratio) FILTER (WHERE prefecture <> '東京都') AS wage_min, max(wage_ratio) FILTER (WHERE prefecture <> '東京都') AS wage_max,
+  min(price_ratio) FILTER (WHERE prefecture <> '東京都') AS price_min, max(price_ratio) FILTER (WHERE prefecture <> '東京都') AS price_max,
   count(*) FILTER (WHERE price_ratio > wage_ratio) AS n_price_above_wage,
-  arg_min(prefecture_name, price_ratio - wage_ratio) FILTER (WHERE prefecture_name <> '東京都') AS smallest_gap_pref,
-  round(min(price_ratio - wage_ratio) FILTER (WHERE prefecture_name <> '東京都'), 3) AS smallest_gap,
-  string_agg(prefecture_name || '（' || round(price_ratio - wage_ratio, 3) || '）', '、' ORDER BY price_ratio - wage_ratio) FILTER (WHERE price_ratio - wage_ratio < 0.12 AND prefecture_name <> '東京都') AS small_gap_prefs
+  arg_min(prefecture, price_ratio - wage_ratio) FILTER (WHERE prefecture <> '東京都') AS smallest_gap_pref,
+  round(min(price_ratio - wage_ratio) FILTER (WHERE prefecture <> '東京都'), 3) AS smallest_gap,
+  string_agg(prefecture || '（' || round(price_ratio - wage_ratio, 3) || '）', '、' ORDER BY price_ratio - wage_ratio) FILTER (WHERE price_ratio - wage_ratio < 0.12 AND prefecture <> '東京都') AS small_gap_prefs
 FROM wage_vs_price
 ```
 
@@ -403,7 +403,7 @@ SELECT corr_ratio AS "2つの比の相関", wage_min AS "給与の比の最小",
 ```
 
 ```sql id=table_5
-SELECT prefecture_name AS "都道府県", wage AS "所定内給与額（男・千円）", wage_rank AS "給与の順位", price_rank AS "単価の順位" FROM wage_vs_price WHERE highlight ORDER BY wage_rank
+SELECT prefecture AS "都道府県", wage AS "所定内給与額（男・千円）", wage_rank AS "給与の順位", price_rank AS "単価の順位" FROM wage_vs_price WHERE highlight ORDER BY wage_rank
 ```
 
 ```spec
@@ -415,7 +415,7 @@ SELECT prefecture_name AS "都道府県", wage AS "所定内給与額（男・�
 
 ## 単価の上昇率と工事の出来高の増減率の相関は-0.12
 
-国土交通省の[建設総合統計](https://www.mlit.go.jp/toukeijouhou/chojou/gai_sougou.htm)による都道府県別の建設工事出来高（`e_stat.construction.prefecture_monthly`）を使い、2012年と2025年の1年分の出来高の増減率と、28職種の単価の合計の上昇率（2012年4月→2026年3月）を県ごとに並べました。出来高は建築・土木、民間・公共を合わせた工事費を工事の進み具合に応じて月ごとに割り振った額で、物価の上昇分を含みます。
+国土交通省の[建設総合統計](https://www.mlit.go.jp/toukeijouhou/chojou/gai_sougou.htm)による都道府県別の建設工事出来高（`e_stat.construction.completed_work_by_prefecture_monthly`）を使い、2012年と2025年の1年分の出来高の増減率と、28職種の単価の合計の上昇率（2012年4月→2026年3月）を県ごとに並べました。出来高は建築・土木、民間・公共を合わせた工事費を工事の進み具合に応じて月ごとに割り振った額で、物価の上昇分を含みます。
 
 ```spec
 {
@@ -432,7 +432,7 @@ SELECT prefecture_name AS "都道府県", wage AS "所定内給与額（男・�
       "opacity": 0.8,
       "tip": true,
       "channels": {
-        "都道府県": "prefecture_name"
+        "都道府県": "prefecture"
       }
     },
     {
@@ -463,14 +463,14 @@ WITH o AS (
   SELECT prefecture_code,
     sum(output) FILTER (WHERE year = 2012) AS out_2012,
     sum(output) FILTER (WHERE year = 2025) AS out_2025
-  FROM e_stat.construction.prefecture_monthly
+  FROM e_stat.construction.completed_work_by_prefecture_monthly
   WHERE year IN (2012, 2025)
   GROUP BY prefecture_code
 )
-SELECT p.prefecture_name, o.out_2012, o.out_2025,
+SELECT p.prefecture, o.out_2012, o.out_2025,
   round(100 * (o.out_2025 / o.out_2012 - 1), 1) AS out_chg,
   p.rise_pct AS price_chg,
-  CASE WHEN p.prefecture_name IN ('宮城県', '青森県', '滋賀県', '大阪府', '石川県', '東京都') THEN p.prefecture_name ELSE '' END AS label,
+  CASE WHEN p.prefecture IN ('宮城県', '青森県', '滋賀県', '大阪府', '石川県', '東京都') THEN p.prefecture ELSE '' END AS label,
   p.color
 FROM pref_change p JOIN o ON o.prefecture_code = p.prefecture_code
 ORDER BY out_chg
@@ -479,7 +479,7 @@ ORDER BY out_chg
 ```sql id=output_corr
 -- 出来高と単価の増減率の相関（プロットはしない）
 SELECT round(corr(out_chg, price_chg), 2) AS corr_out_price, count(*) AS n_pref,
-  string_agg(prefecture_name || '（' || out_chg || '%）', '、' ORDER BY out_chg) FILTER (WHERE out_chg < 0) AS output_down
+  string_agg(prefecture || '（' || out_chg || '%）', '、' ORDER BY out_chg) FILTER (WHERE out_chg < 0) AS output_down
 FROM output_vs_price
 ```
 
@@ -503,6 +503,6 @@ SELECT corr_out_price AS "出来高と単価の増減率の相関", n_pref AS "�
 
 本記事は、国土交通省・農林水産省の[公共工事設計労務単価](https://www.mlit.go.jp/totikensangyo/const/1_6_bt_000217.html)、国土交通省の[建設総合統計](https://www.mlit.go.jp/toukeijouhou/chojou/gai_sougou.htm)、e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)の都道府県別労働データ（元データは厚生労働省の[賃金構造基本統計調査](https://www.mhlw.go.jp/toukei/list/chinginkouzou.html)）を、2026年11月11日時点で集計しています。単価は2012年4月から2026年3月までの15回分、出来高は2012年と2025年の暦年の合計、給与は2024年の値です。
 
-Queriaは、国土交通省やe-Statの統計を、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[公共工事設計労務単価のテーブル](/datasets/queria/mlit/construction/design_labor_unit_price)から、47都道府県・15回分の単価を並べて、自社の県と職種の単価が14年でどう動いたかを確認できます。
+Queriaは、国土交通省やe-Statの統計を、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[公共工事設計労務単価のテーブル](/datasets/queria/mlit/construction/design_labor_unit_prices_by_prefecture)から、47都道府県・15回分の単価を並べて、自社の県と職種の単価が14年でどう動いたかを確認できます。
 
 

@@ -38,8 +38,8 @@ socialAnnounce: |-
 
 | データ                                | 単位             | 内容                         |
 | ------------------------------------- | ---------------- | ---------------------------- |
-| 国勢調査 小地域（`small_area`）       | 丁目（町丁・字） | 人口・世帯数・境界（2020年） |
-| 不動産取引価格（`mart_trade_prices`） | 町名（地区）     | 中古マンションの取引価格     |
+| 国勢調査 小地域（`small_area_boundaries`）       | 丁目（町丁・字） | 人口・世帯数・境界（2020年） |
+| 不動産取引価格（`trade_prices`） | 町名（地区）     | 中古マンションの取引価格     |
 
 国勢調査小地域は全数調査なので、丁目単位の世帯数まで把握できます。不動産取引価格は町名（丁目番号を除いた大字・町名）単位です。中古マンションの取引価格を専有面積で割った㎡単価の中央値を、2020〜2024年の取引件数が10件以上の町名について算出します。
 
@@ -141,16 +141,16 @@ socialAnnounce: |-
 
 本記事は総務省統計局の[令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)小地域集計と、国土交通省の[不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)が公開する不動産取引価格情報を、2026年7月11日時点で取得して集計しています。対象は東京都江東区です。
 
-Queriaは、国勢調査や不動産取引価格を、列名と単位を統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[不動産取引価格のテーブル](/datasets/queria/reinfolib/main/mart_trade_prices)で対象の市区町村を変えると、ほかの区や市でも町名ごとの㎡単価を集計できます。
+Queriaは、国勢調査や不動産取引価格を、列名と単位を統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[不動産取引価格のテーブル](/datasets/queria/reinfolib/real_estate/trade_prices)で対象の市区町村を変えると、ほかの区や市でも町名ごとの㎡単価を集計できます。
 
 ```sql id=density_map
-SELECT s.area_name AS pref_name, ST_AsGeoJSON(ST_Simplify(s.geometry, 0.0003)) AS geojson, ROUND(s.setai / (s.area_m2 / 1000000)) AS value, ROW_NUMBER() OVER (ORDER BY s.area_name) - 1 AS row_id FROM e_stat.boundary.small_area s WHERE s.city_name = '江東区' AND s.setai > 0 AND s.area_m2 > 0
+SELECT s.area_name AS pref_name, ST_AsGeoJSON(ST_Simplify(s.geometry, 0.0003)) AS geojson, ROUND(s.households / (s.area_m2 / 1000000)) AS value, ROW_NUMBER() OVER (ORDER BY s.area_name) - 1 AS row_id FROM e_stat.boundary.small_area_boundaries s WHERE s.city_and_county = '江東区' AND s.households > 0 AND s.area_m2 > 0
 ```
 
 ```sql id=price_rank
-WITH p AS (SELECT district_name, ROUND(MEDIAN(trade_price / area) / 10000, 1) AS man FROM reinfolib.main.mart_trade_prices WHERE municipality = '江東区' AND property_type = '中古マンション等' AND trade_price > 0 AND area > 0 AND year BETWEEN 2020 AND 2024 GROUP BY district_name HAVING COUNT(*) >= 10) SELECT district_name, man FROM (SELECT district_name, man FROM p ORDER BY man DESC LIMIT 15) ORDER BY man ASC
+WITH p AS (SELECT district_name, ROUND(MEDIAN(trade_price / area) / 10000, 1) AS man FROM reinfolib.real_estate.trade_prices WHERE city_and_county = '江東区' AND property_type = '中古マンション等' AND trade_price > 0 AND area > 0 AND year BETWEEN 2020 AND 2024 GROUP BY district_name HAVING COUNT(*) >= 10) SELECT district_name, man FROM (SELECT district_name, man FROM p ORDER BY man DESC LIMIT 15) ORDER BY man ASC
 ```
 
 ```sql id=price_map
-WITH price AS (SELECT district_name, ROUND(MEDIAN(trade_price / area) / 10000, 1) AS man FROM reinfolib.main.mart_trade_prices WHERE municipality = '江東区' AND property_type = '中古マンション等' AND trade_price > 0 AND area > 0 AND year BETWEEN 2020 AND 2024 GROUP BY district_name HAVING COUNT(*) >= 10) SELECT s.area_name AS pref_name, ST_AsGeoJSON(ST_Simplify(s.geometry, 0.0003)) AS geojson, p.man AS value, ROW_NUMBER() OVER (ORDER BY s.area_name) - 1 AS row_id FROM e_stat.boundary.small_area s JOIN price p ON REGEXP_REPLACE(s.area_name, '(一|二|三|四|五|六|七|八|九|十)+丁目$', '') = p.district_name WHERE s.city_name = '江東区' AND s.setai > 0
+WITH price AS (SELECT district_name, ROUND(MEDIAN(trade_price / area) / 10000, 1) AS man FROM reinfolib.real_estate.trade_prices WHERE city_and_county = '江東区' AND property_type = '中古マンション等' AND trade_price > 0 AND area > 0 AND year BETWEEN 2020 AND 2024 GROUP BY district_name HAVING COUNT(*) >= 10) SELECT s.area_name AS pref_name, ST_AsGeoJSON(ST_Simplify(s.geometry, 0.0003)) AS geojson, p.man AS value, ROW_NUMBER() OVER (ORDER BY s.area_name) - 1 AS row_id FROM e_stat.boundary.small_area_boundaries s JOIN price p ON REGEXP_REPLACE(s.area_name, '(一|二|三|四|五|六|七|八|九|十)+丁目$', '') = p.district_name WHERE s.city_and_county = '江東区' AND s.households > 0
 ```

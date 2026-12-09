@@ -33,7 +33,7 @@ socialAnnounce: |-
 
 ## 区単位の高齢化率は、中央区の21.6%から若葉区の30.4%まで
 
-使ったのは e-Stat の令和2年国勢調査 小地域集計（`census_small_area_age`）です。町丁・字ごとに、男女・年齢5歳階級別の人口が入っています。年齢は5歳階級のほか、次の区分の合計もあります。
+使ったのは e-Stat の令和2年国勢調査 小地域集計（`population_by_age_and_small_area`）です。町丁・字ごとに、男女・年齢5歳階級別の人口が入っています。年齢は5歳階級のほか、次の区分の合計もあります。
 
 | コード | 内容                     |
 | ------ | ------------------------ |
@@ -43,10 +43,10 @@ socialAnnounce: |-
 | 0190   | 65歳以上（老年人口）     |
 | 0200   | 75歳以上                 |
 
-高齢化率は「65歳以上人口（0190）÷ 総人口（0010）」で求めます。総人口は年齢不詳を含む値なので、年齢不詳の回答が多い地区では高齢化率がやや低くなります。境界データ（`small_area`）と町丁・字コードで結合すると、地図に描けます。千葉市の6区の値は次のとおりです。
+高齢化率は「65歳以上人口（0190）÷ 総人口（0010）」で求めます。総人口は年齢不詳を含む値なので、年齢不詳の回答が多い地区では高齢化率がやや低くなります。境界データ（`small_area_boundaries`）と町丁・字コードで結合すると、地図に描けます。千葉市の6区の値は次のとおりです。
 
 ```sql id=table_1
-SELECT REPLACE(b.city_name, '千葉市', '') AS 区, ROUND(SUM(CASE WHEN a.cat01 = '0010' THEN a.value END)) AS 人口, ROUND(100.0 * SUM(CASE WHEN a.cat01 = '0170' THEN a.value END) / SUM(CASE WHEN a.cat01 = '0010' THEN a.value END), 1) AS 年少人口率, ROUND(100.0 * SUM(CASE WHEN a.cat01 = '0190' THEN a.value END) / SUM(CASE WHEN a.cat01 = '0010' THEN a.value END), 1) AS 高齢化率 FROM e_stat.census.census_small_area_age a JOIN e_stat.boundary.small_area b ON a.area = b.key_code WHERE a.cat02 = '1' AND b.city_name LIKE '千葉市%' GROUP BY b.city_name ORDER BY 高齢化率 DESC
+SELECT REPLACE(b.city_and_county, '千葉市', '') AS 区, ROUND(SUM(CASE WHEN a.item_code = '0010' THEN a.value END)) AS 人口, ROUND(100.0 * SUM(CASE WHEN a.item_code = '0170' THEN a.value END) / SUM(CASE WHEN a.item_code = '0010' THEN a.value END), 1) AS 年少人口率, ROUND(100.0 * SUM(CASE WHEN a.item_code = '0190' THEN a.value END) / SUM(CASE WHEN a.item_code = '0010' THEN a.value END), 1) AS 高齢化率 FROM e_stat.census.population_by_age_and_small_area a JOIN e_stat.boundary.small_area_boundaries b ON a.area_code = b.key_code WHERE a.cat02 = '1' AND b.city_and_county LIKE '千葉市%' GROUP BY b.city_and_county ORDER BY 高齢化率 DESC
 ```
 
 ```spec
@@ -89,7 +89,7 @@ SELECT REPLACE(b.city_name, '千葉市', '') AS 区, ROUND(SUM(CASE WHEN a.cat01
 高齢化率が対照的な町丁・字を取り出しました。
 
 ```sql id=table_2
-WITH age AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot, MAX(CASE WHEN cat01 = '0190' THEN value END) AS sen FROM e_stat.census.census_small_area_age WHERE cat02 = '1' GROUP BY area) SELECT REPLACE(b.city_name, '千葉市', '') AS 区, b.area_name AS 町丁字, ROUND(a.tot) AS 人口, ROUND(100.0 * a.sen / a.tot, 1) AS 高齢化率 FROM age a JOIN e_stat.boundary.small_area b ON a.area = b.key_code WHERE b.area_name IN ('千城台南二丁目', '高浜六丁目', 'あすみが丘東五丁目', '幕張西四丁目') AND b.city_name LIKE '千葉市%' ORDER BY 高齢化率 DESC
+WITH age AS (SELECT area_code, MAX(CASE WHEN item_code = '0010' THEN value END) AS tot, MAX(CASE WHEN item_code = '0190' THEN value END) AS sen FROM e_stat.census.population_by_age_and_small_area WHERE cat02 = '1' GROUP BY area_code) SELECT REPLACE(b.city_and_county, '千葉市', '') AS 区, b.area_name AS 町丁字, ROUND(a.tot) AS 人口, ROUND(100.0 * a.sen / a.tot, 1) AS 高齢化率 FROM age a JOIN e_stat.boundary.small_area_boundaries b ON a.area_code = b.key_code WHERE b.area_name IN ('千城台南二丁目', '高浜六丁目', 'あすみが丘東五丁目', '幕張西四丁目') AND b.city_and_county LIKE '千葉市%' ORDER BY 高齢化率 DESC
 ```
 
 ```spec
@@ -146,12 +146,12 @@ WITH age AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot, M
 
 本記事は総務省統計局の[令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)の小地域集計（[統計GIS](https://www.e-stat.go.jp/gis)）を、2026年7月11日時点で取得して集計しています。調査時点は2020年10月1日で、対象は千葉市の6区の町丁・字です。
 
-Queriaは、国勢調査の小地域集計と境界データを、列名・単位・年齢区分のコードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[小地域 年齢別人口テーブル](/datasets/queria/e_stat/census/census_small_area_age)で対象の市区町村を変えると、ほかの市区町村でも同じ地図を描けます。
+Queriaは、国勢調査の小地域集計と境界データを、列名・単位・年齢区分のコードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[小地域 年齢別人口テーブル](/datasets/queria/e_stat/census/population_by_age_and_small_area)で対象の市区町村を変えると、ほかの市区町村でも同じ地図を描けます。
 
 ```sql id=aging_map
-WITH age AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot, MAX(CASE WHEN cat01 = '0190' THEN value END) AS sen FROM e_stat.census.census_small_area_age WHERE cat02 = '1' GROUP BY area) SELECT b.area_name AS town, ST_AsGeoJSON(ST_Simplify(b.geometry, 0.0003)) AS geojson, ROUND(100.0 * a.sen / a.tot, 1) AS rate, ROW_NUMBER() OVER (ORDER BY b.key_code) - 1 AS row_id FROM age a JOIN e_stat.boundary.small_area b ON a.area = b.key_code WHERE b.city_name LIKE '千葉市%' AND a.tot >= 100
+WITH age AS (SELECT area_code, MAX(CASE WHEN item_code = '0010' THEN value END) AS tot, MAX(CASE WHEN item_code = '0190' THEN value END) AS sen FROM e_stat.census.population_by_age_and_small_area WHERE cat02 = '1' GROUP BY area_code) SELECT b.area_name AS town, ST_AsGeoJSON(ST_Simplify(b.geometry, 0.0003)) AS geojson, ROUND(100.0 * a.sen / a.tot, 1) AS rate, ROW_NUMBER() OVER (ORDER BY b.key_code) - 1 AS row_id FROM age a JOIN e_stat.boundary.small_area_boundaries b ON a.area_code = b.key_code WHERE b.city_and_county LIKE '千葉市%' AND a.tot >= 100
 ```
 
 ```sql id=age_scatter
-WITH age AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot, MAX(CASE WHEN cat01 = '0170' THEN value END) AS young, MAX(CASE WHEN cat01 = '0190' THEN value END) AS sen FROM e_stat.census.census_small_area_age WHERE cat02 = '1' GROUP BY area) SELECT b.area_name AS town, ROUND(100.0 * a.young / a.tot, 1) AS young_rate, ROUND(100.0 * a.sen / a.tot, 1) AS aging_rate FROM age a JOIN e_stat.boundary.small_area b ON a.area = b.key_code WHERE b.city_name LIKE '千葉市%' AND a.tot >= 100
+WITH age AS (SELECT area_code, MAX(CASE WHEN item_code = '0010' THEN value END) AS tot, MAX(CASE WHEN item_code = '0170' THEN value END) AS young, MAX(CASE WHEN item_code = '0190' THEN value END) AS sen FROM e_stat.census.population_by_age_and_small_area WHERE cat02 = '1' GROUP BY area_code) SELECT b.area_name AS town, ROUND(100.0 * a.young / a.tot, 1) AS young_rate, ROUND(100.0 * a.sen / a.tot, 1) AS aging_rate FROM age a JOIN e_stat.boundary.small_area_boundaries b ON a.area_code = b.key_code WHERE b.city_and_county LIKE '千葉市%' AND a.tot >= 100
 ```

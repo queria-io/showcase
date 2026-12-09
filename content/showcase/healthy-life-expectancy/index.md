@@ -23,7 +23,7 @@ sources:
   - title: 健康寿命の令和元年値について（第16回健康日本21（第二次）推進専門委員会 資料3-1）
     url: https://www.mhlw.go.jp/content/10904750/000872952.pdf
     publisher: 厚生労働省
-agentHint: 女性の健康寿命（cat01=I1602）の2019年の都道府県ランキングを出して、男性で上位だった大分・山梨と同じ顔ぶれになるか比べて。女性の平均寿命（I1102）との差＝不健康な期間も都道府県別に出して
+agentHint: 女性の健康寿命（item_code=I1602）の2019年の都道府県ランキングを出して、男性で上位だった大分・山梨と同じ顔ぶれになるか比べて。女性の平均寿命（I1102）との差＝不健康な期間も都道府県別に出して
 ---
 
 2019年の男性の健康寿命は、最も長い大分県が73.72歳、最も短い岩手県が71.39歳で、2.33歳の差がありました。全国では、平均寿命と健康寿命の差（不健康な期間）が男性で約8.9年、女性で約12.3年です。健康寿命と平均寿命の都道府県の相関は0.471で、平均寿命が2位の長野県は、健康寿命では30位でした。
@@ -444,78 +444,78 @@ agentHint: 女性の健康寿命（cat01=I1602）の2019年の都道府県ラン
 
 ## データの出典
 
-本記事は e-Stat [社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)（総務省統計局）の `e_stat.ssds.i_pref_health` を2026年8月30日時点で集計しています。使った分類コードは、平均寿命が男性 I1101・女性 I1102、健康寿命が男性 I1601・女性 I1602 です。健康寿命は2010年から2019年までの4時点、平均寿命は1975年から2020年までの10時点の値が入っています。元データは厚生労働省の[令和2年都道府県別生命表](https://www.mhlw.go.jp/toukei/saikin/hw/life/tdfk20/index.html)と[健康寿命の令和元年値について](https://www.mhlw.go.jp/content/10904750/000872952.pdf)で、健康寿命は簡易生命表・人口動態統計・国民生活基礎調査・推計人口からサリバン法で算出された値です。指標の定義は[項目定義 I 健康・医療](https://www.e-stat.go.jp/koumoku/koumoku_teigi/I) によります。
+本記事は e-Stat [社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)（総務省統計局）の `e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual` を2026年8月30日時点で集計しています。使った分類コードは、平均寿命が男性 I1101・女性 I1102、健康寿命が男性 I1601・女性 I1602 です。健康寿命は2010年から2019年までの4時点、平均寿命は1975年から2020年までの10時点の値が入っています。元データは厚生労働省の[令和2年都道府県別生命表](https://www.mhlw.go.jp/toukei/saikin/hw/life/tdfk20/index.html)と[健康寿命の令和元年値について](https://www.mhlw.go.jp/content/10904750/000872952.pdf)で、健康寿命は簡易生命表・人口動態統計・国民生活基礎調査・推計人口からサリバン法で算出された値です。指標の定義は[項目定義 I 健康・医療](https://www.e-stat.go.jp/koumoku/koumoku_teigi/I) によります。
 
-Queria は、社会・人口統計体系のデータを、列名・単位・文字コードを統一し、各列の意味の説明を付けて公開しています。本記事で使った[都道府県別の健康・寿命統計テーブル](/datasets/queria/e_stat/ssds/i_pref_health)から、任意の都道府県の健康寿命と平均寿命を取り出せます。
+Queria は、社会・人口統計体系のデータを、列名・単位・文字コードを統一し、各列の意味の説明を付けて公開しています。本記事で使った[都道府県別の健康・寿命統計テーブル](/datasets/queria/e_stat/social_demographic_statistics/health_and_medical_care_by_prefecture_annual)から、任意の都道府県の健康寿命と平均寿命を取り出せます。
 
 ```sql id=le_male
-SELECT year, TRY_CAST(value AS DOUBLE) AS years FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1101' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year >= 2000 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS years FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1101' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year >= 2000 ORDER BY year
 ```
 
 ```sql id=le_female
-SELECT year, TRY_CAST(value AS DOUBLE) AS years FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1102' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year >= 2000 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS years FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1102' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year >= 2000 ORDER BY year
 ```
 
 ```sql id=hle_male
-SELECT year, TRY_CAST(value AS DOUBLE) AS years FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1601' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year >= 2000 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS years FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1601' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year >= 2000 ORDER BY year
 ```
 
 ```sql id=hle_female
-SELECT year, TRY_CAST(value AS DOUBLE) AS years FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1602' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year >= 2000 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS years FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1602' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year >= 2000 ORDER BY year
 ```
 
 ```sql id=hle_top
-WITH ranked AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS healthy_years, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ) SELECT area_name, healthy_years FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH ranked AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS healthy_years, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ) SELECT area_name, healthy_years FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=hle_mid
-WITH ranked AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS healthy_years, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ) SELECT area_name, healthy_years FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH ranked AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS healthy_years, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ) SELECT area_name, healthy_years FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=hle_bottom
-WITH ranked AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS healthy_years, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ) SELECT area_name, healthy_years FROM ranked WHERE rn > 37 ORDER BY rn
+WITH ranked AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS healthy_years, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ) SELECT area_name, healthy_years FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=gap_top
-WITH healthy AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS hle FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), life AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS le FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1101' AND year = 2020 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), ranked AS ( SELECT h.area_name, ROUND(l.le - h.hle, 2) AS unhealthy_years, ROW_NUMBER() OVER (ORDER BY (l.le - h.hle) DESC, h.area_name) AS rn FROM healthy h JOIN life l ON h.area_name = l.area_name ) SELECT area_name, unhealthy_years FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH healthy AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS hle FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), life AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS le FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1101' AND year = 2020 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), ranked AS ( SELECT h.area_name, ROUND(l.le - h.hle, 2) AS unhealthy_years, ROW_NUMBER() OVER (ORDER BY (l.le - h.hle) DESC, h.area_name) AS rn FROM healthy h JOIN life l ON h.area_name = l.area_name ) SELECT area_name, unhealthy_years FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=gap_mid
-WITH healthy AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS hle FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), life AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS le FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1101' AND year = 2020 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), ranked AS ( SELECT h.area_name, ROUND(l.le - h.hle, 2) AS unhealthy_years, ROW_NUMBER() OVER (ORDER BY (l.le - h.hle) DESC, h.area_name) AS rn FROM healthy h JOIN life l ON h.area_name = l.area_name ) SELECT area_name, unhealthy_years FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH healthy AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS hle FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), life AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS le FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1101' AND year = 2020 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), ranked AS ( SELECT h.area_name, ROUND(l.le - h.hle, 2) AS unhealthy_years, ROW_NUMBER() OVER (ORDER BY (l.le - h.hle) DESC, h.area_name) AS rn FROM healthy h JOIN life l ON h.area_name = l.area_name ) SELECT area_name, unhealthy_years FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=gap_bottom
-WITH healthy AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS hle FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), life AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS le FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1101' AND year = 2020 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), ranked AS ( SELECT h.area_name, ROUND(l.le - h.hle, 2) AS unhealthy_years, ROW_NUMBER() OVER (ORDER BY (l.le - h.hle) DESC, h.area_name) AS rn FROM healthy h JOIN life l ON h.area_name = l.area_name ) SELECT area_name, unhealthy_years FROM ranked WHERE rn > 37 ORDER BY rn
+WITH healthy AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS hle FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), life AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS le FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1101' AND year = 2020 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), ranked AS ( SELECT h.area_name, ROUND(l.le - h.hle, 2) AS unhealthy_years, ROW_NUMBER() OVER (ORDER BY (l.le - h.hle) DESC, h.area_name) AS rn FROM healthy h JOIN life l ON h.area_name = l.area_name ) SELECT area_name, unhealthy_years FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=imp_top
-WITH y2010 AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS v2010 FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1601' AND year = 2010 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), y2019 AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS v2019 FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), ranked AS ( SELECT a.area_name, ROUND(b.v2019 - a.v2010, 2) AS improvement, ROW_NUMBER() OVER (ORDER BY (b.v2019 - a.v2010) DESC, a.area_name) AS rn FROM y2010 a JOIN y2019 b ON a.area_name = b.area_name ) SELECT area_name, improvement FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH y2010 AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS v2010 FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1601' AND year = 2010 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), y2019 AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS v2019 FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), ranked AS ( SELECT a.area_name, ROUND(b.v2019 - a.v2010, 2) AS improvement, ROW_NUMBER() OVER (ORDER BY (b.v2019 - a.v2010) DESC, a.area_name) AS rn FROM y2010 a JOIN y2019 b ON a.area_name = b.area_name ) SELECT area_name, improvement FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=imp_mid
-WITH y2010 AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS v2010 FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1601' AND year = 2010 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), y2019 AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS v2019 FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), ranked AS ( SELECT a.area_name, ROUND(b.v2019 - a.v2010, 2) AS improvement, ROW_NUMBER() OVER (ORDER BY (b.v2019 - a.v2010) DESC, a.area_name) AS rn FROM y2010 a JOIN y2019 b ON a.area_name = b.area_name ) SELECT area_name, improvement FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH y2010 AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS v2010 FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1601' AND year = 2010 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), y2019 AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS v2019 FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), ranked AS ( SELECT a.area_name, ROUND(b.v2019 - a.v2010, 2) AS improvement, ROW_NUMBER() OVER (ORDER BY (b.v2019 - a.v2010) DESC, a.area_name) AS rn FROM y2010 a JOIN y2019 b ON a.area_name = b.area_name ) SELECT area_name, improvement FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=imp_bottom
-WITH y2010 AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS v2010 FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1601' AND year = 2010 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), y2019 AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS v2019 FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), ranked AS ( SELECT a.area_name, ROUND(b.v2019 - a.v2010, 2) AS improvement, ROW_NUMBER() OVER (ORDER BY (b.v2019 - a.v2010) DESC, a.area_name) AS rn FROM y2010 a JOIN y2019 b ON a.area_name = b.area_name ) SELECT area_name, improvement FROM ranked WHERE rn > 37 ORDER BY rn
+WITH y2010 AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS v2010 FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1601' AND year = 2010 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), y2019 AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS v2019 FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), ranked AS ( SELECT a.area_name, ROUND(b.v2019 - a.v2010, 2) AS improvement, ROW_NUMBER() OVER (ORDER BY (b.v2019 - a.v2010) DESC, a.area_name) AS rn FROM y2010 a JOIN y2019 b ON a.area_name = b.area_name ) SELECT area_name, improvement FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=le_hle
-WITH h AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS hle FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), l AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS le FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1101' AND year = 2020 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ) SELECT h.area_name, h.hle, l.le, RANK() OVER (ORDER BY h.hle DESC) AS hle_rank, RANK() OVER (ORDER BY l.le DESC) AS le_rank FROM h JOIN l ON h.area_name = l.area_name ORDER BY h.area_name
+WITH h AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS hle FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), l AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS le FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1101' AND year = 2020 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ) SELECT h.area_name, h.hle, l.le, RANK() OVER (ORDER BY h.hle DESC) AS hle_rank, RANK() OVER (ORDER BY l.le DESC) AS le_rank FROM h JOIN l ON h.area_name = l.area_name ORDER BY h.area_name
 ```
 
 ```sql id=spread
-WITH h AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS hle FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), l AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS le FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1101' AND year = 2020 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ) SELECT COUNT(*) AS pref_count, ROUND(MAX(hle) - MIN(hle), 2) AS hle_range, ROUND(MAX(le) - MIN(le), 2) AS le_range, ROUND(CORR(hle, le), 3) AS corr_hle_le FROM h JOIN l ON h.area_name = l.area_name
+WITH h AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS hle FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1601' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), l AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS le FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1101' AND year = 2020 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ) SELECT COUNT(*) AS pref_count, ROUND(MAX(hle) - MIN(hle), 2) AS hle_range, ROUND(MAX(le) - MIN(le), 2) AS le_range, ROUND(CORR(hle, le), 3) AS corr_hle_le FROM h JOIN l ON h.area_name = l.area_name
 ```
 
 ```sql id=rank_shift
-WITH y AS ( SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I1601' AND year IN (2010, 2019) AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), r AS ( SELECT year, area_name, v, RANK() OVER (PARTITION BY year ORDER BY v DESC) AS rn FROM y ) SELECT a.area_name, a.rn AS rank_2010, b.rn AS rank_2019, ROUND(b.v - a.v, 2) AS change_years FROM r a JOIN r b ON a.area_name = b.area_name AND a.year = 2010 AND b.year = 2019 ORDER BY a.area_name
+WITH y AS ( SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I1601' AND year IN (2010, 2019) AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ), r AS ( SELECT year, area_name, v, RANK() OVER (PARTITION BY year ORDER BY v DESC) AS rn FROM y ) SELECT a.area_name, a.rn AS rank_2010, b.rn AS rank_2019, ROUND(b.v - a.v, 2) AS change_years FROM r a JOIN r b ON a.area_name = b.area_name AND a.year = 2010 AND b.year = 2019 ORDER BY a.area_name
 ```
 
 ```sql id=coverage
-SELECT cat01, MIN(year) AS min_year, MAX(year) AS max_year, COUNT(DISTINCT year) AS year_count FROM e_stat.ssds.i_pref_health WHERE cat01 IN ('I1101', 'I1102', 'I1601', 'I1602') AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY cat01 ORDER BY cat01
+SELECT item_code, MIN(year) AS min_year, MAX(year) AS max_year, COUNT(DISTINCT year) AS year_count FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code IN ('I1101', 'I1102', 'I1601', 'I1602') AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY item_code ORDER BY item_code
 ```
 
 ```sql id=pref_counts
-SELECT year, COUNT(DISTINCT CASE WHEN cat01 = 'I1101' THEN area_name END) AS le_pref, COUNT(DISTINCT CASE WHEN cat01 = 'I1601' THEN area_name END) AS hle_pref FROM e_stat.ssds.i_pref_health WHERE cat01 IN ('I1101', 'I1601') AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year >= 2000 GROUP BY year ORDER BY year
+SELECT year, COUNT(DISTINCT CASE WHEN item_code = 'I1101' THEN area_name END) AS le_pref, COUNT(DISTINCT CASE WHEN item_code = 'I1601' THEN area_name END) AS hle_pref FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code IN ('I1101', 'I1601') AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year >= 2000 GROUP BY year ORDER BY year
 ```

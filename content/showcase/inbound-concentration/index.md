@@ -39,7 +39,7 @@ socialAnnounce: |-
 
 ## 2024年は3都府県が2019年より59.5%多く、それ以外の44道県は12.0%多い
 
-使うのは e-Stat「[社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)」の都道府県別の文化・スポーツデータ（[`g_pref_culture`](/datasets/queria/e_stat/ssds/g_pref_culture)）です。もとは観光庁の[宿泊旅行統計調査](https://www.mlit.go.jp/kankocho/tokei_hakusyo/shukuhakutokei.html)で、外国人の宿泊は次の6つが収録されています。この記事では延べ宿泊者数の5つを使います。
+使うのは e-Stat「[社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)」の都道府県別の文化・スポーツデータ（[`culture_and_sports_by_prefecture_annual`](/datasets/queria/e_stat/social_demographic_statistics/culture_and_sports_by_prefecture_annual)）です。もとは観光庁の[宿泊旅行統計調査](https://www.mlit.go.jp/kankocho/tokei_hakusyo/shukuhakutokei.html)で、外国人の宿泊は次の6つが収録されています。この記事では延べ宿泊者数の5つを使います。
 
 | コード  | 内容                       |
 | ------- | -------------------------- |
@@ -203,7 +203,7 @@ socialAnnounce: |-
 
 ```sql id=pref_values
 -- 外国人延べ宿泊者数（G7102）の都道府県別・年別の値。以下の view の土台
-SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G7102' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2011 AND 2024
+SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G7102' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2011 AND 2024
 ```
 
 ```sql id=recovery
@@ -212,11 +212,11 @@ WITH w AS (SELECT area_name, SUM(v) FILTER (WHERE year = 2019) AS y19, SUM(v) FI
 
 ```sql id=nationality_pref
 -- 国・地域別（G710201〜G710204）の都道府県別の2019年・2024年。全国行も含む
-SELECT area_name, cat01, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2019) AS y19, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS y24 FROM e_stat.ssds.g_pref_culture WHERE cat01 IN ('G7102', 'G710201', 'G710202', 'G710203', 'G710204') AND year IN (2019, 2024) GROUP BY area_name, cat01
+SELECT area_name, item_code, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2019) AS y19, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS y24 FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code IN ('G7102', 'G710201', 'G710202', 'G710203', 'G710204') AND year IN (2019, 2024) GROUP BY area_name, item_code
 ```
 
 ```sql id=below_split
-WITH s AS (SELECT area_name, MAX(y19) FILTER (WHERE cat01 = 'G7102') AS t19, MAX(y24) FILTER (WHERE cat01 = 'G7102') AS t24, MAX(y19) FILTER (WHERE cat01 = 'G710202') AS c19, MAX(y24) FILTER (WHERE cat01 = 'G710202') AS c24 FROM nationality_pref GROUP BY area_name) SELECT r.area_name, r.pct, ROUND((s.t24 - s.t19) / 10000, 1) AS total_man, ROUND((s.c24 - s.c19) / 10000, 1) AS china_man, ROUND(((s.t24 - s.c24) - (s.t19 - s.c19)) / 10000, 1) AS nonchina_man, ROUND((s.t24 - s.c24) / (s.t19 - s.c19) * 100, 1) AS nonchina_pct, ROUND(s.c19 / s.t19 * 100, 1) AS china_share19, (s.t24 - s.c24) > (s.t19 - s.c19) AS nonchina_grew FROM recovery r JOIN s USING (area_name) WHERE r.pct < 100 ORDER BY nonchina_grew DESC, r.rn
+WITH s AS (SELECT area_name, MAX(y19) FILTER (WHERE item_code = 'G7102') AS t19, MAX(y24) FILTER (WHERE item_code = 'G7102') AS t24, MAX(y19) FILTER (WHERE item_code = 'G710202') AS c19, MAX(y24) FILTER (WHERE item_code = 'G710202') AS c24 FROM nationality_pref GROUP BY area_name) SELECT r.area_name, r.pct, ROUND((s.t24 - s.t19) / 10000, 1) AS total_man, ROUND((s.c24 - s.c19) / 10000, 1) AS china_man, ROUND(((s.t24 - s.c24) - (s.t19 - s.c19)) / 10000, 1) AS nonchina_man, ROUND((s.t24 - s.c24) / (s.t19 - s.c19) * 100, 1) AS nonchina_pct, ROUND(s.c19 / s.t19 * 100, 1) AS china_share19, (s.t24 - s.c24) > (s.t19 - s.c19) AS nonchina_grew FROM recovery r JOIN s USING (area_name) WHERE r.pct < 100 ORDER BY nonchina_grew DESC, r.rn
 ```
 
 ```sql id=below_split_v
@@ -283,7 +283,7 @@ SELECT area_name AS 都道府県, pct AS "2019年比（%）", total_man AS "増�
 12県の中国以外を、韓国・台湾・米国とそれ以外の国・地域に分けて、2019年比を並べます。
 
 ```sql id=below12_nat
-WITH p AS (SELECT area_name, MAX(y19) FILTER (WHERE cat01 = 'G7102') AS t19, MAX(y24) FILTER (WHERE cat01 = 'G7102') AS t24, MAX(y19) FILTER (WHERE cat01 = 'G710202') AS c19, MAX(y24) FILTER (WHERE cat01 = 'G710202') AS c24, MAX(y19) FILTER (WHERE cat01 = 'G710201') AS k19, MAX(y24) FILTER (WHERE cat01 = 'G710201') AS k24, MAX(y19) FILTER (WHERE cat01 = 'G710203') AS w19, MAX(y24) FILTER (WHERE cat01 = 'G710203') AS w24, MAX(y19) FILTER (WHERE cat01 = 'G710204') AS u19, MAX(y24) FILTER (WHERE cat01 = 'G710204') AS u24 FROM nationality_pref GROUP BY area_name) SELECT b.area_name, b.nonchina_pct, ROUND(p.k24 / p.k19 * 100, 1) AS korea_pct, ROUND(p.w24 / p.w19 * 100, 1) AS taiwan_pct, ROUND(p.u24 / p.u19 * 100, 1) AS usa_pct, ROUND((p.t24 - p.c24 - p.k24 - p.w24 - p.u24) / (p.t19 - p.c19 - p.k19 - p.w19 - p.u19) * 100, 1) AS other_pct, ROUND(p.k19 / p.t19 * 100, 1) AS korea_share19, p.k24 < p.k19 AS korea_down, p.w24 < p.w19 AS taiwan_down, p.u24 > p.u19 AS usa_up FROM below_split b JOIN p USING (area_name) WHERE NOT b.nonchina_grew ORDER BY b.nonchina_pct
+WITH p AS (SELECT area_name, MAX(y19) FILTER (WHERE item_code = 'G7102') AS t19, MAX(y24) FILTER (WHERE item_code = 'G7102') AS t24, MAX(y19) FILTER (WHERE item_code = 'G710202') AS c19, MAX(y24) FILTER (WHERE item_code = 'G710202') AS c24, MAX(y19) FILTER (WHERE item_code = 'G710201') AS k19, MAX(y24) FILTER (WHERE item_code = 'G710201') AS k24, MAX(y19) FILTER (WHERE item_code = 'G710203') AS w19, MAX(y24) FILTER (WHERE item_code = 'G710203') AS w24, MAX(y19) FILTER (WHERE item_code = 'G710204') AS u19, MAX(y24) FILTER (WHERE item_code = 'G710204') AS u24 FROM nationality_pref GROUP BY area_name) SELECT b.area_name, b.nonchina_pct, ROUND(p.k24 / p.k19 * 100, 1) AS korea_pct, ROUND(p.w24 / p.w19 * 100, 1) AS taiwan_pct, ROUND(p.u24 / p.u19 * 100, 1) AS usa_pct, ROUND((p.t24 - p.c24 - p.k24 - p.w24 - p.u24) / (p.t19 - p.c19 - p.k19 - p.w19 - p.u19) * 100, 1) AS other_pct, ROUND(p.k19 / p.t19 * 100, 1) AS korea_share19, p.k24 < p.k19 AS korea_down, p.w24 < p.w19 AS taiwan_down, p.u24 > p.u19 AS usa_up FROM below_split b JOIN p USING (area_name) WHERE NOT b.nonchina_grew ORDER BY b.nonchina_pct
 ```
 
 ```sql id=table_2
@@ -434,9 +434,9 @@ SELECT area_name AS 都道府県, nonchina_pct AS "中国以外（%）", korea_p
 
 ## データの出典
 
-本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview) の都道府県別データ（`g_pref_culture`）を 2026-10-24 時点で集計しています。元データは観光庁の[宿泊旅行統計調査](https://www.mlit.go.jp/kankocho/tokei_hakusyo/shukuhakutokei.html)で、収録は2009年から2024年までです。
+本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview) の都道府県別データ（`culture_and_sports_by_prefecture_annual`）を 2026-10-24 時点で集計しています。元データは観光庁の[宿泊旅行統計調査](https://www.mlit.go.jp/kankocho/tokei_hakusyo/shukuhakutokei.html)で、収録は2009年から2024年までです。
 
-Queria は、社会・人口統計体系などの官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の文化・スポーツ統計テーブル](/datasets/queria/e_stat/ssds/g_pref_culture)から、自分の県の外国人宿泊が国・地域ごとに2019年の何%まで戻ったかを確認できます。
+Queria は、社会・人口統計体系などの官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の文化・スポーツ統計テーブル](/datasets/queria/e_stat/social_demographic_statistics/culture_and_sports_by_prefecture_annual)から、自分の県の外国人宿泊が国・地域ごとに2019年の何%まで戻ったかを確認できます。
 
 ```sql id=big3_trend
 SELECT year, ROUND(SUM(v) FILTER (WHERE area_name IN ('東京都', '大阪府', '京都府')) / 10000) AS big3_man, ROUND(SUM(v) FILTER (WHERE area_name NOT IN ('東京都', '大阪府', '京都府')) / 10000) AS other_man, ROUND(SUM(v) / 10000) AS total_man, ROUND(SUM(v) FILTER (WHERE area_name IN ('東京都', '大阪府', '京都府')) / SUM(v) * 100, 1) AS big3_share_pct, COUNT(*) AS prefs FROM pref_values GROUP BY year ORDER BY year
@@ -457,18 +457,18 @@ SELECT area_name, pct FROM recovery WHERE pct < 100 ORDER BY rn
 
 ```sql id=below12_summary
 -- 12県の国・地域別の件数と、全国の国・地域別の2019年比（プロットはしない）
-SELECT COUNT(*) AS prefs, COUNT(*) FILTER (WHERE taiwan_down) AS taiwan_down, COUNT(*) FILTER (WHERE korea_down) AS korea_down, COUNT(*) FILTER (WHERE usa_up) AS usa_up, (SELECT ROUND(y24 / y19 * 100, 1) FROM nationality_pref WHERE area_name = '全国' AND cat01 = 'G710203') AS taiwan_pct_national, (SELECT ROUND(y24 / y19 * 100, 1) FROM nationality_pref WHERE area_name = '全国' AND cat01 = 'G710201') AS korea_pct_national FROM below12_nat
+SELECT COUNT(*) AS prefs, COUNT(*) FILTER (WHERE taiwan_down) AS taiwan_down, COUNT(*) FILTER (WHERE korea_down) AS korea_down, COUNT(*) FILTER (WHERE usa_up) AS usa_up, (SELECT ROUND(y24 / y19 * 100, 1) FROM nationality_pref WHERE area_name = '全国' AND item_code = 'G710203') AS taiwan_pct_national, (SELECT ROUND(y24 / y19 * 100, 1) FROM nationality_pref WHERE area_name = '全国' AND item_code = 'G710201') AS korea_pct_national FROM below12_nat
 ```
 
 ```sql id=below_detail
-WITH s AS (SELECT area_name, MAX(y19) FILTER (WHERE cat01 = 'G7102') AS t19, MAX(y19) FILTER (WHERE cat01 = 'G710202') AS c19, MAX(y19) FILTER (WHERE cat01 = 'G710201') AS k19 FROM nationality_pref GROUP BY area_name) SELECT r.area_name, r.m19, r.m24, r.pct, ROUND(s.c19 / s.t19 * 100, 1) AS china_share, ROUND(s.k19 / s.t19 * 100, 1) AS korea_share FROM recovery r JOIN s USING (area_name) WHERE r.pct < 100 ORDER BY r.rn
+WITH s AS (SELECT area_name, MAX(y19) FILTER (WHERE item_code = 'G7102') AS t19, MAX(y19) FILTER (WHERE item_code = 'G710202') AS c19, MAX(y19) FILTER (WHERE item_code = 'G710201') AS k19 FROM nationality_pref GROUP BY area_name) SELECT r.area_name, r.m19, r.m24, r.pct, ROUND(s.c19 / s.t19 * 100, 1) AS china_share, ROUND(s.k19 / s.t19 * 100, 1) AS korea_share FROM recovery r JOIN s USING (area_name) WHERE r.pct < 100 ORDER BY r.rn
 ```
 
 ```sql id=nationality_summary
 -- 全国の国・地域別の2019年・2024年と、2019年の中国の割合（プロットはしない）。17県のうち中国の割合が全国を上回る県の数も数える
-WITH n AS (SELECT cat01, y19, y24 FROM nationality_pref WHERE area_name = '全国'), t AS (SELECT y19 FROM n WHERE cat01 = 'G7102'), c AS (SELECT y19, y24 FROM n WHERE cat01 = 'G710202') SELECT ROUND(c.y19 / t.y19 * 100, 1) AS china_share_national, ROUND(c.y24 / c.y19 * 100, 1) AS china_pct, (SELECT ROUND(y24 / y19, 2) FROM n WHERE cat01 = 'G710201') AS korea_ratio, (SELECT COUNT(*) FROM below_detail WHERE china_share > c.y19 / t.y19 * 100) AS below_china_over, (SELECT COUNT(*) FROM below_detail WHERE china_share <= c.y19 / t.y19 * 100) AS below_china_under, (SELECT COUNT(*) FROM below_split WHERE nonchina_grew) AS below_nonchina_grew, (SELECT ROUND((MAX(y24) FILTER (WHERE cat01 = 'G7102') - MAX(y24) FILTER (WHERE cat01 = 'G710202')) / (MAX(y19) FILTER (WHERE cat01 = 'G7102') - MAX(y19) FILTER (WHERE cat01 = 'G710202')) * 100, 1) FROM n) AS nonchina_pct_national, (SELECT ROUND(SUM(y24) FILTER (WHERE cat01 != 'G7102') / SUM(y24) FILTER (WHERE cat01 = 'G7102') * 100, 1) FROM n) AS four_cover24 FROM t, c
+WITH n AS (SELECT item_code, y19, y24 FROM nationality_pref WHERE area_name = '全国'), t AS (SELECT y19 FROM n WHERE item_code = 'G7102'), c AS (SELECT y19, y24 FROM n WHERE item_code = 'G710202') SELECT ROUND(c.y19 / t.y19 * 100, 1) AS china_share_national, ROUND(c.y24 / c.y19 * 100, 1) AS china_pct, (SELECT ROUND(y24 / y19, 2) FROM n WHERE item_code = 'G710201') AS korea_ratio, (SELECT COUNT(*) FROM below_detail WHERE china_share > c.y19 / t.y19 * 100) AS below_china_over, (SELECT COUNT(*) FROM below_detail WHERE china_share <= c.y19 / t.y19 * 100) AS below_china_under, (SELECT COUNT(*) FROM below_split WHERE nonchina_grew) AS below_nonchina_grew, (SELECT ROUND((MAX(y24) FILTER (WHERE item_code = 'G7102') - MAX(y24) FILTER (WHERE item_code = 'G710202')) / (MAX(y19) FILTER (WHERE item_code = 'G7102') - MAX(y19) FILTER (WHERE item_code = 'G710202')) * 100, 1) FROM n) AS nonchina_pct_national, (SELECT ROUND(SUM(y24) FILTER (WHERE item_code != 'G7102') / SUM(y24) FILTER (WHERE item_code = 'G7102') * 100, 1) FROM n) AS four_cover24 FROM t, c
 ```
 
 ```sql id=nationality
-SELECT year, ROUND(SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'G710201') / 10000) AS korea, ROUND(SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'G710202') / 10000) AS china, ROUND(SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'G710203') / 10000) AS taiwan, ROUND(SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'G710204') / 10000) AS usa FROM e_stat.ssds.g_pref_culture WHERE area_name = '全国' AND cat01 IN ('G710201', 'G710202', 'G710203', 'G710204') AND year BETWEEN 2011 AND 2024 GROUP BY year ORDER BY year
+SELECT year, ROUND(SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'G710201') / 10000) AS korea, ROUND(SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'G710202') / 10000) AS china, ROUND(SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'G710203') / 10000) AS taiwan, ROUND(SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'G710204') / 10000) AS usa FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE area_name = '全国' AND item_code IN ('G710201', 'G710202', 'G710203', 'G710204') AND year BETWEEN 2011 AND 2024 GROUP BY year ORDER BY year
 ```

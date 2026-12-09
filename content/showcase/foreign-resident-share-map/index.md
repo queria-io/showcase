@@ -56,7 +56,7 @@ socialAnnounce: |-
 
 ## 人口5,000人以上の町で割合が最も上がったのは、倶知安町の6.5%から24.6%
 
-使ったのは、住民基本台帳の人口を総計・日本人住民・外国人住民の区分で記録したテーブル（`e_stat.resident_registry.population`）です。各年1月1日の人口で、2016年と2026年を比較しました。市区町村は、政令指定都市を区ごとに分けた1,874です。福島県の浜通りの町村など、2016年か2026年の値がない市区町村は除いています。
+使ったのは、住民基本台帳の人口を総計・日本人住民・外国人住民の区分で記録したテーブル（`e_stat.resident_registry.population_by_city_annual`）です。各年1月1日の人口で、2016年と2026年を比較しました。市区町村は、政令指定都市を区ごとに分けた1,874です。福島県の浜通りの町村など、2016年か2026年の値がない市区町村は除いています。
 
 人口5,000人以上の市区町村を、外国人住民の割合の上がり幅が大きい順に並べました。
 
@@ -64,17 +64,17 @@ socialAnnounce: |-
 -- 市区町村（政令指定都市は区）ごとの外国人住民の割合。単位は将来推計人口の市区町村コードにそろえる
 WITH units AS (
   SELECT DISTINCT city_code
-  FROM ipss.regional_projection.population
+  FROM ipss.regional_projection.population_by_city
   WHERE year = 2020 AND area_level IN ('city', 'town_village', 'ward')
 ), p AS (
   SELECT
     area_code,
-    any_value(pref_name || municipality_name) AS label,
+    any_value(prefecture || city_and_county) AS label,
     sum(population_total) FILTER (WHERE year = 2016 AND resident_kind = 'total') AS t2016,
     sum(population_total) FILTER (WHERE year = 2016 AND resident_kind = 'foreign') AS f2016,
     sum(population_total) FILTER (WHERE year = 2026 AND resident_kind = 'total') AS t2026,
     sum(population_total) FILTER (WHERE year = 2026 AND resident_kind = 'foreign') AS f2026
-  FROM e_stat.resident_registry.population
+  FROM e_stat.resident_registry.population_by_city_annual
   WHERE area_level = 'municipality'
     AND year IN (2016, 2026)
     AND area_code IN (SELECT city_code FROM units)
@@ -182,7 +182,7 @@ FROM share
 
 本記事は、総務省の[住民基本台帳に基づく人口、人口動態及び世帯数調査](https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html)の2016年と2026年（各年1月1日現在）の市区町村別の人口を、2026-11-12 時点で集計しています。市区町村の単位を統一するため、国立社会保障・人口問題研究所の[日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)の市区町村コードの一覧を使っています。
 
-Queria は、住民基本台帳の人口を、総計・日本人住民・外国人住民の区分ごとに1968年から取得できるテーブルにし、列の意味をメタデータに記載して公開しています。本記事で使った[住民基本台帳の人口のテーブル](/datasets/queria/e_stat/resident_registry/population)から、自分の町の外国人住民の推移を確認できます。
+Queria は、住民基本台帳の人口を、総計・日本人住民・外国人住民の区分ごとに1968年から取得できるテーブルにし、列の意味をメタデータに記載して公開しています。本記事で使った[住民基本台帳の人口のテーブル](/datasets/queria/e_stat/resident_registry/population_by_city_annual)から、自分の町の外国人住民の推移を確認できます。
 
 ```sql id=share_map
 SELECT

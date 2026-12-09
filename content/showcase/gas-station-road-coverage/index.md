@@ -26,7 +26,7 @@ sources:
   - title: 道路統計年報
     url: https://www.mlit.go.jp/road/ir/ir-data/tokei-nen/index.html
     publisher: 国土交通省
-agentHint: e_stat.ssds.h_pref_housing の給油所数(H6120)と道路実延長(H7110)を使って、都道府県別に給油所1か所あたりの道路実延長を2001年度から2023年度まで出して。自分の県が全国平均より上か下かの推移も見せて
+agentHint: e_stat.social_demographic_statistics.housing_by_prefecture_annual の給油所数(H6120)と道路実延長(H7110)を使って、都道府県別に給油所1か所あたりの道路実延長を2001年度から2023年度まで出して。自分の県が全国平均より上か下かの推移も見せて
 socialAnnounce: |-
   全国の給油所数とガソリン販売量、道路の長さを2001年度から並べました。
 
@@ -381,32 +381,32 @@ socialAnnounce: |-
 
 本記事は e-Stat の[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)から、都道府県別の給油所数・ガソリン販売量・道路実延長を2026年8月21日時点で集計しています。元データはそれぞれ資源エネルギー庁の揮発油販売業者数及び給油所数、石油連盟と経済産業省によるガソリン販売量の集計、国土交通省の道路統計年報で、数値はすべて年度の値です。
 
-Queriaは、省庁ごとに別々に公表されるオープンデータを、列名・単位・文字コードを統一し、指標コードと収録期間の説明を付けて公開しています。本記事で使った[居住分野の都道府県データ](/datasets/queria/e_stat/ssds/h_pref_housing)から、営業エリアの県の値を年度をさかのぼって確認したり、道路種別や住宅着工などほかの指標と比較したりできます。
+Queriaは、省庁ごとに別々に公表されるオープンデータを、列名・単位・文字コードを統一し、指標コードと収録期間の説明を付けて公開しています。本記事で使った[居住分野の都道府県データ](/datasets/queria/e_stat/social_demographic_statistics/housing_by_prefecture_annual)から、営業エリアの県の値を年度をさかのぼって確認したり、道路種別や住宅着工などほかの指標と比較したりできます。
 
 ```sql id=coverage
-SELECT cat01, MIN(year) AS first_year, MAX(year) AS last_year, COUNT(DISTINCT year) AS years FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H6120', 'H5205', 'H7110') AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY cat01 ORDER BY cat01
+SELECT item_code, MIN(year) AS first_year, MAX(year) AS last_year, COUNT(DISTINCT year) AS years FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE item_code IN ('H6120', 'H5205', 'H7110') AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY item_code ORDER BY item_code
 ```
 
 ```sql id=trend
-WITH n AS (SELECT year, SUM(CASE WHEN cat01 = 'H6120' THEN TRY_CAST(value AS DOUBLE) END) AS st, SUM(CASE WHEN cat01 = 'H5205' THEN TRY_CAST(value AS DOUBLE) END) AS gas, SUM(CASE WHEN cat01 = 'H7110' THEN TRY_CAST(value AS DOUBLE) END) AS road FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H6120', 'H5205', 'H7110') AND area_name <> '全国' AND year BETWEEN 2001 AND 2023 GROUP BY year), b AS (SELECT st AS st0, gas AS gas0, road AS road0 FROM n WHERE year = 2001) SELECT n.year AS year, ROUND(100.0 * n.st / b.st0, 1) AS st_idx, ROUND(100.0 * n.gas / b.gas0, 1) AS gas_idx, ROUND(100.0 * n.road / b.road0, 1) AS road_idx, n.st AS stations, n.gas AS gasoline, n.road AS road_km FROM n CROSS JOIN b ORDER BY n.year
+WITH n AS (SELECT year, SUM(CASE WHEN item_code = 'H6120' THEN TRY_CAST(value AS DOUBLE) END) AS st, SUM(CASE WHEN item_code = 'H5205' THEN TRY_CAST(value AS DOUBLE) END) AS gas, SUM(CASE WHEN item_code = 'H7110' THEN TRY_CAST(value AS DOUBLE) END) AS road FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE item_code IN ('H6120', 'H5205', 'H7110') AND area_name <> '全国' AND year BETWEEN 2001 AND 2023 GROUP BY year), b AS (SELECT st AS st0, gas AS gas0, road AS road0 FROM n WHERE year = 2001) SELECT n.year AS year, ROUND(100.0 * n.st / b.st0, 1) AS st_idx, ROUND(100.0 * n.gas / b.gas0, 1) AS gas_idx, ROUND(100.0 * n.road / b.road0, 1) AS road_idx, n.st AS stations, n.gas AS gasoline, n.road AS road_km FROM n CROSS JOIN b ORDER BY n.year
 ```
 
 ```sql id=load
-WITH n AS (SELECT year, SUM(CASE WHEN cat01 = 'H6120' THEN TRY_CAST(value AS DOUBLE) END) AS st, SUM(CASE WHEN cat01 = 'H5205' THEN TRY_CAST(value AS DOUBLE) END) AS gas, SUM(CASE WHEN cat01 = 'H7110' THEN TRY_CAST(value AS DOUBLE) END) AS road FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H6120', 'H5205', 'H7110') AND area_name <> '全国' AND year BETWEEN 2001 AND 2023 GROUP BY year) SELECT year, ROUND(road / st, 1) AS km_per_st, ROUND(gas / st, 0) AS kl_per_st FROM n ORDER BY year
+WITH n AS (SELECT year, SUM(CASE WHEN item_code = 'H6120' THEN TRY_CAST(value AS DOUBLE) END) AS st, SUM(CASE WHEN item_code = 'H5205' THEN TRY_CAST(value AS DOUBLE) END) AS gas, SUM(CASE WHEN item_code = 'H7110' THEN TRY_CAST(value AS DOUBLE) END) AS road FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE item_code IN ('H6120', 'H5205', 'H7110') AND area_name <> '全国' AND year BETWEEN 2001 AND 2023 GROUP BY year) SELECT year, ROUND(road / st, 1) AS km_per_st, ROUND(gas / st, 0) AS kl_per_st FROM n ORDER BY year
 ```
 
 ```sql id=km_top
-WITH d AS (SELECT area_name, MAX(CASE WHEN cat01 = 'H6120' THEN TRY_CAST(value AS DOUBLE) END) AS st, MAX(CASE WHEN cat01 = 'H7110' THEN TRY_CAST(value AS DOUBLE) END) AS road FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H6120', 'H7110') AND area_name <> '全国' AND year = 2023 GROUP BY 1), ranked AS (SELECT area_name AS pref, ROUND(road / st, 1) AS km, ROW_NUMBER() OVER (ORDER BY road / st DESC, area_name) AS rn FROM d) SELECT pref, km FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH d AS (SELECT area_name, MAX(CASE WHEN item_code = 'H6120' THEN TRY_CAST(value AS DOUBLE) END) AS st, MAX(CASE WHEN item_code = 'H7110' THEN TRY_CAST(value AS DOUBLE) END) AS road FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE item_code IN ('H6120', 'H7110') AND area_name <> '全国' AND year = 2023 GROUP BY 1), ranked AS (SELECT area_name AS pref, ROUND(road / st, 1) AS km, ROW_NUMBER() OVER (ORDER BY road / st DESC, area_name) AS rn FROM d) SELECT pref, km FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=km_mid
-WITH d AS (SELECT area_name, MAX(CASE WHEN cat01 = 'H6120' THEN TRY_CAST(value AS DOUBLE) END) AS st, MAX(CASE WHEN cat01 = 'H7110' THEN TRY_CAST(value AS DOUBLE) END) AS road FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H6120', 'H7110') AND area_name <> '全国' AND year = 2023 GROUP BY 1), ranked AS (SELECT area_name AS pref, ROUND(road / st, 1) AS km, ROW_NUMBER() OVER (ORDER BY road / st DESC, area_name) AS rn FROM d) SELECT pref, km FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH d AS (SELECT area_name, MAX(CASE WHEN item_code = 'H6120' THEN TRY_CAST(value AS DOUBLE) END) AS st, MAX(CASE WHEN item_code = 'H7110' THEN TRY_CAST(value AS DOUBLE) END) AS road FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE item_code IN ('H6120', 'H7110') AND area_name <> '全国' AND year = 2023 GROUP BY 1), ranked AS (SELECT area_name AS pref, ROUND(road / st, 1) AS km, ROW_NUMBER() OVER (ORDER BY road / st DESC, area_name) AS rn FROM d) SELECT pref, km FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=km_bottom
-WITH d AS (SELECT area_name, MAX(CASE WHEN cat01 = 'H6120' THEN TRY_CAST(value AS DOUBLE) END) AS st, MAX(CASE WHEN cat01 = 'H7110' THEN TRY_CAST(value AS DOUBLE) END) AS road FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H6120', 'H7110') AND area_name <> '全国' AND year = 2023 GROUP BY 1), ranked AS (SELECT area_name AS pref, ROUND(road / st, 1) AS km, ROW_NUMBER() OVER (ORDER BY road / st DESC, area_name) AS rn FROM d) SELECT pref, km FROM ranked WHERE rn > 37 ORDER BY rn
+WITH d AS (SELECT area_name, MAX(CASE WHEN item_code = 'H6120' THEN TRY_CAST(value AS DOUBLE) END) AS st, MAX(CASE WHEN item_code = 'H7110' THEN TRY_CAST(value AS DOUBLE) END) AS road FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE item_code IN ('H6120', 'H7110') AND area_name <> '全国' AND year = 2023 GROUP BY 1), ranked AS (SELECT area_name AS pref, ROUND(road / st, 1) AS km, ROW_NUMBER() OVER (ORDER BY road / st DESC, area_name) AS rn FROM d) SELECT pref, km FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=map
-WITH d AS (SELECT area_name, MAX(CASE WHEN year = 2001 THEN TRY_CAST(value AS DOUBLE) END) AS st01, MAX(CASE WHEN year = 2023 THEN TRY_CAST(value AS DOUBLE) END) AS st23 FROM e_stat.ssds.h_pref_housing WHERE cat01 = 'H6120' AND area_name <> '全国' AND year IN (2001, 2023) GROUP BY 1) SELECT ST_AsGeoJSON(ST_Simplify(b.geometry, 0.01)) AS geojson, ROUND(100.0 * (d.st01 - d.st23) / d.st01, 1) AS decline_pct, b.prefecture_name AS pref_name, d.st01 AS stations_2001, d.st23 AS stations_2023 FROM nlftp.boundary.prefecture b JOIN d ON d.area_name = b.prefecture_name
+WITH d AS (SELECT area_name, MAX(CASE WHEN year = 2001 THEN TRY_CAST(value AS DOUBLE) END) AS st01, MAX(CASE WHEN year = 2023 THEN TRY_CAST(value AS DOUBLE) END) AS st23 FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE item_code = 'H6120' AND area_name <> '全国' AND year IN (2001, 2023) GROUP BY 1) SELECT ST_AsGeoJSON(ST_Simplify(b.geometry, 0.01)) AS geojson, ROUND(100.0 * (d.st01 - d.st23) / d.st01, 1) AS decline_pct, b.prefecture AS pref_name, d.st01 AS stations_2001, d.st23 AS stations_2023 FROM nlftp.boundary.prefectures b JOIN d ON d.area_name = b.prefecture
 ```

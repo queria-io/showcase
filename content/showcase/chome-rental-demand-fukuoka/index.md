@@ -33,7 +33,7 @@ socialAnnounce: |-
 
 ## データの概要
 
-使うのは e-Stat の令和2年国勢調査 小地域集計（`census_small_area_housing`）です。町丁・字ごとに、住宅に住む一般世帯を所有関係で区分した世帯数が入っています。区分は次の3つのコード（`cat01`）で表されます。
+使うのは e-Stat の令和2年国勢調査 小地域集計（`households_by_tenure_and_small_area`）です。町丁・字ごとに、住宅に住む一般世帯を所有関係で区分した世帯数が入っています。区分は次の3つのコード（`item_code`）で表されます。
 
 | コード | 内容                       |
 | ------ | -------------------------- |
@@ -43,14 +43,14 @@ socialAnnounce: |-
 
 民営借家は民間の賃貸住宅で、公営住宅や UR・公社の賃貸、給与住宅は含みません。そのため持ち家と民営借家を足しても総数にはならず、差はこれらの所有形態の世帯です。この記事では、民営借家の世帯数を総数で割った民営借家率（`0030 ÷ 0010`）を賃貸需要の指標にします。
 
-各行には秘匿区分（`cat02`）が付いています。`1` は値がある地区、`2` は合算、`3` は秘匿で、`2` と `3` は値が伏せられています。以下ではすべて `cat02 = '1'` の行に絞り、境界データ（`small_area`）と `key_code` で結合しています。`2` や `3` の行を含めると、分母と分子で欠ける地区が一致せず、比率がずれるためです。
+各行には秘匿区分（`cat02`）が付いています。`1` は値がある地区、`2` は合算、`3` は秘匿で、`2` と `3` は値が伏せられています。以下ではすべて `cat02 = '1'` の行に絞り、境界データ（`small_area_boundaries`）と `key_code` で結合しています。`2` や `3` の行を含めると、分母と分子で欠ける地区が一致せず、比率がずれるためです。
 
 ## 区では博多区が67.7%で最も高く、早良区の38.0%と約30ポイント違う
 
 福岡市の7区を、民営借家率の高い順に並べます。
 
 ```sql id=table_1
-WITH h AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot, MAX(CASE WHEN cat01 = '0020' THEN value END) AS own, MAX(CASE WHEN cat01 = '0030' THEN value END) AS rent FROM e_stat.census.census_small_area_housing WHERE cat02 = '1' GROUP BY area) SELECT REPLACE(b.city_name, '福岡市', '') AS 区, ROUND(SUM(h.tot)) AS 世帯数, ROUND(100.0 * SUM(h.own) / SUM(h.tot), 1) AS 持ち家率, ROUND(100.0 * SUM(h.rent) / SUM(h.tot), 1) AS 民営借家率 FROM h JOIN e_stat.boundary.small_area b ON h.area = b.key_code WHERE b.city_name LIKE '福岡市%' GROUP BY b.city_name ORDER BY 民営借家率 DESC
+WITH h AS (SELECT area_code, MAX(CASE WHEN item_code = '0010' THEN value END) AS tot, MAX(CASE WHEN item_code = '0020' THEN value END) AS own, MAX(CASE WHEN item_code = '0030' THEN value END) AS rent FROM e_stat.census.households_by_tenure_and_small_area WHERE cat02 = '1' GROUP BY area_code) SELECT REPLACE(b.city_and_county, '福岡市', '') AS 区, ROUND(SUM(h.tot)) AS 世帯数, ROUND(100.0 * SUM(h.own) / SUM(h.tot), 1) AS 持ち家率, ROUND(100.0 * SUM(h.rent) / SUM(h.tot), 1) AS 民営借家率 FROM h JOIN e_stat.boundary.small_area_boundaries b ON h.area_code = b.key_code WHERE b.city_and_county LIKE '福岡市%' GROUP BY b.city_and_county ORDER BY 民営借家率 DESC
 ```
 
 ```spec
@@ -61,7 +61,7 @@ WITH h AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot, MAX
 ```
 
 ```sql id=ward_bar
-WITH h AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot, MAX(CASE WHEN cat01 = '0020' THEN value END) AS own, MAX(CASE WHEN cat01 = '0030' THEN value END) AS rent FROM e_stat.census.census_small_area_housing WHERE cat02 = '1' GROUP BY area) SELECT REPLACE(b.city_name, '福岡市', '') AS ward, ROUND(100.0 * SUM(h.rent) / SUM(h.tot), 1) AS rent_rate, ROUND(100.0 * SUM(h.own) / SUM(h.tot), 1) AS own_rate FROM h JOIN e_stat.boundary.small_area b ON h.area = b.key_code WHERE b.city_name LIKE '福岡市%' GROUP BY b.city_name ORDER BY rent_rate ASC
+WITH h AS (SELECT area_code, MAX(CASE WHEN item_code = '0010' THEN value END) AS tot, MAX(CASE WHEN item_code = '0020' THEN value END) AS own, MAX(CASE WHEN item_code = '0030' THEN value END) AS rent FROM e_stat.census.households_by_tenure_and_small_area WHERE cat02 = '1' GROUP BY area_code) SELECT REPLACE(b.city_and_county, '福岡市', '') AS ward, ROUND(100.0 * SUM(h.rent) / SUM(h.tot), 1) AS rent_rate, ROUND(100.0 * SUM(h.own) / SUM(h.tot), 1) AS own_rate FROM h JOIN e_stat.boundary.small_area_boundaries b ON h.area_code = b.key_code WHERE b.city_and_county LIKE '福岡市%' GROUP BY b.city_and_county ORDER BY rent_rate ASC
 ```
 
 ```sql id=ward_bar_v
@@ -193,12 +193,12 @@ SELECT *, CASE "__series" WHEN 'rent_rate' THEN 0 WHEN 'own_rate' THEN 1 ELSE -1
 
 本記事は、[令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)の小地域集計（住宅の所有関係別世帯数）と、[統計GIS](https://www.e-stat.go.jp/gis)の小地域境界データを2026年7月11日時点で取得して集計しています。値は2020年10月時点のものです。
 
-Queria は、国勢調査の小地域集計と境界データを、所有関係の区分コードと列の意味の説明を付けて公開しています。本記事で使った[小地域 住宅の所有関係別世帯数テーブル](/datasets/queria/e_stat/census/census_small_area_housing)で対象の市区町村を切り替えると、ほかの市でも同じ地図を描けます。
+Queria は、国勢調査の小地域集計と境界データを、所有関係の区分コードと列の意味の説明を付けて公開しています。本記事で使った[小地域 住宅の所有関係別世帯数テーブル](/datasets/queria/e_stat/census/households_by_tenure_and_small_area)で対象の市区町村を切り替えると、ほかの市でも同じ地図を描けます。
 
 ```sql id=chome_map
-WITH h AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot, MAX(CASE WHEN cat01 = '0030' THEN value END) AS rent FROM e_stat.census.census_small_area_housing WHERE cat02 = '1' GROUP BY area) SELECT b.area_name AS chome, ST_AsGeoJSON(ST_Simplify(b.geometry, 0.0003)) AS geojson, ROUND(100.0 * h.rent / h.tot, 1) AS value, ROW_NUMBER() OVER (ORDER BY b.key_code) - 1 AS row_id FROM h JOIN e_stat.boundary.small_area b ON h.area = b.key_code WHERE b.city_name LIKE '福岡市%' AND h.tot >= 50 AND h.rent IS NOT NULL
+WITH h AS (SELECT area_code, MAX(CASE WHEN item_code = '0010' THEN value END) AS tot, MAX(CASE WHEN item_code = '0030' THEN value END) AS rent FROM e_stat.census.households_by_tenure_and_small_area WHERE cat02 = '1' GROUP BY area_code) SELECT b.area_name AS chome, ST_AsGeoJSON(ST_Simplify(b.geometry, 0.0003)) AS geojson, ROUND(100.0 * h.rent / h.tot, 1) AS value, ROW_NUMBER() OVER (ORDER BY b.key_code) - 1 AS row_id FROM h JOIN e_stat.boundary.small_area_boundaries b ON h.area_code = b.key_code WHERE b.city_and_county LIKE '福岡市%' AND h.tot >= 50 AND h.rent IS NOT NULL
 ```
 
 ```sql id=chome_rank
-WITH h AS (SELECT area, MAX(CASE WHEN cat01 = '0010' THEN value END) AS tot, MAX(CASE WHEN cat01 = '0030' THEN value END) AS rent FROM e_stat.census.census_small_area_housing WHERE cat02 = '1' GROUP BY area), r AS (SELECT REPLACE(b.city_name, '福岡市', '') || ' ' || b.area_name AS chome, ROUND(100.0 * h.rent / h.tot, 1) AS rent_rate FROM h JOIN e_stat.boundary.small_area b ON h.area = b.key_code WHERE b.city_name LIKE '福岡市%' AND h.tot >= 200) SELECT chome, rent_rate FROM (SELECT chome, rent_rate FROM r ORDER BY rent_rate DESC LIMIT 15) ORDER BY rent_rate ASC
+WITH h AS (SELECT area_code, MAX(CASE WHEN item_code = '0010' THEN value END) AS tot, MAX(CASE WHEN item_code = '0030' THEN value END) AS rent FROM e_stat.census.households_by_tenure_and_small_area WHERE cat02 = '1' GROUP BY area_code), r AS (SELECT REPLACE(b.city_and_county, '福岡市', '') || ' ' || b.area_name AS chome, ROUND(100.0 * h.rent / h.tot, 1) AS rent_rate FROM h JOIN e_stat.boundary.small_area_boundaries b ON h.area_code = b.key_code WHERE b.city_and_county LIKE '福岡市%' AND h.tot >= 200) SELECT chome, rent_rate FROM (SELECT chome, rent_rate FROM r ORDER BY rent_rate DESC LIMIT 15) ORDER BY rent_rate ASC
 ```

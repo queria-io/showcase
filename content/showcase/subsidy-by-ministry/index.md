@@ -35,7 +35,7 @@ gBizINFOの補助金交付実績で2017〜2023年の交付を省庁別に集計�
 
 ## 使用するデータ
 
-gBizINFOは、政府が保有する法人情報を法人番号で名寄せして公開するオープンデータサービスです。補助金交付実績テーブル（`mart_gbizinfo_subsidy`）には、交付先の法人番号・法人名、補助金名、交付額、支援機関（交付した省庁・庁）、交付決定日が収録されています。
+gBizINFOは、政府が保有する法人情報を法人番号で名寄せして公開するオープンデータサービスです。補助金交付実績テーブル（`subsidies`）には、交付先の法人番号・法人名、補助金名、交付額、支援機関（交付した省庁・庁）、交付決定日が収録されています。
 
 このデータには、個別の事業者への交付のほか、基金や事務局へ一括で交付されたプログラム単位の大型案件も含まれます。そのため1件あたりの平均額は、1社が受け取れる金額の目安にはなりません。2024年以降は交付実績の反映に時間差があるので、2017〜2023年を対象にし、交付額（`amount`）が記録されている行だけを集計しています。
 
@@ -158,16 +158,16 @@ gBizINFOは、政府が保有する法人情報を法人番号で名寄せして
 
 本記事は [gBizINFO](https://info.gbiz.go.jp/) が公開する補助金交付実績データを、2026年7月11日時点で取得して集計しています。補助金交付実績は[データダウンロードページ](https://info.gbiz.go.jp/hojin/DownloadTop)からも配布されています。
 
-Queriaは、gBizINFOの補助金交付実績を、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[補助金交付実績テーブル](/datasets/queria/gbizinfo/main/mart_gbizinfo_subsidy)から、補助金名や交付先の法人で絞り込んで、交付額や件数を集計できます。
+Queriaは、gBizINFOの補助金交付実績を、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[補助金交付実績テーブル](/datasets/queria/gbizinfo/corporate_activities/subsidies)から、補助金名や交付先の法人で絞り込んで、交付額や件数を集計できます。
 
 ```sql id=trend
-SELECT EXTRACT(year FROM certification_date) AS year, ROUND(SUM(amount) / 1e12, 2) AS total_cho FROM gbizinfo.main.mart_gbizinfo_subsidy WHERE amount IS NOT NULL AND certification_date BETWEEN '2017-01-01' AND '2023-12-31' GROUP BY year ORDER BY year
+SELECT EXTRACT(year FROM certification_date) AS year, ROUND(SUM(amount) / 1e12, 2) AS total_cho FROM gbizinfo.corporate_activities.subsidies WHERE amount IS NOT NULL AND certification_date BETWEEN '2017-01-01' AND '2023-12-31' GROUP BY year ORDER BY year
 ```
 
 ```sql id=amt_rank
-SELECT issuer, total_cho FROM (SELECT issuer, ROUND(SUM(amount) / 1e12, 2) AS total_cho FROM gbizinfo.main.mart_gbizinfo_subsidy WHERE amount IS NOT NULL AND certification_date BETWEEN '2017-01-01' AND '2023-12-31' GROUP BY issuer ORDER BY total_cho DESC LIMIT 14) ORDER BY total_cho ASC
+SELECT issuer, total_cho FROM (SELECT issuer, ROUND(SUM(amount) / 1e12, 2) AS total_cho FROM gbizinfo.corporate_activities.subsidies WHERE amount IS NOT NULL AND certification_date BETWEEN '2017-01-01' AND '2023-12-31' GROUP BY issuer ORDER BY total_cho DESC LIMIT 14) ORDER BY total_cho ASC
 ```
 
 ```sql id=cnt_rank
-SELECT issuer, cnt FROM (SELECT issuer, COUNT(*) AS cnt FROM gbizinfo.main.mart_gbizinfo_subsidy WHERE amount IS NOT NULL AND certification_date BETWEEN '2017-01-01' AND '2023-12-31' GROUP BY issuer ORDER BY cnt DESC LIMIT 14) ORDER BY cnt ASC
+SELECT issuer, cnt FROM (SELECT issuer, COUNT(*) AS cnt FROM gbizinfo.corporate_activities.subsidies WHERE amount IS NOT NULL AND certification_date BETWEEN '2017-01-01' AND '2023-12-31' GROUP BY issuer ORDER BY cnt DESC LIMIT 14) ORDER BY cnt ASC
 ```

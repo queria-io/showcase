@@ -255,7 +255,7 @@ SELECT road_shape, ROUND(100.0 * SUM(CASE WHEN accident_type = '死亡' THEN 1 E
 ```
 
 ```sql id=map
-WITH pref AS (SELECT CASE WHEN prefecture LIKE '北海道%' THEN '北海道' ELSE prefecture END AS pk, COUNT(*) AS n, SUM(CASE WHEN accident_type = '死亡' THEN 1 ELSE 0 END) AS fatal FROM npa.main.traffic_accident GROUP BY 1) SELECT ST_AsGeoJSON(ST_Simplify(b.geometry, 0.01)) AS geojson, ROUND(100.0 * p.fatal / p.n, 2) AS fatal_pct, b.prefecture_name AS pref_name FROM nlftp.boundary.prefecture b JOIN pref p ON regexp_replace(b.prefecture_name, '(都|府|県)$', '') = p.pk
+WITH pref AS (SELECT CASE WHEN prefecture LIKE '北海道%' THEN '北海道' ELSE prefecture END AS pk, COUNT(*) AS n, SUM(CASE WHEN accident_type = '死亡' THEN 1 ELSE 0 END) AS fatal FROM npa.main.traffic_accident GROUP BY 1) SELECT ST_AsGeoJSON(ST_Simplify(b.geometry, 0.01)) AS geojson, ROUND(100.0 * p.fatal / p.n, 2) AS fatal_pct, b.prefecture AS pref_name FROM nlftp.boundary.prefectures b JOIN pref p ON regexp_replace(b.prefecture, '(都|府|県)$', '') = p.pk
 ```
 
 ```sql id=curve

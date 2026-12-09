@@ -47,7 +47,7 @@ SELECT
   replace(destination_name, '東京都特別区部', '東京23区') AS destination_name,
   destination_parent,
   movers
-FROM e_stat.migration.municipality_migration_destination
+FROM e_stat.migration.movers_by_destination_city_annual
 WHERE year = 2025
   AND sex_code = '0'
   AND age_code = '503'
@@ -67,7 +67,7 @@ WHERE origin_code IN (SELECT destination_code FROM first_dest)
 ```
 
 ```sql id=hub_flows_flow
-WITH __p AS (SELECT code, avg(x) AS x, avg(y) AS y FROM (SELECT left(lg_code, 5) AS code, ST_X(geometry) AS x, ST_Y(geometry) AS y FROM address_br.main.mart_city UNION ALL SELECT '13100', ST_X(geometry), ST_Y(geometry) FROM address_br.main.mart_city WHERE lg_code BETWEEN '131016' AND '131237') GROUP BY code) SELECT v.*, o.x AS origin_lng, o.y AS origin_lat, d.x AS destination_lng, d.y AS destination_lat FROM "hub_flows" v JOIN __p o ON o.code = LPAD(CAST(v."origin_code" AS VARCHAR), 5, '0') JOIN __p d ON d.code = LPAD(CAST(v."destination_code" AS VARCHAR), 5, '0') WHERE o.x <> d.x OR o.y <> d.y ORDER BY v."movers" NULLS FIRST
+WITH __p AS (SELECT code, avg(x) AS x, avg(y) AS y FROM (SELECT left(local_government_code, 5) AS code, ST_X(geometry) AS x, ST_Y(geometry) AS y FROM address_br.addresses.cities UNION ALL SELECT '13100', ST_X(geometry), ST_Y(geometry) FROM address_br.addresses.cities WHERE local_government_code BETWEEN '131016' AND '131237') GROUP BY code) SELECT v.*, o.x AS origin_lng, o.y AS origin_lat, d.x AS destination_lng, d.y AS destination_lat FROM "hub_flows" v JOIN __p o ON o.code = LPAD(CAST(v."origin_code" AS VARCHAR), 5, '0') JOIN __p d ON d.code = LPAD(CAST(v."destination_code" AS VARCHAR), 5, '0') WHERE o.x <> d.x OR o.y <> d.y ORDER BY v."movers" NULLS FIRST
 ```
 
 ```spec title="ほかの市区町村の1位の転出先になっている都市から、その都市の1位の転出先への矢印（2025年、20代）"
@@ -97,7 +97,7 @@ WITH __p AS (SELECT code, avg(x) AS x, avg(y) AS y FROM (SELECT left(lg_code, 5)
 
 ## 東京23区は279の市区町村の1位の転出先で、そのうち245は東京都の外
 
-使ったのは、総務省統計局の住民基本台帳人口移動報告のうち、転出元の市区町村ごとに転出先の市区町村別の人数を年齢10歳階級で集計した表（`municipality_migration_destination`）です。2025年1〜12月の移動で、年齢は移動した時点の20〜29歳（`age_code` = `503`）、外国人を含む移動者の数です。市区町村の単位は、政令指定都市を1つの市、東京都の特別区部を「東京23区」として1つにまとめています。1位の転出先が5人未満の町村と、1位が同数で2つ以上ある町村は除き、残る1,509の市区町村を集計しています。
+使ったのは、総務省統計局の住民基本台帳人口移動報告のうち、転出元の市区町村ごとに転出先の市区町村別の人数を年齢10歳階級で集計した表（`movers_by_destination_city_annual`）です。2025年1〜12月の移動で、年齢は移動した時点の20〜29歳（`age_code` = `503`）、外国人を含む移動者の数です。市区町村の単位は、政令指定都市を1つの市、東京都の特別区部を「東京23区」として1つにまとめています。1位の転出先が5人未満の町村と、1位が同数で2つ以上ある町村は除き、残る1,509の市区町村を集計しています。
 
 1位の転出先になった回数を都市ごとに集計すると、東京23区が279の市区町村で1位でした。続く札幌市・大阪市・名古屋市・福岡市・仙台市は、それぞれ数十の市区町村の1位の転出先です。
 
@@ -179,7 +179,7 @@ WHERE left(origin_code, 2) BETWEEN '40' AND '46'
 ```
 
 ```sql id=kyushu_flows_flow
-WITH __p AS (SELECT code, avg(x) AS x, avg(y) AS y FROM (SELECT left(lg_code, 5) AS code, ST_X(geometry) AS x, ST_Y(geometry) AS y FROM address_br.main.mart_city UNION ALL SELECT '13100', ST_X(geometry), ST_Y(geometry) FROM address_br.main.mart_city WHERE lg_code BETWEEN '131016' AND '131237') GROUP BY code) SELECT v.*, o.x AS origin_lng, o.y AS origin_lat, d.x AS destination_lng, d.y AS destination_lat FROM "kyushu_flows" v JOIN __p o ON o.code = LPAD(CAST(v."origin_code" AS VARCHAR), 5, '0') JOIN __p d ON d.code = LPAD(CAST(v."destination_code" AS VARCHAR), 5, '0') WHERE o.x <> d.x OR o.y <> d.y ORDER BY v."movers" NULLS FIRST
+WITH __p AS (SELECT code, avg(x) AS x, avg(y) AS y FROM (SELECT left(local_government_code, 5) AS code, ST_X(geometry) AS x, ST_Y(geometry) AS y FROM address_br.addresses.cities UNION ALL SELECT '13100', ST_X(geometry), ST_Y(geometry) FROM address_br.addresses.cities WHERE local_government_code BETWEEN '131016' AND '131237') GROUP BY code) SELECT v.*, o.x AS origin_lng, o.y AS origin_lat, d.x AS destination_lng, d.y AS destination_lat FROM "kyushu_flows" v JOIN __p o ON o.code = LPAD(CAST(v."origin_code" AS VARCHAR), 5, '0') JOIN __p d ON d.code = LPAD(CAST(v."destination_code" AS VARCHAR), 5, '0') WHERE o.x <> d.x OR o.y <> d.y ORDER BY v."movers" NULLS FIRST
 ```
 
 ```spec title="九州7県の市区町村から1位の転出先への矢印（2025年、20代）"
@@ -282,7 +282,7 @@ ORDER BY min(steps_order)
 
 ```sql id=prefs
 SELECT DISTINCT destination_code AS pref_code, destination_name AS pref_name
-FROM e_stat.migration.municipality_migration_destination
+FROM e_stat.migration.movers_by_destination_city_annual
 WHERE year = 2025 AND sex_code = '0' AND age_code = '503' AND destination_level = 'prefecture'
 ```
 
@@ -368,13 +368,13 @@ SELECT * FROM "pref_mix" ORDER BY "pref_code"
 
 本記事は総務省統計局の[住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/index.html)の2025年の市区町村別の移動者数を、2026-11-12 時点で集計しています。地図の矢印の端は、デジタル庁の[アドレス・ベース・レジストリ](https://www.digital.go.jp/policies/base_registry_address)の市区町村の代表点（役所の位置）で、東京23区は23区の代表点の平均です。東京23区に着くまでの回数の地図は、国土交通省の[国土数値情報（行政区域データ）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html)の市区町村の境界で色分けしています。
 
-Queria は、住民基本台帳人口移動報告を、転出元と転出先の組み合わせごとに年齢・性別で取得できるテーブルにし、列の意味をメタデータに記載して公開しています。本記事で使った[市区町村別の転出先のテーブル](/datasets/queria/e_stat/migration/municipality_migration_destination)から、自分の町の20代が2位・3位にどこへ出ているか、年によって変わっているかを確認できます。
+Queria は、住民基本台帳人口移動報告を、転出元と転出先の組み合わせごとに年齢・性別で取得できるテーブルにし、列の意味をメタデータに記載して公開しています。本記事で使った[市区町村別の転出先のテーブル](/datasets/queria/e_stat/migration/movers_by_destination_city_annual)から、自分の町の20代が2位・3位にどこへ出ているか、年によって変わっているかを確認できます。
 
 ```sql id=steps_map
 -- 政令指定都市は区ごとの境界で塗る
 WITH wards AS (
   SELECT DISTINCT origin_code AS code, origin_parent AS city
-  FROM e_stat.migration.municipality_migration_destination
+  FROM e_stat.migration.movers_by_destination_city_annual
   WHERE year = 2025 AND origin_level = 'ward' AND origin_parent <> '13100'
 )
 SELECT coalesce(w.code, s.origin_code) AS lg_code, s.steps, s.path
@@ -384,7 +384,7 @@ UNION ALL
 SELECT code AS lg_code, '東京23区' AS steps, '東京23区' AS path
 FROM (
   SELECT DISTINCT origin_code AS code
-  FROM e_stat.migration.municipality_migration_destination
+  FROM e_stat.migration.movers_by_destination_city_annual
   WHERE year = 2025 AND origin_level = 'ward' AND origin_parent = '13100'
 )
 ```

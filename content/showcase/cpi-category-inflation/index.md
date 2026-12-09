@@ -33,7 +33,7 @@ socialAnnounce: |-
 
 ## 7割を超える期間は、消費税の引き上げのあとは12か月で終わり、2022年6月からは53か月続いている
 
-下の図は、品目ごとの指数を前年同月と比較し、値上がりした品目の割合を毎月出したものです。品目は、指数の分類コード（`cat01`）が1000以上のものです。1000未満のコードは「食料」「光熱・水道」のような品目をまとめた分類なので、集計に含めていません。指数が前年同月とまったく同じ品目は、値上がりした品目に入れていません。
+下の図は、品目ごとの指数を前年同月と比較し、値上がりした品目の割合を毎月出したものです。品目は、指数の分類コード（`item_code`）が1000以上のものです。1000未満のコードは「食料」「光熱・水道」のような品目をまとめた分類なので、集計に含めていません。指数が前年同月とまったく同じ品目は、値上がりした品目に入れていません。
 
 1品目を1件として集計しているので、米も切り花も同じ重みです。家計の支出に占める割合で重み付けした総合指数の上昇率とは別の数字で、割合が高くても総合指数の上昇率が高いとは限りません。また、品目は5年ごとの基準改定で入れ替わり、比較できる品目の数は1971年1月の233から2026年10月の574まで増えています。
 
@@ -91,9 +91,9 @@ socialAnnounce: |-
 ```sql id=monthly_share
 -- 品目（cat01 が 1000 以上）ごとに前年同月の指数と比べ、値上がりした品目と値下がりした品目を数える
 WITH m AS (
-  SELECT cat01, year, CAST(regexp_extract(time_name, '年([0-9]+)月', 1) AS INTEGER) AS mon, TRY_CAST(value AS DOUBLE) AS v
-  FROM e_stat.cpi.price_index
-  WHERE tab_name = '指数' AND area_name = '全国' AND time_name LIKE '%月' AND cat01 >= '1000'
+  SELECT item_code, year, CAST(regexp_extract(time_name, '年([0-9]+)月', 1) AS INTEGER) AS mon, TRY_CAST(value AS DOUBLE) AS v
+  FROM e_stat.cpi.price_indexes_by_item
+  WHERE tab_name = '指数' AND area_name = '全国' AND time_name LIKE '%月' AND item_code >= '1000'
     AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2026
 )
 SELECT make_date(a.year, a.mon, 1) AS month, a.year, a.mon,
@@ -103,7 +103,7 @@ SELECT make_date(a.year, a.mon, 1) AS month, a.year, a.mon,
   ROUND(100.0 * COUNT(*) FILTER (WHERE a.v > b.v) / COUNT(*), 1) AS up_pct,
   ROUND(100.0 * COUNT(*) FILTER (WHERE a.v < b.v) / COUNT(*), 1) AS down_pct
 FROM m a
-JOIN m b ON a.cat01 = b.cat01 AND b.year = a.year - 1 AND b.mon = a.mon
+JOIN m b ON a.item_code = b.item_code AND b.year = a.year - 1 AND b.mon = a.mon
 GROUP BY a.year, a.mon
 ORDER BY a.year, a.mon
 ```
@@ -112,8 +112,8 @@ ORDER BY a.year, a.mon
 -- 総合指数（0001）の前年同月比。品目と同じく接続した指数どうしで比べる（プロットはしない）
 WITH t AS (
   SELECT year, CAST(regexp_extract(time_name, '年([0-9]+)月', 1) AS INTEGER) AS mon, TRY_CAST(value AS DOUBLE) AS v
-  FROM e_stat.cpi.price_index
-  WHERE tab_name = '指数' AND area_name = '全国' AND time_name LIKE '%月' AND cat01 = '0001'
+  FROM e_stat.cpi.price_indexes_by_item
+  WHERE tab_name = '指数' AND area_name = '全国' AND time_name LIKE '%月' AND item_code = '0001'
     AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2026
 )
 SELECT a.year, a.mon, 100 * (a.v / b.v - 1) AS yoy
@@ -295,16 +295,16 @@ SELECT threshold AS "基準（%）", cur_start AS "2023年9月を含む期間の
 ```sql id=falling_items
 -- 2026年10月に前年同月より指数が下がった品目のうち、下がり幅の大きい15品目
 WITH m AS (
-  SELECT cat01, SUBSTR(item_name, 6) AS item, year, TRY_CAST(value AS DOUBLE) AS v
-  FROM e_stat.cpi.price_index
-  WHERE tab_name = '指数' AND area_name = '全国' AND time_name IN ('2025年10月', '2026年10月') AND cat01 >= '1000'
+  SELECT item_code, SUBSTR(item_name, 6) AS item, year, TRY_CAST(value AS DOUBLE) AS v
+  FROM e_stat.cpi.price_indexes_by_item
+  WHERE tab_name = '指数' AND area_name = '全国' AND time_name IN ('2025年10月', '2026年10月') AND item_code >= '1000'
     AND TRY_CAST(value AS DOUBLE) IS NOT NULL
 )
 SELECT a.item, b.v AS idx_2025_10, a.v AS idx_2026_10, ROUND(100 * (a.v / b.v - 1), 1) AS change_pct
 FROM m a
-JOIN m b ON a.cat01 = b.cat01 AND a.year = 2026 AND b.year = 2025
+JOIN m b ON a.item_code = b.item_code AND a.year = 2026 AND b.year = 2025
 WHERE a.v < b.v
-ORDER BY change_pct, a.cat01
+ORDER BY change_pct, a.item_code
 LIMIT 15
 ```
 
@@ -364,7 +364,7 @@ SELECT item AS 品目, idx_2025_10 AS "2025年10月の指数", idx_2026_10 AS "2
 
 本記事は総務省統計局の[消費者物価指数（CPI）](https://www.stat.go.jp/data/cpi/)の全国の月次の指数（2020年=100）を 2026-11-30 時点で集計しています。収録されているのは2026年10月分までです。
 
-Queriaは e-Stat などの官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[消費者物価指数テーブル](/datasets/queria/e_stat/cpi/price_index)から、自社の商品やサービスに近い品目の指数を月ごとに確認できます。
+Queriaは e-Stat などの官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[消費者物価指数テーブル](/datasets/queria/e_stat/cpi/price_indexes_by_item)から、自社の商品やサービスに近い品目の指数を月ごとに確認できます。
 
 ```sql id=recent_share
 SELECT month, up_pct, down_pct FROM monthly_share WHERE year >= 2019 ORDER BY year, mon
@@ -372,8 +372,8 @@ SELECT month, up_pct, down_pct FROM monthly_share WHERE year >= 2019 ORDER BY ye
 
 ```sql id=rice_monthly
 SELECT make_date(year, CAST(regexp_extract(time_name, '年([0-9]+)月', 1) AS INTEGER), 1) AS month, TRY_CAST(value AS DOUBLE) AS idx
-FROM e_stat.cpi.price_index
-WHERE tab_name = '指数' AND area_name = '全国' AND cat01 = '0004' AND time_name LIKE '%月'
+FROM e_stat.cpi.price_indexes_by_item
+WHERE tab_name = '指数' AND area_name = '全国' AND item_code = '0004' AND time_name LIKE '%月'
   AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2020 AND 2026
 ORDER BY month
 ```

@@ -438,11 +438,11 @@ TX開業前の2004年度は、転出者が転入者を1,328人上回る転出超
 年齢3区分の人口の推移です。この3つの値は国勢調査をもとにした5年ごとの値なので、最新は2020年度で、2021年度以降の変化は含まれていません。
 
 ```sql id=age_under15
-SELECT year, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.ssds.a_municipal_population WHERE area = '12220' AND cat01 = 'A1301' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2020 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE area_code = '12220' AND item_code = 'A1301' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2020 ORDER BY year
 ```
 
 ```sql id=age_working
-SELECT year, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.ssds.a_municipal_population WHERE area = '12220' AND cat01 = 'A1302' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2020 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE area_code = '12220' AND item_code = 'A1302' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2020 ORDER BY year
 ```
 
 ```sql id=age_working_v
@@ -450,7 +450,7 @@ SELECT *, ("__below" + "population") AS "__top" FROM (SELECT *, "__b0" AS "__bel
 ```
 
 ```sql id=age_over65
-SELECT year, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.ssds.a_municipal_population WHERE area = '12220' AND cat01 = 'A1303' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2020 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE area_code = '12220' AND item_code = 'A1303' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2020 ORDER BY year
 ```
 
 ```sql id=age_over65_v
@@ -781,11 +781,11 @@ TX開業の2005年度に2,789戸が着工され、その後も着工が続いて
 通勤・通学先別の人数です。この3つの値は国勢調査をもとにしており、市内の値が2010年度から収録されているので、2010年度と2020年度を比較しました。
 
 ```sql id=commute_local
-SELECT year, TRY_CAST(value AS DOUBLE) AS commuters FROM e_stat.ssds.h_municipal_housing WHERE area = '12220' AND cat01 = 'H7302' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2020 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS commuters FROM e_stat.social_demographic_statistics.housing_by_city_annual WHERE area_code = '12220' AND item_code = 'H7302' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2020 ORDER BY year
 ```
 
 ```sql id=commute_pref
-SELECT year, TRY_CAST(value AS DOUBLE) AS commuters FROM e_stat.ssds.h_municipal_housing WHERE area = '12220' AND cat01 = 'H7303' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2010 AND 2020 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS commuters FROM e_stat.social_demographic_statistics.housing_by_city_annual WHERE area_code = '12220' AND item_code = 'H7303' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2010 AND 2020 ORDER BY year
 ```
 
 ```sql id=commute_pref_v
@@ -793,7 +793,7 @@ SELECT *, ("__below" + "commuters") AS "__top" FROM (SELECT *, "__b0" AS "__belo
 ```
 
 ```sql id=commute_other
-SELECT year, TRY_CAST(value AS DOUBLE) AS commuters FROM e_stat.ssds.h_municipal_housing WHERE area = '12220' AND cat01 = 'H7304' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2010 AND 2020 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS commuters FROM e_stat.social_demographic_statistics.housing_by_city_annual WHERE area_code = '12220' AND item_code = 'H7304' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2010 AND 2020 ORDER BY year
 ```
 
 ```sql id=commute_other_v
@@ -995,56 +995,56 @@ SELECT *, ("__below" + "commuters") AS "__top" FROM (SELECT *, ("__b0" + "__b1")
 
 本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の市区町村別データを 2026-08-16 時点で集計しています。流山市は標準地域コード `12220` で抽出しました。人口（`A2101`）・転入者数（`A5101`）・転出者数（`A5102`）・出生数（`A4101`）の元データは総務省の[住民基本台帳に基づく人口、人口動態及び世帯数調査](https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html)、年齢3区分（`A1301`〜`A1303`）と通勤・通学先（`H7302`〜`H7304`）は国勢調査です。ほかに保育所等数（`J2503`）・在所児数（`J2506`）・小学校児童数（`E2501`）・着工新設住宅（`H1800`）・児童福祉費（`D3203033`）・地方税（`D320101`）を使っています。数値はいずれも年度の値で、近隣市との比較は2005年度の住民基本台帳人口を100とする指数に統一しています。
 
-Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。本記事で使った[市区町村別の人口統計データ](/datasets/queria/e_stat/ssds/a_municipal_population)から、自分の自治体や比較したい都市の推移を同じ指標で確認できます。
+Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。本記事で使った[市区町村別の人口統計データ](/datasets/queria/e_stat/social_demographic_statistics/population_and_households_by_city_annual)から、自分の自治体や比較したい都市の推移を同じ指標で確認できます。
 
 ```sql id=population
-SELECT year, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.ssds.a_municipal_population WHERE area = '12220' AND cat01 = 'A2101' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE area_code = '12220' AND item_code = 'A2101' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024 ORDER BY year
 ```
 
 ```sql id=idx_nagareyama
-WITH base AS ( SELECT TRY_CAST(value AS DOUBLE) AS base_pop FROM e_stat.ssds.a_municipal_population WHERE area = '12220' AND cat01 = 'A2101' AND time_name = '2005年度' ) SELECT TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) AS year, ROUND(TRY_CAST(p.value AS DOUBLE) / b.base_pop * 100, 1) AS pop_index FROM e_stat.ssds.a_municipal_population p, base b WHERE p.area = '12220' AND p.cat01 = 'A2101' AND TRY_CAST(p.value AS DOUBLE) IS NOT NULL AND TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) <= 2024 ORDER BY year
+WITH base AS ( SELECT TRY_CAST(value AS DOUBLE) AS base_pop FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE area_code = '12220' AND item_code = 'A2101' AND time_name = '2005年度' ) SELECT TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) AS year, ROUND(TRY_CAST(p.value AS DOUBLE) / b.base_pop * 100, 1) AS pop_index FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual p, base b WHERE p.area_code = '12220' AND p.item_code = 'A2101' AND TRY_CAST(p.value AS DOUBLE) IS NOT NULL AND TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) <= 2024 ORDER BY year
 ```
 
 ```sql id=idx_kashiwa
-WITH base AS ( SELECT TRY_CAST(value AS DOUBLE) AS base_pop FROM e_stat.ssds.a_municipal_population WHERE area = '12217' AND cat01 = 'A2101' AND time_name = '2005年度' ) SELECT TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) AS year, ROUND(TRY_CAST(p.value AS DOUBLE) / b.base_pop * 100, 1) AS pop_index FROM e_stat.ssds.a_municipal_population p, base b WHERE p.area = '12217' AND p.cat01 = 'A2101' AND TRY_CAST(p.value AS DOUBLE) IS NOT NULL AND TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) <= 2024 ORDER BY year
+WITH base AS ( SELECT TRY_CAST(value AS DOUBLE) AS base_pop FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE area_code = '12217' AND item_code = 'A2101' AND time_name = '2005年度' ) SELECT TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) AS year, ROUND(TRY_CAST(p.value AS DOUBLE) / b.base_pop * 100, 1) AS pop_index FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual p, base b WHERE p.area_code = '12217' AND p.item_code = 'A2101' AND TRY_CAST(p.value AS DOUBLE) IS NOT NULL AND TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) <= 2024 ORDER BY year
 ```
 
 ```sql id=idx_matsudo
-WITH base AS ( SELECT TRY_CAST(value AS DOUBLE) AS base_pop FROM e_stat.ssds.a_municipal_population WHERE area = '12207' AND cat01 = 'A2101' AND time_name = '2005年度' ) SELECT TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) AS year, ROUND(TRY_CAST(p.value AS DOUBLE) / b.base_pop * 100, 1) AS pop_index FROM e_stat.ssds.a_municipal_population p, base b WHERE p.area = '12207' AND p.cat01 = 'A2101' AND TRY_CAST(p.value AS DOUBLE) IS NOT NULL AND TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) <= 2024 ORDER BY year
+WITH base AS ( SELECT TRY_CAST(value AS DOUBLE) AS base_pop FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE area_code = '12207' AND item_code = 'A2101' AND time_name = '2005年度' ) SELECT TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) AS year, ROUND(TRY_CAST(p.value AS DOUBLE) / b.base_pop * 100, 1) AS pop_index FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual p, base b WHERE p.area_code = '12207' AND p.item_code = 'A2101' AND TRY_CAST(p.value AS DOUBLE) IS NOT NULL AND TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) <= 2024 ORDER BY year
 ```
 
 ```sql id=idx_funabashi
-WITH base AS ( SELECT TRY_CAST(value AS DOUBLE) AS base_pop FROM e_stat.ssds.a_municipal_population WHERE area = '12204' AND cat01 = 'A2101' AND time_name = '2005年度' ) SELECT TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) AS year, ROUND(TRY_CAST(p.value AS DOUBLE) / b.base_pop * 100, 1) AS pop_index FROM e_stat.ssds.a_municipal_population p, base b WHERE p.area = '12204' AND p.cat01 = 'A2101' AND TRY_CAST(p.value AS DOUBLE) IS NOT NULL AND TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) <= 2024 ORDER BY year
+WITH base AS ( SELECT TRY_CAST(value AS DOUBLE) AS base_pop FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE area_code = '12204' AND item_code = 'A2101' AND time_name = '2005年度' ) SELECT TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) AS year, ROUND(TRY_CAST(p.value AS DOUBLE) / b.base_pop * 100, 1) AS pop_index FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual p, base b WHERE p.area_code = '12204' AND p.item_code = 'A2101' AND TRY_CAST(p.value AS DOUBLE) IS NOT NULL AND TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) <= 2024 ORDER BY year
 ```
 
 ```sql id=idx_noda
-WITH base AS ( SELECT TRY_CAST(value AS DOUBLE) AS base_pop FROM e_stat.ssds.a_municipal_population WHERE area = '12208' AND cat01 = 'A2101' AND time_name = '2005年度' ) SELECT TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) AS year, ROUND(TRY_CAST(p.value AS DOUBLE) / b.base_pop * 100, 1) AS pop_index FROM e_stat.ssds.a_municipal_population p, base b WHERE p.area = '12208' AND p.cat01 = 'A2101' AND TRY_CAST(p.value AS DOUBLE) IS NOT NULL AND TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) <= 2024 ORDER BY year
+WITH base AS ( SELECT TRY_CAST(value AS DOUBLE) AS base_pop FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE area_code = '12208' AND item_code = 'A2101' AND time_name = '2005年度' ) SELECT TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) AS year, ROUND(TRY_CAST(p.value AS DOUBLE) / b.base_pop * 100, 1) AS pop_index FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual p, base b WHERE p.area_code = '12208' AND p.item_code = 'A2101' AND TRY_CAST(p.value AS DOUBLE) IS NOT NULL AND TRY_CAST(regexp_extract(p.time_name, '(\d{4})', 1) AS INTEGER) <= 2024 ORDER BY year
 ```
 
 ```sql id=migration
-SELECT TRY_CAST(regexp_extract(t1.time_name, '(\d{4})', 1) AS INTEGER) AS year, TRY_CAST(t1.value AS DOUBLE) AS transfers_in, TRY_CAST(t2.value AS DOUBLE) AS transfers_out, TRY_CAST(t1.value AS DOUBLE) - TRY_CAST(t2.value AS DOUBLE) AS net_migration FROM e_stat.ssds.a_municipal_population t1 JOIN e_stat.ssds.a_municipal_population t2 ON t1.time_name = t2.time_name AND t1.area = t2.area WHERE t1.area = '12220' AND t1.cat01 = 'A5101' AND t2.cat01 = 'A5102' AND TRY_CAST(t1.value AS DOUBLE) IS NOT NULL AND TRY_CAST(t2.value AS DOUBLE) IS NOT NULL AND TRY_CAST(regexp_extract(t1.time_name, '(\d{4})', 1) AS INTEGER) <= 2024 ORDER BY year
+SELECT TRY_CAST(regexp_extract(t1.time_name, '(\d{4})', 1) AS INTEGER) AS year, TRY_CAST(t1.value AS DOUBLE) AS transfers_in, TRY_CAST(t2.value AS DOUBLE) AS transfers_out, TRY_CAST(t1.value AS DOUBLE) - TRY_CAST(t2.value AS DOUBLE) AS net_migration FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual t1 JOIN e_stat.social_demographic_statistics.population_and_households_by_city_annual t2 ON t1.time_name = t2.time_name AND t1.area_code = t2.area_code WHERE t1.area_code = '12220' AND t1.item_code = 'A5101' AND t2.item_code = 'A5102' AND TRY_CAST(t1.value AS DOUBLE) IS NOT NULL AND TRY_CAST(t2.value AS DOUBLE) IS NOT NULL AND TRY_CAST(regexp_extract(t1.time_name, '(\d{4})', 1) AS INTEGER) <= 2024 ORDER BY year
 ```
 
 ```sql id=births
-SELECT year, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.ssds.a_municipal_population WHERE area = '12220' AND cat01 = 'A4101' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS births FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE area_code = '12220' AND item_code = 'A4101' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
 ```
 
 ```sql id=nurseries
-SELECT year, TRY_CAST(value AS DOUBLE) AS nurseries FROM e_stat.ssds.j_municipal_welfare WHERE area = '12220' AND cat01 = 'J2503' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2017 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS nurseries FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_city_annual WHERE area_code = '12220' AND item_code = 'J2503' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2017 ORDER BY year
 ```
 
 ```sql id=enrolled
-SELECT year, TRY_CAST(value AS DOUBLE) AS enrolled FROM e_stat.ssds.j_municipal_welfare WHERE area = '12220' AND cat01 = 'J2506' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2017 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS enrolled FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_city_annual WHERE area_code = '12220' AND item_code = 'J2506' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2017 ORDER BY year
 ```
 
 ```sql id=students
-SELECT year, TRY_CAST(value AS DOUBLE) AS students FROM e_stat.ssds.e_municipal_education WHERE area = '12220' AND cat01 = 'E2501' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS students FROM e_stat.social_demographic_statistics.education_by_city_annual WHERE area_code = '12220' AND item_code = 'E2501' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024 ORDER BY year
 ```
 
 ```sql id=housing
-SELECT year, TRY_CAST(value AS DOUBLE) AS houses FROM e_stat.ssds.h_municipal_housing WHERE area = '12220' AND cat01 = 'H1800' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS houses FROM e_stat.social_demographic_statistics.housing_by_city_annual WHERE area_code = '12220' AND item_code = 'H1800' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024 ORDER BY year
 ```
 
 ```sql id=fiscal
-SELECT TRY_CAST(regexp_extract(t1.time_name, '(\d{4})', 1) AS INTEGER) AS year, ROUND(TRY_CAST(t1.value AS DOUBLE) / 100000, 1) AS child_welfare, ROUND(TRY_CAST(t2.value AS DOUBLE) / 100000, 1) AS tax_revenue FROM e_stat.ssds.d_municipal_administration t1 JOIN e_stat.ssds.d_municipal_administration t2 ON t1.time_name = t2.time_name AND t1.area = t2.area WHERE t1.area = '12220' AND t1.cat01 = 'D3203033' AND t2.cat01 = 'D320101' AND TRY_CAST(t1.value AS DOUBLE) IS NOT NULL AND TRY_CAST(t2.value AS DOUBLE) IS NOT NULL AND TRY_CAST(regexp_extract(t1.time_name, '(\d{4})', 1) AS INTEGER) <= 2021 ORDER BY year
+SELECT TRY_CAST(regexp_extract(t1.time_name, '(\d{4})', 1) AS INTEGER) AS year, ROUND(TRY_CAST(t1.value AS DOUBLE) / 100000, 1) AS child_welfare, ROUND(TRY_CAST(t2.value AS DOUBLE) / 100000, 1) AS tax_revenue FROM e_stat.social_demographic_statistics.administrative_base_by_city_annual t1 JOIN e_stat.social_demographic_statistics.administrative_base_by_city_annual t2 ON t1.time_name = t2.time_name AND t1.area_code = t2.area_code WHERE t1.area_code = '12220' AND t1.item_code = 'D3203033' AND t2.item_code = 'D320101' AND TRY_CAST(t1.value AS DOUBLE) IS NOT NULL AND TRY_CAST(t2.value AS DOUBLE) IS NOT NULL AND TRY_CAST(regexp_extract(t1.time_name, '(\d{4})', 1) AS INTEGER) <= 2021 ORDER BY year
 ```

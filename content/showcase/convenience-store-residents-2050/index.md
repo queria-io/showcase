@@ -41,8 +41,8 @@ socialAnnounce: |-
 
 | テーブル                                  | 内容                                                                                                                                                                                             |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `alltheplaces.places.place`               | [All The Places](https://www.alltheplaces.xyz/) が各社の公式サイトの店舗検索から集めた施設の一覧。1行が1施設で、ブランド（`brand`）、施設の種類（`category`）、緯度経度を持つ                    |
-| `nlftp.population.future_population_mesh` | 国土数値情報の[1kmメッシュ別将来推計人口（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh1000r6.html)。1km四方の区画ごとの2025年・2035年・2050年の人口（`population_*`） |
+| `alltheplaces.places.place`               | [All The Places](https://www.alltheplaces.xyz/) が各社の公式サイトの店舗検索から集めた施設の一覧。1行が1施設で、ブランド（`brand_name`）、施設の種類（`category`）、緯度経度を持つ                    |
+| `nlftp.population.future_population_by_mesh_1km` | 国土数値情報の[1kmメッシュ別将来推計人口（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh1000r6.html)。1km四方の区画ごとの2025年・2035年・2050年の人口（`population_*`） |
 
 施設の一覧から施設の種類がコンビニ（`category = 'convenience'`）の行を取り出すと、セブン-イレブン、ファミリーマート、ローソン、ミニストップ、セイコーマート、デイリーヤマザキ、NewDays などの店が57,176店あります。店の緯度経度から店のある1km四方の区画を求め、その区画の2025年と2050年の推計人口を比較しました。
 
@@ -94,7 +94,7 @@ socialAnnounce: |-
       "r": 5.1,
       "tip": true,
       "channels": {
-        "pref_name": "pref_name"
+        "pref_name": "prefecture"
       }
     },
     {
@@ -104,7 +104,7 @@ socialAnnounce: |-
       },
       "x": "pct_down20",
       "y": "stores_down20",
-      "text": "pref_name",
+      "text": "prefecture",
       "dy": -6,
       "lineAnchor": "bottom"
     },
@@ -119,7 +119,7 @@ socialAnnounce: |-
       "r": 4.5,
       "tip": true,
       "channels": {
-        "pref_name": "pref_name"
+        "pref_name": "prefecture"
       }
     }
   ],
@@ -194,24 +194,24 @@ socialAnnounce: |-
 -- 複数の市区町村にまたがるメッシュは、コードの小さい市区町村に数える。市区町村は大阪府の分だけ残す
 WITH store AS (
   SELECT
-    brand,
-    CAST(floor(lat * 120) AS BIGINT) AS i,
-    CAST(floor((lon - 100) * 80) AS BIGINT) AS j
+    brand_name,
+    CAST(floor(latitude * 120) AS BIGINT) AS i,
+    CAST(floor((longitude - 100) * 80) AS BIGINT) AS j
   FROM alltheplaces.places.place
   WHERE category = 'convenience'
 ),
 mesh AS (
   SELECT
-    mesh_id,
+    mesh_code,
     sum(population_2025) AS pop_2025,
     sum(population_2050) AS pop_2050,
     min(left(city_code, 2)) AS pref_code,
     min(split_part(city_code, '_', 1)) AS city_code
-  FROM nlftp.population.future_population_mesh
-  GROUP BY mesh_id
+  FROM nlftp.population.future_population_by_mesh_1km
+  GROUP BY mesh_code
 )
 SELECT
-  s.brand,
+  s.brand_name,
   s.i,
   s.j,
   m.pref_code,
@@ -221,23 +221,23 @@ SELECT
   count(*) AS stores
 FROM store AS s
 LEFT JOIN mesh AS m
-  ON m.mesh_id = lpad(CAST(s.i // 80 AS VARCHAR), 2, '0') || lpad(CAST(s.j // 80 AS VARCHAR), 2, '0')
+  ON m.mesh_code = lpad(CAST(s.i // 80 AS VARCHAR), 2, '0') || lpad(CAST(s.j // 80 AS VARCHAR), 2, '0')
     || CAST((s.i % 80) // 10 AS VARCHAR) || CAST((s.j % 80) // 10 AS VARCHAR)
     || CAST(s.i % 10 AS VARCHAR) || CAST(s.j % 10 AS VARCHAR)
 GROUP BY ALL
-ORDER BY s.i, s.j, s.brand
+ORDER BY s.i, s.j, s.brand_name
 ```
 
 ```sql id=osaka_city
 -- 大阪府の市町村ごとの店の数と、足元の住民が2割以上減る店の数。政令指定都市は行政区を市にまとめる
 SELECT
-  coalesce(c.designated_city_name, c.municipality_name) AS city_name,
+  coalesce(c.designated_city, c.city_and_county) AS city_name,
   count(*) AS stores,
   count(*) FILTER (WHERE b.change_pct <= -20) AS stores_down20,
   round(count(*) FILTER (WHERE b.change_pct <= -20) / count(*) * 100, 1) AS pct_down20
 FROM base AS b, range(b.stores)
-JOIN soumu.code.municipality AS c ON c.area_code = b.city_code
-WHERE b.pref_code = '27' AND b.pop_2025 > 0
+JOIN soumu.code.municipalities AS c ON c.area_code = b.city_code
+WHERE b.prefecture_code = '27' AND b.pop_2025 > 0
 GROUP BY ALL
 ORDER BY stores_down20 DESC, city_name
 ```
@@ -277,7 +277,7 @@ ORDER BY pct_down20 DESC, city_name
         "from": "hokkaido_chain"
       },
       "x": "pct_down20",
-      "y": "brand",
+      "y": "brand_name",
       "sort": {
         "y": "data"
       },
@@ -308,7 +308,7 @@ ORDER BY pct_down20 DESC, city_name
 
 本記事は、All The Places が各社の公式サイトの店舗検索から集めた店舗の一覧（2026年10月10日に取得されたもの）と、国土交通省の国土数値情報[1kmメッシュ別将来推計人口データ（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh1000r6.html)を、2026年10月23日時点で集計しています。将来推計人口は、2020年の国勢調査をもとにした推計値です。
 
-Queria は、各社の店舗検索から集めた店舗の一覧と国土数値情報を、列名と座標系を統一し、各列の意味の説明を付けて公開しています。本記事で使った[店舗・施設のテーブル](/datasets/queria/alltheplaces/places/place)から自社や競合のチェーンの店を取り出したり、[1kmメッシュ別将来推計人口のテーブル](/datasets/queria/nlftp/population/future_population_mesh)で特定の地域の2050年の住民を確認したりできます。
+Queria は、各社の店舗検索から集めた店舗の一覧と国土数値情報を、列名と座標系を統一し、各列の意味の説明を付けて公開しています。本記事で使った[店舗・施設のテーブル](/datasets/queria/alltheplaces/places/place)から自社や競合のチェーンの店を取り出したり、[1kmメッシュ別将来推計人口のテーブル](/datasets/queria/nlftp/population/future_population_by_mesh_1km)で特定の地域の2050年の住民を確認したりできます。
 
 ```sql id=national
 -- 全国の店の数と、2050年までの増減で分けた店の数（プロットはしない）
@@ -322,7 +322,7 @@ SELECT
   round(count(*) FILTER (WHERE pop_2025 > 0 AND change_pct <= -30) / count(*) FILTER (WHERE pop_2025 > 0) * 100, 1) AS pct_down30,
   round(count(*) FILTER (WHERE pop_2025 > 0 AND change_pct >= 0) / count(*) FILTER (WHERE pop_2025 > 0) * 100, 1) AS pct_up,
   round(median(change_pct) FILTER (WHERE pop_2025 > 0), 1) AS median_change_pct,
-  (SELECT round((sum(population_2050) / sum(population_2025) - 1) * 100, 1) FROM nlftp.population.future_population_mesh) AS japan_change_pct,
+  (SELECT round((sum(population_2050) / sum(population_2025) - 1) * 100, 1) FROM nlftp.population.future_population_by_mesh_1km) AS japan_change_pct,
   (SELECT max(run_date) FROM alltheplaces.places.place WHERE category = 'convenience') AS run_date
 FROM base, range(base.stores)
 ```
@@ -359,51 +359,51 @@ ORDER BY bin
 ```sql id=pref
 -- 都道府県ごとの店の数と、足元の住民が2割以上減る店の数と割合
 SELECT
-  p.pref_name,
+  p.prefecture,
   count(*) AS stores,
   count(*) FILTER (WHERE b.change_pct <= -20) AS stores_down20,
   round(count(*) FILTER (WHERE b.change_pct <= -20) / count(*) * 100, 1) AS pct_down20
 FROM base AS b, range(b.stores)
-JOIN soumu.code.municipality AS p ON p.area_code = b.pref_code || '000'
+JOIN soumu.code.municipalities AS p ON p.area_code = b.prefecture_code || '000'
 WHERE b.pop_2025 > 0
-GROUP BY p.pref_name
-ORDER BY stores_down20 DESC, p.pref_name
+GROUP BY p.prefecture
+ORDER BY stores_down20 DESC, p.prefecture
 ```
 
 ```sql id=pref_labeled
 -- 散布図で名前を出す都道府県（足元の住民が2割以上減る店が600店以上、割合が85%以上、または5%未満）
 SELECT * FROM pref
 WHERE stores_down20 >= 600 OR pct_down20 >= 85 OR pct_down20 < 5
-ORDER BY pref_name
+ORDER BY prefecture
 ```
 
 ```sql id=pref_other
 -- 散布図で名前を出さない都道府県
 SELECT * FROM pref
 WHERE NOT (stores_down20 >= 600 OR pct_down20 >= 85 OR pct_down20 < 5)
-ORDER BY pref_name
+ORDER BY prefecture
 ```
 
 ```sql id=metro
 -- 首都圏・中京圏・関西圏の11都府県が、足元の住民が2割以上減る店に占める割合（プロットはしない）
 SELECT
-  sum(stores_down20) FILTER (WHERE pref_name IN ('埼玉県', '千葉県', '東京都', '神奈川県', '岐阜県', '愛知県', '三重県', '京都府', '大阪府', '兵庫県', '奈良県')) AS metro_down20,
+  sum(stores_down20) FILTER (WHERE prefecture IN ('埼玉県', '千葉県', '東京都', '神奈川県', '岐阜県', '愛知県', '三重県', '京都府', '大阪府', '兵庫県', '奈良県')) AS metro_down20,
   sum(stores_down20) AS all_down20,
-  round(sum(stores_down20) FILTER (WHERE pref_name IN ('埼玉県', '千葉県', '東京都', '神奈川県', '岐阜県', '愛知県', '三重県', '京都府', '大阪府', '兵庫県', '奈良県')) / sum(stores_down20) * 100, 1) AS metro_pct,
-  sum(stores_down20) FILTER (WHERE pref_name IN ('青森県', '秋田県')) AS aomori_akita_down20
+  round(sum(stores_down20) FILTER (WHERE prefecture IN ('埼玉県', '千葉県', '東京都', '神奈川県', '岐阜県', '愛知県', '三重県', '京都府', '大阪府', '兵庫県', '奈良県')) / sum(stores_down20) * 100, 1) AS metro_pct,
+  sum(stores_down20) FILTER (WHERE prefecture IN ('青森県', '秋田県')) AS aomori_akita_down20
 FROM pref
 ```
 
 ```sql id=hokkaido_chain
 -- 北海道の店をチェーンごとに分け、足元の住民が2割以上減る店の割合を比べる（北海道に200店以上あるチェーン）
 SELECT
-  brand,
+  brand_name,
   count(*) AS stores,
   round(count(*) FILTER (WHERE change_pct <= -20) / count(*) * 100, 1) AS pct_down20,
   round(median(pop_2025)) AS median_pop_2025
 FROM base, range(base.stores)
 WHERE pref_code = '01' AND pop_2025 > 0
-GROUP BY brand
+GROUP BY brand_name
 HAVING count(*) >= 200
 ORDER BY pct_down20
 ```
@@ -411,12 +411,12 @@ ORDER BY pct_down20
 ```sql id=chain
 -- 全国に1,000店以上あるチェーンごとの、足元の住民が2割以上減る店の割合（プロットはしない）
 SELECT
-  brand,
+  brand_name,
   count(*) AS stores,
   round(count(*) FILTER (WHERE change_pct <= -20) / count(*) * 100, 1) AS pct_down20
 FROM base, range(base.stores)
 WHERE pop_2025 > 0
-GROUP BY brand
+GROUP BY brand_name
 HAVING count(*) >= 1000
 ORDER BY stores DESC
 ```

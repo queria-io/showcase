@@ -31,7 +31,7 @@ gBizINFOで女性従業員比率を公表している約2万1000社を業種別�
 
 ## 使用するデータ
 
-gBizINFO の法人活動サマリ（`mart_gbizinfo_company`）を使います。女性従業員比率（`female_ratio`）は、女性活躍推進法に基づく一般事業主行動計画の公表値で、企業が自ら開示した割合（0〜100%）です。算定の基準日や対象範囲（正社員のみか、パート・契約社員を含むか）は企業ごとに異なります。
+gBizINFO の法人活動サマリ（`companies`）を使います。女性従業員比率（`female_ratio`）は、女性活躍推進法に基づく一般事業主行動計画の公表値で、企業が自ら開示した割合（0〜100%）です。算定の基準日や対象範囲（正社員のみか、パート・契約社員を含むか）は企業ごとに異なります。
 
 女性比率を公表している企業は、法人番号が付与された全国の企業のうち約2万社です。女性活躍推進法の公表義務の対象は、当初は「常時雇用する労働者301人以上」の企業で、2022年4月から「101人以上」に広がりました。そのため、このデータは中規模から大規模の企業に偏っており、集計結果は日本企業全体の平均ではなく、開示企業のうちおもに従業員100人以上の企業の値です。
 
@@ -141,16 +141,16 @@ gBizINFO の法人活動サマリ（`mart_gbizinfo_company`）を使います。
 
 本記事は経済産業省の[gBizINFO](https://info.gbiz.go.jp/)が公開する法人活動サマリを、2026年7月11日時点で取得して集計しています。
 
-Queriaは、gBizINFOの法人活動サマリを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[法人活動サマリのテーブル](/datasets/queria/gbizinfo/main/mart_gbizinfo_company)から、自社と同じ業種・規模の企業に絞って女性比率を集計できます。AIに「自社と同じ業種・規模の女性比率を知りたい」と伝えて、条件に合う企業の集計とそのSQLを出してもらうこともできます。手順は[Claude Codeで分析する](https://docs.queria.io/claude-code)ガイドにあります。
+Queriaは、gBizINFOの法人活動サマリを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[法人活動サマリのテーブル](/datasets/queria/gbizinfo/corporate_activities/companies)から、自社と同じ業種・規模の企業に絞って女性比率を集計できます。AIに「自社と同じ業種・規模の女性比率を知りたい」と伝えて、条件に合う企業の集計とそのSQLを出してもらうこともできます。手順は[Claude Codeで分析する](https://docs.queria.io/claude-code)ガイドにあります。
 
 ```sql id=dist
-WITH b AS (SELECT LEAST(FLOOR(female_ratio / 10) * 10, 90)::INT AS lo FROM gbizinfo.main.mart_gbizinfo_company WHERE female_ratio IS NOT NULL) SELECT (lo::VARCHAR || '〜' || (lo + 10)::VARCHAR || '%') AS band, COUNT(*) AS n, lo FROM b GROUP BY lo ORDER BY lo
+WITH b AS (SELECT LEAST(FLOOR(female_ratio / 10) * 10, 90)::INT AS lo FROM gbizinfo.corporate_activities.companies WHERE female_ratio IS NOT NULL) SELECT (lo::VARCHAR || '〜' || (lo + 10)::VARCHAR || '%') AS band, COUNT(*) AS n, lo FROM b GROUP BY lo ORDER BY lo
 ```
 
 ```sql id=industry
-SELECT split_part(split_part(business_items, '-', 1), ':', 2) AS industry, ROUND(AVG(female_ratio), 1) AS avg_ratio, COUNT(*) AS n FROM gbizinfo.main.mart_gbizinfo_company WHERE female_ratio IS NOT NULL AND business_items IS NOT NULL AND split_part(business_items, '-', 1) NOT LIKE 'T:%' GROUP BY industry HAVING COUNT(*) >= 100 ORDER BY avg_ratio ASC
+SELECT split_part(split_part(business_items, '-', 1), ':', 2) AS industry, ROUND(AVG(female_ratio), 1) AS avg_ratio, COUNT(*) AS n FROM gbizinfo.corporate_activities.companies WHERE female_ratio IS NOT NULL AND business_items IS NOT NULL AND split_part(business_items, '-', 1) NOT LIKE 'T:%' GROUP BY industry HAVING COUNT(*) >= 100 ORDER BY avg_ratio ASC
 ```
 
 ```sql id=size
-SELECT CASE WHEN employee_number < 50 THEN '50人未満' WHEN employee_number < 100 THEN '50〜99人' WHEN employee_number < 300 THEN '100〜299人' WHEN employee_number < 1000 THEN '300〜999人' ELSE '1000人以上' END AS size_band, ROUND(AVG(female_ratio), 1) AS avg_ratio, COUNT(*) AS n, CASE WHEN employee_number < 50 THEN 1 WHEN employee_number < 100 THEN 2 WHEN employee_number < 300 THEN 3 WHEN employee_number < 1000 THEN 4 ELSE 5 END AS ord FROM gbizinfo.main.mart_gbizinfo_company WHERE female_ratio IS NOT NULL AND employee_number IS NOT NULL GROUP BY size_band, ord ORDER BY ord
+SELECT CASE WHEN employee_number < 50 THEN '50人未満' WHEN employee_number < 100 THEN '50〜99人' WHEN employee_number < 300 THEN '100〜299人' WHEN employee_number < 1000 THEN '300〜999人' ELSE '1000人以上' END AS size_band, ROUND(AVG(female_ratio), 1) AS avg_ratio, COUNT(*) AS n, CASE WHEN employee_number < 50 THEN 1 WHEN employee_number < 100 THEN 2 WHEN employee_number < 300 THEN 3 WHEN employee_number < 1000 THEN 4 ELSE 5 END AS ord FROM gbizinfo.corporate_activities.companies WHERE female_ratio IS NOT NULL AND employee_number IS NOT NULL GROUP BY size_band, ord ORDER BY ord
 ```

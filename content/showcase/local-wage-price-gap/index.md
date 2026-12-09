@@ -38,7 +38,7 @@ socialAnnounce: |-
 
 給与は厚生労働省の[賃金構造基本統計調査](https://www.mhlw.go.jp/toukei/list/chinginkouzou.html)の都道府県別の値を使います。ここでいう年間給与は、6月分の所定内給与額を12倍し、前年1年間の賞与その他特別給与額を足したものです。所定内給与には残業代などの超過労働給与が入らないので、実際の年収より少し低い値になります。対象はフルタイムで働く一般労働者で、パートなどの短時間労働者は入りません。企業規模は10人以上で、働いている事業所の所在地で都道府県を分けています。
 
-物価は総務省の[小売物価統計調査（構造編）](https://www.stat.go.jp/data/kouri/kouzou/index.html)の消費者物価地域差指数で、e-Stat「社会・人口統計体系」の都道府県別経済基盤データ（`c_pref_economy`）に収録されています。全国平均を100として、同じ品目を全国共通の割合で買ったときの価格の差を表します。2013年以降の系列は費目別に12のカテゴリがあります。
+物価は総務省の[小売物価統計調査（構造編）](https://www.stat.go.jp/data/kouri/kouzou/index.html)の消費者物価地域差指数で、e-Stat「社会・人口統計体系」の都道府県別経済基盤データ（`economic_base_by_prefecture_annual`）に収録されています。全国平均を100として、同じ品目を全国共通の割合で買ったときの価格の差を表します。2013年以降の系列は費目別に12のカテゴリがあります。
 
 | コード | 内容           |
 | ------ | -------------- |
@@ -135,13 +135,13 @@ socialAnnounce: |-
 -- 都道府県別の年間給与（産業計・男女計の所定内給与×12＋年間賞与）と消費者物価地域差指数（総合）を、2020〜2024年の5年平均にして東京都=100で表す
 WITH wage AS (
   SELECT area_name, AVG(scheduled_earnings * 12 + annual_special_earnings) AS annual
-  FROM e_stat.wage_structure.prefecture_wage
+  FROM e_stat.wage_structure.wages_by_prefecture_annual
   WHERE year BETWEEN 2020 AND 2024 AND sex_code = '0' AND area_name <> '全国'
   GROUP BY area_name
 ), price AS (
   SELECT area_name, AVG(TRY_CAST(value AS DOUBLE)) AS price
-  FROM e_stat.ssds.c_pref_economy
-  WHERE cat01 = 'C5701' AND year BETWEEN 2020 AND 2024
+  FROM e_stat.social_demographic_statistics.economic_base_by_prefecture_annual
+  WHERE item_code = 'C5701' AND year BETWEEN 2020 AND 2024
     AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name <> '全国'
   GROUP BY area_name
 ), idx AS (
@@ -173,7 +173,7 @@ SELECT * FROM pref_total
 
 ## 同じ業種どうしで比較しても、物価で割り戻した給与の中央値は東京都の80.3
 
-東京都には金融や情報通信のような給与の高い業種が集まっているので、産業計の差には業種の構成の違いが含まれます。業種別のテーブル（`prefecture_industry_wage`）を使い、同じ業種の中で東京都と比較しました。業種は日本標準産業分類の大分類で、鉱業は標本が少なく欠ける県があるため除いた15業種です。都道府県×業種の値は標本調査からの推計で、組み合わせによっては年ごとに大きく変わるので、ここでも5年平均を使っています。
+東京都には金融や情報通信のような給与の高い業種が集まっているので、産業計の差には業種の構成の違いが含まれます。業種別のテーブル（`wages_by_prefecture_and_industry_annual`）を使い、同じ業種の中で東京都と比較しました。業種は日本標準産業分類の大分類で、鉱業は標本が少なく欠ける県があるため除いた15業種です。都道府県×業種の値は標本調査からの推計で、組み合わせによっては年ごとに大きく変わるので、ここでも5年平均を使っています。
 
 46道府県×15業種の690通りで見ると、東京都の同じ業種と比較した年間給与の中央値は75.8で、産業計の74.5とほとんど変わりません。物価で割り戻しても中央値は80.3です。業種を統一しても、差の大きさは産業計と同じ程度です。同じ業種でも東京都には本社や大企業が多く、ここで比較しているのは、その県のその業種で働く人の平均どうしです。
 
@@ -184,14 +184,14 @@ SELECT * FROM pref_total
 WITH wage AS (
   SELECT industry_code, industry, area_name,
     AVG(scheduled_earnings * 12 + annual_special_earnings) AS annual
-  FROM e_stat.wage_structure.prefecture_industry_wage
+  FROM e_stat.wage_structure.wages_by_prefecture_and_industry_annual
   WHERE year BETWEEN 2020 AND 2024 AND sex_code = '0'
     AND area_name <> '全国' AND industry_code <> 'C'
   GROUP BY industry_code, industry, area_name
 ), price AS (
   SELECT area_name, AVG(TRY_CAST(value AS DOUBLE)) AS price
-  FROM e_stat.ssds.c_pref_economy
-  WHERE cat01 = 'C5701' AND year BETWEEN 2020 AND 2024
+  FROM e_stat.social_demographic_statistics.economic_base_by_prefecture_annual
+  WHERE item_code = 'C5701' AND year BETWEEN 2020 AND 2024
     AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name <> '全国'
   GROUP BY area_name
 ), idx AS (
@@ -282,14 +282,14 @@ SELECT *, CASE "__series" WHEN 'wage_idx' THEN 0 WHEN 'adjusted_idx' THEN 1 ELSE
 WITH wage AS (
   SELECT industry_code, industry, area_name,
     AVG(scheduled_earnings * 12 + annual_special_earnings) AS annual
-  FROM e_stat.wage_structure.prefecture_industry_wage
+  FROM e_stat.wage_structure.wages_by_prefecture_and_industry_annual
   WHERE year BETWEEN 2020 AND 2024 AND sex_code = '0'
     AND area_name <> '全国' AND industry_code <> 'C'
   GROUP BY industry_code, industry, area_name
 ), price AS (
   SELECT area_name, AVG(TRY_CAST(value AS DOUBLE)) AS price
-  FROM e_stat.ssds.c_pref_economy
-  WHERE cat01 = 'C5701' AND year BETWEEN 2020 AND 2024
+  FROM e_stat.social_demographic_statistics.economic_base_by_prefecture_annual
+  WHERE item_code = 'C5701' AND year BETWEEN 2020 AND 2024
     AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name <> '全国'
   GROUP BY area_name
 ), idx AS (
@@ -329,14 +329,14 @@ ORDER BY 100 * wage_idx / price_idx DESC, area_name
 WITH wage AS (
   SELECT industry_code, industry, area_name,
     AVG(scheduled_earnings * 12 + annual_special_earnings) AS annual
-  FROM e_stat.wage_structure.prefecture_industry_wage
+  FROM e_stat.wage_structure.wages_by_prefecture_and_industry_annual
   WHERE year BETWEEN 2020 AND 2024 AND sex_code = '0'
     AND area_name <> '全国' AND industry_code <> 'C'
   GROUP BY industry_code, industry, area_name
 ), price AS (
   SELECT area_name, AVG(TRY_CAST(value AS DOUBLE)) AS price
-  FROM e_stat.ssds.c_pref_economy
-  WHERE cat01 = 'C5701' AND year BETWEEN 2020 AND 2024
+  FROM e_stat.social_demographic_statistics.economic_base_by_prefecture_annual
+  WHERE item_code = 'C5701' AND year BETWEEN 2020 AND 2024
     AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name <> '全国'
   GROUP BY area_name
 ), idx AS (
@@ -347,7 +347,7 @@ WITH wage AS (
 ), total AS (
   SELECT w.area_name,
     AVG(w.scheduled_earnings * 12 + w.annual_special_earnings) AS annual
-  FROM e_stat.wage_structure.prefecture_wage w
+  FROM e_stat.wage_structure.wages_by_prefecture_annual w
   WHERE w.year BETWEEN 2020 AND 2024 AND w.sex_code = '0' AND w.area_name <> '全国'
   GROUP BY w.area_name
 ), total_idx AS (
@@ -434,19 +434,19 @@ SELECT *, (('' || printf('%.1f', "adjusted_idx")) || '') AS "__label" FROM (SELE
 
 本記事は厚生労働省の[賃金構造基本統計調査](https://www.mhlw.go.jp/toukei/list/chinginkouzou.html)の都道府県別の一般労働者の賃金（2020〜2024年調査）と、総務省の[小売物価統計調査（構造編）](https://www.stat.go.jp/data/kouri/kouzou/index.html)の消費者物価地域差指数（2020〜2024年）を、2026年10月13日時点で集計しています。
 
-Queriaは、賃金構造基本統計調査や社会・人口統計体系をはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の賃金テーブル](/datasets/queria/e_stat/wage_structure/prefecture_wage)、[都道府県・業種別の賃金テーブル](/datasets/queria/e_stat/wage_structure/prefecture_industry_wage)、[都道府県別の経済基盤データ](/datasets/queria/e_stat/ssds/c_pref_economy)から、自社の県と業種で東京都との差を確認できます。
+Queriaは、賃金構造基本統計調査や社会・人口統計体系をはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の賃金テーブル](/datasets/queria/e_stat/wage_structure/wages_by_prefecture_annual)、[都道府県・業種別の賃金テーブル](/datasets/queria/e_stat/wage_structure/wages_by_prefecture_and_industry_annual)、[都道府県別の経済基盤データ](/datasets/queria/e_stat/social_demographic_statistics/economic_base_by_prefecture_annual)から、自社の県と業種で東京都との差を確認できます。
 
 ```sql id=pref_summary
 -- 東京都を除く46道府県の要約（プロットはしない）。covered_pct は東京都との給与の差のうち、物価の差と同じ大きさの分が占める割合
 WITH wage AS (
   SELECT area_name, AVG(scheduled_earnings * 12 + annual_special_earnings) AS annual
-  FROM e_stat.wage_structure.prefecture_wage
+  FROM e_stat.wage_structure.wages_by_prefecture_annual
   WHERE year BETWEEN 2020 AND 2024 AND sex_code = '0' AND area_name <> '全国'
   GROUP BY area_name
 ), price AS (
   SELECT area_name, AVG(TRY_CAST(value AS DOUBLE)) AS price
-  FROM e_stat.ssds.c_pref_economy
-  WHERE cat01 = 'C5701' AND year BETWEEN 2020 AND 2024
+  FROM e_stat.social_demographic_statistics.economic_base_by_prefecture_annual
+  WHERE item_code = 'C5701' AND year BETWEEN 2020 AND 2024
     AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name <> '全国'
   GROUP BY area_name
 ), idx AS (
@@ -489,14 +489,14 @@ FROM t
 WITH wage AS (
   SELECT industry_code, industry, area_name,
     AVG(scheduled_earnings * 12 + annual_special_earnings) AS annual
-  FROM e_stat.wage_structure.prefecture_industry_wage
+  FROM e_stat.wage_structure.wages_by_prefecture_and_industry_annual
   WHERE year BETWEEN 2020 AND 2024 AND sex_code = '0'
     AND area_name <> '全国' AND industry_code <> 'C'
   GROUP BY industry_code, industry, area_name
 ), price AS (
   SELECT area_name, AVG(TRY_CAST(value AS DOUBLE)) AS price
-  FROM e_stat.ssds.c_pref_economy
-  WHERE cat01 = 'C5701' AND year BETWEEN 2020 AND 2024
+  FROM e_stat.social_demographic_statistics.economic_base_by_prefecture_annual
+  WHERE item_code = 'C5701' AND year BETWEEN 2020 AND 2024
     AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name <> '全国'
   GROUP BY area_name
 ), idx AS (
@@ -520,14 +520,14 @@ WHERE area_name <> '東京都'
 WITH wage AS (
   SELECT industry_code, industry, area_name,
     AVG(scheduled_earnings * 12 + annual_special_earnings) AS annual
-  FROM e_stat.wage_structure.prefecture_industry_wage
+  FROM e_stat.wage_structure.wages_by_prefecture_and_industry_annual
   WHERE year BETWEEN 2020 AND 2024 AND sex_code = '0'
     AND area_name <> '全国' AND industry_code <> 'C'
   GROUP BY industry_code, industry, area_name
 ), price AS (
   SELECT area_name, AVG(TRY_CAST(value AS DOUBLE)) AS price
-  FROM e_stat.ssds.c_pref_economy
-  WHERE cat01 = 'C5701' AND year BETWEEN 2020 AND 2024
+  FROM e_stat.social_demographic_statistics.economic_base_by_prefecture_annual
+  WHERE item_code = 'C5701' AND year BETWEEN 2020 AND 2024
     AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name <> '全国'
   GROUP BY area_name
 ), idx AS (

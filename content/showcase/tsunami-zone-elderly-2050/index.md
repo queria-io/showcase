@@ -40,8 +40,8 @@ socialAnnounce: |-
 
 | テーブル                                       | 内容                                                                                                                                                                                                     |
 | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `nlftp.hazard.tsunami_inundation`              | [津波浸水想定](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A40-2024.html)。都道府県が津波防災地域づくり法に基づいて設定した、最大クラスの津波で浸水する範囲のポリゴン                             |
-| `nlftp.population.future_population_mesh_500m` | [500mメッシュ別将来推計人口](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh500r6.html)。500m四方の区画ごとの2025年・2035年・2050年の人口（`population_*`）と65歳以上の割合（`elderly_ratio_*`） |
+| `nlftp.hazard.tsunami_inundation_areas`              | [津波浸水想定](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A40-2024.html)。都道府県が津波防災地域づくり法に基づいて設定した、最大クラスの津波で浸水する範囲のポリゴン                             |
+| `nlftp.population.future_population_by_mesh_500m` | [500mメッシュ別将来推計人口](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh500r6.html)。500m四方の区画ごとの2025年・2035年・2050年の人口（`population_*`）と65歳以上の割合（`elderly_ratio_*`） |
 
 区画の中心点が浸水想定区域のポリゴンに入っていれば、その区画を「浸水が想定される場所」として集計します。区画の一部だけが浸水する海沿いの区画は、中心点が区域の外なら集計に含まれないので、ここでの人数は区域に住む人のおおよその規模です。65歳以上の人数は、区画ごとに人口と65歳以上の割合を掛けて合計しています。避難行動要支援者名簿の対象は要介護度や障害の有無などで決まるので、ここでの65歳以上は、支援が必要な人を多く含む年齢層の規模の目安です。
 
@@ -56,31 +56,31 @@ socialAnnounce: |-
 -- 65歳以上人口は、メッシュごとの「人口 × 65歳以上の割合」を合計して求める
 WITH mesh AS (
   SELECT
-    mesh_id,
+    mesh_code,
     city_code,
     population_2025,
     population_2050,
     population_2025 * elderly_ratio_2025 / 100 AS elderly_2025,
     population_2050 * elderly_ratio_2050 / 100 AS elderly_2050,
     ST_Centroid(geometry) AS center
-  FROM nlftp.population.future_population_mesh_500m
-  WHERE left(city_code, 2) IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation)
+  FROM nlftp.population.future_population_by_mesh_500m
+  WHERE left(city_code, 2) IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation_areas)
 ),
 hit AS (
-  SELECT DISTINCT mesh.mesh_id, mesh.city_code
+  SELECT DISTINCT mesh.mesh_code, mesh.city_code
   FROM mesh
-  JOIN nlftp.hazard.tsunami_inundation AS t ON ST_Intersects(mesh.center, t.geometry)
+  JOIN nlftp.hazard.tsunami_inundation_areas AS t ON ST_Intersects(mesh.center, t.geometry)
 )
 SELECT
   left(mesh.city_code, 2) AS pref_code,
   mesh.city_code,
-  hit.mesh_id IS NOT NULL AS in_zone,
+  hit.mesh_code IS NOT NULL AS in_zone,
   sum(mesh.population_2025) AS pop_2025,
   sum(mesh.population_2050) AS pop_2050,
   sum(mesh.elderly_2025) AS elderly_2025,
   sum(mesh.elderly_2050) AS elderly_2050
 FROM mesh
-LEFT JOIN hit USING (mesh_id, city_code)
+LEFT JOIN hit USING (mesh_code, city_code)
 GROUP BY ALL
 ```
 
@@ -180,15 +180,15 @@ SELECT *, CASE "__series" WHEN 'under65' THEN 0 WHEN 'elderly' THEN 1 ELSE -1 EN
 ```sql id=pref_change
 -- 道府県ごとの区域内の人口と65歳以上の増減率（2025→2050年）
 SELECT
-  p.pref_name,
+  p.prefecture,
   round(sum(z.pop_2025)) AS pop_2025,
   round(100 * (sum(z.pop_2050) / sum(z.pop_2025) - 1), 1) AS pop_change_pct,
   round(100 * (sum(z.elderly_2050) / sum(z.elderly_2025) - 1), 1) AS elderly_change_pct
 FROM zone_city AS z
-JOIN soumu.code.municipality AS p ON p.area_code = z.pref_code || '000'
+JOIN soumu.code.municipalities AS p ON p.area_code = z.prefecture_code || '000'
 WHERE z.in_zone
-GROUP BY p.pref_name
-ORDER BY elderly_change_pct DESC, p.pref_name
+GROUP BY p.prefecture
+ORDER BY elderly_change_pct DESC, p.prefecture
 ```
 
 ```sql id=pref_change_v
@@ -213,7 +213,7 @@ SELECT *, CASE "__series" WHEN 'pop_change_pct' THEN 0 WHEN 'elderly_change_pct'
         "人口",
         "65歳以上"
       ],
-      "fy": "pref_name",
+      "fy": "prefecture",
       "tip": true
     },
     {
@@ -338,7 +338,7 @@ SELECT *, CASE "__series" WHEN 'pop_change_pct' THEN 0 WHEN 'elderly_change_pct'
 
 本記事は国土交通省の国土数値情報から、[津波浸水想定データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A40-2024.html)と[500mメッシュ別将来推計人口データ（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh500r6.html)を、2026年10月9日時点で集計しています。将来推計人口は総務省「令和2年国勢調査」と国立社会保障・人口問題研究所「日本の地域別将来推計人口（令和5年推計）」に基づく推計値です。
 
-Queriaは、国土数値情報を、列名と座標系を統一し、各列の意味をメタデータとして付けて公開しています。本記事で使った[津波浸水想定のテーブル](/datasets/queria/nlftp/hazard/tsunami_inundation)と[500mメッシュの将来推計人口のテーブル](/datasets/queria/nlftp/population/future_population_mesh_500m)を空間結合すると、自分の市区町村の区域に住む人の将来の人数と年齢構成を確認できます。
+Queriaは、国土数値情報を、列名と座標系を統一し、各列の意味をメタデータとして付けて公開しています。本記事で使った[津波浸水想定のテーブル](/datasets/queria/nlftp/hazard/tsunami_inundation_areas)と[500mメッシュの将来推計人口のテーブル](/datasets/queria/nlftp/population/future_population_by_mesh_500m)を空間結合すると、自分の市区町村の区域に住む人の将来の人数と年齢構成を確認できます。
 
 ```sql id=city_rank
 -- 区域内に2025年に1,000人以上が住む市区町村について、65歳以上の増加数の上位10（up_*）と減少率の上位10（down_*）を横に並べる
@@ -347,13 +347,13 @@ WITH city_zone AS (
   -- 政令指定都市の行政区は市にまとめる。浜松市は2024年の区再編前の区コード（22131〜22137）で入っているので、市にまとめるため現行の区コード 22138 に寄せる
   -- 複数の市区町村にまたがるメッシュ（city_code が "_" でつながる行）と、福島県浜通りをまとめた 07999 はどの市区町村にも当たらない
   SELECT
-    coalesce(c.designated_city_name, c.municipality_name) || '（' || c.pref_name || '）' AS label,
+    coalesce(c.designated_city, c.city_and_county) || '（' || c.prefecture || '）' AS label,
     sum(z.pop_2025) AS pop_2025,
     sum(z.pop_2050) AS pop_2050,
     sum(z.elderly_2025) AS elderly_2025,
     sum(z.elderly_2050) AS elderly_2050
   FROM zone_city AS z
-  JOIN soumu.code.municipality AS c
+  JOIN soumu.code.municipalities AS c
     ON c.area_code = CASE WHEN z.city_code IN ('22131', '22132', '22133', '22134', '22135', '22136', '22137') THEN '22138' ELSE z.city_code END
   WHERE z.in_zone
   GROUP BY ALL

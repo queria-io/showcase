@@ -46,7 +46,7 @@ socialAnnounce: |-
 
 ## 社会生活基本調査の「行動者率」を使う
 
-社会生活基本調査は5年ごとに10月20日現在で行われ、その前の1年間（2021年調査なら2020年10月20日〜2021年10月19日）に自由時間でどんな活動をしたかを尋ねています（[令和3年調査 結果の概要](https://www.stat.go.jp/data/shakai/2021/pdf/gaiyoua.pdf)）。過去1年間に1回でもその活動をした10歳以上の人の割合を「行動者率」と呼びます。都道府県別の値は、e-Stat[「社会・人口統計体系」](https://www.stat.go.jp/data/ssds/1.html)の都道府県別文化・スポーツ統計（`g_pref_culture`）に2001年から2021年までの5回分が入っています。
+社会生活基本調査は5年ごとに10月20日現在で行われ、その前の1年間（2021年調査なら2020年10月20日〜2021年10月19日）に自由時間でどんな活動をしたかを尋ねています（[令和3年調査 結果の概要](https://www.stat.go.jp/data/shakai/2021/pdf/gaiyoua.pdf)）。過去1年間に1回でもその活動をした10歳以上の人の割合を「行動者率」と呼びます。都道府県別の値は、e-Stat[「社会・人口統計体系」](https://www.stat.go.jp/data/ssds/1.html)の都道府県別文化・スポーツ統計（`culture_and_sports_by_prefecture_annual`）に2001年から2021年までの5回分が入っています。
 
 | コード              | 内容                                                                                                   |
 | ------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -124,7 +124,7 @@ socialAnnounce: |-
 ```
 
 ```sql id=peak
-WITH d AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G6426' AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2021), r AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY year ORDER BY v DESC, area_name) AS rn, MAX(v) OVER (PARTITION BY year) AS top_v FROM d) SELECT CAST(year AS VARCHAR) || '年' AS survey, MAX(CASE WHEN rn = 1 THEN area_name END) AS top_pref, MAX(CASE WHEN rn = 1 THEN v END) AS top_rate, MAX(CASE WHEN rn = 2 THEN area_name END) AS second_pref, MAX(CASE WHEN rn = 2 THEN v END) AS second_rate, MAX(CASE WHEN rn = 1 THEN area_name END) || CASE WHEN MAX(CASE WHEN rn = 2 THEN v END) = MAX(CASE WHEN rn = 1 THEN v END) THEN '・' || MAX(CASE WHEN rn = 2 THEN area_name END) ELSE '' END AS top_label, MEDIAN(v) FILTER (WHERE v < top_v) AS median_others, ROUND(MAX(CASE WHEN rn = 1 THEN v END) / MEDIAN(v) FILTER (WHERE v < top_v), 2) AS top_to_median, COUNT(*) AS prefs FROM r GROUP BY year ORDER BY year
+WITH d AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G6426' AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2021), r AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY year ORDER BY v DESC, area_name) AS rn, MAX(v) OVER (PARTITION BY year) AS top_v FROM d) SELECT CAST(year AS VARCHAR) || '年' AS survey, MAX(CASE WHEN rn = 1 THEN area_name END) AS top_pref, MAX(CASE WHEN rn = 1 THEN v END) AS top_rate, MAX(CASE WHEN rn = 2 THEN area_name END) AS second_pref, MAX(CASE WHEN rn = 2 THEN v END) AS second_rate, MAX(CASE WHEN rn = 1 THEN area_name END) || CASE WHEN MAX(CASE WHEN rn = 2 THEN v END) = MAX(CASE WHEN rn = 1 THEN v END) THEN '・' || MAX(CASE WHEN rn = 2 THEN area_name END) ELSE '' END AS top_label, MEDIAN(v) FILTER (WHERE v < top_v) AS median_others, ROUND(MAX(CASE WHEN rn = 1 THEN v END) / MEDIAN(v) FILTER (WHERE v < top_v), 2) AS top_to_median, COUNT(*) AS prefs FROM r GROUP BY year ORDER BY year
 ```
 
 ```sql id=table_1
@@ -143,11 +143,11 @@ SELECT * FROM peak
 47都道府県すべての値を、調査の回ごとに色の濃さで示します。色が濃いのは2011年の列と2016年の熊本県です。2011年は岩手県・宮城県に続いて山形県（6.9%）と福島県（6.5%）が高く、ほかの都道府県もほかの回より高くなっています。
 
 ```sql id=by_pref
-SELECT area, area_name, CAST(year AS VARCHAR) || '年' AS survey, TRY_CAST(value AS DOUBLE) AS rate FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G6426' AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2021 ORDER BY area, year
+SELECT area_code, area_name, CAST(year AS VARCHAR) || '年' AS survey, TRY_CAST(value AS DOUBLE) AS rate FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G6426' AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2021 ORDER BY area_code, year
 ```
 
 ```sql id=by_pref_v
-SELECT * FROM "by_pref" ORDER BY "area"
+SELECT * FROM "by_pref" ORDER BY "area_code"
 ```
 
 ```spec
@@ -238,7 +238,7 @@ SELECT * FROM "by_pref" ORDER BY "area"
 2011年は、被災した県の外でも値が上がりました。全国の行動者率は2006年の1.2%から2011年に3.8%へ上がり、2016年には1.5%に戻っています。
 
 ```sql id=rise
-WITH d AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G6426' AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year IN (2006, 2011, 2016)), w AS (SELECT area_name, MAX(v) FILTER (WHERE year = 2006) AS v06, MAX(v) FILTER (WHERE year = 2011) AS v11, MAX(v) FILTER (WHERE year = 2016) AS v16 FROM d GROUP BY area_name) SELECT COUNT(*) AS prefs, COUNT(*) FILTER (WHERE v11 > v06) AS up_2006_to_2011, STRING_AGG(area_name, '、') FILTER (WHERE v11 <= v06) AS not_up_2006_to_2011, COUNT(*) FILTER (WHERE v16 < v11) AS down_2011_to_2016, STRING_AGG(area_name, '、') FILTER (WHERE v16 >= v11) AS not_down_2011_to_2016, MEDIAN(v06) AS median_2006, MEDIAN(v11) AS median_2011, MEDIAN(v16) AS median_2016, MIN(v11) AS min_2011, MAX(v06) AS max_2006 FROM w
+WITH d AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G6426' AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year IN (2006, 2011, 2016)), w AS (SELECT area_name, MAX(v) FILTER (WHERE year = 2006) AS v06, MAX(v) FILTER (WHERE year = 2011) AS v11, MAX(v) FILTER (WHERE year = 2016) AS v16 FROM d GROUP BY area_name) SELECT COUNT(*) AS prefs, COUNT(*) FILTER (WHERE v11 > v06) AS up_2006_to_2011, STRING_AGG(area_name, '、') FILTER (WHERE v11 <= v06) AS not_up_2006_to_2011, COUNT(*) FILTER (WHERE v16 < v11) AS down_2011_to_2016, STRING_AGG(area_name, '、') FILTER (WHERE v16 >= v11) AS not_down_2011_to_2016, MEDIAN(v06) AS median_2006, MEDIAN(v11) AS median_2011, MEDIAN(v16) AS median_2016, MIN(v11) AS min_2011, MAX(v06) AS max_2006 FROM w
 ```
 
 ```sql id=table_2
@@ -299,7 +299,7 @@ SELECT * FROM rise
 総数の順位の相関は0.87〜0.91で、災害ボランティアは0.05〜0.57でした。総数でも、中ほどの都道府県は値が近く標本の誤差もあるので、回ごとに順位が大きく動くことがあります。5回の調査すべてで上位10に入った都道府県と、すべてで下位10に入った都道府県は次のとおりです（同じ値の都道府県は同じ順位として集計しています）。
 
 ```sql id=stable
-WITH d AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G6417' AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2021), r AS (SELECT area_name, year, v, RANK() OVER (PARTITION BY year ORDER BY v DESC) AS rk_high, RANK() OVER (PARTITION BY year ORDER BY v ASC) AS rk_low FROM d), c AS (SELECT area_name, COUNT(*) FILTER (WHERE rk_high <= 10) AS top10_surveys, COUNT(*) FILTER (WHERE rk_low <= 10) AS bottom10_surveys, MAX(v) FILTER (WHERE year = 2001) AS rate_2001, MAX(v) FILTER (WHERE year = 2021) AS rate_2021 FROM r GROUP BY area_name) SELECT CASE WHEN top10_surveys = 5 THEN '5回とも上位10' ELSE '5回とも下位10' END AS grp, area_name, rate_2001, rate_2021 FROM c WHERE top10_surveys = 5 OR bottom10_surveys = 5 ORDER BY grp, rate_2021 DESC, area_name
+WITH d AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G6417' AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2021), r AS (SELECT area_name, year, v, RANK() OVER (PARTITION BY year ORDER BY v DESC) AS rk_high, RANK() OVER (PARTITION BY year ORDER BY v ASC) AS rk_low FROM d), c AS (SELECT area_name, COUNT(*) FILTER (WHERE rk_high <= 10) AS top10_surveys, COUNT(*) FILTER (WHERE rk_low <= 10) AS bottom10_surveys, MAX(v) FILTER (WHERE year = 2001) AS rate_2001, MAX(v) FILTER (WHERE year = 2021) AS rate_2021 FROM r GROUP BY area_name) SELECT CASE WHEN top10_surveys = 5 THEN '5回とも上位10' ELSE '5回とも下位10' END AS grp, area_name, rate_2001, rate_2021 FROM c WHERE top10_surveys = 5 OR bottom10_surveys = 5 ORDER BY grp, rate_2021 DESC, area_name
 ```
 
 ```sql id=table_3
@@ -318,7 +318,7 @@ SELECT * FROM stable
 全国の総数の行動者率は2006〜2016年の26%台から2021年に17.8%へ下がっています（下の表）。2021年調査の対象期間は2回の緊急事態宣言を含み、総務省は自由時間の生活行動が感染症の影響で変わったと説明しています（[結果の概要](https://www.stat.go.jp/data/shakai/2021/pdf/gaiyoua.pdf)）。2021年の値は、平常時の水準として読まないでください。
 
 ```sql id=national
-SELECT CAST(year AS VARCHAR) || '年' AS survey, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'G6417') AS total_rate, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'G6426') AS disaster_rate FROM e_stat.ssds.g_pref_culture WHERE cat01 IN ('G6417', 'G6426') AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2021 GROUP BY year ORDER BY year
+SELECT CAST(year AS VARCHAR) || '年' AS survey, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'G6417') AS total_rate, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'G6426') AS disaster_rate FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code IN ('G6417', 'G6426') AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2021 GROUP BY year ORDER BY year
 ```
 
 ```sql id=table_4
@@ -340,14 +340,14 @@ SELECT * FROM national
 
 本記事は e-Stat [社会・人口統計体系](https://www.stat.go.jp/data/ssds/1.html) の都道府県別文化・スポーツ統計を2026年11月12日時点で集計しています。元データは総務省の社会生活基本調査（2001・2006・2011・2016・2021年）で、調査の期日と対象期間は[令和3年調査の概要](https://www.stat.go.jp/data/shakai/2021/gaiyou.html)と[平成23年調査の報道資料](https://www.stat.go.jp/data/shakai/2011/pdf/houdou.pdf)によります。
 
-Queria は社会生活基本調査を含む官公庁のデータを、列名・単位を統一し、カテゴリコードの説明を付けて公開しています。本記事で使った[文化・スポーツ統計テーブル](/datasets/queria/e_stat/ssds/g_pref_culture)には2001年から2021年までの5回分が入っているので、自分の都道府県の行動者率を分野ごと・調査の回ごとに確認できます。
+Queria は社会生活基本調査を含む官公庁のデータを、列名・単位を統一し、カテゴリコードの説明を付けて公開しています。本記事で使った[文化・スポーツ統計テーブル](/datasets/queria/e_stat/social_demographic_statistics/culture_and_sports_by_prefecture_annual)には2001年から2021年までの5回分が入っているので、自分の都道府県の行動者率を分野ごと・調査の回ごとに確認できます。
 
 ```sql id=affected
-SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS rate FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G6426' AND area_name IN ('岩手県', '宮城県', '福島県', '熊本県', '全国') AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2021 ORDER BY area_name, year
+SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS rate FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G6426' AND area_name IN ('岩手県', '宮城県', '福島県', '熊本県', '全国') AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2021 ORDER BY area_name, year
 ```
 
 ```sql id=rank_corr
-WITH d AS (SELECT cat01, area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.g_pref_culture WHERE cat01 IN ('G6417', 'G6426') AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2021), r AS (SELECT cat01, area_name, year, RANK() OVER (PARTITION BY cat01, year ORDER BY v DESC) + (COUNT(*) OVER (PARTITION BY cat01, year, v) - 1) / 2.0 AS rk FROM d) SELECT CASE a.cat01 WHEN 'G6417' THEN 'ボランティア活動（総数）' ELSE '災害に関係した活動' END AS activity, CAST(a.year AS VARCHAR) || '→' || CAST(b.year AS VARCHAR) || '年' AS surveys, ROUND(CORR(a.rk, b.rk), 2) AS rank_corr, COUNT(*) AS prefs FROM r a JOIN r b ON a.cat01 = b.cat01 AND a.area_name = b.area_name AND b.year = a.year + 5 GROUP BY a.cat01, a.year, b.year ORDER BY a.cat01, a.year
+WITH d AS (SELECT item_code, area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code IN ('G6417', 'G6426') AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2021), r AS (SELECT item_code, area_name, year, RANK() OVER (PARTITION BY item_code, year ORDER BY v DESC) + (COUNT(*) OVER (PARTITION BY item_code, year, v) - 1) / 2.0 AS rk FROM d) SELECT CASE a.item_code WHEN 'G6417' THEN 'ボランティア活動（総数）' ELSE '災害に関係した活動' END AS activity, CAST(a.year AS VARCHAR) || '→' || CAST(b.year AS VARCHAR) || '年' AS surveys, ROUND(CORR(a.rk, b.rk), 2) AS rank_corr, COUNT(*) AS prefs FROM r a JOIN r b ON a.item_code = b.item_code AND a.area_name = b.area_name AND b.year = a.year + 5 GROUP BY a.item_code, a.year, b.year ORDER BY a.item_code, a.year
 ```
 
 

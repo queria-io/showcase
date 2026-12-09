@@ -38,12 +38,12 @@ socialAnnounce: |-
 {
   "map": [
     {
-      "mark": "area",
+      "mark": "area_code",
       "data": {
         "from": "rate_map"
       },
       "area": "city",
-      "code": "area",
+      "code": "area_code",
       "fill": "rate",
       "label": "label",
       "name": "20代1,000人あたりの転入超過数",
@@ -63,7 +63,7 @@ socialAnnounce: |-
 
 ## 20代が転入超過になったのは、1,876市区町村のうち338
 
-使ったのは、住民基本台帳人口移動報告の市区町村別・年齢5歳階級別の転入者数・転出者数（`municipality_migration_age`）です。2025年1〜12月の移動で、年齢は移動した時点の20〜24歳と25〜29歳、日本人移動者の数です。外国人を含めると、技能実習などで国外から来た人（転入者数に入らない）が国内の別の市町村へ移ったときだけ転出者数に入り、農業や工場の多い町の転出超過が大きく出るため、日本人に絞っています。
+使ったのは、住民基本台帳人口移動報告の市区町村別・年齢5歳階級別の転入者数・転出者数（`movers_by_age_and_city_annual`）です。2025年1〜12月の移動で、年齢は移動した時点の20〜24歳と25〜29歳、日本人移動者の数です。外国人を含めると、技能実習などで国外から来た人（転入者数に入らない）が国内の別の市町村へ移ったときだけ転出者数に入り、農業や工場の多い町の転出超過が大きく出るため、日本人に絞っています。
 
 市区町村の単位は、政令指定都市と東京23区を区ごとに分けた1,876です。分母は社人研の将来推計人口が持つ2020年の国勢調査の20〜29歳の人口で、福島県の浜通り13市町村は分母が無いため除いています。
 
@@ -73,13 +73,13 @@ socialAnnounce: |-
 -- 市区町村（政令指定都市と東京23区は区）ごとの20代の日本人の転入超過数
 WITH m AS (
   SELECT
-    area,
+    area_code,
     area_level,
     parent_area,
     sum(net_inflow) AS net,
     sum(net_inflow) FILTER (WHERE age_code = '205') AS net_20_24,
     sum(net_inflow) FILTER (WHERE age_code = '206') AS net_25_29
-  FROM e_stat.migration.municipality_migration_age
+  FROM e_stat.migration.movers_by_age_and_city_annual
   WHERE year = 2025
     AND sex_code = '0'
     AND nationality_code = '61000'
@@ -92,12 +92,12 @@ SELECT
   CASE
     WHEN area_level = 'ward' AND parent_area = '13100' THEN '東京23区'
     WHEN area_level = 'ward' THEN '政令指定都市の区'
-    WHEN substr(area, 3, 1) = '2' THEN '市'
+    WHEN substr(area_code, 3, 1) = '2' THEN '市'
     ELSE '町村'
   END AS kind
 FROM m
 WHERE area_level = 'ward'
-  OR area NOT IN (SELECT parent_area FROM m WHERE area_level = 'ward')
+  OR area_code NOT IN (SELECT parent_area FROM m WHERE area_level = 'ward')
 ```
 
 ```sql id=rate
@@ -107,7 +107,7 @@ WITH pop AS (
     city_code,
     any_value(prefecture) || any_value(city_and_county) AS label,
     sum(population) AS p20s
-  FROM ipss.regional_projection.population
+  FROM ipss.regional_projection.population_by_city
   WHERE year = 2020
     AND age_from IN (20, 25)
     AND area_level IN ('city', 'town_village', 'ward')
@@ -115,7 +115,7 @@ WITH pop AS (
 )
 SELECT m.*, p.label, p.p20s, 1000.0 * m.net / p.p20s AS rate
 FROM moves m
-JOIN pop p ON p.city_code = m.area
+JOIN pop p ON p.city_code = m.area_code
 ```
 
 ```sql id=table_1
@@ -234,10 +234,10 @@ ORDER BY kind_order
 
 本記事は、総務省統計局の[住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/index.html)の2025年の市区町村別・年齢5歳階級別の移動者数と、国立社会保障・人口問題研究所の[日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)の2020年の人口（国勢調査の値）を、2026-11-12 時点で集計しています。
 
-Queria は住民基本台帳人口移動報告を、市区町村・年齢・国籍の区分ごとに検索できるテーブルにし、列の説明を付けて公開しています。本記事で使った[年齢別の移動者数のテーブル](/datasets/queria/e_stat/migration/municipality_migration_age)から、自分の町の年齢ごとの転入超過数や、過去の年の動きを確認できます。
+Queria は住民基本台帳人口移動報告を、市区町村・年齢・国籍の区分ごとに検索できるテーブルにし、列の説明を付けて公開しています。本記事で使った[年齢別の移動者数のテーブル](/datasets/queria/e_stat/migration/movers_by_age_and_city_annual)から、自分の町の年齢ごとの転入超過数や、過去の年の動きを確認できます。
 
 ```sql id=rate_map
-SELECT area, round(rate, 1) AS rate, label || '：' || net || '人（1,000人あたり ' || round(rate, 1) || '）' AS label
+SELECT area_code, round(rate, 1) AS rate, label || '：' || net || '人（1,000人あたり ' || round(rate, 1) || '）' AS label
 FROM rate
 ```
 

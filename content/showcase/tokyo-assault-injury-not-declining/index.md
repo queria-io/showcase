@@ -231,7 +231,7 @@ SELECT *, greatest("start", "end") AS "top" FROM (SELECT *, CASE WHEN ("measure"
 
 ## 住民3,000人以上の町丁目でも、暴行と傷害は2009年の96.0%
 
-繁華街の町丁目と住宅の多い町丁目を区別するため、町丁目ごとの件数に[令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)の町丁目別の住民数（e-Stat の `census_small_area_age`）を付け、住民の数で町丁目を3つに分けました。住民1,000人未満の町丁目には、新宿区の新宿３丁目・歌舞伎町１丁目や千代田区の丸の内１丁目のように、店や会社が集まり住む人の少ない場所が入ります。住民3,000人以上の町丁目は住宅の多い場所が中心ですが、北区の赤羽１丁目や中野区の中野５丁目のように、駅前の繁華街を含む町丁目も入ります。
+繁華街の町丁目と住宅の多い町丁目を区別するため、町丁目ごとの件数に[令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)の町丁目別の住民数（e-Stat の `population_by_age_and_small_area`）を付け、住民の数で町丁目を3つに分けました。住民1,000人未満の町丁目には、新宿区の新宿３丁目・歌舞伎町１丁目や千代田区の丸の内１丁目のように、店や会社が集まり住む人の少ない場所が入ります。住民3,000人以上の町丁目は住宅の多い場所が中心ですが、北区の赤羽１丁目や中野区の中野５丁目のように、駅前の繁華街を含む町丁目も入ります。
 
 警視庁の表と国勢調査では町丁目の表記が違う（「１丁目」と「一丁目」）ので、名前を正規化してから結合しています。住民数を付けられた町丁目は2025年に5,084か所で、東京都の刑法犯の99.5%、暴行・傷害の99.6%を含みます。住民数は2009年も2025年も2020年の値を使っているので、この図は住民あたりの率ではなく、件数の変化を比較しています。
 
@@ -250,18 +250,18 @@ WITH c AS (
     REPLACE(c.municipality || COALESCE(regexp_replace(c.town, '[０-９]+丁目$', '') || k.kan || '丁目', c.town), 'ヶ', 'ケ') AS nm
   FROM c LEFT JOIN k ON k.fw = regexp_extract(c.town, '([０-９]+)丁目$', 1)
 ), pop_raw AS (
-  SELECT area, REPLACE(area_name, 'ヶ', 'ケ') AS nm, area_level, value
-  FROM e_stat.census.census_small_area_age
-  WHERE area LIKE '13%' AND cat01 = '0010' AND area_level IN ('small_area', 'small_area_detail')
+  SELECT area_code, REPLACE(area_name, 'ヶ', 'ケ') AS nm, area_level, value
+  FROM e_stat.census.population_by_age_and_small_area
+  WHERE area_code LIKE '13%' AND item_code = '0010' AND area_level IN ('small_area', 'small_area_detail')
 ), pop AS (
   -- 同じ名前の区画が丁目の内訳にあれば内訳を足し、無ければ町丁・字の値を使う
   SELECT nm,
     COALESCE(SUM(value) FILTER (WHERE area_level = 'small_area_detail'), SUM(value)) AS residents,
-    COALESCE(MIN(area) FILTER (WHERE area_level = 'small_area_detail'), MIN(area)) AS area
+    COALESCE(MIN(area_code) FILTER (WHERE area_level = 'small_area_detail'), MIN(area_code)) AS area_code
   FROM pop_raw
   GROUP BY nm
 )
-SELECT n.year, n.municipality, n.town, p.area, p.residents, n.ai, n.total,
+SELECT n.year, n.municipality, n.town, p.area_code, p.residents, n.ai, n.total,
   CASE WHEN p.residents < 1000 THEN 1 WHEN p.residents < 3000 THEN 2 ELSE 3 END AS grp
 FROM named n JOIN pop p USING (nm)
 ```
@@ -270,7 +270,7 @@ FROM named n JOIN pop p USING (nm)
 -- 住民数で町丁目を3つに分け、2009年を100とした2025年の値を出す
 SELECT grp,
   CASE grp WHEN 1 THEN '住民1,000人未満' WHEN 2 THEN '住民1,000〜3,000人' ELSE '住民3,000人以上' END AS label,
-  COUNT(DISTINCT area) AS towns,
+  COUNT(DISTINCT area_code) AS towns,
   SUM(ai) FILTER (WHERE year = 2009) AS ai09,
   SUM(ai) FILTER (WHERE year = 2025) AS ai25,
   SUM(total) FILTER (WHERE year = 2009) AS total09,
@@ -403,7 +403,7 @@ SELECT * FROM (SELECT *, "__value" AS "__text" FROM (SELECT *, CASE "__series" W
 
 本記事は警視庁の[区市町村の町丁別、罪種別及び手口別認知件数](https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/jokyo/ninchikensu.html)（2009〜2025年）と、総務省統計局の[令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)の小地域集計（町丁・字等別人口）を、2026年11月1日時点で集計しています。件数はすべて1月から12月までの認知件数です。
 
-Queria は、警視庁が年ごとに公表している町丁目別の統計を2009年から1つのテーブルにまとめ、国勢調査の小地域集計とともに、列名を統一し、各列の説明を付けて公開しています。本記事で使った[町丁目別の犯罪認知件数テーブル](/datasets/queria/npa/crime/tokyo_town_crime)と[町丁目別の年齢別人口テーブル](/datasets/queria/e_stat/census/census_small_area_age)から、自分の区市町村の町丁目ごとに、罪種ごとの件数の変化を集計できます。
+Queria は、警視庁が年ごとに公表している町丁目別の統計を2009年から1つのテーブルにまとめ、国勢調査の小地域集計とともに、列名を統一し、各列の説明を付けて公開しています。本記事で使った[町丁目別の犯罪認知件数テーブル](/datasets/queria/npa/crime/tokyo_town_crime)と[町丁目別の年齢別人口テーブル](/datasets/queria/e_stat/census/population_by_age_and_small_area)から、自分の区市町村の町丁目ごとに、罪種ごとの件数の変化を集計できます。
 
 ```sql id=trend
 -- 東京都全体の罪種別の認知件数（町丁字が不明の行も含む）
@@ -443,8 +443,8 @@ LIMIT 10
 
 ```sql id=map_2025
 -- 2025年に暴行・傷害が1件以上あった町丁目の代表点
-SELECT t.municipality || t.town AS name, t.ai, t.residents, s.y_code AS lat, s.x_code AS lon
-FROM towns t JOIN e_stat.boundary.small_area s ON s.key_code = t.area
+SELECT t.municipality || t.town AS name, t.ai, t.residents, s.centroid_latitude AS lat, s.centroid_longitude AS lon
+FROM towns t JOIN e_stat.boundary.small_area_boundaries s ON s.key_code = t.area_code
 WHERE t.year = 2025 AND t.ai > 0
 ORDER BY t.ai, name
 ```

@@ -35,7 +35,7 @@ socialAnnounce: |-
 
 ## 商業地の中央値は2026年に2010年を上回り、住宅地はまだ下回る
 
-不動産情報ライブラリの「地価公示・地価調査ポイント」（`mart_land_prices`）を使います。1地点・1年あたり1行で、価格（`current_price`、1㎡あたりの円）、用途、最寄駅からの距離などが収録されています。調査は2種類あります。
+不動産情報ライブラリの「地価公示・地価調査ポイント」（`land_prices`）を使います。1地点・1年あたり1行で、価格（`current_price`、1㎡あたりの円）、用途、最寄駅からの距離などが収録されています。調査は2種類あります。
 
 | land_price_type | 内容                                   |
 | --------------- | -------------------------------------- |
@@ -301,36 +301,36 @@ socialAnnounce: |-
 
 本記事は国土交通省の[不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)が提供する地価公示・地価調査ポイントを、2026年7月11日時点で取得して集計しています。[地価公示](https://www.mlit.go.jp/totikensangyo/totikensangyo_fr4_000043.html)は毎年1月1日時点の、全国の標準地の評価額です。
 
-Queriaは、国土交通省の地価公示・地価調査を、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[地価公示・地価調査ポイントのテーブル](/datasets/queria/reinfolib/main/mart_land_prices)から、対象エリアの用途別の地価水準や、駅からの距離による地価の違いを確認できます。
+Queriaは、国土交通省の地価公示・地価調査を、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[地価公示・地価調査ポイントのテーブル](/datasets/queria/reinfolib/real_estate/land_prices)から、対象エリアの用途別の地価水準や、駅からの距離による地価の違いを確認できます。
 
 ```sql id=trend_com
-SELECT year, CAST(MEDIAN(current_price) AS BIGINT) AS med FROM reinfolib.main.mart_land_prices WHERE land_price_type = 0 AND use_category = '商業地' AND year BETWEEN 2010 AND 2026 AND current_price IS NOT NULL GROUP BY year ORDER BY year
+SELECT year, CAST(MEDIAN(current_price) AS BIGINT) AS med FROM reinfolib.real_estate.land_prices WHERE land_price_type = 0 AND use_category = '商業地' AND year BETWEEN 2010 AND 2026 AND current_price IS NOT NULL GROUP BY year ORDER BY year
 ```
 
 ```sql id=trend_res
-SELECT year, CAST(MEDIAN(current_price) AS BIGINT) AS med FROM reinfolib.main.mart_land_prices WHERE land_price_type = 0 AND use_category = '住宅地' AND year BETWEEN 2010 AND 2026 AND current_price IS NOT NULL GROUP BY year ORDER BY year
+SELECT year, CAST(MEDIAN(current_price) AS BIGINT) AS med FROM reinfolib.real_estate.land_prices WHERE land_price_type = 0 AND use_category = '住宅地' AND year BETWEEN 2010 AND 2026 AND current_price IS NOT NULL GROUP BY year ORDER BY year
 ```
 
 ```sql id=trend_ind
-SELECT year, CAST(MEDIAN(current_price) AS BIGINT) AS med FROM reinfolib.main.mart_land_prices WHERE land_price_type = 0 AND use_category = '工業地' AND year BETWEEN 2010 AND 2026 AND current_price IS NOT NULL GROUP BY year ORDER BY year
+SELECT year, CAST(MEDIAN(current_price) AS BIGINT) AS med FROM reinfolib.real_estate.land_prices WHERE land_price_type = 0 AND use_category = '工業地' AND year BETWEEN 2010 AND 2026 AND current_price IS NOT NULL GROUP BY year ORDER BY year
 ```
 
 ```sql id=decay_com
-WITH base AS (SELECT current_price, TRY_CAST(REPLACE(REPLACE(station_distance, ',', ''), 'm', '') AS INTEGER) AS dist_m FROM reinfolib.main.mart_land_prices WHERE land_price_type = 0 AND year = 2026 AND use_category = '商業地' AND current_price IS NOT NULL) SELECT CASE WHEN dist_m <= 200 THEN '0-200m' WHEN dist_m <= 500 THEN '200-500m' WHEN dist_m <= 1000 THEN '500m-1km' WHEN dist_m <= 2000 THEN '1-2km' ELSE '2km+' END AS band, CAST(MEDIAN(current_price) AS BIGINT) AS med FROM base WHERE dist_m IS NOT NULL GROUP BY band ORDER BY MIN(dist_m)
+WITH base AS (SELECT current_price, TRY_CAST(REPLACE(REPLACE(station_distance, ',', ''), 'm', '') AS INTEGER) AS dist_m FROM reinfolib.real_estate.land_prices WHERE land_price_type = 0 AND year = 2026 AND use_category = '商業地' AND current_price IS NOT NULL) SELECT CASE WHEN dist_m <= 200 THEN '0-200m' WHEN dist_m <= 500 THEN '200-500m' WHEN dist_m <= 1000 THEN '500m-1km' WHEN dist_m <= 2000 THEN '1-2km' ELSE '2km+' END AS band, CAST(MEDIAN(current_price) AS BIGINT) AS med FROM base WHERE dist_m IS NOT NULL GROUP BY band ORDER BY MIN(dist_m)
 ```
 
 ```sql id=decay_res
-WITH base AS (SELECT current_price, TRY_CAST(REPLACE(REPLACE(station_distance, ',', ''), 'm', '') AS INTEGER) AS dist_m FROM reinfolib.main.mart_land_prices WHERE land_price_type = 0 AND year = 2026 AND use_category = '住宅地' AND current_price IS NOT NULL) SELECT CASE WHEN dist_m <= 200 THEN '0-200m' WHEN dist_m <= 500 THEN '200-500m' WHEN dist_m <= 1000 THEN '500m-1km' WHEN dist_m <= 2000 THEN '1-2km' ELSE '2km+' END AS band, CAST(MEDIAN(current_price) AS BIGINT) AS med FROM base WHERE dist_m IS NOT NULL GROUP BY band ORDER BY MIN(dist_m)
+WITH base AS (SELECT current_price, TRY_CAST(REPLACE(REPLACE(station_distance, ',', ''), 'm', '') AS INTEGER) AS dist_m FROM reinfolib.real_estate.land_prices WHERE land_price_type = 0 AND year = 2026 AND use_category = '住宅地' AND current_price IS NOT NULL) SELECT CASE WHEN dist_m <= 200 THEN '0-200m' WHEN dist_m <= 500 THEN '200-500m' WHEN dist_m <= 1000 THEN '500m-1km' WHEN dist_m <= 2000 THEN '1-2km' ELSE '2km+' END AS band, CAST(MEDIAN(current_price) AS BIGINT) AS med FROM base WHERE dist_m IS NOT NULL GROUP BY band ORDER BY MIN(dist_m)
 ```
 
 ```sql id=rank_top
-WITH ranked AS (SELECT prefecture_name AS area_name, CAST(MEDIAN(current_price) AS BIGINT) AS med, ROW_NUMBER() OVER (ORDER BY MEDIAN(current_price) DESC, prefecture_name) AS rn FROM reinfolib.main.mart_land_prices WHERE land_price_type = 0 AND year = 2026 AND use_category = '商業地' AND current_price IS NOT NULL GROUP BY prefecture_name) SELECT area_name, med FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH ranked AS (SELECT prefecture AS area_name, CAST(MEDIAN(current_price) AS BIGINT) AS med, ROW_NUMBER() OVER (ORDER BY MEDIAN(current_price) DESC, prefecture) AS rn FROM reinfolib.real_estate.land_prices WHERE land_price_type = 0 AND year = 2026 AND use_category = '商業地' AND current_price IS NOT NULL GROUP BY prefecture) SELECT area_name, med FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=rank_mid
-WITH ranked AS (SELECT prefecture_name AS area_name, CAST(MEDIAN(current_price) AS BIGINT) AS med, ROW_NUMBER() OVER (ORDER BY MEDIAN(current_price) DESC, prefecture_name) AS rn FROM reinfolib.main.mart_land_prices WHERE land_price_type = 0 AND year = 2026 AND use_category = '商業地' AND current_price IS NOT NULL GROUP BY prefecture_name) SELECT area_name, med FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH ranked AS (SELECT prefecture AS area_name, CAST(MEDIAN(current_price) AS BIGINT) AS med, ROW_NUMBER() OVER (ORDER BY MEDIAN(current_price) DESC, prefecture) AS rn FROM reinfolib.real_estate.land_prices WHERE land_price_type = 0 AND year = 2026 AND use_category = '商業地' AND current_price IS NOT NULL GROUP BY prefecture) SELECT area_name, med FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=rank_bottom
-WITH ranked AS (SELECT prefecture_name AS area_name, CAST(MEDIAN(current_price) AS BIGINT) AS med, ROW_NUMBER() OVER (ORDER BY MEDIAN(current_price) DESC, prefecture_name) AS rn FROM reinfolib.main.mart_land_prices WHERE land_price_type = 0 AND year = 2026 AND use_category = '商業地' AND current_price IS NOT NULL GROUP BY prefecture_name) SELECT area_name, med FROM ranked WHERE rn > 37 ORDER BY rn
+WITH ranked AS (SELECT prefecture AS area_name, CAST(MEDIAN(current_price) AS BIGINT) AS med, ROW_NUMBER() OVER (ORDER BY MEDIAN(current_price) DESC, prefecture) AS rn FROM reinfolib.real_estate.land_prices WHERE land_price_type = 0 AND year = 2026 AND use_category = '商業地' AND current_price IS NOT NULL GROUP BY prefecture) SELECT area_name, med FROM ranked WHERE rn > 37 ORDER BY rn
 ```

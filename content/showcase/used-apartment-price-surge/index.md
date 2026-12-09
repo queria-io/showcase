@@ -32,7 +32,7 @@ socialAnnounce: |-
 
 ## 全国の㎡単価中央値は2013年から上がり続け、2024年は53万円
 
-不動産情報ライブラリの不動産取引価格情報（`mart_trade_prices`）には、取引ごとの物件種別・所在地・面積・取引価格などが記録されています。成約した取引の記録ですが、すべての取引を収録しているわけではありません。主な物件種別は次のとおりです。
+不動産情報ライブラリの不動産取引価格情報（`trade_prices`）には、取引ごとの物件種別・所在地・面積・取引価格などが記録されています。成約した取引の記録ですが、すべての取引を収録しているわけではありません。主な物件種別は次のとおりです。
 
 | 物件種別         | 内容                             |
 | ---------------- | -------------------------------- |
@@ -155,16 +155,16 @@ socialAnnounce: |-
 
 本記事は国土交通省の[不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)が公開する不動産取引価格情報を、2026年7月11日時点で取得して集計しています。対象は2007〜2024年に成約した中古マンション等の取引です。
 
-Queriaは、国土交通省の不動産取引価格情報を、列名・単位・文字コードを統一したテーブルにし、物件種別や項目の意味をメタデータに記載して公開しています。本記事で使った[不動産取引価格テーブル](/datasets/queria/reinfolib/main/mart_trade_prices)から、関心のある地域の㎡単価の推移を確認したり、物件種別ごとに比較したりできます。
+Queriaは、国土交通省の不動産取引価格情報を、列名・単位・文字コードを統一したテーブルにし、物件種別や項目の意味をメタデータに記載して公開しています。本記事で使った[不動産取引価格テーブル](/datasets/queria/reinfolib/real_estate/trade_prices)から、関心のある地域の㎡単価の推移を確認したり、物件種別ごとに比較したりできます。
 
 ```sql id=price_trend
-SELECT year, ROUND(MEDIAN(trade_price / NULLIF(area, 0)) / 10000) AS unit_man FROM reinfolib.main.mart_trade_prices WHERE property_type = '中古マンション等' AND area > 0 AND trade_price > 0 AND year BETWEEN 2007 AND 2024 GROUP BY year ORDER BY year
+SELECT year, ROUND(MEDIAN(trade_price / NULLIF(area, 0)) / 10000) AS unit_man FROM reinfolib.real_estate.trade_prices WHERE property_type = '中古マンション等' AND area > 0 AND trade_price > 0 AND year BETWEEN 2007 AND 2024 GROUP BY year ORDER BY year
 ```
 
 ```sql id=price_map
-SELECT p.prefecture_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, ROUND(MEDIAN(r.trade_price / NULLIF(r.area, 0)) / 10000) AS unit_price_man FROM nlftp.boundary.prefecture p JOIN reinfolib.main.mart_trade_prices r ON p.prefecture_name = r.prefecture WHERE r.property_type = '中古マンション等' AND r.area > 0 AND r.trade_price > 0 AND r.year = 2024 GROUP BY p.prefecture_name, p.geometry HAVING COUNT(*) >= 10
+SELECT p.prefecture AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, ROUND(MEDIAN(r.trade_price / NULLIF(r.area, 0)) / 10000) AS unit_price_man FROM nlftp.boundary.prefectures p JOIN reinfolib.real_estate.trade_prices r ON p.prefecture = r.prefecture WHERE r.property_type = '中古マンション等' AND r.area > 0 AND r.trade_price > 0 AND r.year = 2024 GROUP BY p.prefecture, p.geometry HAVING COUNT(*) >= 10
 ```
 
 ```sql id=price_change
-WITH y2014 AS ( SELECT prefecture, MEDIAN(trade_price / NULLIF(area, 0)) AS unit_price FROM reinfolib.main.mart_trade_prices WHERE property_type = '中古マンション等' AND area > 0 AND trade_price > 0 AND year = 2014 GROUP BY prefecture HAVING COUNT(*) >= 20 ), y2024 AS ( SELECT prefecture, MEDIAN(trade_price / NULLIF(area, 0)) AS unit_price FROM reinfolib.main.mart_trade_prices WHERE property_type = '中古マンション等' AND area > 0 AND trade_price > 0 AND year = 2024 GROUP BY prefecture HAVING COUNT(*) >= 20 ) SELECT a.prefecture, ROUND((b.unit_price - a.unit_price) / a.unit_price * 100) AS increase_pct FROM y2014 a JOIN y2024 b ON a.prefecture = b.prefecture ORDER BY increase_pct DESC
+WITH y2014 AS ( SELECT prefecture, MEDIAN(trade_price / NULLIF(area, 0)) AS unit_price FROM reinfolib.real_estate.trade_prices WHERE property_type = '中古マンション等' AND area > 0 AND trade_price > 0 AND year = 2014 GROUP BY prefecture HAVING COUNT(*) >= 20 ), y2024 AS ( SELECT prefecture, MEDIAN(trade_price / NULLIF(area, 0)) AS unit_price FROM reinfolib.real_estate.trade_prices WHERE property_type = '中古マンション等' AND area > 0 AND trade_price > 0 AND year = 2024 GROUP BY prefecture HAVING COUNT(*) >= 20 ) SELECT a.prefecture, ROUND((b.unit_price - a.unit_price) / a.unit_price * 100) AS increase_pct FROM y2014 a JOIN y2024 b ON a.prefecture = b.prefecture ORDER BY increase_pct DESC
 ```

@@ -266,20 +266,20 @@ socialAnnounce: |-
 
 本記事は国土数値情報の[1kmメッシュ別将来推計人口（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh1000r6.html)を2026-07-11時点で取得して集計しています。推計のもとになっているのは令和2年国勢調査と、[国立社会保障・人口問題研究所](https://www.ipss.go.jp/)の「日本の地域別将来推計人口（令和5年推計）」です。
 
-Queriaは、国土数値情報の将来推計人口などの地理データを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[1kmメッシュ別将来推計人口のテーブル](/datasets/queria/nlftp/population/future_population_mesh)で `city_code` を検討中の市区町村に変えると、同じ集計ができます。
+Queriaは、国土数値情報の将来推計人口などの地理データを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[1kmメッシュ別将来推計人口のテーブル](/datasets/queria/nlftp/population/future_population_by_mesh_1km)で `city_code` を検討中の市区町村に変えると、同じ集計ができます。
 
 ```sql id=growth_pos
-WITH r AS (SELECT mesh_id, growth_rate_2025_2050 AS g, ROW_NUMBER() OVER (ORDER BY growth_rate_2025_2050 DESC, mesh_id) AS rn FROM nlftp.population.future_population_mesh WHERE city_code = '13121' AND population_2025 >= 50) SELECT rn, ROUND(g, 1) AS g FROM r WHERE g > 0 ORDER BY rn
+WITH r AS (SELECT mesh_code, growth_rate_2025_2050 AS g, ROW_NUMBER() OVER (ORDER BY growth_rate_2025_2050 DESC, mesh_code) AS rn FROM nlftp.population.future_population_by_mesh_1km WHERE city_code = '13121' AND population_2025 >= 50) SELECT rn, ROUND(g, 1) AS g FROM r WHERE g > 0 ORDER BY rn
 ```
 
 ```sql id=growth_neg
-WITH r AS (SELECT mesh_id, growth_rate_2025_2050 AS g, ROW_NUMBER() OVER (ORDER BY growth_rate_2025_2050 DESC, mesh_id) AS rn FROM nlftp.population.future_population_mesh WHERE city_code = '13121' AND population_2025 >= 50) SELECT rn, ROUND(g, 1) AS g FROM r WHERE g <= 0 ORDER BY rn
+WITH r AS (SELECT mesh_code, growth_rate_2025_2050 AS g, ROW_NUMBER() OVER (ORDER BY growth_rate_2025_2050 DESC, mesh_code) AS rn FROM nlftp.population.future_population_by_mesh_1km WHERE city_code = '13121' AND population_2025 >= 50) SELECT rn, ROUND(g, 1) AS g FROM r WHERE g <= 0 ORDER BY rn
 ```
 
 ```sql id=elderly_map
-WITH sa AS (SELECT area_name, ST_Centroid(geometry) AS sc FROM e_stat.boundary.small_area WHERE city_name = '足立区'), m AS (SELECT mesh_id, geometry AS geom, elderly_ratio_2050 AS e50, population_2025 AS pop, ST_Centroid(geometry) AS c FROM nlftp.population.future_population_mesh WHERE city_code = '13121' AND population_2025 >= 50), named AS (SELECT m.mesh_id, m.geom, m.e50, m.pop, sa.area_name, ROW_NUMBER() OVER (PARTITION BY m.mesh_id ORDER BY ST_Distance_Sphere(ST_FlipCoordinates(sa.sc), ST_FlipCoordinates(m.c))) AS rn FROM m JOIN sa ON true) SELECT ROUND(e50, 1) AS value, ROUND(pop) AS pop, area_name AS name, ROW_NUMBER() OVER (ORDER BY mesh_id) - 1 AS row_id, ST_AsGeoJSON(geom) AS geojson FROM named WHERE rn = 1
+WITH sa AS (SELECT area_name, ST_Centroid(geometry) AS sc FROM e_stat.boundary.small_area_boundaries WHERE city_and_county = '足立区'), m AS (SELECT mesh_code, geometry AS geom, elderly_ratio_2050 AS e50, population_2025 AS pop, ST_Centroid(geometry) AS c FROM nlftp.population.future_population_by_mesh_1km WHERE city_code = '13121' AND population_2025 >= 50), named AS (SELECT m.mesh_code, m.geom, m.e50, m.pop, sa.area_name, ROW_NUMBER() OVER (PARTITION BY m.mesh_code ORDER BY ST_Distance_Sphere(ST_FlipCoordinates(sa.sc), ST_FlipCoordinates(m.c))) AS rn FROM m JOIN sa ON true) SELECT ROUND(e50, 1) AS value, ROUND(pop) AS pop, area_name AS name, ROW_NUMBER() OVER (ORDER BY mesh_code) - 1 AS row_id, ST_AsGeoJSON(geom) AS geojson FROM named WHERE rn = 1
 ```
 
 ```sql id=segment
-WITH sa AS (SELECT area_name, ST_Centroid(geometry) AS sc FROM e_stat.boundary.small_area WHERE city_name = '足立区'), m AS (SELECT mesh_id, growth_rate_2025_2050 AS g, elderly_ratio_2050 AS e50, population_2025 AS pop, ST_Centroid(geometry) AS c FROM nlftp.population.future_population_mesh WHERE city_code = '13121' AND population_2025 >= 50), named AS (SELECT m.mesh_id, m.g, m.e50, m.pop, sa.area_name, ROW_NUMBER() OVER (PARTITION BY m.mesh_id ORDER BY ST_Distance_Sphere(ST_FlipCoordinates(sa.sc), ST_FlipCoordinates(m.c))) AS rn FROM m JOIN sa ON true) SELECT ROUND(g, 1) AS g, ROUND(e50, 1) AS e50, ROUND(pop) AS pop, ROUND(SQRT(pop) / 4.0, 1) AS sz, area_name AS name FROM named WHERE rn = 1
+WITH sa AS (SELECT area_name, ST_Centroid(geometry) AS sc FROM e_stat.boundary.small_area_boundaries WHERE city_and_county = '足立区'), m AS (SELECT mesh_code, growth_rate_2025_2050 AS g, elderly_ratio_2050 AS e50, population_2025 AS pop, ST_Centroid(geometry) AS c FROM nlftp.population.future_population_by_mesh_1km WHERE city_code = '13121' AND population_2025 >= 50), named AS (SELECT m.mesh_code, m.g, m.e50, m.pop, sa.area_name, ROW_NUMBER() OVER (PARTITION BY m.mesh_code ORDER BY ST_Distance_Sphere(ST_FlipCoordinates(sa.sc), ST_FlipCoordinates(m.c))) AS rn FROM m JOIN sa ON true) SELECT ROUND(g, 1) AS g, ROUND(e50, 1) AS e50, ROUND(pop) AS pop, ROUND(SQRT(pop) / 4.0, 1) AS sz, area_name AS name FROM named WHERE rn = 1
 ```

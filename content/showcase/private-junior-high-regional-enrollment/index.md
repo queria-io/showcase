@@ -121,9 +121,9 @@ WITH t AS (
   SELECT year,
     SUM(students) FILTER (WHERE founder_code = '0') AS total,
     SUM(students) FILTER (WHERE founder_code = '3') AS private
-  FROM e_stat.school.enrollment_by_grade
+  FROM e_stat.school.students_by_grade_and_prefecture_annual
   WHERE school_type = 'junior_high' AND grade = 1 AND sex_code IN ('1', '2')
-    AND area = '00000' AND year BETWEEN 2000 AND 2025
+    AND area_code = '00000' AND year BETWEEN 2000 AND 2025
   GROUP BY year
 )
 SELECT year, total, private,
@@ -224,9 +224,9 @@ WITH t AS (
          ELSE 'その他の39道府県' END AS bloc,
     SUM(students) FILTER (WHERE founder_code = '0') AS total,
     SUM(students) FILTER (WHERE founder_code = '3') AS private
-  FROM e_stat.school.enrollment_by_grade
+  FROM e_stat.school.students_by_grade_and_prefecture_annual
   WHERE school_type = 'junior_high' AND grade = 1 AND sex_code IN ('1', '2')
-    AND area <> '00000' AND year IN (2000, 2025)
+    AND area_code <> '00000' AND year IN (2000, 2025)
   GROUP BY year, bloc
 ), w AS (
   SELECT bloc,
@@ -268,9 +268,9 @@ WITH t AS (
          ELSE 'other' END AS bloc,
     SUM(students) FILTER (WHERE founder_code = '0') AS total,
     SUM(students) FILTER (WHERE founder_code = '3') AS private
-  FROM e_stat.school.enrollment_by_grade
+  FROM e_stat.school.students_by_grade_and_prefecture_annual
   WHERE school_type = 'junior_high' AND grade = 1 AND sex_code IN ('1', '2')
-    AND area <> '00000' AND year BETWEEN 2000 AND 2025
+    AND area_code <> '00000' AND year BETWEEN 2000 AND 2025
   GROUP BY year, bloc
 )
 SELECT year,
@@ -334,9 +334,9 @@ WITH t AS (
     SUM(students) FILTER (WHERE founder_code = '0' AND year = 2025) AS t1,
     SUM(students) FILTER (WHERE founder_code = '3' AND year = 2000) AS p0,
     SUM(students) FILTER (WHERE founder_code = '3' AND year = 2025) AS p1
-  FROM e_stat.school.enrollment_by_grade
+  FROM e_stat.school.students_by_grade_and_prefecture_annual
   WHERE school_type = 'junior_high' AND grade = 1 AND sex_code IN ('1', '2')
-    AND area <> '00000' AND year IN (2000, 2025)
+    AND area_code <> '00000' AND year IN (2000, 2025)
     AND area_name NOT IN ('東京都', '神奈川県', '埼玉県', '千葉県', '京都府', '大阪府', '兵庫県', '奈良県')
   GROUP BY area_name
 )
@@ -365,9 +365,9 @@ SELECT * FROM pref_change_table
 -- その他の39道府県で、私立中学校の1年生が前年から最も増えた年（増えた人数の上位10道府県）
 WITH t AS (
   SELECT year, area_name, SUM(students) FILTER (WHERE founder_code = '3') AS private
-  FROM e_stat.school.enrollment_by_grade
+  FROM e_stat.school.students_by_grade_and_prefecture_annual
   WHERE school_type = 'junior_high' AND grade = 1 AND sex_code IN ('1', '2')
-    AND area <> '00000' AND year BETWEEN 2000 AND 2025
+    AND area_code <> '00000' AND year BETWEEN 2000 AND 2025
     AND area_name NOT IN ('東京都', '神奈川県', '埼玉県', '千葉県', '京都府', '大阪府', '兵庫県', '奈良県')
   GROUP BY year, area_name
 ), d AS (
@@ -441,14 +441,14 @@ SELECT * FROM yearly_jumps
 WITH s AS (
   SELECT area_name,
     100.0 * SUM(students) FILTER (WHERE founder_code = '3') / SUM(students) FILTER (WHERE founder_code = '0') AS share
-  FROM e_stat.school.enrollment_by_grade
+  FROM e_stat.school.students_by_grade_and_prefecture_annual
   WHERE school_type = 'junior_high' AND grade = 1 AND sex_code IN ('1', '2')
-    AND area <> '00000' AND year = 2025
+    AND area_code <> '00000' AND year = 2025
   GROUP BY area_name
 ), w AS (
   SELECT area_name, (contractual_earnings * 12 + annual_special_earnings) / 10 AS annual_wage
-  FROM e_stat.wage_structure.prefecture_wage
-  WHERE year = 2025 AND sex_code = '0' AND area <> '00000'
+  FROM e_stat.wage_structure.wages_by_prefecture_annual
+  WHERE year = 2025 AND sex_code = '0' AND area_code <> '00000'
 ), j AS (
   SELECT s.area_name, s.share, w.annual_wage,
     s.area_name IN ('東京都', '神奈川県', '埼玉県', '千葉県', '京都府', '大阪府', '兵庫県', '奈良県') AS big
@@ -482,9 +482,9 @@ WITH t AS (
   SELECT year, area_name,
     SUM(students) FILTER (WHERE founder_code = '0') AS total,
     SUM(students) FILTER (WHERE founder_code = '3') AS private
-  FROM e_stat.school.enrollment_by_grade
+  FROM e_stat.school.students_by_grade_and_prefecture_annual
   WHERE school_type = 'junior_high' AND grade = 1 AND sex_code IN ('1', '2')
-    AND area <> '00000' AND year IN (2000, 2025)
+    AND area_code <> '00000' AND year IN (2000, 2025)
   GROUP BY year, area_name
 ), s AS (
   SELECT area_name,
@@ -495,8 +495,8 @@ WITH t AS (
   GROUP BY area_name
 ), w AS (
   SELECT area_name, (contractual_earnings * 12 + annual_special_earnings) / 10 AS annual_wage
-  FROM e_stat.wage_structure.prefecture_wage
-  WHERE year = 2025 AND sex_code = '0' AND area <> '00000'
+  FROM e_stat.wage_structure.wages_by_prefecture_annual
+  WHERE year = 2025 AND sex_code = '0' AND area_code <> '00000'
 )
 SELECT s.area_name AS 都道府県,
   ROUND(s.s0, 2) AS "私立の割合 2000年（%）",
@@ -531,7 +531,7 @@ SELECT * FROM pref_table
 
 本記事は文部科学省の[学校基本調査](https://www.mext.go.jp/b_menu/toukei/chousa01/kihon/1267995.htm)の都道府県別・設置者別・学年別の中学校生徒数（2000〜2025年、各年5月1日現在）と、厚生労働省の[賃金構造基本統計調査](https://www.mhlw.go.jp/toukei/list/chinginkouzou.html)の都道府県別の一般労働者の賃金（2025年調査）を、2026年10月6日時点で集計しています。
 
-Queriaは、学校基本調査や賃金構造基本統計調査などの官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[学年別の児童生徒数テーブル](/datasets/queria/e_stat/school/enrollment_by_grade)と[都道府県別の賃金テーブル](/datasets/queria/e_stat/wage_structure/prefecture_wage)から、担当エリアの私立中学の1年生の推移を2000年から確認できます。
+Queriaは、学校基本調査や賃金構造基本統計調査などの官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[学年別の児童生徒数テーブル](/datasets/queria/e_stat/school/students_by_grade_and_prefecture_annual)と[都道府県別の賃金テーブル](/datasets/queria/e_stat/wage_structure/wages_by_prefecture_annual)から、担当エリアの私立中学の1年生の推移を2000年から確認できます。
 
 ```sql id=other_change
 -- その他の39道府県の私立中学校の1年生の増減（2025年−2000年）。増えた道府県は青、減った県は灰色
@@ -539,9 +539,9 @@ WITH t AS (
   SELECT area_name,
     SUM(students) FILTER (WHERE founder_code = '3' AND year = 2000) AS p0,
     SUM(students) FILTER (WHERE founder_code = '3' AND year = 2025) AS p1
-  FROM e_stat.school.enrollment_by_grade
+  FROM e_stat.school.students_by_grade_and_prefecture_annual
   WHERE school_type = 'junior_high' AND grade = 1 AND sex_code IN ('1', '2')
-    AND area <> '00000' AND year IN (2000, 2025)
+    AND area_code <> '00000' AND year IN (2000, 2025)
     AND area_name NOT IN ('東京都', '神奈川県', '埼玉県', '千葉県', '京都府', '大阪府', '兵庫県', '奈良県')
   GROUP BY area_name
 )
@@ -556,14 +556,14 @@ ORDER BY p1 - p0 DESC, area_name
 WITH s AS (
   SELECT area_name,
     100.0 * SUM(students) FILTER (WHERE founder_code = '3') / SUM(students) FILTER (WHERE founder_code = '0') AS share
-  FROM e_stat.school.enrollment_by_grade
+  FROM e_stat.school.students_by_grade_and_prefecture_annual
   WHERE school_type = 'junior_high' AND grade = 1 AND sex_code IN ('1', '2')
-    AND area <> '00000' AND year = 2025
+    AND area_code <> '00000' AND year = 2025
   GROUP BY area_name
 ), w AS (
   SELECT area_name, (contractual_earnings * 12 + annual_special_earnings) / 10 AS annual_wage
-  FROM e_stat.wage_structure.prefecture_wage
-  WHERE year = 2025 AND sex_code = '0' AND area <> '00000'
+  FROM e_stat.wage_structure.wages_by_prefecture_annual
+  WHERE year = 2025 AND sex_code = '0' AND area_code <> '00000'
 )
 SELECT s.area_name, ROUND(s.share, 2) AS share, ROUND(w.annual_wage, 0) AS annual_wage,
   CASE WHEN s.area_name IN ('東京都', '高知県', '京都府', '奈良県', '神奈川県', '大阪府', '宮崎県', '愛知県') THEN s.area_name ELSE '' END AS label,

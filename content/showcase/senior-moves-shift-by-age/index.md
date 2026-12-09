@@ -36,7 +36,7 @@ socialAnnounce: |-
 
 ## 政令市の合計では、70代で転出超過から転入超過に変わる
 
-使ったのは総務省統計局の[住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/index.html)の市区町村別・年齢5歳階級別の表で、e-Stat の `municipality_migration_age` に収録されています。住民票の異動届にもとづく実績で、1月から12月までの1年間に市区町村をまたいで住所を移した人を、移った時点の年齢で集計しています。年齢は0〜4歳から85〜89歳までの5歳刻みと90歳以上の19区分です。2014年から続いているのは日本人の移動だけなので、すべて日本人移動者（`61000`）の値を使います。
+使ったのは総務省統計局の[住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/index.html)の市区町村別・年齢5歳階級別の表で、e-Stat の `movers_by_age_and_city_annual` に収録されています。住民票の異動届にもとづく実績で、1月から12月までの1年間に市区町村をまたいで住所を移した人を、移った時点の年齢で集計しています。年齢は0〜4歳から85〜89歳までの5歳刻みと90歳以上の19区分です。2014年から続いているのは日本人の移動だけなので、すべて日本人移動者（`61000`）の値を使います。
 
 ここでは、転入者数から転出者数を引いた転入超過数を12年分合計し、全国の市区町村を東京23区、政令指定都市20市、それ以外の市町村の3つに分けました。東京23区は原典で1つの単位（特別区部）として扱われ、政令市も市全体で1つの単位なので、23区の中や同じ政令市の中で区をまたいだ引っ越しは集計に含まれません。転入超過は転入した人と転出した人の差で、転入した人数ではありません。
 
@@ -171,20 +171,20 @@ socialAnnounce: |-
 -- 期間中に町から市になって地域コードが変わった富谷市（2016年）と那珂川市（2018年）は新しいコードにまとめる
 WITH g AS (
   SELECT
-    CASE area WHEN '04423' THEN '04216' WHEN '40305' THEN '40231' ELSE area END AS area,
-    CASE area WHEN '04423' THEN '富谷市' WHEN '40305' THEN '那珂川市' ELSE area_name END AS area_name,
+    CASE area_code WHEN '04423' THEN '04216' WHEN '40305' THEN '40231' ELSE area_code END AS area_code,
+    CASE area_code WHEN '04423' THEN '富谷市' WHEN '40305' THEN '那珂川市' ELSE area_name END AS area_name,
     age_code, age, net_inflow
-  FROM e_stat.migration.municipality_migration_age
+  FROM e_stat.migration.movers_by_age_and_city_annual
   WHERE area_level = 'municipality' AND sex_code = '0' AND nationality_code = '61000'
     AND year BETWEEN 2014 AND 2025 AND age_code >= '211'
 )
-SELECT g.area, g.area_name, g.age_code, g.age,
+SELECT g.area_code, g.area_name, g.age_code, g.age,
   CASE WHEN c.area_kind = 'designated_city' THEN 'city'
-       WHEN g.area = '13100' THEN 'tokyo'
+       WHEN g.area_code = '13100' THEN 'tokyo'
        ELSE 'other' END AS kind,
   SUM(g.net_inflow) AS net
 FROM g
-LEFT JOIN soumu.code.municipality c ON c.area_code = g.area
+LEFT JOIN soumu.code.municipalities c ON c.area_code = g.area_code
 GROUP BY ALL
 ```
 
@@ -256,24 +256,24 @@ SELECT *, CASE "__series" WHEN 'n6069' THEN 0 WHEN 'n80' THEN 1 ELSE -1 END AS "
 ```sql id=rates
 -- 12年合計を年あたりにし、2020年国勢調査のその年齢の人口1,000人あたりにした値
 WITH p AS (
-  SELECT area,
-    MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'A1416')
-      - MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'A1417') AS p6069,
-    MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'A1418') AS p80
-  FROM e_stat.ssds.a_municipal_population
-  WHERE year = 2020 AND cat01 IN ('A1416', 'A1417', 'A1418')
-  GROUP BY area
+  SELECT area_code,
+    MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'A1416')
+      - MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'A1417') AS p6069,
+    MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'A1418') AS p80
+  FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual
+  WHERE year = 2020 AND item_code IN ('A1416', 'A1417', 'A1418')
+  GROUP BY area_code
 ), m AS (
-  SELECT area, area_name AS name,
+  SELECT area_code, area_name AS name,
     SUM(net) FILTER (WHERE age_code IN ('213', '214')) AS n6069,
     SUM(net) FILTER (WHERE age_code IN ('217', '218', '402')) AS n80
   FROM moves WHERE kind <> 'tokyo'
-  GROUP BY area, area_name
+  GROUP BY area_code, area_name
 )
-SELECT m.area, m.name, m.n6069, m.n80, p.p6069, p.p80,
+SELECT m.area_code, m.name, m.n6069, m.n80, p.p6069, p.p80,
   ROUND(m.n6069 / 12.0 / p.p6069 * 1000, 2) AS r60,
   ROUND(m.n80 / 12.0 / p.p80 * 1000, 2) AS r80
-FROM m JOIN p USING (area)
+FROM m JOIN p USING (area_code)
 ```
 
 ```sql id=flip_rates
@@ -403,7 +403,7 @@ SELECT name AS "市", r60 AS "60代（1,000人あたり/年）", r80 AS "80歳�
 
 ## 60代の転入超過が人口あたりで最も多い伊東市と熱海市では、80歳以上は転出超過
 
-市町村ごとに、12年間の転入超過数を1年あたりに換算し、その年齢の住民1,000人あたりの人数にしました。住民の数は、e-Stat の社会・人口統計体系の市区町村別人口（`a_municipal_population`）の2020年の国勢調査の値です。60代の人数は60歳以上人口（`A1416`）から70歳以上人口（`A1417`）を引いて算出し、80歳以上は80歳以上人口（`A1418`）を使います。分母は2020年の1時点に固定しているので、12年間の平均の目安です。
+市町村ごとに、12年間の転入超過数を1年あたりに換算し、その年齢の住民1,000人あたりの人数にしました。住民の数は、e-Stat の社会・人口統計体系の市区町村別人口（`population_and_households_by_city_annual`）の2020年の国勢調査の値です。60代の人数は60歳以上人口（`A1416`）から70歳以上人口（`A1417`）を引いて算出し、80歳以上は80歳以上人口（`A1418`）を使います。分母は2020年の1時点に固定しているので、12年間の平均の目安です。
 
 下の図は、80歳以上の住民が5,000人以上いる市町村を、横軸に60代、縦軸に80歳以上の転入超過を取って並べたものです。右下にあるのは、60代は転入超過で80歳以上は転出超過の市町村です。
 
@@ -463,7 +463,7 @@ SELECT name AS "市町村", r60 AS "60代（1,000人あたり/年）", r80 AS "8
 
 本記事は総務省統計局の[住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/index.html)の市区町村別・年齢5歳階級別の転入・転出者数（日本人移動者、2014〜2025年）と、総務省統計局の[社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)の市区町村別人口（2020年の国勢調査の値）を、2026-10-31 時点で集計しています。
 
-Queria は、総務省統計局の人口移動の統計を、列名と地域コードを統一したテーブルにし、各列の意味をメタデータに記載して公開しています。本記事で使った[年齢別の人口移動テーブル](/datasets/queria/e_stat/migration/municipality_migration_age)と[市区町村別の人口テーブル](/datasets/queria/e_stat/ssds/a_municipal_population)から、候補地の市町村の80歳以上の転入超過の推移を確認できます。
+Queria は、総務省統計局の人口移動の統計を、列名と地域コードを統一したテーブルにし、各列の意味をメタデータに記載して公開しています。本記事で使った[年齢別の人口移動テーブル](/datasets/queria/e_stat/migration/movers_by_age_and_city_annual)と[市区町村別の人口テーブル](/datasets/queria/e_stat/social_demographic_statistics/population_and_households_by_city_annual)から、候補地の市町村の80歳以上の転入超過の推移を確認できます。
 
 ```sql id=prof_city
 SELECT age, SUM(net) AS net FROM moves
@@ -485,7 +485,7 @@ GROUP BY age_code, age ORDER BY age_code
 
 ```sql id=summary
 -- 本文の60代・80歳以上の合計の裏付け（プロットはしない）
-SELECT kind, COUNT(DISTINCT area) AS units,
+SELECT kind, COUNT(DISTINCT area_code) AS units,
   SUM(net) FILTER (WHERE age_code IN ('213', '214')) AS n6069,
   SUM(net) FILTER (WHERE age_code IN ('217', '218', '402')) AS n80
 FROM moves GROUP BY kind ORDER BY kind
@@ -502,18 +502,18 @@ FROM cities
 
 ```sql id=trend
 SELECT g.year,
-  SUM(g.net_inflow) FILTER (WHERE g.area = '13100' AND g.age_code IN ('213', '214')) AS tokyo_60s,
-  SUM(g.net_inflow) FILTER (WHERE c.area_kind IS DISTINCT FROM 'designated_city' AND g.area <> '13100' AND g.age_code IN ('213', '214')) AS other_60s,
+  SUM(g.net_inflow) FILTER (WHERE g.area_code = '13100' AND g.age_code IN ('213', '214')) AS tokyo_60s,
+  SUM(g.net_inflow) FILTER (WHERE c.area_kind IS DISTINCT FROM 'designated_city' AND g.area_code <> '13100' AND g.age_code IN ('213', '214')) AS other_60s,
   SUM(g.net_inflow) FILTER (WHERE c.area_kind = 'designated_city' AND g.age_code IN ('217', '218', '402')) AS city_80plus
-FROM e_stat.migration.municipality_migration_age g
-LEFT JOIN soumu.code.municipality c ON c.area_code = g.area
+FROM e_stat.migration.movers_by_age_and_city_annual g
+LEFT JOIN soumu.code.municipalities c ON c.area_code = g.area_code
 WHERE g.area_level = 'municipality' AND g.sex_code = '0' AND g.nationality_code = '61000'
   AND g.year BETWEEN 2014 AND 2025
 GROUP BY g.year ORDER BY g.year
 ```
 
 ```sql id=scatter
-SELECT name, r60, r80 FROM rates WHERE p80 >= 5000 ORDER BY area
+SELECT name, r60, r80 FROM rates WHERE p80 >= 5000 ORDER BY area_code
 ```
 
 ```sql id=big80

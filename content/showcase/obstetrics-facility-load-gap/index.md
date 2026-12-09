@@ -38,7 +38,7 @@ socialAnnounce: |-
 
 ## 産婦人科を掲げる施設は48年で6割減った
 
-このデータは社会・人口統計体系の都道府県別健康・医療データ（`i_pref_health`）から取得しています。産婦人科の施設数は、病院と診療所で別のカテゴリに分かれています。
+このデータは社会・人口統計体系の都道府県別健康・医療データ（`health_and_medical_care_by_prefecture_annual`）から取得しています。産婦人科の施設数は、病院と診療所で別のカテゴリに分かれています。
 
 | コード  | 内容                               | 出典                       |
 | ------- | ---------------------------------- | -------------------------- |
@@ -49,7 +49,7 @@ socialAnnounce: |-
 同じテーブルには産科（`I530121`）と婦人科（`I530122`）を掲げる一般病院数も別に収録されていますが、収録は1998年度からです。以下で「産婦人科の施設」と呼ぶのは、1975年度から値がある産婦人科（`I530120`・`I530216`）の2つを合わせた数です。診療科目別一般診療所数は3年ごとの医療施設静態調査でしか集計されないので、1975年度から2023年度までの3年ごとの年度を並べています。
 
 ```sql id=facilities
-WITH s AS (SELECT year, SUM(CASE WHEN cat01 = 'I530120' THEN TRY_CAST(value AS DOUBLE) END) AS hosp, SUM(CASE WHEN cat01 = 'I530216' THEN TRY_CAST(value AS DOUBLE) END) AS clinic FROM e_stat.ssds.i_pref_health WHERE area_name = '全国' AND cat01 IN ('I530120', 'I530216') GROUP BY year) SELECT year, hosp, clinic, hosp + clinic AS total FROM s WHERE clinic IS NOT NULL AND year <= 2023 ORDER BY year
+WITH s AS (SELECT year, SUM(CASE WHEN item_code = 'I530120' THEN TRY_CAST(value AS DOUBLE) END) AS hosp, SUM(CASE WHEN item_code = 'I530216' THEN TRY_CAST(value AS DOUBLE) END) AS clinic FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE area_name = '全国' AND item_code IN ('I530120', 'I530216') GROUP BY year) SELECT year, hosp, clinic, hosp + clinic AS total FROM s WHERE clinic IS NOT NULL AND year <= 2023 ORDER BY year
 ```
 
 ```sql id=facilities_v
@@ -206,7 +206,7 @@ SELECT *, CASE "__series" WHEN 'hosp' THEN 0 WHEN 'clinic' THEN 1 ELSE -1 END AS
 
 ## 1施設あたりの件数が多い県と、1施設あたりの可住地面積が広い県は異なる
 
-施設が少ない県では、残った施設が広い範囲を受け持つので、1施設あたりの件数が少なくても産婦人科が足りているとは限りません。2023年度について、1施設あたりの可住地面積と1施設あたりの妊娠の届出数を並べました。可住地面積は同じ社会・人口統計体系の都道府県別自然環境データ（`b_pref_land`）の可住地面積（`B1103`）で、総面積から林野と湖沼を除いた面積です。
+施設が少ない県では、残った施設が広い範囲を受け持つので、1施設あたりの件数が少なくても産婦人科が足りているとは限りません。2023年度について、1施設あたりの可住地面積と1施設あたりの妊娠の届出数を並べました。可住地面積は同じ社会・人口統計体系の都道府県別自然環境データ（`natural_environment_by_prefecture_annual`）の可住地面積（`B1103`）で、総面積から林野と湖沼を除いた面積です。
 
 ```spec
 {
@@ -320,28 +320,28 @@ SELECT *, CASE "__series" WHEN 'hosp' THEN 0 WHEN 'clinic' THEN 1 ELSE -1 END AS
 
 本記事は総務省統計局の[社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)の都道府県別データを2026年8月17日時点で集計しています。産婦人科の施設数の元データは厚生労働省の[医療施設調査](https://www.mhlw.go.jp/toukei/list/79-1.html)、妊娠の届出数は[地域保健・健康増進事業報告](https://www.mhlw.go.jp/toukei/list/32-19.html)で、可住地面積は同じ社会・人口統計体系の自然環境データです。数値はすべて年度の値で、収録は1975年度から2023年度までです。
 
-Queriaは、社会・人口統計体系のように分野ごとに公表される統計を、列名・単位・年度の表記を統一し、カテゴリコードの意味をメタデータとして付けて公開しています。本記事で使った[健康・医療テーブル](/datasets/queria/e_stat/ssds/i_pref_health)と[自然環境テーブル](/datasets/queria/e_stat/ssds/b_pref_land)から、自分の県の施設数と妊娠の届出数の推移を確認したり、近隣の県と並べたりできます。
+Queriaは、社会・人口統計体系のように分野ごとに公表される統計を、列名・単位・年度の表記を統一し、カテゴリコードの意味をメタデータとして付けて公開しています。本記事で使った[健康・医療テーブル](/datasets/queria/e_stat/social_demographic_statistics/health_and_medical_care_by_prefecture_annual)と[自然環境テーブル](/datasets/queria/e_stat/social_demographic_statistics/natural_environment_by_prefecture_annual)から、自分の県の施設数と妊娠の届出数の推移を確認したり、近隣の県と並べたりできます。
 
 ```sql id=load_trend
-WITH s AS (SELECT year, SUM(CASE WHEN cat01 IN ('I530120', 'I530216') THEN TRY_CAST(value AS DOUBLE) END) AS fac, SUM(CASE WHEN cat01 = 'I2201' THEN TRY_CAST(value AS DOUBLE) END) AS preg, SUM(CASE WHEN cat01 = 'I530216' THEN TRY_CAST(value AS DOUBLE) END) AS clinic FROM e_stat.ssds.i_pref_health WHERE area_name = '全国' AND cat01 IN ('I530120', 'I530216', 'I2201') GROUP BY year) SELECT year, fac, preg, ROUND(preg / fac, 1) AS per_fac FROM s WHERE clinic IS NOT NULL AND year <= 2023 ORDER BY year
+WITH s AS (SELECT year, SUM(CASE WHEN item_code IN ('I530120', 'I530216') THEN TRY_CAST(value AS DOUBLE) END) AS fac, SUM(CASE WHEN item_code = 'I2201' THEN TRY_CAST(value AS DOUBLE) END) AS preg, SUM(CASE WHEN item_code = 'I530216' THEN TRY_CAST(value AS DOUBLE) END) AS clinic FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE area_name = '全国' AND item_code IN ('I530120', 'I530216', 'I2201') GROUP BY year) SELECT year, fac, preg, ROUND(preg / fac, 1) AS per_fac FROM s WHERE clinic IS NOT NULL AND year <= 2023 ORDER BY year
 ```
 
 ```sql id=chg_down
-WITH d AS (SELECT area_name, year, SUM(CASE WHEN cat01 IN ('I530120', 'I530216') THEN TRY_CAST(value AS DOUBLE) END) AS fac, SUM(CASE WHEN cat01 = 'I2201' THEN TRY_CAST(value AS DOUBLE) END) AS preg FROM e_stat.ssds.i_pref_health WHERE area_name <> '全国' AND cat01 IN ('I530120', 'I530216', 'I2201') AND year IN (1975, 2023) GROUP BY 1, 2), c AS (SELECT a.area_name, ROUND(a.preg / a.fac, 1) AS per1975, ROUND(b.preg / b.fac, 1) AS per2023, ROUND((b.preg / b.fac) / (a.preg / a.fac) * 100 - 100, 1) AS chg FROM d a JOIN d b ON a.area_name = b.area_name AND a.year = 1975 AND b.year = 2023), r AS (SELECT area_name, per1975, per2023, chg, ROW_NUMBER() OVER (ORDER BY chg DESC, area_name) AS rn FROM c) SELECT area_name, per1975, per2023, chg FROM r WHERE chg < 0 ORDER BY rn DESC
+WITH d AS (SELECT area_name, year, SUM(CASE WHEN item_code IN ('I530120', 'I530216') THEN TRY_CAST(value AS DOUBLE) END) AS fac, SUM(CASE WHEN item_code = 'I2201' THEN TRY_CAST(value AS DOUBLE) END) AS preg FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE area_name <> '全国' AND item_code IN ('I530120', 'I530216', 'I2201') AND year IN (1975, 2023) GROUP BY 1, 2), c AS (SELECT a.area_name, ROUND(a.preg / a.fac, 1) AS per1975, ROUND(b.preg / b.fac, 1) AS per2023, ROUND((b.preg / b.fac) / (a.preg / a.fac) * 100 - 100, 1) AS chg FROM d a JOIN d b ON a.area_name = b.area_name AND a.year = 1975 AND b.year = 2023), r AS (SELECT area_name, per1975, per2023, chg, ROW_NUMBER() OVER (ORDER BY chg DESC, area_name) AS rn FROM c) SELECT area_name, per1975, per2023, chg FROM r WHERE chg < 0 ORDER BY rn DESC
 ```
 
 ```sql id=chg_up
-WITH d AS (SELECT area_name, year, SUM(CASE WHEN cat01 IN ('I530120', 'I530216') THEN TRY_CAST(value AS DOUBLE) END) AS fac, SUM(CASE WHEN cat01 = 'I2201' THEN TRY_CAST(value AS DOUBLE) END) AS preg FROM e_stat.ssds.i_pref_health WHERE area_name <> '全国' AND cat01 IN ('I530120', 'I530216', 'I2201') AND year IN (1975, 2023) GROUP BY 1, 2), c AS (SELECT a.area_name, ROUND(a.preg / a.fac, 1) AS per1975, ROUND(b.preg / b.fac, 1) AS per2023, ROUND((b.preg / b.fac) / (a.preg / a.fac) * 100 - 100, 1) AS chg FROM d a JOIN d b ON a.area_name = b.area_name AND a.year = 1975 AND b.year = 2023), r AS (SELECT area_name, per1975, per2023, chg, ROW_NUMBER() OVER (ORDER BY chg DESC, area_name) AS rn FROM c) SELECT area_name, per1975, per2023, chg FROM r WHERE chg >= 0 ORDER BY rn DESC
+WITH d AS (SELECT area_name, year, SUM(CASE WHEN item_code IN ('I530120', 'I530216') THEN TRY_CAST(value AS DOUBLE) END) AS fac, SUM(CASE WHEN item_code = 'I2201' THEN TRY_CAST(value AS DOUBLE) END) AS preg FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE area_name <> '全国' AND item_code IN ('I530120', 'I530216', 'I2201') AND year IN (1975, 2023) GROUP BY 1, 2), c AS (SELECT a.area_name, ROUND(a.preg / a.fac, 1) AS per1975, ROUND(b.preg / b.fac, 1) AS per2023, ROUND((b.preg / b.fac) / (a.preg / a.fac) * 100 - 100, 1) AS chg FROM d a JOIN d b ON a.area_name = b.area_name AND a.year = 1975 AND b.year = 2023), r AS (SELECT area_name, per1975, per2023, chg, ROW_NUMBER() OVER (ORDER BY chg DESC, area_name) AS rn FROM c) SELECT area_name, per1975, per2023, chg FROM r WHERE chg >= 0 ORDER BY rn DESC
 ```
 
 ```sql id=reach_2023
-WITH f AS (SELECT area_name, SUM(CASE WHEN cat01 IN ('I530120', 'I530216') THEN TRY_CAST(value AS DOUBLE) END) AS fac, SUM(CASE WHEN cat01 = 'I2201' THEN TRY_CAST(value AS DOUBLE) END) AS preg FROM e_stat.ssds.i_pref_health WHERE year = 2023 AND area_name <> '全国' AND cat01 IN ('I530120', 'I530216', 'I2201') GROUP BY 1), l AS (SELECT area_name, TRY_CAST(value AS DOUBLE) / 100.0 AS km2 FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B1103' AND year = 2023 AND area_name <> '全国') SELECT f.area_name, f.fac, ROUND(f.preg / f.fac, 1) AS per_fac, ROUND(l.km2 / f.fac, 1) AS km2_per_fac FROM f JOIN l ON f.area_name = l.area_name ORDER BY km2_per_fac DESC
+WITH f AS (SELECT area_name, SUM(CASE WHEN item_code IN ('I530120', 'I530216') THEN TRY_CAST(value AS DOUBLE) END) AS fac, SUM(CASE WHEN item_code = 'I2201' THEN TRY_CAST(value AS DOUBLE) END) AS preg FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE year = 2023 AND area_name <> '全国' AND item_code IN ('I530120', 'I530216', 'I2201') GROUP BY 1), l AS (SELECT area_name, TRY_CAST(value AS DOUBLE) / 100.0 AS km2 FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B1103' AND year = 2023 AND area_name <> '全国') SELECT f.area_name, f.fac, ROUND(f.preg / f.fac, 1) AS per_fac, ROUND(l.km2 / f.fac, 1) AS km2_per_fac FROM f JOIN l ON f.area_name = l.area_name ORDER BY km2_per_fac DESC
 ```
 
 ```sql id=reach_named
-WITH f AS (SELECT area_name, SUM(CASE WHEN cat01 IN ('I530120', 'I530216') THEN TRY_CAST(value AS DOUBLE) END) AS fac, SUM(CASE WHEN cat01 = 'I2201' THEN TRY_CAST(value AS DOUBLE) END) AS preg FROM e_stat.ssds.i_pref_health WHERE year = 2023 AND area_name IN ('埼玉県', '沖縄県', '千葉県', '茨城県', '栃木県', '東京都', '山形県', '岩手県', '秋田県') AND cat01 IN ('I530120', 'I530216', 'I2201') GROUP BY 1), l AS (SELECT area_name, TRY_CAST(value AS DOUBLE) / 100.0 AS km2 FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B1103' AND year = 2023 AND area_name <> '全国') SELECT f.area_name, ROUND(f.preg / f.fac, 1) AS per_fac, ROUND(l.km2 / f.fac, 1) AS km2_per_fac FROM f JOIN l ON f.area_name = l.area_name ORDER BY f.area_name
+WITH f AS (SELECT area_name, SUM(CASE WHEN item_code IN ('I530120', 'I530216') THEN TRY_CAST(value AS DOUBLE) END) AS fac, SUM(CASE WHEN item_code = 'I2201' THEN TRY_CAST(value AS DOUBLE) END) AS preg FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE year = 2023 AND area_name IN ('埼玉県', '沖縄県', '千葉県', '茨城県', '栃木県', '東京都', '山形県', '岩手県', '秋田県') AND item_code IN ('I530120', 'I530216', 'I2201') GROUP BY 1), l AS (SELECT area_name, TRY_CAST(value AS DOUBLE) / 100.0 AS km2 FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B1103' AND year = 2023 AND area_name <> '全国') SELECT f.area_name, ROUND(f.preg / f.fac, 1) AS per_fac, ROUND(l.km2 / f.fac, 1) AS km2_per_fac FROM f JOIN l ON f.area_name = l.area_name ORDER BY f.area_name
 ```
 
 ```sql id=reach_named_left
-WITH f AS (SELECT area_name, SUM(CASE WHEN cat01 IN ('I530120', 'I530216') THEN TRY_CAST(value AS DOUBLE) END) AS fac, SUM(CASE WHEN cat01 = 'I2201' THEN TRY_CAST(value AS DOUBLE) END) AS preg FROM e_stat.ssds.i_pref_health WHERE year = 2023 AND area_name IN ('北海道') AND cat01 IN ('I530120', 'I530216', 'I2201') GROUP BY 1), l AS (SELECT area_name, TRY_CAST(value AS DOUBLE) / 100.0 AS km2 FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B1103' AND year = 2023 AND area_name <> '全国') SELECT f.area_name, ROUND(f.preg / f.fac, 1) AS per_fac, ROUND(l.km2 / f.fac, 1) AS km2_per_fac FROM f JOIN l ON f.area_name = l.area_name ORDER BY f.area_name
+WITH f AS (SELECT area_name, SUM(CASE WHEN item_code IN ('I530120', 'I530216') THEN TRY_CAST(value AS DOUBLE) END) AS fac, SUM(CASE WHEN item_code = 'I2201' THEN TRY_CAST(value AS DOUBLE) END) AS preg FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE year = 2023 AND area_name IN ('北海道') AND item_code IN ('I530120', 'I530216', 'I2201') GROUP BY 1), l AS (SELECT area_name, TRY_CAST(value AS DOUBLE) / 100.0 AS km2 FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B1103' AND year = 2023 AND area_name <> '全国') SELECT f.area_name, ROUND(f.preg / f.fac, 1) AS per_fac, ROUND(l.km2 / f.fac, 1) AS km2_per_fac FROM f JOIN l ON f.area_name = l.area_name ORDER BY f.area_name
 ```

@@ -35,7 +35,7 @@ socialAnnounce: |-
 
 ## 地震に対応する場所は76.4%、火山現象は9.3%
 
-使うのは国土地理院の指定緊急避難場所データ（`gsi.main.emergency_evacuation_site`）で、全国の11万5,540か所、1,698市区町村分が入っています。各施設には、対応する災害の種類が8つの真偽値の列で記録されています。
+使うのは国土地理院の指定緊急避難場所データ（`gsi.disaster.emergency_evacuation_sites`）で、全国の11万5,540か所、1,698市区町村分が入っています。各施設には、対応する災害の種類が8つの真偽値の列で記録されています。
 
 | カラム                | 災害種別               |
 | --------------------- | ---------------------- |
@@ -127,7 +127,7 @@ socialAnnounce: |-
 
 ## 津波に対応する場所は、沖縄県で80.7%、海に面していない5県では0か所
 
-都道府県ごとに、指定緊急避難場所のうち津波に対応している場所の割合を地図にしました。都道府県は、市区町村名（`muni_name`）の先頭から取り出しています。北海道・東京都・京都府・大阪府は個別に判定し、それ以外は先頭から「県」までを取り出しています。この方法で都道府県名を取り出せなかった行は、地図に含まれません。
+都道府県ごとに、指定緊急避難場所のうち津波に対応している場所の割合を地図にしました。都道府県は、市区町村名（`prefecture_and_city`）の先頭から取り出しています。北海道・東京都・京都府・大阪府は個別に判定し、それ以外は先頭から「県」までを取り出しています。この方法で都道府県名を取り出せなかった行は、地図に含まれません。
 
 ```spec
 {
@@ -195,20 +195,20 @@ socialAnnounce: |-
 
 本記事は[国土地理院が公開する指定緊急避難場所データ](https://www.gsi.go.jp/bousaichiri/hinanbasho.html)を2026年7月13日時点で取得して集計しています。データは市町村からの報告に基づいて更新されるので、最新の指定状況と異なる場合があります。制度については内閣府の[避難場所に関するページ](https://www.bousai.go.jp/taisaku/hinanbasyo.html)を参照してください。
 
-Queria は、このデータの緯度経度と災害の種類ごとのフラグを列に分け、各列の意味の説明を付けて公開しています。本記事で使った[指定緊急避難場所テーブル](/datasets/queria/gsi/main/emergency_evacuation_site)から、自分の住む市区町村で、どの災害に対応する避難場所が何か所あるかを確認できます。
+Queria は、このデータの緯度経度と災害の種類ごとのフラグを列に分け、各列の意味の説明を付けて公開しています。本記事で使った[指定緊急避難場所テーブル](/datasets/queria/gsi/disaster/emergency_evacuation_sites)から、自分の住む市区町村で、どの災害に対応する避難場所が何か所あるかを確認できます。
 
 ```sql id=hazard_totals
-SELECT hazard, cnt, ROUND(100.0*cnt/(SELECT COUNT(*) FROM gsi.main.emergency_evacuation_site),1) AS pct FROM (SELECT '地震' AS hazard, SUM(for_earthquake::INT) AS cnt FROM gsi.main.emergency_evacuation_site UNION ALL SELECT '洪水', SUM(for_flood::INT) FROM gsi.main.emergency_evacuation_site UNION ALL SELECT '崖崩れ・土石流・地滑り', SUM(for_landslide::INT) FROM gsi.main.emergency_evacuation_site UNION ALL SELECT '大規模な火事', SUM(for_large_fire::INT) FROM gsi.main.emergency_evacuation_site UNION ALL SELECT '津波', SUM(for_tsunami::INT) FROM gsi.main.emergency_evacuation_site UNION ALL SELECT '内水氾濫', SUM(for_inland_flooding::INT) FROM gsi.main.emergency_evacuation_site UNION ALL SELECT '高潮', SUM(for_storm_surge::INT) FROM gsi.main.emergency_evacuation_site UNION ALL SELECT '火山現象', SUM(for_volcano::INT) FROM gsi.main.emergency_evacuation_site) ORDER BY cnt
+SELECT hazard, cnt, ROUND(100.0*cnt/(SELECT COUNT(*) FROM gsi.disaster.emergency_evacuation_sites),1) AS pct FROM (SELECT '地震' AS hazard, SUM(for_earthquake::INT) AS cnt FROM gsi.disaster.emergency_evacuation_sites UNION ALL SELECT '洪水', SUM(for_flood::INT) FROM gsi.disaster.emergency_evacuation_sites UNION ALL SELECT '崖崩れ・土石流・地滑り', SUM(for_landslide::INT) FROM gsi.disaster.emergency_evacuation_sites UNION ALL SELECT '大規模な火事', SUM(for_large_fire::INT) FROM gsi.disaster.emergency_evacuation_sites UNION ALL SELECT '津波', SUM(for_tsunami::INT) FROM gsi.disaster.emergency_evacuation_sites UNION ALL SELECT '内水氾濫', SUM(for_inland_flooding::INT) FROM gsi.disaster.emergency_evacuation_sites UNION ALL SELECT '高潮', SUM(for_storm_surge::INT) FROM gsi.disaster.emergency_evacuation_sites UNION ALL SELECT '火山現象', SUM(for_volcano::INT) FROM gsi.disaster.emergency_evacuation_sites) ORDER BY cnt
 ```
 
 ```sql id=haz_count
-SELECT n_haz, COUNT(*) AS sites FROM (SELECT (for_flood::INT+for_landslide::INT+for_storm_surge::INT+for_earthquake::INT+for_tsunami::INT+for_large_fire::INT+for_inland_flooding::INT+for_volcano::INT) AS n_haz FROM gsi.main.emergency_evacuation_site) GROUP BY n_haz ORDER BY n_haz
+SELECT n_haz, COUNT(*) AS sites FROM (SELECT (for_flood::INT+for_landslide::INT+for_storm_surge::INT+for_earthquake::INT+for_tsunami::INT+for_large_fire::INT+for_inland_flooding::INT+for_volcano::INT) AS n_haz FROM gsi.disaster.emergency_evacuation_sites) GROUP BY n_haz ORDER BY n_haz
 ```
 
 ```sql id=map_data
-WITH d AS (SELECT CASE WHEN muni_name LIKE '北海道%' THEN '北海道' WHEN muni_name LIKE '東京都%' THEN '東京都' WHEN muni_name LIKE '京都府%' THEN '京都府' WHEN muni_name LIKE '大阪府%' THEN '大阪府' ELSE regexp_extract(muni_name, '^(.+?県)') END AS pref_name, ROUND(100.0*SUM(for_tsunami::INT)/COUNT(*),1) AS value FROM gsi.main.emergency_evacuation_site GROUP BY 1) SELECT d.pref_name, ST_AsGeoJSON(p.geometry) AS geojson, d.value, ROW_NUMBER() OVER (ORDER BY d.pref_name)-1 AS row_id FROM d JOIN nlftp.boundary.prefecture p ON d.pref_name = p.prefecture_name
+WITH d AS (SELECT CASE WHEN prefecture_and_city LIKE '北海道%' THEN '北海道' WHEN prefecture_and_city LIKE '東京都%' THEN '東京都' WHEN prefecture_and_city LIKE '京都府%' THEN '京都府' WHEN prefecture_and_city LIKE '大阪府%' THEN '大阪府' ELSE regexp_extract(prefecture_and_city, '^(.+?県)') END AS pref_name, ROUND(100.0*SUM(for_tsunami::INT)/COUNT(*),1) AS value FROM gsi.disaster.emergency_evacuation_sites GROUP BY 1) SELECT d.pref_name, ST_AsGeoJSON(p.geometry) AS geojson, d.value, ROW_NUMBER() OVER (ORDER BY d.pref_name)-1 AS row_id FROM d JOIN nlftp.boundary.prefectures p ON d.pref_name = p.prefecture
 ```
 
 ```sql id=volcano_top
-WITH base AS (SELECT CASE WHEN muni_name LIKE '北海道%' THEN '北海道' WHEN muni_name LIKE '東京都%' THEN '東京都' WHEN muni_name LIKE '京都府%' THEN '京都府' WHEN muni_name LIKE '大阪府%' THEN '大阪府' ELSE regexp_extract(muni_name, '^(.+?県)') END AS pref, for_volcano FROM gsi.main.emergency_evacuation_site) SELECT pref, volcano_sites FROM (SELECT pref, SUM(for_volcano::INT) AS volcano_sites FROM base GROUP BY pref ORDER BY volcano_sites DESC LIMIT 10) ORDER BY volcano_sites
+WITH base AS (SELECT CASE WHEN prefecture_and_city LIKE '北海道%' THEN '北海道' WHEN prefecture_and_city LIKE '東京都%' THEN '東京都' WHEN prefecture_and_city LIKE '京都府%' THEN '京都府' WHEN prefecture_and_city LIKE '大阪府%' THEN '大阪府' ELSE regexp_extract(prefecture_and_city, '^(.+?県)') END AS pref, for_volcano FROM gsi.disaster.emergency_evacuation_sites) SELECT pref, volcano_sites FROM (SELECT pref, SUM(for_volcano::INT) AS volcano_sites FROM base GROUP BY pref ORDER BY volcano_sites DESC LIMIT 10) ORDER BY volcano_sites
 ```

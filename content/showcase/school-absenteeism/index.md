@@ -25,7 +25,7 @@ agentHint: 沖縄県の不登校率(cat01のE250802・E350502を在籍数E2501�
 
 2023年度に不登校とされた小中学生は346,482人で、1991年度の66,817人から32年間で5.2倍に増えました。同じ年度の小中学生の在籍数は9,227,193人なので、全体の3.76%、およそ27人に1人にあたります。都道府県別の不登校率は宮城県の4.73%が最も高く、福井県の2.69%の1.8倍です。
 
-教育委員会で指導主事やスクールカウンセラーの配置を検討するときは、自分の県の不登校の人数がどの水準にあり、どのくらいの速さで増えてきたかを確認する必要があります。この記事では、e-Stat「[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)」の都道府県別教育データ（`e_pref_education`）を使い、1991年度から2023年度までの推移と都道府県間の差を集計しました。
+教育委員会で指導主事やスクールカウンセラーの配置を検討するときは、自分の県の不登校の人数がどの水準にあり、どのくらいの速さで増えてきたかを確認する必要があります。この記事では、e-Stat「[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)」の都道府県別教育データ（`education_by_prefecture_annual`）を使い、1991年度から2023年度までの推移と都道府県間の差を集計しました。
 
 ## 不登校の小学生は10.3倍、中学生は4.0倍に増えた
 
@@ -264,7 +264,7 @@ agentHint: 沖縄県の不登校率(cat01のE250802・E350502を在籍数E2501�
 2003年度と2023年度の不登校率を比較し、増加幅が大きかった都道府県を並べました。
 
 ```sql id=rate_change
-WITH agg AS ( SELECT area_name, year, SUM(CASE WHEN cat01 IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko, SUM(CASE WHEN cat01 IN ('E2501', 'E3501') THEN value ELSE 0 END) AS students FROM e_stat.ssds.e_pref_education WHERE cat01 IN ('E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year IN (2003, 2023) AND area_name != '全国' GROUP BY area_name, year ), changes AS ( SELECT area_name, MAX(CASE WHEN year = 2003 THEN ROUND(futoko / students * 100, 2) END) AS rate_2003, MAX(CASE WHEN year = 2023 THEN ROUND(futoko / students * 100, 2) END) AS rate_2023 FROM agg WHERE students > 0 GROUP BY area_name HAVING rate_2003 IS NOT NULL AND rate_2023 IS NOT NULL ), ranked AS ( SELECT *, ROUND(rate_2023 - rate_2003, 2) AS rate_change, ROUND(rate_2023 / rate_2003, 2) AS ratio, ROW_NUMBER() OVER (ORDER BY rate_2023 - rate_2003 DESC, area_name) AS rn FROM changes ) SELECT area_name, rate_2003, rate_2023, rate_change, ratio FROM ranked WHERE rn <= 15 ORDER BY rate_change DESC, area_name
+WITH agg AS ( SELECT area_name, year, SUM(CASE WHEN item_code IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko, SUM(CASE WHEN item_code IN ('E2501', 'E3501') THEN value ELSE 0 END) AS students FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code IN ('E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year IN (2003, 2023) AND area_name != '全国' GROUP BY area_name, year ), changes AS ( SELECT area_name, MAX(CASE WHEN year = 2003 THEN ROUND(futoko / students * 100, 2) END) AS rate_2003, MAX(CASE WHEN year = 2023 THEN ROUND(futoko / students * 100, 2) END) AS rate_2023 FROM agg WHERE students > 0 GROUP BY area_name HAVING rate_2003 IS NOT NULL AND rate_2023 IS NOT NULL ), ranked AS ( SELECT *, ROUND(rate_2023 - rate_2003, 2) AS rate_change, ROUND(rate_2023 / rate_2003, 2) AS ratio, ROW_NUMBER() OVER (ORDER BY rate_2023 - rate_2003 DESC, area_name) AS rn FROM changes ) SELECT area_name, rate_2003, rate_2023, rate_change, ratio FROM ranked WHERE rn <= 15 ORDER BY rate_change DESC, area_name
 ```
 
 ```sql id=rate_change_v
@@ -361,42 +361,42 @@ SELECT *, CASE "__series" WHEN 'rate_2003' THEN 0 WHEN 'rate_change' THEN 1 ELSE
 
 ## データの出典
 
-本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別教育データ（`e_pref_education`）を 2026-07-30 時点で集計しています。元データは文部科学省の[児童生徒の問題行動・不登校等生徒指導上の諸課題に関する調査](https://www.mext.go.jp/b_menu/toukei/chousa01/shidou/1267646.htm)で、数値はすべて年度の値です。
+本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別教育データ（`education_by_prefecture_annual`）を 2026-07-30 時点で集計しています。元データは文部科学省の[児童生徒の問題行動・不登校等生徒指導上の諸課題に関する調査](https://www.mext.go.jp/b_menu/toukei/chousa01/shidou/1267646.htm)で、数値はすべて年度の値です。
 
-Queriaは、e-Statの社会・人口統計体系の列名・単位・文字コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[都道府県別の教育データのテーブル](/datasets/queria/e_stat/ssds/e_pref_education)から、自分の都道府県の不登校率を年度ごとに出し、全国や他の都道府県と比較できます。
+Queriaは、e-Statの社会・人口統計体系の列名・単位・文字コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[都道府県別の教育データのテーブル](/datasets/queria/e_stat/social_demographic_statistics/education_by_prefecture_annual)から、自分の都道府県の不登校率を年度ごとに出し、全国や他の都道府県と比較できます。
 
 ```sql id=overview_2023
-WITH t AS ( SELECT SUM(CASE WHEN cat01 IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko, SUM(CASE WHEN cat01 IN ('E2501', 'E3501') THEN value ELSE 0 END) AS students FROM e_stat.ssds.e_pref_education WHERE cat01 IN ('E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year = 2023 AND area_name != '全国' ) SELECT futoko AS futoko_total, students AS student_total, ROUND(futoko / students * 100, 2) AS futoko_rate, ROUND(students / futoko, 1) AS one_in FROM t
+WITH t AS ( SELECT SUM(CASE WHEN item_code IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko, SUM(CASE WHEN item_code IN ('E2501', 'E3501') THEN value ELSE 0 END) AS students FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code IN ('E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year = 2023 AND area_name != '全国' ) SELECT futoko AS futoko_total, students AS student_total, ROUND(futoko / students * 100, 2) AS futoko_rate, ROUND(students / futoko, 1) AS one_in FROM t
 ```
 
 ```sql id=count_elem
-SELECT year, SUM(value) AS count FROM e_stat.ssds.e_pref_education WHERE cat01 = 'E250802' AND value IS NOT NULL AND year <= 2023 AND area_name != '全国' GROUP BY year ORDER BY year
+SELECT year, SUM(value) AS count FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code = 'E250802' AND value IS NOT NULL AND year <= 2023 AND area_name != '全国' GROUP BY year ORDER BY year
 ```
 
 ```sql id=count_middle
-SELECT year, SUM(value) AS count FROM e_stat.ssds.e_pref_education WHERE cat01 = 'E350502' AND value IS NOT NULL AND year <= 2023 AND area_name != '全国' GROUP BY year ORDER BY year
+SELECT year, SUM(value) AS count FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code = 'E350502' AND value IS NOT NULL AND year <= 2023 AND area_name != '全国' GROUP BY year ORDER BY year
 ```
 
 ```sql id=rate_elem
-WITH stats AS ( SELECT year, SUM(CASE WHEN cat01 = 'E250802' THEN value ELSE 0 END) AS elem_futoko, SUM(CASE WHEN cat01 = 'E2501' THEN value ELSE 0 END) AS elem_students FROM e_stat.ssds.e_pref_education WHERE cat01 IN ('E250802', 'E2501') AND value IS NOT NULL AND year <= 2023 AND area_name != '全国' GROUP BY year ) SELECT year, ROUND(elem_futoko / elem_students * 100, 2) AS rate FROM stats WHERE elem_students > 0 AND elem_futoko > 0 ORDER BY year
+WITH stats AS ( SELECT year, SUM(CASE WHEN item_code = 'E250802' THEN value ELSE 0 END) AS elem_futoko, SUM(CASE WHEN item_code = 'E2501' THEN value ELSE 0 END) AS elem_students FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code IN ('E250802', 'E2501') AND value IS NOT NULL AND year <= 2023 AND area_name != '全国' GROUP BY year ) SELECT year, ROUND(elem_futoko / elem_students * 100, 2) AS rate FROM stats WHERE elem_students > 0 AND elem_futoko > 0 ORDER BY year
 ```
 
 ```sql id=rate_middle
-WITH stats AS ( SELECT year, SUM(CASE WHEN cat01 = 'E350502' THEN value ELSE 0 END) AS middle_futoko, SUM(CASE WHEN cat01 = 'E3501' THEN value ELSE 0 END) AS middle_students FROM e_stat.ssds.e_pref_education WHERE cat01 IN ('E350502', 'E3501') AND value IS NOT NULL AND year <= 2023 AND area_name != '全国' GROUP BY year ) SELECT year, ROUND(middle_futoko / middle_students * 100, 2) AS rate FROM stats WHERE middle_students > 0 AND middle_futoko > 0 ORDER BY year
+WITH stats AS ( SELECT year, SUM(CASE WHEN item_code = 'E350502' THEN value ELSE 0 END) AS middle_futoko, SUM(CASE WHEN item_code = 'E3501' THEN value ELSE 0 END) AS middle_students FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code IN ('E350502', 'E3501') AND value IS NOT NULL AND year <= 2023 AND area_name != '全国' GROUP BY year ) SELECT year, ROUND(middle_futoko / middle_students * 100, 2) AS rate FROM stats WHERE middle_students > 0 AND middle_futoko > 0 ORDER BY year
 ```
 
 ```sql id=pref_rate_high
-WITH totals AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko, SUM(CASE WHEN cat01 IN ('E2501', 'E3501') THEN value ELSE 0 END) AS students FROM e_stat.ssds.e_pref_education WHERE cat01 IN ('E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year = 2023 AND area_name != '全国' GROUP BY area_name ), rates AS ( SELECT area_name, ROUND(futoko / students * 100, 2) AS rate FROM totals WHERE students > 0 ), ranked AS ( SELECT *, ROW_NUMBER() OVER (ORDER BY rate DESC, area_name) AS rn FROM rates ) SELECT area_name, rate FROM ranked WHERE rn <= 10 ORDER BY rate DESC, area_name
+WITH totals AS ( SELECT area_name, SUM(CASE WHEN item_code IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko, SUM(CASE WHEN item_code IN ('E2501', 'E3501') THEN value ELSE 0 END) AS students FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code IN ('E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year = 2023 AND area_name != '全国' GROUP BY area_name ), rates AS ( SELECT area_name, ROUND(futoko / students * 100, 2) AS rate FROM totals WHERE students > 0 ), ranked AS ( SELECT *, ROW_NUMBER() OVER (ORDER BY rate DESC, area_name) AS rn FROM rates ) SELECT area_name, rate FROM ranked WHERE rn <= 10 ORDER BY rate DESC, area_name
 ```
 
 ```sql id=pref_rate_low
-WITH totals AS ( SELECT area_name, SUM(CASE WHEN cat01 IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko, SUM(CASE WHEN cat01 IN ('E2501', 'E3501') THEN value ELSE 0 END) AS students FROM e_stat.ssds.e_pref_education WHERE cat01 IN ('E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year = 2023 AND area_name != '全国' GROUP BY area_name ), rates AS ( SELECT area_name, ROUND(futoko / students * 100, 2) AS rate FROM totals WHERE students > 0 ), ranked AS ( SELECT *, ROW_NUMBER() OVER (ORDER BY rate ASC, area_name) AS rn FROM rates ) SELECT area_name, rate FROM ranked WHERE rn <= 10 ORDER BY rate DESC, area_name
+WITH totals AS ( SELECT area_name, SUM(CASE WHEN item_code IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko, SUM(CASE WHEN item_code IN ('E2501', 'E3501') THEN value ELSE 0 END) AS students FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code IN ('E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year = 2023 AND area_name != '全国' GROUP BY area_name ), rates AS ( SELECT area_name, ROUND(futoko / students * 100, 2) AS rate FROM totals WHERE students > 0 ), ranked AS ( SELECT *, ROW_NUMBER() OVER (ORDER BY rate ASC, area_name) AS rn FROM rates ) SELECT area_name, rate FROM ranked WHERE rn <= 10 ORDER BY rate DESC, area_name
 ```
 
 ```sql id=ijime_vs_futoko
-WITH totals AS ( SELECT area_name, SUM(CASE WHEN cat01 = 'E9502' THEN value ELSE 0 END) AS ijime_total, SUM(CASE WHEN cat01 IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko_total, SUM(CASE WHEN cat01 IN ('E2501', 'E3501') THEN value ELSE 0 END) AS student_total FROM e_stat.ssds.e_pref_education WHERE cat01 IN ('E9502', 'E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year = 2023 AND area_name != '全国' GROUP BY area_name ) SELECT area_name, ROUND(ijime_total / student_total * 100, 1) AS ijime_rate, ROUND(futoko_total / student_total * 100, 1) AS futoko_rate FROM totals WHERE student_total > 0 ORDER BY area_name
+WITH totals AS ( SELECT area_name, SUM(CASE WHEN item_code = 'E9502' THEN value ELSE 0 END) AS ijime_total, SUM(CASE WHEN item_code IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko_total, SUM(CASE WHEN item_code IN ('E2501', 'E3501') THEN value ELSE 0 END) AS student_total FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code IN ('E9502', 'E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year = 2023 AND area_name != '全国' GROUP BY area_name ) SELECT area_name, ROUND(ijime_total / student_total * 100, 1) AS ijime_rate, ROUND(futoko_total / student_total * 100, 1) AS futoko_rate FROM totals WHERE student_total > 0 ORDER BY area_name
 ```
 
 ```sql id=ijime_corr
-WITH totals AS ( SELECT area_name, SUM(CASE WHEN cat01 = 'E9502' THEN value ELSE 0 END) AS ijime_total, SUM(CASE WHEN cat01 IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko_total, SUM(CASE WHEN cat01 IN ('E2501', 'E3501') THEN value ELSE 0 END) AS student_total FROM e_stat.ssds.e_pref_education WHERE cat01 IN ('E9502', 'E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year = 2023 AND area_name != '全国' GROUP BY area_name ), rates AS ( SELECT ROUND(ijime_total / student_total * 100, 1) AS ijime_rate, ROUND(futoko_total / student_total * 100, 1) AS futoko_rate FROM totals WHERE student_total > 0 ) SELECT COUNT(*) AS n_pref, ROUND(corr(ijime_rate, futoko_rate), 3) AS correlation FROM rates
+WITH totals AS ( SELECT area_name, SUM(CASE WHEN item_code = 'E9502' THEN value ELSE 0 END) AS ijime_total, SUM(CASE WHEN item_code IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko_total, SUM(CASE WHEN item_code IN ('E2501', 'E3501') THEN value ELSE 0 END) AS student_total FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code IN ('E9502', 'E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year = 2023 AND area_name != '全国' GROUP BY area_name ), rates AS ( SELECT ROUND(ijime_total / student_total * 100, 1) AS ijime_rate, ROUND(futoko_total / student_total * 100, 1) AS futoko_rate FROM totals WHERE student_total > 0 ) SELECT COUNT(*) AS n_pref, ROUND(corr(ijime_rate, futoko_rate), 3) AS correlation FROM rates
 ```

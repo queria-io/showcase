@@ -21,7 +21,7 @@ sources:
   - title: 社会・人口統計体系 項目定義 B 自然環境
     url: https://www.e-stat.go.jp/koumoku/koumoku_teigi/B
     publisher: 総務省統計局
-agentHint: e_stat.ssds.b_pref_land の雪日数（B4107）を私の県について1975年から2018年まで出して、1975〜1984年の平均と2009〜2018年の平均を比べて。同じ期間の年平均気温（B4101）の差も並べて
+agentHint: e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual の雪日数（B4107）を私の県について1975年から2018年まで出して、1975〜1984年の平均と2009〜2018年の平均を比べて。同じ期間の年平均気温（B4101）の差も並べて
 socialAnnounce: |-
   都道府県別の雪日数を1975〜2018年で集計しました。
 
@@ -34,10 +34,10 @@ socialAnnounce: |-
 
 ## 2018年の雪日数は、北海道の131日から沖縄県の0日まで差がある
 
-このデータは e-Stat「社会・人口統計体系」の都道府県別自然環境データ（`b_pref_land`）から取得しています。気象関連の指標と、それぞれの収録年は次のとおりです。
+このデータは e-Stat「社会・人口統計体系」の都道府県別自然環境データ（`natural_environment_by_prefecture_annual`）から取得しています。気象関連の指標と、それぞれの収録年は次のとおりです。
 
 ```sql id=table_1
-SELECT cat01 AS コード, replace(item_name, cat01 || '_', '') AS 内容, min_year AS 収録開始, max_year AS 収録終了, year_count AS 年数 FROM e_stat.ssds.series_coverage WHERE table_name = 'b_pref_land' AND cat01 LIKE 'B41%' ORDER BY cat01
+SELECT item_code AS コード, replace(item_name, item_code || '_', '') AS 内容, min_year AS 収録開始, max_year AS 収録終了, year_count AS 年数 FROM e_stat.social_demographic_statistics.series_coverages WHERE table_name = 'natural_environment_by_prefecture_annual' AND item_code LIKE 'B41%' ORDER BY item_code
 ```
 
 ```spec
@@ -136,7 +136,7 @@ SELECT cat01 AS コード, replace(item_name, cat01 || '_', '') AS 内容, min_y
 年平均気温（`B4101`）は、同じ期間で47都道府県すべてが上がっています。
 
 ```sql id=temp_change
-WITH t AS (SELECT area_name, ROUND(AVG(CASE WHEN year >= 2009 THEN TRY_CAST(value AS DOUBLE) END) - AVG(CASE WHEN year <= 1984 THEN TRY_CAST(value AS DOUBLE) END), 2) AS diff FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4101' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018 GROUP BY area_name) SELECT count(*) AS 都道府県数, sum(CASE WHEN diff > 0 THEN 1 ELSE 0 END) AS 上がった県数, ROUND(min(diff), 2) AS 最小の上げ幅, ROUND(max(diff), 2) AS 最大の上げ幅, ROUND(avg(diff), 2) AS 平均の上げ幅 FROM t
+WITH t AS (SELECT area_name, ROUND(AVG(CASE WHEN year >= 2009 THEN TRY_CAST(value AS DOUBLE) END) - AVG(CASE WHEN year <= 1984 THEN TRY_CAST(value AS DOUBLE) END), 2) AS diff FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B4101' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018 GROUP BY area_name) SELECT count(*) AS 都道府県数, sum(CASE WHEN diff > 0 THEN 1 ELSE 0 END) AS 上がった県数, ROUND(min(diff), 2) AS 最小の上げ幅, ROUND(max(diff), 2) AS 最大の上げ幅, ROUND(avg(diff), 2) AS 平均の上げ幅 FROM t
 ```
 
 ```sql id=table_2
@@ -195,7 +195,7 @@ SELECT * FROM temp_change
 1975〜1984年の平均雪日数で県を3つのグループに分けて集計しました。グループの名前はこの基準期の水準で、2018年単年の値ではありません。
 
 ```sql id=snow_change_groups
-WITH s AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS d FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4107' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018), panel AS (SELECT area_name FROM s GROUP BY area_name HAVING count(*) = 44), sa AS (SELECT area_name, AVG(CASE WHEN year <= 1984 THEN d END) AS e, AVG(CASE WHEN year >= 2009 THEN d END) AS l FROM s JOIN panel USING (area_name) GROUP BY area_name), t AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS d FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4101' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018), ta AS (SELECT area_name, AVG(CASE WHEN year <= 1984 THEN d END) AS e, AVG(CASE WHEN year >= 2009 THEN d END) AS l FROM t GROUP BY area_name) SELECT CASE WHEN sa.e >= 60 THEN '年60日以上' WHEN sa.e >= 30 THEN '年30〜60日' ELSE '年30日未満' END AS グループ, count(*) AS 県数, ROUND(AVG(sa.e), 1) AS 雪日数_1975_84, ROUND(AVG(sa.l), 1) AS 雪日数_2009_18, ROUND(AVG(sa.l - sa.e), 1) AS 雪日数の差, ROUND(AVG(ta.l - ta.e), 2) AS 年平均気温の差 FROM sa JOIN ta USING (area_name) GROUP BY 1 ORDER BY 3 DESC
+WITH s AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS d FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B4107' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018), panel AS (SELECT area_name FROM s GROUP BY area_name HAVING count(*) = 44), sa AS (SELECT area_name, AVG(CASE WHEN year <= 1984 THEN d END) AS e, AVG(CASE WHEN year >= 2009 THEN d END) AS l FROM s JOIN panel USING (area_name) GROUP BY area_name), t AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS d FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B4101' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018), ta AS (SELECT area_name, AVG(CASE WHEN year <= 1984 THEN d END) AS e, AVG(CASE WHEN year >= 2009 THEN d END) AS l FROM t GROUP BY area_name) SELECT CASE WHEN sa.e >= 60 THEN '年60日以上' WHEN sa.e >= 30 THEN '年30〜60日' ELSE '年30日未満' END AS グループ, count(*) AS 県数, ROUND(AVG(sa.e), 1) AS 雪日数_1975_84, ROUND(AVG(sa.l), 1) AS 雪日数_2009_18, ROUND(AVG(sa.l - sa.e), 1) AS 雪日数の差, ROUND(AVG(ta.l - ta.e), 2) AS 年平均気温の差 FROM sa JOIN ta USING (area_name) GROUP BY 1 ORDER BY 3 DESC
 ```
 
 ```sql id=table_3
@@ -463,48 +463,48 @@ SELECT * FROM snow_change_groups
 
 本記事は総務省統計局の[社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)に収録された都道府県別の自然環境データを、2026年8月18日時点で集計しています。使ったのは雪日数（`B4107`）、年平均気温（`B4101`）、最深積雪（`B4110`）、最低気温（`B4103`）の4指標で、原資料は気象庁の観測値です。指標の定義と観測地点は[項目定義 B 自然環境](https://www.e-stat.go.jp/koumoku/koumoku_teigi/B)に記載されています。
 
-Queriaは、社会・人口統計体系の列名・単位・年の表記を統一し、カテゴリコードの説明をつけて公開しています。本記事で使った[都道府県別の自然環境テーブル](/datasets/queria/e_stat/ssds/b_pref_land)から、自分の県の雪日数を1975年から並べたり、近隣県と比較したりできます。
+Queriaは、社会・人口統計体系の列名・単位・年の表記を統一し、カテゴリコードの説明をつけて公開しています。本記事で使った[都道府県別の自然環境テーブル](/datasets/queria/e_stat/social_demographic_statistics/natural_environment_by_prefecture_annual)から、自分の県の雪日数を1975年から並べたり、近隣県と比較したりできます。
 
 ```sql id=snow_days_top10
-WITH ranked AS (SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4107' AND year = 2018 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, snow_days FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH ranked AS (SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B4107' AND year = 2018 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, snow_days FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=snow_days_mid
-WITH ranked AS (SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4107' AND year = 2018 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, snow_days FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH ranked AS (SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B4107' AND year = 2018 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, snow_days FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=snow_days_bottom10
-WITH ranked AS (SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4107' AND year = 2018 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, snow_days FROM ranked WHERE rn > 37 ORDER BY rn
+WITH ranked AS (SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B4107' AND year = 2018 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, snow_days FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=snow_change
-WITH v AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS d FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4107' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018), panel AS (SELECT area_name FROM v GROUP BY area_name HAVING count(*) = 44) SELECT area_name, ROUND(AVG(CASE WHEN year <= 1984 THEN d END), 1) AS early, ROUND(AVG(CASE WHEN year >= 2009 THEN d END), 1) AS late, ROUND(AVG(CASE WHEN year >= 2009 THEN d END) - AVG(CASE WHEN year <= 1984 THEN d END), 1) AS diff FROM v JOIN panel USING (area_name) GROUP BY area_name ORDER BY early DESC
+WITH v AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS d FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B4107' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018), panel AS (SELECT area_name FROM v GROUP BY area_name HAVING count(*) = 44) SELECT area_name, ROUND(AVG(CASE WHEN year <= 1984 THEN d END), 1) AS early, ROUND(AVG(CASE WHEN year >= 2009 THEN d END), 1) AS late, ROUND(AVG(CASE WHEN year >= 2009 THEN d END) - AVG(CASE WHEN year <= 1984 THEN d END), 1) AS diff FROM v JOIN panel USING (area_name) GROUP BY area_name ORDER BY early DESC
 ```
 
 ```sql id=snow_days_akita
-SELECT year, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4107' AND area_name = '秋田県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018 ORDER BY year
+SELECT year, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B4107' AND area_name = '秋田県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018 ORDER BY year
 ```
 
 ```sql id=snow_days_toyama
-SELECT year, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4107' AND area_name = '富山県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018 ORDER BY year
+SELECT year, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B4107' AND area_name = '富山県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018 ORDER BY year
 ```
 
 ```sql id=snow_days_aomori
-SELECT year, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4107' AND area_name = '青森県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018 ORDER BY year
+SELECT year, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B4107' AND area_name = '青森県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018 ORDER BY year
 ```
 
 ```sql id=snow_days_tokyo
-SELECT year, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4107' AND area_name = '東京都' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018 ORDER BY year
+SELECT year, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B4107' AND area_name = '東京都' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018 ORDER BY year
 ```
 
 ```sql id=snow_days_kochi
-SELECT year, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4107' AND area_name = '高知県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018 ORDER BY year
+SELECT year, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B4107' AND area_name = '高知県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 1975 AND 2018 ORDER BY year
 ```
 
 ```sql id=max_snow_depth
-WITH snow AS (SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_depth FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4110' AND year = 2007 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL), days AS (SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4107' AND year = 2007 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT s.area_name, s.snow_depth, d.snow_days FROM snow s JOIN days d ON s.area_name = d.area_name ORDER BY s.snow_depth DESC
+WITH snow AS (SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_depth FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B4110' AND year = 2007 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL), days AS (SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE), 0) AS snow_days FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B4107' AND year = 2007 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT s.area_name, s.snow_depth, d.snow_days FROM snow s JOIN days d ON s.area_name = d.area_name ORDER BY s.snow_depth DESC
 ```
 
 ```sql id=min_temp_ranking
-SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE), 1) AS min_temp FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4103' AND year = 2024 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ORDER BY min_temp ASC LIMIT 15
+SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE), 1) AS min_temp FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B4103' AND year = 2024 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ORDER BY min_temp ASC LIMIT 15
 ```

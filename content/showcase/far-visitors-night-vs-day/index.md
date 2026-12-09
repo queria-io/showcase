@@ -59,7 +59,7 @@ socialAnnounce: |-
 
 ## 177市区町村の夜と昼の比は0.16から1.56まで分かれ、中央値は0.74
 
-使ったのは、全国の人流オープンデータを市区町村ごとにまとめたテーブル（`city_population_by_origin`）です。1行が、市区町村・月・平日か休日か・時間帯・滞在者の居住地の組み合わせで、人数は1か月の1日あたりの平均です。滞在者の居住地は次の4つに分かれています。
+使ったのは、全国の人流オープンデータを市区町村ごとにまとめたテーブル（`population_by_city_monthly`）です。1行が、市区町村・月・平日か休日か・時間帯・滞在者の居住地の組み合わせで、人数は1か月の1日あたりの平均です。滞在者の居住地は次の4つに分かれています。
 
 | 居住地の区分 | 内容                                                   |
 | ------------ | ------------------------------------------------------ |
@@ -156,13 +156,13 @@ socialAnnounce: |-
 SELECT
   p.city_code,
   c.prefecture,
-  c.city_name,
+  c.city_and_county,
   p.year,
   sum(p.population) FILTER (WHERE p.time_of_day = '昼' AND p.origin = '他の地方') / 12.0 AS far_day,
   sum(p.population) FILTER (WHERE p.time_of_day = '深夜' AND p.origin = '他の地方') / 12.0 AS far_night,
   sum(p.population) FILTER (WHERE p.time_of_day = '昼') / 12.0 AS all_day
-FROM geospatial.people_flow.city_population_by_origin p
-JOIN geospatial.people_flow.city c USING (city_code)
+FROM geospatial.people_flow.population_by_city_monthly p
+JOIN geospatial.people_flow.cities c USING (city_code)
 WHERE p.day_type = '休日'
   AND p.time_of_day IN ('昼', '深夜')
   AND p.year IN (2019, 2021)
@@ -172,7 +172,7 @@ GROUP BY ALL
 ```sql id=kyoto
 -- 京都市の11区（2019年）。区は遠くから人が集まる市区町村の条件で絞らない
 SELECT
-  city_name,
+  city_and_county,
   round(far_day) AS far_day,
   round(far_night) AS far_night,
   round(far_night / far_day, 2) AS ratio
@@ -201,7 +201,7 @@ SELECT * FROM "kyoto_v_2" ORDER BY "ratio"
       "data": {
         "from": "kyoto_v"
       },
-      "y": "city_name",
+      "y": "city_and_county",
       "x1": "far_day",
       "x2": "far_night",
       "sort": {
@@ -216,7 +216,7 @@ SELECT * FROM "kyoto_v_2" ORDER BY "ratio"
         "from": "kyoto_v_2_v"
       },
       "x": "people",
-      "y": "city_name",
+      "y": "city_and_county",
       "sort": {
         "y": "data"
       },
@@ -287,7 +287,7 @@ SELECT * FROM "kyoto_v_2" ORDER BY "ratio"
       "tip": true,
       "channels": {
         "都道府県": "prefecture",
-        "市区町村": "city_name"
+        "市区町村": "city_and_county"
       }
     }
   ],
@@ -311,17 +311,17 @@ SELECT * FROM "kyoto_v_2" ORDER BY "ratio"
 
 本記事は国土交通省の[全国の人流オープンデータ](https://www.geospatial.jp/ckan/dataset/mlit-1km-fromto)のうち、市区町村単位の発地別の滞在人口（2019年1月〜2021年12月）を、2026-11-13 時点で集計しています。元データは、スマートフォンの位置情報から推計した値です。地方の境界を接するかどうかの判定と地図の境界には、国土交通省の[国土数値情報 行政区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2024.html)を使っています。
 
-Queria は、全国の人流オープンデータを、市区町村・月・時間帯・滞在者の居住地ごとに取得できるテーブルにまとめ、列の意味をメタデータに記載して公開しています。本記事で使った[市区町村別・居住地別の滞在人口のテーブル](/datasets/queria/geospatial/people_flow/city_population_by_origin)から、自分の町の昼と夜、平日と休日、月ごとの違いを確認できます。
+Queria は、全国の人流オープンデータを、市区町村・月・時間帯・滞在者の居住地ごとに取得できるテーブルにまとめ、列の意味をメタデータに記載して公開しています。本記事で使った[市区町村別・居住地別の滞在人口のテーブル](/datasets/queria/geospatial/people_flow/population_by_city_monthly)から、自分の町の昼と夜、平日と休日、月ごとの違いを確認できます。
 
 ```sql id=border
 -- 別の地方の都道府県と境を接する市区町村（政令指定都市は区）
 WITH region AS (
-  SELECT DISTINCT prefecture_code, region FROM geospatial.people_flow.city
+  SELECT DISTINCT prefecture_code, region FROM geospatial.people_flow.cities
 )
-SELECT DISTINCT m.lg_code AS city_code
-FROM nlftp.boundary.municipality m
+SELECT DISTINCT m.city_code
+FROM nlftp.boundary.municipalities m
 JOIN region rm ON rm.prefecture_code = m.prefecture_code
-JOIN nlftp.boundary.prefecture p ON p.prefecture_code <> m.prefecture_code
+JOIN nlftp.boundary.prefectures p ON p.prefecture_code <> m.prefecture_code
 JOIN region rp ON rp.prefecture_code = p.prefecture_code AND rp.region <> rm.region
 WHERE ST_Intersects(m.geometry, p.geometry)
 ```
@@ -345,7 +345,7 @@ WHERE a.year = 2019
 SELECT
   a.city_code,
   a.prefecture,
-  a.city_name,
+  a.city_and_county,
   round(a.far_day) AS far_day,
   round(a.far_night) AS far_night,
   round(a.far_day_2021) AS far_day_2021,
@@ -378,7 +378,7 @@ FROM towns
 SELECT
   city_code,
   ratio,
-  prefecture || city_name || '：昼 ' || far_day::INTEGER || '人・深夜 ' || far_night::INTEGER || '人（' || ratio || '）' AS label
+  prefecture || city_and_county || '：昼 ' || far_day::INTEGER || '人・深夜 ' || far_night::INTEGER || '人（' || ratio || '）' AS label
 FROM towns
 ```
 
@@ -391,7 +391,7 @@ WITH r AS (
   FROM towns
 )
 SELECT
-  prefecture || city_name AS label,
+  prefecture || city_and_county AS label,
   far_day,
   far_night,
   ratio,

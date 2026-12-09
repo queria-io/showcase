@@ -31,7 +31,7 @@ socialAnnounce: |-
 
 ## 全国の㎡単価は築30年代前半の約25万円で下げ止まる
 
-不動産情報ライブラリの不動産取引価格情報（`mart_trade_prices`）には、物件種別・所在地・面積・取引価格・建築年などが入っています。主な物件種別は次のとおりです。
+不動産情報ライブラリの不動産取引価格情報（`trade_prices`）には、物件種別・所在地・面積・取引価格・建築年などが入っています。主な物件種別は次のとおりです。
 
 | 物件種別         | 内容                             |
 | ---------------- | -------------------------------- |
@@ -299,20 +299,20 @@ socialAnnounce: |-
 
 本記事は国土交通省の[不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)が公開する不動産取引価格情報を、2026年7月11日時点で取得して集計しています。対象は2022〜2024年に成約した中古マンション等の取引です。
 
-Queriaは、国土交通省の不動産取引価格情報を、列名・単位・文字コードを統一し、物件種別や列の説明を付けて公開しています。本記事で使った[不動産取引価格テーブル](/datasets/queria/reinfolib/main/mart_trade_prices)から、関心のあるエリアの築年数別の㎡単価を確認したり、物件種別ごとに価格の下がり方を比較したりできます。
+Queriaは、国土交通省の不動産取引価格情報を、列名・単位・文字コードを統一し、物件種別や列の説明を付けて公開しています。本記事で使った[不動産取引価格テーブル](/datasets/queria/reinfolib/real_estate/trade_prices)から、関心のあるエリアの築年数別の㎡単価を確認したり、物件種別ごとに価格の下がり方を比較したりできます。
 
 ```sql id=age_curve
-SELECT (year - CAST(REGEXP_EXTRACT(building_year, '[0-9]+') AS INT)) AS age, ROUND(MEDIAN(trade_price / NULLIF(area, 0)) / 10000, 1) AS unit_man FROM reinfolib.main.mart_trade_prices WHERE property_type = '中古マンション等' AND area > 0 AND trade_price > 0 AND building_year SIMILAR TO '[0-9]+年' AND year BETWEEN 2022 AND 2024 AND (year - CAST(REGEXP_EXTRACT(building_year, '[0-9]+') AS INT)) BETWEEN 0 AND 45 GROUP BY age HAVING COUNT(*) >= 50 ORDER BY age
+SELECT (year - CAST(REGEXP_EXTRACT(building_year, '[0-9]+') AS INT)) AS age, ROUND(MEDIAN(trade_price / NULLIF(area, 0)) / 10000, 1) AS unit_man FROM reinfolib.real_estate.trade_prices WHERE property_type = '中古マンション等' AND area > 0 AND trade_price > 0 AND building_year SIMILAR TO '[0-9]+年' AND year BETWEEN 2022 AND 2024 AND (year - CAST(REGEXP_EXTRACT(building_year, '[0-9]+') AS INT)) BETWEEN 0 AND 45 GROUP BY age HAVING COUNT(*) >= 50 ORDER BY age
 ```
 
 ```sql id=region_tokyo
-WITH d AS (SELECT (CAST((year - CAST(REGEXP_EXTRACT(building_year, '[0-9]+') AS INT)) / 5 AS INT) * 5) AS age_band, trade_price / NULLIF(area, 0) AS unit FROM reinfolib.main.mart_trade_prices WHERE property_type = '中古マンション等' AND area > 0 AND trade_price > 0 AND building_year SIMILAR TO '[0-9]+年' AND year BETWEEN 2022 AND 2024 AND prefecture = '東京都' AND (year - CAST(REGEXP_EXTRACT(building_year, '[0-9]+') AS INT)) BETWEEN 0 AND 40), agg AS (SELECT age_band, MEDIAN(unit) AS unit FROM d GROUP BY age_band HAVING COUNT(*) >= 30) SELECT age_band, ROUND(unit / 10000, 1) AS unit_man, ROUND(unit / FIRST_VALUE(unit) OVER (ORDER BY age_band) * 100, 1) AS rel FROM agg ORDER BY age_band
+WITH d AS (SELECT (CAST((year - CAST(REGEXP_EXTRACT(building_year, '[0-9]+') AS INT)) / 5 AS INT) * 5) AS age_band, trade_price / NULLIF(area, 0) AS unit FROM reinfolib.real_estate.trade_prices WHERE property_type = '中古マンション等' AND area > 0 AND trade_price > 0 AND building_year SIMILAR TO '[0-9]+年' AND year BETWEEN 2022 AND 2024 AND prefecture = '東京都' AND (year - CAST(REGEXP_EXTRACT(building_year, '[0-9]+') AS INT)) BETWEEN 0 AND 40), agg AS (SELECT age_band, MEDIAN(unit) AS unit FROM d GROUP BY age_band HAVING COUNT(*) >= 30) SELECT age_band, ROUND(unit / 10000, 1) AS unit_man, ROUND(unit / FIRST_VALUE(unit) OVER (ORDER BY age_band) * 100, 1) AS rel FROM agg ORDER BY age_band
 ```
 
 ```sql id=region_metro
-WITH d AS (SELECT (CAST((year - CAST(REGEXP_EXTRACT(building_year, '[0-9]+') AS INT)) / 5 AS INT) * 5) AS age_band, trade_price / NULLIF(area, 0) AS unit FROM reinfolib.main.mart_trade_prices WHERE property_type = '中古マンション等' AND area > 0 AND trade_price > 0 AND building_year SIMILAR TO '[0-9]+年' AND year BETWEEN 2022 AND 2024 AND prefecture IN ('大阪府', '愛知県', '神奈川県', '埼玉県', '千葉県', '兵庫県', '京都府', '福岡県') AND (year - CAST(REGEXP_EXTRACT(building_year, '[0-9]+') AS INT)) BETWEEN 0 AND 40), agg AS (SELECT age_band, MEDIAN(unit) AS unit FROM d GROUP BY age_band HAVING COUNT(*) >= 30) SELECT age_band, ROUND(unit / 10000, 1) AS unit_man, ROUND(unit / FIRST_VALUE(unit) OVER (ORDER BY age_band) * 100, 1) AS rel FROM agg ORDER BY age_band
+WITH d AS (SELECT (CAST((year - CAST(REGEXP_EXTRACT(building_year, '[0-9]+') AS INT)) / 5 AS INT) * 5) AS age_band, trade_price / NULLIF(area, 0) AS unit FROM reinfolib.real_estate.trade_prices WHERE property_type = '中古マンション等' AND area > 0 AND trade_price > 0 AND building_year SIMILAR TO '[0-9]+年' AND year BETWEEN 2022 AND 2024 AND prefecture IN ('大阪府', '愛知県', '神奈川県', '埼玉県', '千葉県', '兵庫県', '京都府', '福岡県') AND (year - CAST(REGEXP_EXTRACT(building_year, '[0-9]+') AS INT)) BETWEEN 0 AND 40), agg AS (SELECT age_band, MEDIAN(unit) AS unit FROM d GROUP BY age_band HAVING COUNT(*) >= 30) SELECT age_band, ROUND(unit / 10000, 1) AS unit_man, ROUND(unit / FIRST_VALUE(unit) OVER (ORDER BY age_band) * 100, 1) AS rel FROM agg ORDER BY age_band
 ```
 
 ```sql id=region_rural
-WITH d AS (SELECT (CAST((year - CAST(REGEXP_EXTRACT(building_year, '[0-9]+') AS INT)) / 5 AS INT) * 5) AS age_band, trade_price / NULLIF(area, 0) AS unit FROM reinfolib.main.mart_trade_prices WHERE property_type = '中古マンション等' AND area > 0 AND trade_price > 0 AND building_year SIMILAR TO '[0-9]+年' AND year BETWEEN 2022 AND 2024 AND prefecture NOT IN ('東京都', '大阪府', '愛知県', '神奈川県', '埼玉県', '千葉県', '兵庫県', '京都府', '福岡県') AND (year - CAST(REGEXP_EXTRACT(building_year, '[0-9]+') AS INT)) BETWEEN 0 AND 40), agg AS (SELECT age_band, MEDIAN(unit) AS unit FROM d GROUP BY age_band HAVING COUNT(*) >= 30) SELECT age_band, ROUND(unit / 10000, 1) AS unit_man, ROUND(unit / FIRST_VALUE(unit) OVER (ORDER BY age_band) * 100, 1) AS rel FROM agg ORDER BY age_band
+WITH d AS (SELECT (CAST((year - CAST(REGEXP_EXTRACT(building_year, '[0-9]+') AS INT)) / 5 AS INT) * 5) AS age_band, trade_price / NULLIF(area, 0) AS unit FROM reinfolib.real_estate.trade_prices WHERE property_type = '中古マンション等' AND area > 0 AND trade_price > 0 AND building_year SIMILAR TO '[0-9]+年' AND year BETWEEN 2022 AND 2024 AND prefecture NOT IN ('東京都', '大阪府', '愛知県', '神奈川県', '埼玉県', '千葉県', '兵庫県', '京都府', '福岡県') AND (year - CAST(REGEXP_EXTRACT(building_year, '[0-9]+') AS INT)) BETWEEN 0 AND 40), agg AS (SELECT age_band, MEDIAN(unit) AS unit FROM d GROUP BY age_band HAVING COUNT(*) >= 30) SELECT age_band, ROUND(unit / 10000, 1) AS unit_man, ROUND(unit / FIRST_VALUE(unit) OVER (ORDER BY age_band) * 100, 1) AS rel FROM agg ORDER BY age_band
 ```

@@ -34,7 +34,7 @@ socialAnnounce: |-
 
 ## 2020年の比率は千代田区が1355.4%で最も高い
 
-データは e-Stat「社会・人口統計体系」の市区町村別人口データ（`a_municipal_population`）です。国勢調査をもとに5年ごとに集計されていて、ここでは最新の2020年を使います。比率の計算には、同じテーブルにある次の指標を使います。
+データは e-Stat「社会・人口統計体系」の市区町村別人口データ（`population_and_households_by_city_annual`）です。国勢調査をもとに5年ごとに集計されていて、ここでは最新の2020年を使います。比率の計算には、同じテーブルにある次の指標を使います。
 
 | コード        | 内容                                                         |
 | ------------- | ------------------------------------------------------------ |
@@ -81,7 +81,7 @@ socialAnnounce: |-
 昼夜間人口比率は、通勤・通学で入ってくる人と出ていく人の差で決まります。同じテーブルの流入人口（`A6105`・`A6106`の合計）と流出人口（`A6103`・`A6104`の合計）を比較すると、その市区町村に人が集まるのか、人が出ていくのかが分かります。比率が高い都心の区から、比率が100前後の市、ベッドタウンまで8市区を、比率の低い順に並べます。図の並びは流山市の78.7%から千代田区の1355.4%までです。
 
 ```sql id=flows
-SELECT area_name, inflow, outflow, ratio FROM (SELECT area_name, MAX(CASE WHEN cat01 = 'A6105' THEN v END) + MAX(CASE WHEN cat01 = 'A6106' THEN v END) AS inflow, MAX(CASE WHEN cat01 = 'A6103' THEN v END) + MAX(CASE WHEN cat01 = 'A6104' THEN v END) AS outflow, MAX(CASE WHEN cat01 = 'A6108' THEN v END) AS ratio FROM (SELECT area_name, cat01, TRY_CAST(value AS DOUBLE) v FROM e_stat.ssds.a_municipal_population WHERE year = 2020 AND cat01 IN ('A6105', 'A6106', 'A6103', 'A6104', 'A6108')) WHERE area_name IN ('東京都 千代田区', '大阪府 大阪市 中央区', '東京都 渋谷区', '東京都 武蔵野市', '埼玉県 和光市', '奈良県 生駒市', '神奈川県 川崎市 麻生区', '千葉県 流山市') GROUP BY area_name) ORDER BY ratio ASC
+SELECT area_name, inflow, outflow, ratio FROM (SELECT area_name, MAX(CASE WHEN item_code = 'A6105' THEN v END) + MAX(CASE WHEN item_code = 'A6106' THEN v END) AS inflow, MAX(CASE WHEN item_code = 'A6103' THEN v END) + MAX(CASE WHEN item_code = 'A6104' THEN v END) AS outflow, MAX(CASE WHEN item_code = 'A6108' THEN v END) AS ratio FROM (SELECT area_name, item_code, TRY_CAST(value AS DOUBLE) v FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE year = 2020 AND item_code IN ('A6105', 'A6106', 'A6103', 'A6104', 'A6108')) WHERE area_name IN ('東京都 千代田区', '大阪府 大阪市 中央区', '東京都 渋谷区', '東京都 武蔵野市', '埼玉県 和光市', '奈良県 生駒市', '神奈川県 川崎市 麻生区', '千葉県 流山市') GROUP BY area_name) ORDER BY ratio ASC
 ```
 
 ```sql id=flows_v
@@ -274,7 +274,7 @@ SELECT *, CASE "__series" WHEN 'inflow' THEN 0 WHEN 'outflow' THEN 1 ELSE -1 END
 比率は昼間人口を常住人口で割った値なので、昼間人口が減っても常住人口が増えても下がります。同じ4市区の、昼間人口（`A6107`）と常住人口（`A1101`）それぞれの2000年から2020年への変化率です。
 
 ```sql id=cbd_change
-WITH d AS (SELECT area_name, year, MAX(CASE WHEN cat01 = 'A6107' THEN TRY_CAST(value AS DOUBLE) END) AS day_pop, MAX(CASE WHEN cat01 = 'A1101' THEN TRY_CAST(value AS DOUBLE) END) AS night_pop FROM e_stat.ssds.a_municipal_population WHERE cat01 IN ('A6107', 'A1101') AND area_name IN ('東京都 千代田区', '東京都 中央区', '東京都 港区', '大阪府 大阪市 中央区') AND year IN (2000, 2020) GROUP BY area_name, year) SELECT a.area_name AS area_name, ROUND((b.day_pop / a.day_pop - 1) * 100, 1) AS day_chg, ROUND((b.night_pop / a.night_pop - 1) * 100, 1) AS night_chg, a.day_pop AS day_2000, b.day_pop AS day_2020, a.night_pop AS night_2000, b.night_pop AS night_2020 FROM d a JOIN d b ON a.area_name = b.area_name AND a.year = 2000 AND b.year = 2020 ORDER BY day_chg
+WITH d AS (SELECT area_name, year, MAX(CASE WHEN item_code = 'A6107' THEN TRY_CAST(value AS DOUBLE) END) AS day_pop, MAX(CASE WHEN item_code = 'A1101' THEN TRY_CAST(value AS DOUBLE) END) AS night_pop FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE item_code IN ('A6107', 'A1101') AND area_name IN ('東京都 千代田区', '東京都 中央区', '東京都 港区', '大阪府 大阪市 中央区') AND year IN (2000, 2020) GROUP BY area_name, year) SELECT a.area_name AS area_name, ROUND((b.day_pop / a.day_pop - 1) * 100, 1) AS day_chg, ROUND((b.night_pop / a.night_pop - 1) * 100, 1) AS night_chg, a.day_pop AS day_2000, b.day_pop AS day_2020, a.night_pop AS night_2000, b.night_pop AS night_2020 FROM d a JOIN d b ON a.area_name = b.area_name AND a.year = 2000 AND b.year = 2020 ORDER BY day_chg
 ```
 
 ```sql id=cbd_change_v
@@ -349,14 +349,14 @@ SELECT *, CASE "__series" WHEN 'day_chg' THEN 0 WHEN 'night_chg' THEN 1 ELSE -1 
 
 本記事は総務省統計局の[社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)を e-Stat から取得し、2026年8月28日時点のデータで集計しています。使ったのは市区町村別人口データの昼夜間人口比率（`A6108`）・昼間人口（`A6107`）・総人口（`A1101`）と、流入人口（`A6105`・`A6106`）・流出人口（`A6103`・`A6104`）です。元データは[国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)で、断面は2020年、推移は2000年から2020年までの5年ごとの値です。
 
-Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[市区町村別の人口・世帯データ](/datasets/queria/e_stat/ssds/a_municipal_population)から、出店候補地の昼夜間人口比率と通勤の流入・流出、2000年からの昼間人口の推移を確認できます。
+Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[市区町村別の人口・世帯データ](/datasets/queria/e_stat/social_demographic_statistics/population_and_households_by_city_annual)から、出店候補地の昼夜間人口比率と通勤の流入・流出、2000年からの昼間人口の推移を確認できます。
 
 ```sql id=ratio_rank
-SELECT area_name, ratio, night_pop FROM (WITH src AS (SELECT area_name, MAX(CASE WHEN cat01 = 'A6108' THEN TRY_CAST(value AS DOUBLE) END) AS ratio, MAX(CASE WHEN cat01 = 'A1101' THEN TRY_CAST(value AS DOUBLE) END) AS night_pop FROM e_stat.ssds.a_municipal_population WHERE cat01 IN ('A6108', 'A1101') AND year = 2020 AND area_name LIKE '% %' AND area_name NOT LIKE '%特別区部%' GROUP BY area_name), parents AS (SELECT DISTINCT regexp_replace(area_name, ' [^ ]+$', '') AS p FROM src WHERE area_name LIKE '% % %') SELECT area_name, ratio, night_pop FROM src WHERE ratio IS NOT NULL AND area_name NOT IN (SELECT p FROM parents) ORDER BY ratio DESC LIMIT 15) ORDER BY ratio ASC
+SELECT area_name, ratio, night_pop FROM (WITH src AS (SELECT area_name, MAX(CASE WHEN item_code = 'A6108' THEN TRY_CAST(value AS DOUBLE) END) AS ratio, MAX(CASE WHEN item_code = 'A1101' THEN TRY_CAST(value AS DOUBLE) END) AS night_pop FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE item_code IN ('A6108', 'A1101') AND year = 2020 AND area_name LIKE '% %' AND area_name NOT LIKE '%特別区部%' GROUP BY area_name), parents AS (SELECT DISTINCT regexp_replace(area_name, ' [^ ]+$', '') AS p FROM src WHERE area_name LIKE '% % %') SELECT area_name, ratio, night_pop FROM src WHERE ratio IS NOT NULL AND area_name NOT IN (SELECT p FROM parents) ORDER BY ratio DESC LIMIT 15) ORDER BY ratio ASC
 ```
 
 ```sql id=trend
-SELECT year, MAX(CASE WHEN area_name = '東京都 千代田区' THEN v END) AS chiyoda, MAX(CASE WHEN area_name = '東京都 中央区' THEN v END) AS chuo, MAX(CASE WHEN area_name = '東京都 港区' THEN v END) AS minato, MAX(CASE WHEN area_name = '大阪府 大阪市 中央区' THEN v END) AS osaka FROM (SELECT area_name, year, TRY_CAST(value AS DOUBLE) v FROM e_stat.ssds.a_municipal_population WHERE cat01 = 'A6108' AND year <= 2020) GROUP BY year ORDER BY year
+SELECT year, MAX(CASE WHEN area_name = '東京都 千代田区' THEN v END) AS chiyoda, MAX(CASE WHEN area_name = '東京都 中央区' THEN v END) AS chuo, MAX(CASE WHEN area_name = '東京都 港区' THEN v END) AS minato, MAX(CASE WHEN area_name = '大阪府 大阪市 中央区' THEN v END) AS osaka FROM (SELECT area_name, year, TRY_CAST(value AS DOUBLE) v FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE item_code = 'A6108' AND year <= 2020) GROUP BY year ORDER BY year
 ```
 
 

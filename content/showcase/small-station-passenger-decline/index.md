@@ -22,7 +22,7 @@ sources:
   - title: 国土数値情報 行政区域データ
     url: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html
     publisher: 国土交通省
-agentHint: nlftp.railway.station_passenger から、路線名(line_name)に「常磐線」を含む駅の2011年度と2024年度の乗降客数を駅ごとに出して、増減率の大きい順に並べて
+agentHint: nlftp.railway.passengers_by_station_annual から、路線名(line_name)に「常磐線」を含む駅の2011年度と2024年度の乗降客数を駅ごとに出して、増減率の大きい順に並べて
 socialAnnounce: |-
   全国6,193駅の乗降客数を2011〜2024年度で並べました。合計は2011年度並みに戻る一方、1日500人未満の駅の中央値は72%です。
 
@@ -268,7 +268,7 @@ socialAnnounce: |-
         "from": "pref_top"
       },
       "x": "idx",
-      "y": "prefecture_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -283,7 +283,7 @@ socialAnnounce: |-
         "from": "pref_mid"
       },
       "x": "idx",
-      "y": "prefecture_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -298,7 +298,7 @@ socialAnnounce: |-
         "from": "pref_bottom"
       },
       "x": "idx",
-      "y": "prefecture_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -350,24 +350,24 @@ socialAnnounce: |-
 
 本記事は国土交通省の[国土数値情報 駅別乗降客数データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-S12-2024.html)（2024年度）を2026年8月13日時点で集計しています。数値はすべて年度の1日あたり乗降客数で、元データは各鉄道事業者の提供資料です。都道府県への割り当てには、国土数値情報の[行政区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html)を使っています。
 
-Queriaは、年度ごとに列が分かれていた元データを1つのテーブルに縦持ちで並べ直し、列名・単位・文字コードを統一して、テーブルと列の説明を付けて公開しています。本記事で使った[駅別乗降客数テーブル](/datasets/queria/nlftp/railway/station_passenger)から、担当エリアの駅を名前で検索して14年分の推移を確認したり、路線ごとに集計したりできます。
+Queriaは、年度ごとに列が分かれていた元データを1つのテーブルに縦持ちで並べ直し、列名・単位・文字コードを統一して、テーブルと列の説明を付けて公開しています。本記事で使った[駅別乗降客数テーブル](/datasets/queria/nlftp/railway/passengers_by_station_annual)から、担当エリアの駅を名前で検索して14年分の推移を確認したり、路線ごとに集計したりできます。
 
 ```sql id=national
-WITH panel AS (SELECT station_code FROM nlftp.railway.station_passenger WHERE year <= 2024 GROUP BY station_code HAVING COUNT(passenger_count) = 14 AND MAX(CASE WHEN year = 2011 THEN passenger_count END) > 0) SELECT s.year, COUNT(*) AS stations, ROUND(CAST(SUM(s.passenger_count) AS DOUBLE) / 10000, 0) AS total_man FROM nlftp.railway.station_passenger s JOIN panel p ON p.station_code = s.station_code WHERE s.passenger_count IS NOT NULL AND s.year <= 2024 GROUP BY s.year ORDER BY s.year
+WITH panel AS (SELECT station_code FROM nlftp.railway.passengers_by_station_annual WHERE year <= 2024 GROUP BY station_code HAVING COUNT(passenger_count) = 14 AND MAX(CASE WHEN year = 2011 THEN passenger_count END) > 0) SELECT s.year, COUNT(*) AS stations, ROUND(CAST(SUM(s.passenger_count) AS DOUBLE) / 10000, 0) AS total_man FROM nlftp.railway.passengers_by_station_annual s JOIN panel p ON p.station_code = s.station_code WHERE s.passenger_count IS NOT NULL AND s.year <= 2024 GROUP BY s.year ORDER BY s.year
 ```
 
 ```sql id=bands
-WITH panel AS (SELECT station_code, MAX(CASE WHEN year = 2011 THEN passenger_count END) AS y11 FROM nlftp.railway.station_passenger WHERE year <= 2024 GROUP BY station_code HAVING COUNT(passenger_count) = 14 AND MAX(CASE WHEN year = 2011 THEN passenger_count END) > 0) SELECT s.year, ROUND(MEDIAN(CASE WHEN p.y11 < 500 THEN CAST(s.passenger_count AS DOUBLE) / p.y11 END) * 100, 1) AS b1, ROUND(MEDIAN(CASE WHEN p.y11 >= 500 AND p.y11 < 2000 THEN CAST(s.passenger_count AS DOUBLE) / p.y11 END) * 100, 1) AS b2, ROUND(MEDIAN(CASE WHEN p.y11 >= 2000 AND p.y11 < 10000 THEN CAST(s.passenger_count AS DOUBLE) / p.y11 END) * 100, 1) AS b3, ROUND(MEDIAN(CASE WHEN p.y11 >= 10000 AND p.y11 < 50000 THEN CAST(s.passenger_count AS DOUBLE) / p.y11 END) * 100, 1) AS b4, ROUND(MEDIAN(CASE WHEN p.y11 >= 50000 THEN CAST(s.passenger_count AS DOUBLE) / p.y11 END) * 100, 1) AS b5, COUNT(*) FILTER (WHERE p.y11 < 500) AS n1, COUNT(*) FILTER (WHERE p.y11 >= 500 AND p.y11 < 2000) AS n2, COUNT(*) FILTER (WHERE p.y11 >= 2000 AND p.y11 < 10000) AS n3, COUNT(*) FILTER (WHERE p.y11 >= 10000 AND p.y11 < 50000) AS n4, COUNT(*) FILTER (WHERE p.y11 >= 50000) AS n5 FROM nlftp.railway.station_passenger s JOIN panel p ON p.station_code = s.station_code WHERE s.passenger_count IS NOT NULL AND s.year <= 2024 GROUP BY s.year ORDER BY s.year
+WITH panel AS (SELECT station_code, MAX(CASE WHEN year = 2011 THEN passenger_count END) AS y11 FROM nlftp.railway.passengers_by_station_annual WHERE year <= 2024 GROUP BY station_code HAVING COUNT(passenger_count) = 14 AND MAX(CASE WHEN year = 2011 THEN passenger_count END) > 0) SELECT s.year, ROUND(MEDIAN(CASE WHEN p.y11 < 500 THEN CAST(s.passenger_count AS DOUBLE) / p.y11 END) * 100, 1) AS b1, ROUND(MEDIAN(CASE WHEN p.y11 >= 500 AND p.y11 < 2000 THEN CAST(s.passenger_count AS DOUBLE) / p.y11 END) * 100, 1) AS b2, ROUND(MEDIAN(CASE WHEN p.y11 >= 2000 AND p.y11 < 10000 THEN CAST(s.passenger_count AS DOUBLE) / p.y11 END) * 100, 1) AS b3, ROUND(MEDIAN(CASE WHEN p.y11 >= 10000 AND p.y11 < 50000 THEN CAST(s.passenger_count AS DOUBLE) / p.y11 END) * 100, 1) AS b4, ROUND(MEDIAN(CASE WHEN p.y11 >= 50000 THEN CAST(s.passenger_count AS DOUBLE) / p.y11 END) * 100, 1) AS b5, COUNT(*) FILTER (WHERE p.y11 < 500) AS n1, COUNT(*) FILTER (WHERE p.y11 >= 500 AND p.y11 < 2000) AS n2, COUNT(*) FILTER (WHERE p.y11 >= 2000 AND p.y11 < 10000) AS n3, COUNT(*) FILTER (WHERE p.y11 >= 10000 AND p.y11 < 50000) AS n4, COUNT(*) FILTER (WHERE p.y11 >= 50000) AS n5 FROM nlftp.railway.passengers_by_station_annual s JOIN panel p ON p.station_code = s.station_code WHERE s.passenger_count IS NOT NULL AND s.year <= 2024 GROUP BY s.year ORDER BY s.year
 ```
 
 ```sql id=pref_top
-WITH panel AS (SELECT station_code, MAX(CASE WHEN year = 2011 THEN passenger_count END) AS y11, MAX(CASE WHEN year = 2024 THEN passenger_count END) AS y24, ANY_VALUE(geometry) AS geom FROM nlftp.railway.station_passenger WHERE year <= 2024 GROUP BY station_code HAVING COUNT(passenger_count) = 14 AND MAX(CASE WHEN year = 2011 THEN passenger_count END) > 0), pref AS (SELECT b.prefecture_name, COUNT(*) AS n, MEDIAN(CAST(p.y24 AS DOUBLE) / p.y11) * 100 AS idx FROM panel p JOIN nlftp.boundary.prefecture b ON ST_Within(p.geom, b.geometry) GROUP BY b.prefecture_name HAVING COUNT(*) >= 20), ranked AS (SELECT prefecture_name, ROUND(idx, 1) AS idx, n, ROW_NUMBER() OVER (ORDER BY idx DESC, prefecture_name) AS rn FROM pref) SELECT prefecture_name, idx, n FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH panel AS (SELECT station_code, MAX(CASE WHEN year = 2011 THEN passenger_count END) AS y11, MAX(CASE WHEN year = 2024 THEN passenger_count END) AS y24, ANY_VALUE(geometry) AS geom FROM nlftp.railway.passengers_by_station_annual WHERE year <= 2024 GROUP BY station_code HAVING COUNT(passenger_count) = 14 AND MAX(CASE WHEN year = 2011 THEN passenger_count END) > 0), pref AS (SELECT b.prefecture, COUNT(*) AS n, MEDIAN(CAST(p.y24 AS DOUBLE) / p.y11) * 100 AS idx FROM panel p JOIN nlftp.boundary.prefectures b ON ST_Within(p.geom, b.geometry) GROUP BY b.prefecture HAVING COUNT(*) >= 20), ranked AS (SELECT prefecture, ROUND(idx, 1) AS idx, n, ROW_NUMBER() OVER (ORDER BY idx DESC, prefecture) AS rn FROM pref) SELECT prefecture, idx, n FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=pref_mid
-WITH panel AS (SELECT station_code, MAX(CASE WHEN year = 2011 THEN passenger_count END) AS y11, MAX(CASE WHEN year = 2024 THEN passenger_count END) AS y24, ANY_VALUE(geometry) AS geom FROM nlftp.railway.station_passenger WHERE year <= 2024 GROUP BY station_code HAVING COUNT(passenger_count) = 14 AND MAX(CASE WHEN year = 2011 THEN passenger_count END) > 0), pref AS (SELECT b.prefecture_name, COUNT(*) AS n, MEDIAN(CAST(p.y24 AS DOUBLE) / p.y11) * 100 AS idx FROM panel p JOIN nlftp.boundary.prefecture b ON ST_Within(p.geom, b.geometry) GROUP BY b.prefecture_name HAVING COUNT(*) >= 20), ranked AS (SELECT prefecture_name, ROUND(idx, 1) AS idx, n, ROW_NUMBER() OVER (ORDER BY idx DESC, prefecture_name) AS rn FROM pref) SELECT prefecture_name, idx, n FROM ranked WHERE rn > 10 AND rn <= 32 ORDER BY rn
+WITH panel AS (SELECT station_code, MAX(CASE WHEN year = 2011 THEN passenger_count END) AS y11, MAX(CASE WHEN year = 2024 THEN passenger_count END) AS y24, ANY_VALUE(geometry) AS geom FROM nlftp.railway.passengers_by_station_annual WHERE year <= 2024 GROUP BY station_code HAVING COUNT(passenger_count) = 14 AND MAX(CASE WHEN year = 2011 THEN passenger_count END) > 0), pref AS (SELECT b.prefecture, COUNT(*) AS n, MEDIAN(CAST(p.y24 AS DOUBLE) / p.y11) * 100 AS idx FROM panel p JOIN nlftp.boundary.prefectures b ON ST_Within(p.geom, b.geometry) GROUP BY b.prefecture HAVING COUNT(*) >= 20), ranked AS (SELECT prefecture, ROUND(idx, 1) AS idx, n, ROW_NUMBER() OVER (ORDER BY idx DESC, prefecture) AS rn FROM pref) SELECT prefecture, idx, n FROM ranked WHERE rn > 10 AND rn <= 32 ORDER BY rn
 ```
 
 ```sql id=pref_bottom
-WITH panel AS (SELECT station_code, MAX(CASE WHEN year = 2011 THEN passenger_count END) AS y11, MAX(CASE WHEN year = 2024 THEN passenger_count END) AS y24, ANY_VALUE(geometry) AS geom FROM nlftp.railway.station_passenger WHERE year <= 2024 GROUP BY station_code HAVING COUNT(passenger_count) = 14 AND MAX(CASE WHEN year = 2011 THEN passenger_count END) > 0), pref AS (SELECT b.prefecture_name, COUNT(*) AS n, MEDIAN(CAST(p.y24 AS DOUBLE) / p.y11) * 100 AS idx FROM panel p JOIN nlftp.boundary.prefecture b ON ST_Within(p.geom, b.geometry) GROUP BY b.prefecture_name HAVING COUNT(*) >= 20), ranked AS (SELECT prefecture_name, ROUND(idx, 1) AS idx, n, ROW_NUMBER() OVER (ORDER BY idx DESC, prefecture_name) AS rn FROM pref) SELECT prefecture_name, idx, n FROM ranked WHERE rn > 32 ORDER BY rn
+WITH panel AS (SELECT station_code, MAX(CASE WHEN year = 2011 THEN passenger_count END) AS y11, MAX(CASE WHEN year = 2024 THEN passenger_count END) AS y24, ANY_VALUE(geometry) AS geom FROM nlftp.railway.passengers_by_station_annual WHERE year <= 2024 GROUP BY station_code HAVING COUNT(passenger_count) = 14 AND MAX(CASE WHEN year = 2011 THEN passenger_count END) > 0), pref AS (SELECT b.prefecture, COUNT(*) AS n, MEDIAN(CAST(p.y24 AS DOUBLE) / p.y11) * 100 AS idx FROM panel p JOIN nlftp.boundary.prefectures b ON ST_Within(p.geom, b.geometry) GROUP BY b.prefecture HAVING COUNT(*) >= 20), ranked AS (SELECT prefecture, ROUND(idx, 1) AS idx, n, ROW_NUMBER() OVER (ORDER BY idx DESC, prefecture) AS rn FROM pref) SELECT prefecture, idx, n FROM ranked WHERE rn > 32 ORDER BY rn
 ```

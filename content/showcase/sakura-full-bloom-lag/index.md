@@ -298,7 +298,7 @@ socialAnnounce: |-
 
 ## 冬に冷え込まない地点ほど、満開まで長くかかる
 
-延びた地点と縮んだ地点の違いを、冬の冷え込みで比較します。気温は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)の都道府県別データ（`e_stat.ssds.b_pref_land`）の最低気温（`B4103`）を使います。日最低気温を月ごとに平均し、その年で最も低い月の値を取ったものです。都道府県の値は県庁所在地の気象台1地点の観測値（埼玉県は熊谷、滋賀県は彦根）で、さくらを観測している気象台と同じ気象台の値です。次の図は、横軸がその1996〜2014年の平均、縦軸が1997〜2026年の開花から満開までの日数です。東京の気温は[2014年12月の観測点の移転](https://www.jma.go.jp/jma/press/1410/03b/20141003_tokyo_rojo.html)で前後が続かないので、気温はどの地点も1996〜2014年の平均です。
+延びた地点と縮んだ地点の違いを、冬の冷え込みで比較します。気温は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)の都道府県別データ（`e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual`）の最低気温（`B4103`）を使います。日最低気温を月ごとに平均し、その年で最も低い月の値を取ったものです。都道府県の値は県庁所在地の気象台1地点の観測値（埼玉県は熊谷、滋賀県は彦根）で、さくらを観測している気象台と同じ気象台の値です。次の図は、横軸がその1996〜2014年の平均、縦軸が1997〜2026年の開花から満開までの日数です。東京の気温は[2014年12月の観測点の移転](https://www.jma.go.jp/jma/press/1410/03b/20141003_tokyo_rojo.html)で前後が続かないので、気温はどの地点も1996〜2014年の平均です。
 
 ```spec
 {
@@ -447,7 +447,7 @@ socialAnnounce: |-
 
 本記事は気象庁[生物季節観測](https://www.data.jma.go.jp/sakura/data/index.html)のさくらの開花日・満開日（1953〜2026年）と、e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)の都道府県別の最低気温（1975〜2014年）を、2026年12月2日時点で集計しています。最低気温の定義と観測地点は[項目定義 B 自然環境](https://www.e-stat.go.jp/koumoku/koumoku_teigi/B)によります。
 
-Queriaは、気象庁や総務省のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[さくらの開花・満開のテーブル](/datasets/queria/jma/main/mart_jma_sakura_phenology)と[都道府県別の自然環境データのテーブル](/datasets/queria/e_stat/ssds/b_pref_land)から、自分の地域の気象台の開花日と満開日を1953年から並べ、開花から満開までの日数を計算できます。
+Queriaは、気象庁や総務省のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[さくらの開花・満開のテーブル](/datasets/queria/jma/main/mart_jma_sakura_phenology)と[都道府県別の自然環境データのテーブル](/datasets/queria/e_stat/social_demographic_statistics/natural_environment_by_prefecture_annual)から、自分の地域の気象台の開花日と満開日を1953年から並べ、開花から満開までの日数を計算できます。
 
 ```sql id=stations
 -- さくらを観測している気象台のうち、社会・人口統計体系の気温（B4103）と同じ観測点で、1961年から観測が続いているもの（43地点）と地域区分。宮崎は1971年からなので含めない。プロットはしない
@@ -542,10 +542,10 @@ GROUP BY period ORDER BY period
 ```sql id=winter
 -- 1月前後の冷え込み（日最低気温の月平均の最低値、B4103）の1996〜2014年平均。東京の観測点が2014年12月に移転したため2014年までで切る
 SELECT s.station_name, s.region, ROUND(AVG(TRY_CAST(b.value AS DOUBLE)), 2) AS winter_low, sh.gap_after, sh.gap_change
-FROM e_stat.ssds.b_pref_land b
+FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual b
 JOIN stations s ON s.area_name = b.area_name
 JOIN shift sh ON sh.station_name = s.station_name
-WHERE b.cat01 = 'B4103' AND b.year BETWEEN 1996 AND 2014 AND TRY_CAST(b.value AS DOUBLE) IS NOT NULL
+WHERE b.item_code = 'B4103' AND b.year BETWEEN 1996 AND 2014 AND TRY_CAST(b.value AS DOUBLE) IS NOT NULL
 GROUP BY s.station_name, s.region, sh.gap_after, sh.gap_change
 ORDER BY winter_low
 ```
@@ -567,7 +567,7 @@ SELECT COUNT(*) AS stations, ROUND(CORR(winter_low, gap_after), 2) AS corr_gap, 
 -- 同じ地点の中で、1975〜2014年の40年を1月前後の冷え込みの強い順に3等分し、開花から満開までの日数を平均する
 WITH x AS (
   SELECT b2.station_name, CASE WHEN b2.region = '九州' THEN '九州' ELSE '九州以外' END AS grp, b2.year, b2.gap, TRY_CAST(e.value AS DOUBLE) AS low
-  FROM bloom b2 JOIN e_stat.ssds.b_pref_land e ON e.area_name = b2.area_name AND e.year = b2.year AND e.cat01 = 'B4103'
+  FROM bloom b2 JOIN e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual e ON e.area_name = b2.area_name AND e.year = b2.year AND e.item_code = 'B4103'
   WHERE b2.year BETWEEN 1975 AND 2014 AND TRY_CAST(e.value AS DOUBLE) IS NOT NULL
 ), r AS (
   SELECT *, NTILE(3) OVER (PARTITION BY station_name ORDER BY low, year) AS t FROM x

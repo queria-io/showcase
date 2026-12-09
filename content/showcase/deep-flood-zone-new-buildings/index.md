@@ -39,9 +39,9 @@ socialAnnounce: |-
 
 | テーブル                     | 内容                                                                                                             |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `plateau.bldg.building`      | 建物1棟が1行。用途・高さ・階数のほか、一部の市区町村では建築年（`year_of_construction`）を持つ                   |
-| `plateau.bldg.building_risk` | 建物1棟と浸水・土砂災害の想定1つが1行。洪水は河川と想定の規模ごとに浸水深の区分（`rank`）と深さ（`depth`）を持つ |
-| `plateau.bldg.source`        | 取り込んだ市区町村と、PLATEAU のデータの年度                                                                     |
+| `plateau.buildings.buildings`      | 建物1棟が1行。用途・高さ・階数のほか、一部の市区町村では建築年（`year_of_construction`）を持つ                   |
+| `plateau.buildings.building_risks` | 建物1棟と浸水・土砂災害の想定1つが1行。洪水は河川と想定の規模ごとに浸水深の区分（`rank`）と深さ（`depth_m`）を持つ |
+| `plateau.buildings.source_files`        | 取り込んだ市区町村と、PLATEAU のデータの年度                                                                     |
 
 浸水深は、[洪水浸水想定区域](https://www.mlit.go.jp/river/bousai/main/saigai/tisiki/syozaiti/index.html)のうち、想定し得る最大規模の降雨で川があふれた場合（`scale` が L2）の値です。1棟に複数の川の想定が付くときは、最も深いものを使います。
 
@@ -54,22 +54,22 @@ socialAnnounce: |-
 -- 対象: 建築年が分かり、洪水（想定最大規模）の想定が付き、都市計画基礎調査が2021年以降の市町村
 WITH risk AS (
   -- 建物ごとの最も深い浸水深（想定最大規模の洪水、全河川）
-  SELECT gml_id, max(TRY_CAST(rank_code AS INTEGER)) >= 3 OR max(depth) >= 3 AS deep
-  FROM plateau.bldg.building_risk
+  SELECT gml_id, max(TRY_CAST(rank_code AS INTEGER)) >= 3 OR max(depth_m) >= 3 AS deep
+  FROM plateau.buildings.building_risks
   WHERE hazard = '洪水' AND scale LIKE 'L2%'
   GROUP BY gml_id
 ),
 flood_cities AS (
-  SELECT DISTINCT city_code FROM plateau.bldg.building_risk
+  SELECT DISTINCT city_code FROM plateau.buildings.building_risks
   WHERE hazard = '洪水' AND scale LIKE 'L2%'
 )
 SELECT
-  s.prefecture_name || ' ' || s.city_name AS city,
+  s.prefecture || ' ' || s.city_and_county AS city,
   b.year_of_construction // 10 * 10 AS decade,
   CASE WHEN r.deep THEN '3m以上' WHEN r.gml_id IS NOT NULL THEN '3m未満' ELSE '想定なし' END AS depth_class,
   count(*) AS buildings
-FROM plateau.bldg.building b
-JOIN plateau.bldg.source s ON s.city_code = b.source_city_code
+FROM plateau.buildings.buildings b
+JOIN plateau.buildings.source_files s ON s.city_code = b.source_city_code
 LEFT JOIN risk r USING (gml_id)
 WHERE b.year_of_construction BETWEEN 1950 AND 2019
   AND b.survey_year >= 2021
@@ -226,6 +226,6 @@ SELECT * FROM "buildings_v_2" ORDER BY "new" DESC
 
 本記事は国土交通省の [3D都市モデル PLATEAU](https://www.mlit.go.jp/plateau/open-data/) の建物データ（建築年は各市町村の都市計画基礎調査、浸水深は[洪水浸水想定区域](https://www.mlit.go.jp/river/bousai/main/saigai/tisiki/syozaiti/index.html)の想定最大規模）を、2026-11-15 時点で集計しています。
 
-Queriaは、PLATEAU の建物を1棟1行のテーブルにし、浸水・土砂災害の想定を建物ごとに結合して公開しています。本記事で使った[建物のテーブル](/datasets/queria/plateau/bldg/building)と[建物ごとの浸水深のテーブル](/datasets/queria/plateau/bldg/building_risk)から、自分の市町村の建物を年代や用途で分けて集計できます。
+Queriaは、PLATEAU の建物を1棟1行のテーブルにし、浸水・土砂災害の想定を建物ごとに結合して公開しています。本記事で使った[建物のテーブル](/datasets/queria/plateau/buildings/buildings)と[建物ごとの浸水深のテーブル](/datasets/queria/plateau/buildings/building_risks)から、自分の市町村の建物を年代や用途で分けて集計できます。
 
 

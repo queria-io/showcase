@@ -155,7 +155,7 @@ socialAnnounce: |-
 最大÷最小は、1つの県の件数の変化で大きく動きます。県の件数には前年度から1割以上減る年度があり（2008年度は13府県）、2015年度に最大÷最小が2.86倍に上がったのは、最も少なかった滋賀県の件数が2年続けて減ったためです。上位10と下位10の平均の比は、1つの県の変化の影響を受けにくい指標です。
 
 ```sql id=drops
-WITH c AS ( SELECT year, area_name, CAST(value AS DOUBLE) AS cnt, LAG(CAST(value AS DOUBLE)) OVER (PARTITION BY area_name ORDER BY year) AS prev FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J1301' AND area_name != '全国' AND year BETWEEN 1997 AND 2023 ) SELECT year AS 年度, COUNT(*) AS 前年度から1割以上減った都道府県数, STRING_AGG(area_name, '・' ORDER BY cnt / prev) AS 都道府県 FROM c WHERE cnt < prev * 0.9 GROUP BY year ORDER BY year
+WITH c AS ( SELECT year, area_name, CAST(value AS DOUBLE) AS cnt, LAG(CAST(value AS DOUBLE)) OVER (PARTITION BY area_name ORDER BY year) AS prev FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J1301' AND area_name != '全国' AND year BETWEEN 1997 AND 2023 ) SELECT year AS 年度, COUNT(*) AS 前年度から1割以上減った都道府県数, STRING_AGG(area_name, '・' ORDER BY cnt / prev) AS 都道府県 FROM c WHERE cnt < prev * 0.9 GROUP BY year ORDER BY year
 ```
 
 ```sql id=table_1
@@ -202,7 +202,7 @@ SELECT * FROM drops
 2005年度に件数が少なかった10県（福井県・岡山県・奈良県・千葉県・石川県・栃木県・埼玉県・三重県・滋賀県・高知県）は、伸びが最も小さい高知県でも3.75倍でした。多かった10府県の伸びは、最も大きい大阪府でも3.21倍で、2つの区分の伸びは重なりません。少なかった10県の2023年度の平均（10万人あたり1,162件）は、多かった10府県の平均（1,286件）より少ないものの、残りの27都道府県の平均（1,141件）を上回っています。
 
 ```sql id=group_summary
-WITH r AS ( SELECT w.year, w.area_name, CAST(w.value AS DOUBLE) / CAST(p.value AS DOUBLE) * 100000 AS rate FROM e_stat.ssds.j_pref_welfare w JOIN e_stat.ssds.a_pref_population p ON p.area_name = w.area_name AND p.year = w.year AND p.cat01 = 'A1101' WHERE w.cat01 = 'J1301' AND w.area_name != '全国' AND w.value IS NOT NULL AND w.year IN (2005, 2023) ), w AS ( SELECT a.area_name, a.rate AS r05, b.rate AS r23 FROM r a JOIN r b ON a.area_name = b.area_name AND a.year = 2005 AND b.year = 2023 ), g AS ( SELECT *, CASE WHEN ROW_NUMBER() OVER (ORDER BY r05, area_name) <= 10 THEN '1. 2005年度に少なかった10県' WHEN ROW_NUMBER() OVER (ORDER BY r05 DESC, area_name) <= 10 THEN '3. 2005年度に多かった10府県' ELSE '2. 残りの27都道府県' END AS grp FROM w ) SELECT grp AS 区分, ROUND(AVG(r05)) AS "2005年度（10万人あたり・平均）", ROUND(AVG(r23)) AS "2023年度（10万人あたり・平均）", ROUND(MIN(r23 / r05), 2) AS 伸びの最小, ROUND(MAX(r23 / r05), 2) AS 伸びの最大, COUNT(*) AS 都道府県数 FROM g GROUP BY grp ORDER BY grp
+WITH r AS ( SELECT w.year, w.area_name, CAST(w.value AS DOUBLE) / CAST(p.value AS DOUBLE) * 100000 AS rate FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual w JOIN e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual p ON p.area_name = w.area_name AND p.year = w.year AND p.item_code = 'A1101' WHERE w.item_code = 'J1301' AND w.area_name != '全国' AND w.value IS NOT NULL AND w.year IN (2005, 2023) ), w AS ( SELECT a.area_name, a.rate AS r05, b.rate AS r23 FROM r a JOIN r b ON a.area_name = b.area_name AND a.year = 2005 AND b.year = 2023 ), g AS ( SELECT *, CASE WHEN ROW_NUMBER() OVER (ORDER BY r05, area_name) <= 10 THEN '1. 2005年度に少なかった10県' WHEN ROW_NUMBER() OVER (ORDER BY r05 DESC, area_name) <= 10 THEN '3. 2005年度に多かった10府県' ELSE '2. 残りの27都道府県' END AS grp FROM w ) SELECT grp AS 区分, ROUND(AVG(r05)) AS "2005年度（10万人あたり・平均）", ROUND(AVG(r23)) AS "2023年度（10万人あたり・平均）", ROUND(MIN(r23 / r05), 2) AS 伸びの最小, ROUND(MAX(r23 / r05), 2) AS 伸びの最大, COUNT(*) AS 都道府県数 FROM g GROUP BY grp ORDER BY grp
 ```
 
 ```sql id=table_2
@@ -219,7 +219,7 @@ SELECT * FROM group_summary
 都道府県の順位は大きく変わりました。奈良県は2005年度の45位から2023年度の6位へ、福井県は47位から20位へ上がり、3位だった青森県は37位になっています。2005年度に1位だった沖縄県も32位ですが、沖縄県は2009年度から2012年度に件数が6割減っており、順位の低下の多くはこの期間に起きています。その後は2016年度に21位まで上がり、2023年度は32位です。
 
 ```sql id=okinawa_trend
-WITH r AS ( SELECT w.year, w.area_name, CAST(w.value AS DOUBLE) AS cnt, CAST(w.value AS DOUBLE) / CAST(p.value AS DOUBLE) * 100000 AS rate FROM e_stat.ssds.j_pref_welfare w JOIN e_stat.ssds.a_pref_population p ON p.area_name = w.area_name AND p.year = w.year AND p.cat01 = 'A1101' WHERE w.cat01 = 'J1301' AND w.area_name != '全国' AND w.value IS NOT NULL AND w.year BETWEEN 2005 AND 2023 ), k AS ( SELECT *, RANK() OVER (PARTITION BY year ORDER BY rate DESC) AS rnk FROM r ) SELECT year AS 年度, cnt AS 件数, ROUND(rate, 1) AS "10万人あたり", rnk AS 順位 FROM k WHERE area_name = '沖縄県' ORDER BY year
+WITH r AS ( SELECT w.year, w.area_name, CAST(w.value AS DOUBLE) AS cnt, CAST(w.value AS DOUBLE) / CAST(p.value AS DOUBLE) * 100000 AS rate FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual w JOIN e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual p ON p.area_name = w.area_name AND p.year = w.year AND p.item_code = 'A1101' WHERE w.item_code = 'J1301' AND w.area_name != '全国' AND w.value IS NOT NULL AND w.year BETWEEN 2005 AND 2023 ), k AS ( SELECT *, RANK() OVER (PARTITION BY year ORDER BY rate DESC) AS rnk FROM r ) SELECT year AS 年度, cnt AS 件数, ROUND(rate, 1) AS "10万人あたり", rnk AS 順位 FROM k WHERE area_name = '沖縄県' ORDER BY year
 ```
 
 ```sql id=table_3
@@ -236,7 +236,7 @@ SELECT * FROM okinawa_trend
 2005年度の水準と伸びの相関（対数）は−0.81です。伸びは起点の年度の値で割るので、起点の年度の一時的な増減だけでも負の相関が出ます。起点を1997年度・2012年度・2016年度に変えても、負の相関は残ります。
 
 ```sql id=convergence_corr
-WITH r AS ( SELECT w.year, w.area_name, CAST(w.value AS DOUBLE) / CAST(p.value AS DOUBLE) * 100000 AS rate FROM e_stat.ssds.j_pref_welfare w JOIN e_stat.ssds.a_pref_population p ON p.area_name = w.area_name AND p.year = w.year AND p.cat01 = 'A1101' WHERE w.cat01 = 'J1301' AND w.area_name != '全国' AND w.value IS NOT NULL AND w.year BETWEEN 1997 AND 2023 ), w AS ( SELECT a.year AS base_year, a.area_name, a.rate AS r0, b.rate AS r23 FROM r a JOIN r b ON a.area_name = b.area_name AND b.year = 2023 WHERE a.year IN (1997, 2005, 2012, 2016) ) SELECT base_year AS 起点の年度, ROUND(CORR(LN(r0), LN(r23 / r0)), 2) AS "起点の水準と伸びの相関（対数）", ROUND(CORR(r0, r23), 2) AS "起点と2023年度の水準の相関", COUNT(*) AS 都道府県数 FROM w GROUP BY base_year ORDER BY base_year
+WITH r AS ( SELECT w.year, w.area_name, CAST(w.value AS DOUBLE) / CAST(p.value AS DOUBLE) * 100000 AS rate FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual w JOIN e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual p ON p.area_name = w.area_name AND p.year = w.year AND p.item_code = 'A1101' WHERE w.item_code = 'J1301' AND w.area_name != '全国' AND w.value IS NOT NULL AND w.year BETWEEN 1997 AND 2023 ), w AS ( SELECT a.year AS base_year, a.area_name, a.rate AS r0, b.rate AS r23 FROM r a JOIN r b ON a.area_name = b.area_name AND b.year = 2023 WHERE a.year IN (1997, 2005, 2012, 2016) ) SELECT base_year AS 起点の年度, ROUND(CORR(LN(r0), LN(r23 / r0)), 2) AS "起点の水準と伸びの相関（対数）", ROUND(CORR(r0, r23), 2) AS "起点と2023年度の水準の相関", COUNT(*) AS 都道府県数 FROM w GROUP BY base_year ORDER BY base_year
 ```
 
 ```sql id=table_4
@@ -283,7 +283,7 @@ SELECT * FROM convergence_corr
 手帳の交付は住所地の都道府県が行うので、県外の医療機関に通院している人も住所地の県に集計されます。
 
 ```sql id=pref_table
-WITH r AS ( SELECT w.year, w.area_name, CAST(w.value AS DOUBLE) / CAST(p.value AS DOUBLE) * 100000 AS rate FROM e_stat.ssds.j_pref_welfare w JOIN e_stat.ssds.a_pref_population p ON p.area_name = w.area_name AND p.year = w.year AND p.cat01 = 'A1101' WHERE w.cat01 = 'J1301' AND w.area_name != '全国' AND w.value IS NOT NULL AND w.year IN (2005, 2023) ), w AS ( SELECT a.area_name, a.rate AS r05, b.rate AS r23 FROM r a JOIN r b ON a.area_name = b.area_name AND a.year = 2005 AND b.year = 2023 ) SELECT area_name AS 都道府県, ROUND(r05, 1) AS "2005年度（10万人あたり）", RANK() OVER (ORDER BY r05 DESC) AS "2005年度の順位", ROUND(r23, 1) AS "2023年度（10万人あたり）", RANK() OVER (ORDER BY r23 DESC) AS "2023年度の順位", ROUND(r23 / r05, 2) AS "伸び（倍）" FROM w ORDER BY r23 DESC, area_name
+WITH r AS ( SELECT w.year, w.area_name, CAST(w.value AS DOUBLE) / CAST(p.value AS DOUBLE) * 100000 AS rate FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual w JOIN e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual p ON p.area_name = w.area_name AND p.year = w.year AND p.item_code = 'A1101' WHERE w.item_code = 'J1301' AND w.area_name != '全国' AND w.value IS NOT NULL AND w.year IN (2005, 2023) ), w AS ( SELECT a.area_name, a.rate AS r05, b.rate AS r23 FROM r a JOIN r b ON a.area_name = b.area_name AND a.year = 2005 AND b.year = 2023 ) SELECT area_name AS 都道府県, ROUND(r05, 1) AS "2005年度（10万人あたり）", RANK() OVER (ORDER BY r05 DESC) AS "2005年度の順位", ROUND(r23, 1) AS "2023年度（10万人あたり）", RANK() OVER (ORDER BY r23 DESC) AS "2023年度の順位", ROUND(r23 / r05, 2) AS "伸び（倍）" FROM w ORDER BY r23 DESC, area_name
 ```
 
 ```sql id=table_5
@@ -309,22 +309,22 @@ SELECT * FROM pref_table
 
 本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)の都道府県別データを2026年10月6日時点で集計しています。精神障害者保健福祉手帳の交付件数（J1301）の元データは厚生労働省の[衛生行政報告例](https://www.mhlw.go.jp/toukei/list/36-19.html)の「精神障害者保健福祉手帳交付台帳登載数」で、定義は[項目定義 J 福祉・社会保障](https://www.e-stat.go.jp/koumoku/koumoku_teigi/J)によります。人口10万人あたりの値は、同じ体系の各年10月1日現在の総人口（A1101）で割っています。
 
-Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。本記事で使った[都道府県別の福祉統計テーブル](/datasets/queria/e_stat/ssds/j_pref_welfare)から、自分の県の件数を1997年度から年度ごとに確認できます。
+Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。本記事で使った[都道府県別の福祉統計テーブル](/datasets/queria/e_stat/social_demographic_statistics/welfare_and_social_security_by_prefecture_annual)から、自分の県の件数を1997年度から年度ごとに確認できます。
 
 ```sql id=national_trend
-SELECT year, TRY_CAST(value AS DOUBLE) AS certificates, TRY_CAST(value AS DOUBLE) - LAG(TRY_CAST(value AS DOUBLE)) OVER (ORDER BY year) AS increase FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J1301' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS certificates, TRY_CAST(value AS DOUBLE) - LAG(TRY_CAST(value AS DOUBLE)) OVER (ORDER BY year) AS increase FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J1301' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 ORDER BY year
 ```
 
 ```sql id=gap_trend
-WITH r AS ( SELECT w.year, w.area_name, CAST(w.value AS DOUBLE) / CAST(p.value AS DOUBLE) * 100000 AS rate FROM e_stat.ssds.j_pref_welfare w JOIN e_stat.ssds.a_pref_population p ON p.area_name = w.area_name AND p.year = w.year AND p.cat01 = 'A1101' WHERE w.cat01 = 'J1301' AND w.area_name != '全国' AND w.value IS NOT NULL AND w.year BETWEEN 1997 AND 2023 ), k AS ( SELECT year, rate, ROW_NUMBER() OVER (PARTITION BY year ORDER BY rate DESC, area_name) AS hi, ROW_NUMBER() OVER (PARTITION BY year ORDER BY rate, area_name) AS lo FROM r ) SELECT year, ROUND(MAX(rate) / MIN(rate), 2) AS max_min, ROUND(AVG(rate) FILTER (WHERE hi <= 10) / AVG(rate) FILTER (WHERE lo <= 10), 2) AS top10_bottom10, COUNT(*) AS prefs FROM k GROUP BY year ORDER BY year
+WITH r AS ( SELECT w.year, w.area_name, CAST(w.value AS DOUBLE) / CAST(p.value AS DOUBLE) * 100000 AS rate FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual w JOIN e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual p ON p.area_name = w.area_name AND p.year = w.year AND p.item_code = 'A1101' WHERE w.item_code = 'J1301' AND w.area_name != '全国' AND w.value IS NOT NULL AND w.year BETWEEN 1997 AND 2023 ), k AS ( SELECT year, rate, ROW_NUMBER() OVER (PARTITION BY year ORDER BY rate DESC, area_name) AS hi, ROW_NUMBER() OVER (PARTITION BY year ORDER BY rate, area_name) AS lo FROM r ) SELECT year, ROUND(MAX(rate) / MIN(rate), 2) AS max_min, ROUND(AVG(rate) FILTER (WHERE hi <= 10) / AVG(rate) FILTER (WHERE lo <= 10), 2) AS top10_bottom10, COUNT(*) AS prefs FROM k GROUP BY year ORDER BY year
 ```
 
 ```sql id=convergence
-WITH r AS ( SELECT w.year, w.area_name, CAST(w.value AS DOUBLE) / CAST(p.value AS DOUBLE) * 100000 AS rate FROM e_stat.ssds.j_pref_welfare w JOIN e_stat.ssds.a_pref_population p ON p.area_name = w.area_name AND p.year = w.year AND p.cat01 = 'A1101' WHERE w.cat01 = 'J1301' AND w.area_name != '全国' AND w.value IS NOT NULL AND w.year BETWEEN 1997 AND 2023 ), w AS ( SELECT a.area_name, a.rate AS r05, b.rate AS r23 FROM r a JOIN r b ON a.area_name = b.area_name AND a.year = 2005 AND b.year = 2023 ) SELECT area_name, ROUND(r05, 1) AS per_100k_2005, ROUND(r23 / r05, 2) AS growth FROM w ORDER BY r05
+WITH r AS ( SELECT w.year, w.area_name, CAST(w.value AS DOUBLE) / CAST(p.value AS DOUBLE) * 100000 AS rate FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual w JOIN e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual p ON p.area_name = w.area_name AND p.year = w.year AND p.item_code = 'A1101' WHERE w.item_code = 'J1301' AND w.area_name != '全国' AND w.value IS NOT NULL AND w.year BETWEEN 1997 AND 2023 ), w AS ( SELECT a.area_name, a.rate AS r05, b.rate AS r23 FROM r a JOIN r b ON a.area_name = b.area_name AND a.year = 2005 AND b.year = 2023 ) SELECT area_name, ROUND(r05, 1) AS per_100k_2005, ROUND(r23 / r05, 2) AS growth FROM w ORDER BY r05
 ```
 
 ```sql id=pref_rate
-WITH hand AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS hand_cnt FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J1301' AND time_name = '2023年度' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND time_name = '2023年度' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ) SELECT h.area_name, ROUND(h.hand_cnt / p.population * 100000, 1) AS per_100k FROM hand h JOIN pop p ON h.area_name = p.area_name ORDER BY per_100k DESC
+WITH hand AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS hand_cnt FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J1301' AND time_name = '2023年度' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ), pop AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS population FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND time_name = '2023年度' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ) SELECT h.area_name, ROUND(h.hand_cnt / p.population * 100000, 1) AS per_100k FROM hand h JOIN pop p ON h.area_name = p.area_name ORDER BY per_100k DESC
 ```
 
 

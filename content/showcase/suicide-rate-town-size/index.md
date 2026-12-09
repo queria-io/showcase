@@ -61,7 +61,7 @@ WITH s AS (
          WHEN category IN ('40-49歳', '50-59歳') THEN '40〜59歳'
          WHEN category IN ('60-69歳', '70-79歳', '80歳以上') THEN '60歳以上' END AS age_group,
     sum(count) AS n
-  FROM mhlw.jisatsu.suicide_municipality_monthly
+  FROM mhlw.suicide.suicides_by_city_monthly
   WHERE location_basis = '住居地' AND attribute = '年齢階級' AND sex IN ('男', '女')
     AND year BETWEEN 2022 AND 2025
     AND ((area_level = '市区町村' AND (substr(city_code, 3, 1) <> '1' OR city_code = '22130'))
@@ -69,14 +69,14 @@ WITH s AS (
   GROUP BY ALL
 ),
 a AS (
-  SELECT * FROM e_stat.census.census_municipality_age_2025
+  SELECT * FROM e_stat.census.population_by_age_and_city_2025
   WHERE area_level IN ('city', 'town_village', 'ward') AND age_from IS NOT NULL
-    AND NOT (area_level = 'city' AND substr(area, 3, 1) = '1' AND area <> '22130')
-    AND NOT (area_level = 'ward' AND area BETWEEN '22131' AND '22140')
+    AND NOT (area_level = 'city' AND substr(area_code, 3, 1) = '1' AND area_code <> '22130')
+    AND NOT (area_level = 'ward' AND area_code BETWEEN '22131' AND '22140')
 ),
-t AS (SELECT area, sum(population_male + population_female) AS total FROM a GROUP BY 1),
+t AS (SELECT area_code, sum(population_male + population_female) AS total FROM a GROUP BY 1),
 c AS (
-  SELECT a.area, x.sex,
+  SELECT a.area_code, x.sex,
     CASE WHEN a.age_to <= 39 THEN '20〜39歳' WHEN a.age_from < 60 THEN '40〜59歳' ELSE '60歳以上' END AS age_group,
     sum(CASE x.sex WHEN '男' THEN a.population_male ELSE a.population_female END) AS pop
   FROM a CROSS JOIN (VALUES ('男'), ('女')) x(sex)
@@ -87,8 +87,8 @@ u AS (
   SELECT c.*, coalesce(s.n, 0) AS n,
     CASE WHEN t.total < 10000 THEN 1 WHEN t.total < 50000 THEN 2 WHEN t.total < 200000 THEN 3 ELSE 4 END AS size_order
   FROM c
-  JOIN t USING (area)
-  LEFT JOIN s ON s.city_code = c.area AND s.sex = c.sex AND s.age_group = c.age_group
+  JOIN t USING (area_code)
+  LEFT JOIN s ON s.city_code = c.area_code AND s.sex = c.sex AND s.age_group = c.age_group
 )
 SELECT sex || ' ' || age_group AS sex_age, sex, age_group,
   (CASE sex WHEN '男' THEN 0 ELSE 3 END) + (CASE age_group WHEN '20〜39歳' THEN 1 WHEN '40〜59歳' THEN 2 ELSE 3 END) AS group_order,
@@ -158,7 +158,7 @@ SELECT * FROM "by_size" ORDER BY "group_order"
 -- 人口規模 × 性 × 年の自殺死亡率（20歳以上、人口10万人あたり）
 WITH s AS (
   SELECT year, city_code, sex, sum(count) AS n
-  FROM mhlw.jisatsu.suicide_municipality_monthly
+  FROM mhlw.suicide.suicides_by_city_monthly
   WHERE location_basis = '住居地' AND attribute = '年齢階級' AND sex IN ('男', '女')
     AND year BETWEEN 2022 AND 2025
     AND category IN ('20-29歳', '30-39歳', '40-49歳', '50-59歳', '60-69歳', '70-79歳', '80歳以上')
@@ -167,14 +167,14 @@ WITH s AS (
   GROUP BY ALL
 ),
 a AS (
-  SELECT * FROM e_stat.census.census_municipality_age_2025
+  SELECT * FROM e_stat.census.population_by_age_and_city_2025
   WHERE area_level IN ('city', 'town_village', 'ward') AND age_from IS NOT NULL
-    AND NOT (area_level = 'city' AND substr(area, 3, 1) = '1' AND area <> '22130')
-    AND NOT (area_level = 'ward' AND area BETWEEN '22131' AND '22140')
+    AND NOT (area_level = 'city' AND substr(area_code, 3, 1) = '1' AND area_code <> '22130')
+    AND NOT (area_level = 'ward' AND area_code BETWEEN '22131' AND '22140')
 ),
-t AS (SELECT area, sum(population_male + population_female) AS total FROM a GROUP BY 1),
+t AS (SELECT area_code, sum(population_male + population_female) AS total FROM a GROUP BY 1),
 c AS (
-  SELECT a.area, x.sex,
+  SELECT a.area_code, x.sex,
     sum(CASE x.sex WHEN '男' THEN a.population_male ELSE a.population_female END) AS pop
   FROM a CROSS JOIN (VALUES ('男'), ('女')) x(sex)
   WHERE a.age_from >= 20
@@ -184,9 +184,9 @@ u AS (
   SELECT y.year, c.sex, c.pop, coalesce(s.n, 0) AS n,
     CASE WHEN t.total < 10000 THEN 1 WHEN t.total < 50000 THEN 2 WHEN t.total < 200000 THEN 3 ELSE 4 END AS size_order
   FROM c
-  JOIN t USING (area)
+  JOIN t USING (area_code)
   CROSS JOIN (VALUES (2022), (2023), (2024), (2025)) y(year)
-  LEFT JOIN s ON s.city_code = c.area AND s.sex = c.sex AND s.year = y.year
+  LEFT JOIN s ON s.city_code = c.area_code AND s.sex = c.sex AND s.year = y.year
 )
 SELECT year, CASE sex WHEN '男' THEN '男性' ELSE '女性' END AS panel,
   CASE size_order WHEN 1 THEN '1万人未満' WHEN 2 THEN '1〜5万人' WHEN 3 THEN '5〜20万人' ELSE '20万人以上' END AS size_class,
@@ -309,7 +309,7 @@ SELECT * FROM (SELECT * FROM "yearly") WHERE ("panel" = '女性')
 
 本記事は厚生労働省の[地域における自殺の基礎資料](https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000140901.html)の月別・市区町村別の自殺者数（2022〜2025年、確定値）と、総務省の[令和7年国勢調査](https://www.stat.go.jp/data/kokusei/2025/index.html)の市区町村別・年齢別人口を、2026-11-13 時点で集計しています。都市と農村の比較の切り口は Yoshioka ほか（2021）の[研究](https://doi.org/10.1007/s00127-020-01978-7)を参考にしています。
 
-Queriaは、厚生労働省の自殺の統計や国勢調査を、列名・単位・地域コードを統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。本記事で使った[月別・市区町村別の自殺者数のテーブル](/datasets/queria/mhlw/jisatsu/suicide_municipality_monthly)と[2025年国勢調査の年齢別人口のテーブル](/datasets/queria/e_stat/census/census_municipality_age_2025)から、自分の市区町村と同じ規模の市区町村の値を確認できます。
+Queriaは、厚生労働省の自殺の統計や国勢調査を、列名・単位・地域コードを統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。本記事で使った[月別・市区町村別の自殺者数のテーブル](/datasets/queria/mhlw/suicide/suicides_by_city_monthly)と[2025年国勢調査の年齢別人口のテーブル](/datasets/queria/e_stat/census/population_by_age_and_city_2025)から、自分の市区町村と同じ規模の市区町村の値を確認できます。
 
 ## 相談窓口
 
@@ -318,16 +318,16 @@ Queriaは、厚生労働省の自殺の統計や国勢調査を、列名・単�
 ```sql id=age80
 -- 60歳以上の人口に占める80歳以上の割合（人口規模別）。プロットはしない
 WITH a AS (
-  SELECT * FROM e_stat.census.census_municipality_age_2025
+  SELECT * FROM e_stat.census.population_by_age_and_city_2025
   WHERE area_level IN ('city', 'town_village', 'ward') AND age_from IS NOT NULL
-    AND NOT (area_level = 'city' AND substr(area, 3, 1) = '1' AND area <> '22130')
-    AND NOT (area_level = 'ward' AND area BETWEEN '22131' AND '22140')
+    AND NOT (area_level = 'city' AND substr(area_code, 3, 1) = '1' AND area_code <> '22130')
+    AND NOT (area_level = 'ward' AND area_code BETWEEN '22131' AND '22140')
 ),
-t AS (SELECT area, sum(population_male + population_female) AS total FROM a GROUP BY 1)
+t AS (SELECT area_code, sum(population_male + population_female) AS total FROM a GROUP BY 1)
 SELECT CASE WHEN total < 10000 THEN 1 WHEN total < 50000 THEN 2 WHEN total < 200000 THEN 3 ELSE 4 END AS size_order,
   round(100.0 * sum(population_male) FILTER (WHERE age_from >= 80) / sum(population_male) FILTER (WHERE age_from >= 60), 1) AS male_80_share,
   round(100.0 * sum(population_female) FILTER (WHERE age_from >= 80) / sum(population_female) FILTER (WHERE age_from >= 60), 1) AS female_80_share
-FROM a JOIN t USING (area)
+FROM a JOIN t USING (area_code)
 GROUP BY 1
 ORDER BY 1
 ```

@@ -34,7 +34,7 @@ socialAnnounce: |-
 
 学習塾・予備校・通信教育などの教育サービスでは、商圏人口や所得水準に加えて、その地域の家庭が私立と公立のどちらに進学させることが多いかによって、求められる対策が変わります。私立中高に進学する家庭が多い地域では中学受験・高校受験の対策の需要が多く、公立に進学する家庭が多い地域では、公立のトップ校を目指す層や内申点の対策の需要が中心になります。この記事では、高校のうち私立が占める割合を都道府県別に集計し、地域ごとの進学先の傾向を比較しました。
 
-使ったのは、[国土数値情報の学校データ（P29）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P29-v2_0.html)をもとに全国の学校の所在地・学校種別・管理者を収録したテーブル（`school`）です。管理者は国・都道府県・市区町村・民間・その他に分類されています。この記事では管理者が「民間」の学校を私立とし、それ以外の学校はすべて公立として扱います。都道府県は行政区域コード（`admin_code`）の上位2桁で判定しています。
+使ったのは、[国土数値情報の学校データ（P29）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P29-v2_0.html)をもとに全国の学校の所在地・学校種別・管理者を収録したテーブル（`school`）です。管理者は国・都道府県・市区町村・民間・その他に分類されています。この記事では管理者が「民間」の学校を私立とし、それ以外の学校はすべて公立として扱います。都道府県は行政区域コード（`city_code`）の上位2桁で判定しています。
 
 ## 私立の割合は、小学校で1.3％、高等学校で28.8％、大学で70.9％
 
@@ -235,28 +235,28 @@ socialAnnounce: |-
 
 本記事は[国土数値情報の学校データ（P29）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P29-v2_0.html)第2.0版（令和3年）を 2026-07-11 時点で取得して集計しています。令和3年より後の学校の統廃合や新設は含まれていません。所得は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の1人当たり県民所得（`C122101`、2021年度）を使いました。
 
-Queriaは、国土数値情報やe-Statなどの官公庁のオープンデータを、列名・単位・文字コードを統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。本記事で使った[全国の学校所在地テーブル](/datasets/queria/nlftp/facility/school)から、自社の出店候補地の高校の公立・私立の構成を確認し、所得の水準と比較できます。
+Queriaは、国土数値情報やe-Statなどの官公庁のオープンデータを、列名・単位・文字コードを統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。本記事で使った[全国の学校所在地テーブル](/datasets/queria/nlftp/facility/schools)から、自社の出店候補地の高校の公立・私立の構成を確認し、所得の水準と比較できます。
 
 ```sql id=ladder
-SELECT school_class, ROUND(100.0 * SUM(CASE WHEN administrator = '民間' THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct FROM nlftp.facility.school WHERE school_class IN ('幼稚園', '小学校', '中学校', '高等学校', '大学') GROUP BY school_class ORDER BY CASE school_class WHEN '幼稚園' THEN 1 WHEN '小学校' THEN 2 WHEN '中学校' THEN 3 WHEN '高等学校' THEN 4 WHEN '大学' THEN 5 END
+SELECT school_class, ROUND(100.0 * SUM(CASE WHEN administrator = '民間' THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct FROM nlftp.facility.schools WHERE school_class IN ('幼稚園', '小学校', '中学校', '高等学校', '大学') GROUP BY school_class ORDER BY CASE school_class WHEN '幼稚園' THEN 1 WHEN '小学校' THEN 2 WHEN '中学校' THEN 3 WHEN '高等学校' THEN 4 WHEN '大学' THEN 5 END
 ```
 
 ```sql id=rank_top
-WITH agg AS (SELECT substr(s.admin_code, 1, 2) AS pcode, ROUND(100.0 * SUM(CASE WHEN s.administrator = '民間' THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct FROM nlftp.facility.school s WHERE s.school_class = '高等学校' GROUP BY 1), ranked AS (SELECT p.prefecture_name AS area_name, a.pct, ROW_NUMBER() OVER (ORDER BY a.pct DESC, p.prefecture_name) AS rn FROM agg a JOIN nlftp.boundary.prefecture p ON a.pcode = p.prefecture_code) SELECT area_name, pct FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH agg AS (SELECT substr(s.city_code, 1, 2) AS pcode, ROUND(100.0 * SUM(CASE WHEN s.administrator = '民間' THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct FROM nlftp.facility.schools s WHERE s.school_class = '高等学校' GROUP BY 1), ranked AS (SELECT p.prefecture AS area_name, a.pct, ROW_NUMBER() OVER (ORDER BY a.pct DESC, p.prefecture) AS rn FROM agg a JOIN nlftp.boundary.prefectures p ON a.pcode = p.prefecture_code) SELECT area_name, pct FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=rank_mid
-WITH agg AS (SELECT substr(s.admin_code, 1, 2) AS pcode, ROUND(100.0 * SUM(CASE WHEN s.administrator = '民間' THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct FROM nlftp.facility.school s WHERE s.school_class = '高等学校' GROUP BY 1), ranked AS (SELECT p.prefecture_name AS area_name, a.pct, ROW_NUMBER() OVER (ORDER BY a.pct DESC, p.prefecture_name) AS rn FROM agg a JOIN nlftp.boundary.prefecture p ON a.pcode = p.prefecture_code) SELECT area_name, pct FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH agg AS (SELECT substr(s.city_code, 1, 2) AS pcode, ROUND(100.0 * SUM(CASE WHEN s.administrator = '民間' THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct FROM nlftp.facility.schools s WHERE s.school_class = '高等学校' GROUP BY 1), ranked AS (SELECT p.prefecture AS area_name, a.pct, ROW_NUMBER() OVER (ORDER BY a.pct DESC, p.prefecture) AS rn FROM agg a JOIN nlftp.boundary.prefectures p ON a.pcode = p.prefecture_code) SELECT area_name, pct FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=rank_bottom
-WITH agg AS (SELECT substr(s.admin_code, 1, 2) AS pcode, ROUND(100.0 * SUM(CASE WHEN s.administrator = '民間' THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct FROM nlftp.facility.school s WHERE s.school_class = '高等学校' GROUP BY 1), ranked AS (SELECT p.prefecture_name AS area_name, a.pct, ROW_NUMBER() OVER (ORDER BY a.pct DESC, p.prefecture_name) AS rn FROM agg a JOIN nlftp.boundary.prefecture p ON a.pcode = p.prefecture_code) SELECT area_name, pct FROM ranked WHERE rn > 37 ORDER BY rn
+WITH agg AS (SELECT substr(s.city_code, 1, 2) AS pcode, ROUND(100.0 * SUM(CASE WHEN s.administrator = '民間' THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct FROM nlftp.facility.schools s WHERE s.school_class = '高等学校' GROUP BY 1), ranked AS (SELECT p.prefecture AS area_name, a.pct, ROW_NUMBER() OVER (ORDER BY a.pct DESC, p.prefecture) AS rn FROM agg a JOIN nlftp.boundary.prefectures p ON a.pcode = p.prefecture_code) SELECT area_name, pct FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=map_data
-WITH agg AS (SELECT substr(s.admin_code, 1, 2) AS pcode, ROUND(100.0 * SUM(CASE WHEN s.administrator = '民間' THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct FROM nlftp.facility.school s WHERE s.school_class = '高等学校' GROUP BY 1) SELECT p.prefecture_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, a.pct AS value, ROW_NUMBER() OVER (ORDER BY p.prefecture_name) - 1 AS row_id FROM agg a JOIN nlftp.boundary.prefecture p ON a.pcode = p.prefecture_code
+WITH agg AS (SELECT substr(s.city_code, 1, 2) AS pcode, ROUND(100.0 * SUM(CASE WHEN s.administrator = '民間' THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct FROM nlftp.facility.schools s WHERE s.school_class = '高等学校' GROUP BY 1) SELECT p.prefecture AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, a.pct AS value, ROW_NUMBER() OVER (ORDER BY p.prefecture) - 1 AS row_id FROM agg a JOIN nlftp.boundary.prefectures p ON a.pcode = p.prefecture_code
 ```
 
 ```sql id=scatter
-WITH agg AS (SELECT substr(s.admin_code, 1, 2) AS pcode, ROUND(100.0 * SUM(CASE WHEN s.administrator = '民間' THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct FROM nlftp.facility.school s WHERE s.school_class = '高等学校' GROUP BY 1) SELECT p.prefecture_name AS area_name, a.pct AS pct, TRY_CAST(i.value AS DOUBLE) AS income FROM agg a JOIN nlftp.boundary.prefecture p ON a.pcode = p.prefecture_code JOIN e_stat.ssds.c_pref_economy i ON i.area_name = p.prefecture_name AND i.cat01 = 'C122101' AND i.year = 2021 WHERE TRY_CAST(i.value AS DOUBLE) IS NOT NULL
+WITH agg AS (SELECT substr(s.city_code, 1, 2) AS pcode, ROUND(100.0 * SUM(CASE WHEN s.administrator = '民間' THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct FROM nlftp.facility.schools s WHERE s.school_class = '高等学校' GROUP BY 1) SELECT p.prefecture AS area_name, a.pct AS pct, TRY_CAST(i.value AS DOUBLE) AS income FROM agg a JOIN nlftp.boundary.prefectures p ON a.pcode = p.prefecture_code JOIN e_stat.social_demographic_statistics.economic_base_by_prefecture_annual i ON i.area_name = p.prefecture AND i.item_code = 'C122101' AND i.year = 2021 WHERE TRY_CAST(i.value AS DOUBLE) IS NOT NULL
 ```

@@ -24,7 +24,7 @@ sources:
   - title: 住宅・土地統計調査
     url: https://www.stat.go.jp/data/jyutaku/index.html
     publisher: 総務省統計局
-agentHint: e_stat.ssds.h_pref_housing の着工新設住宅戸数（H1800）と除却住宅戸数（H1901）を、自分の県について2000年度から2024年度まで年ごとに出して。着工100戸あたりの除却戸数も年ごとに計算して、隣の県と並べて
+agentHint: e_stat.social_demographic_statistics.housing_by_prefecture_annual の着工新設住宅戸数（H1800）と除却住宅戸数（H1901）を、自分の県について2000年度から2024年度まで年ごとに出して。着工100戸あたりの除却戸数も年ごとに計算して、隣の県と並べて
 socialAnnounce: |-
   住宅の着工と取り壊しを都道府県別に25年分並べました。
 
@@ -39,7 +39,7 @@ socialAnnounce: |-
 
 ## 25年間の累計で、着工100戸に対して取り壊しは12.5戸
 
-e-Stat「社会・人口統計体系」の都道府県別の居住データ（`h_pref_housing`）を使います。住宅の出入りに関わる項目は次の4つです。
+e-Stat「社会・人口統計体系」の都道府県別の居住データ（`housing_by_prefecture_annual`）を使います。住宅の出入りに関わる項目は次の4つです。
 
 | コード | 内容             |
 | ------ | ---------------- |
@@ -288,28 +288,28 @@ e-Stat「社会・人口統計体系」の都道府県別の居住データ（`h
 
 本記事は e-Stat の[社会・人口統計体系](https://www.e-stat.go.jp/stat-search/database?statdisp_id=0000010108)から、居住分野と人口・世帯分野の都道府県別データを2026年8月25日時点で取得して集計しています。着工新設住宅戸数と除却住宅戸数は国土交通省の[建築動態統計調査](https://www.mlit.go.jp/statistics/details/t-other-2_tk_000214.html)、空き家数と総住宅数は総務省の[住宅・土地統計調査](https://www.stat.go.jp/data/jyutaku/index.html)、総人口は国勢調査と人口推計が元データです。着工と除却は年度の値、空き家数と総住宅数は調査年10月1日時点の値です。
 
-Queriaは、社会・人口統計体系の都道府県別データを、列名・単位・文字コードを統一し、都道府県や年度で結合できる形にして、テーブルと列の説明を付けて公開しています。本記事で使った[居住テーブル](/datasets/queria/e_stat/ssds/h_pref_housing)から、担当する県の除却戸数を年ごとに確認したり、[人口・世帯テーブル](/datasets/queria/e_stat/ssds/a_pref_population)と結合して世帯数の推移と並べたりできます。
+Queriaは、社会・人口統計体系の都道府県別データを、列名・単位・文字コードを統一し、都道府県や年度で結合できる形にして、テーブルと列の説明を付けて公開しています。本記事で使った[居住テーブル](/datasets/queria/e_stat/social_demographic_statistics/housing_by_prefecture_annual)から、担当する県の除却戸数を年ごとに確認したり、[人口・世帯テーブル](/datasets/queria/e_stat/social_demographic_statistics/population_and_households_by_prefecture_annual)と結合して世帯数の推移と並べたりできます。
 
 ```sql id=flow
-SELECT year, SUM(CASE WHEN cat01 = 'H1800' THEN TRY_CAST(value AS DOUBLE) END) / 10000 AS starts_man, SUM(CASE WHEN cat01 = 'H1901' THEN TRY_CAST(value AS DOUBLE) END) / 10000 AS removed_man FROM e_stat.ssds.h_pref_housing WHERE area_name = '全国' AND cat01 IN ('H1800', 'H1901') AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2000 AND 2024 GROUP BY year ORDER BY year
+SELECT year, SUM(CASE WHEN item_code = 'H1800' THEN TRY_CAST(value AS DOUBLE) END) / 10000 AS starts_man, SUM(CASE WHEN item_code = 'H1901' THEN TRY_CAST(value AS DOUBLE) END) / 10000 AS removed_man FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE area_name = '全国' AND item_code IN ('H1800', 'H1901') AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2000 AND 2024 GROUP BY year ORDER BY year
 ```
 
 ```sql id=vacancy
-SELECT year, SUM(TRY_CAST(value AS DOUBLE)) / 10000 AS vacant_man FROM e_stat.ssds.h_pref_housing WHERE area_name = '全国' AND cat01 = 'H110202' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 GROUP BY year ORDER BY year
+SELECT year, SUM(TRY_CAST(value AS DOUBLE)) / 10000 AS vacant_man FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE area_name = '全国' AND item_code = 'H110202' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 GROUP BY year ORDER BY year
 ```
 
 ```sql id=pref_top
-WITH agg AS (SELECT area_name, SUM(CASE WHEN cat01 = 'H1800' THEN TRY_CAST(value AS DOUBLE) END) AS starts, SUM(CASE WHEN cat01 = 'H1901' THEN TRY_CAST(value AS DOUBLE) END) AS removed FROM e_stat.ssds.h_pref_housing WHERE area_name <> '全国' AND cat01 IN ('H1800', 'H1901') AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2000 AND 2024 GROUP BY area_name), ranked AS (SELECT area_name, removed / starts * 100 AS ratio, ROW_NUMBER() OVER (ORDER BY removed / starts * 100 DESC, area_name) AS rn FROM agg) SELECT area_name, ratio FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH agg AS (SELECT area_name, SUM(CASE WHEN item_code = 'H1800' THEN TRY_CAST(value AS DOUBLE) END) AS starts, SUM(CASE WHEN item_code = 'H1901' THEN TRY_CAST(value AS DOUBLE) END) AS removed FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE area_name <> '全国' AND item_code IN ('H1800', 'H1901') AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2000 AND 2024 GROUP BY area_name), ranked AS (SELECT area_name, removed / starts * 100 AS ratio, ROW_NUMBER() OVER (ORDER BY removed / starts * 100 DESC, area_name) AS rn FROM agg) SELECT area_name, ratio FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=pref_mid
-WITH agg AS (SELECT area_name, SUM(CASE WHEN cat01 = 'H1800' THEN TRY_CAST(value AS DOUBLE) END) AS starts, SUM(CASE WHEN cat01 = 'H1901' THEN TRY_CAST(value AS DOUBLE) END) AS removed FROM e_stat.ssds.h_pref_housing WHERE area_name <> '全国' AND cat01 IN ('H1800', 'H1901') AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2000 AND 2024 GROUP BY area_name), ranked AS (SELECT area_name, removed / starts * 100 AS ratio, ROW_NUMBER() OVER (ORDER BY removed / starts * 100 DESC, area_name) AS rn FROM agg) SELECT area_name, ratio FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH agg AS (SELECT area_name, SUM(CASE WHEN item_code = 'H1800' THEN TRY_CAST(value AS DOUBLE) END) AS starts, SUM(CASE WHEN item_code = 'H1901' THEN TRY_CAST(value AS DOUBLE) END) AS removed FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE area_name <> '全国' AND item_code IN ('H1800', 'H1901') AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2000 AND 2024 GROUP BY area_name), ranked AS (SELECT area_name, removed / starts * 100 AS ratio, ROW_NUMBER() OVER (ORDER BY removed / starts * 100 DESC, area_name) AS rn FROM agg) SELECT area_name, ratio FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=pref_bottom
-WITH agg AS (SELECT area_name, SUM(CASE WHEN cat01 = 'H1800' THEN TRY_CAST(value AS DOUBLE) END) AS starts, SUM(CASE WHEN cat01 = 'H1901' THEN TRY_CAST(value AS DOUBLE) END) AS removed FROM e_stat.ssds.h_pref_housing WHERE area_name <> '全国' AND cat01 IN ('H1800', 'H1901') AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2000 AND 2024 GROUP BY area_name), ranked AS (SELECT area_name, removed / starts * 100 AS ratio, ROW_NUMBER() OVER (ORDER BY removed / starts * 100 DESC, area_name) AS rn FROM agg) SELECT area_name, ratio FROM ranked WHERE rn > 37 ORDER BY rn
+WITH agg AS (SELECT area_name, SUM(CASE WHEN item_code = 'H1800' THEN TRY_CAST(value AS DOUBLE) END) AS starts, SUM(CASE WHEN item_code = 'H1901' THEN TRY_CAST(value AS DOUBLE) END) AS removed FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE area_name <> '全国' AND item_code IN ('H1800', 'H1901') AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2000 AND 2024 GROUP BY area_name), ranked AS (SELECT area_name, removed / starts * 100 AS ratio, ROW_NUMBER() OVER (ORDER BY removed / starts * 100 DESC, area_name) AS rn FROM agg) SELECT area_name, ratio FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=scatter
-WITH agg AS (SELECT area_name, SUM(CASE WHEN cat01 = 'H1800' THEN TRY_CAST(value AS DOUBLE) END) AS starts, SUM(CASE WHEN cat01 = 'H1901' THEN TRY_CAST(value AS DOUBLE) END) AS removed FROM e_stat.ssds.h_pref_housing WHERE area_name <> '全国' AND cat01 IN ('H1800', 'H1901') AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2000 AND 2024 GROUP BY area_name), vac AS (SELECT area_name, MAX(CASE WHEN cat01 = 'H110202' THEN TRY_CAST(value AS DOUBLE) END) AS vacant, MAX(CASE WHEN cat01 = 'H1100' THEN TRY_CAST(value AS DOUBLE) END) AS total FROM e_stat.ssds.h_pref_housing WHERE area_name <> '全国' AND cat01 IN ('H110202', 'H1100') AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_name), pop AS (SELECT area_name, MAX(CASE WHEN year = 2000 THEN TRY_CAST(value AS DOUBLE) END) AS p2000, MAX(CASE WHEN year = 2024 THEN TRY_CAST(value AS DOUBLE) END) AS p2024 FROM e_stat.ssds.a_pref_population WHERE area_name <> '全国' AND cat01 = 'A1101' AND year IN (2000, 2024) AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_name) SELECT agg.area_name, vac.vacant / vac.total * 100 AS vacancy_rate, agg.removed / agg.starts * 100 AS ratio, (pop.p2024 / pop.p2000 - 1) * 100 AS pop_change FROM agg JOIN vac ON agg.area_name = vac.area_name JOIN pop ON agg.area_name = pop.area_name ORDER BY vacancy_rate
+WITH agg AS (SELECT area_name, SUM(CASE WHEN item_code = 'H1800' THEN TRY_CAST(value AS DOUBLE) END) AS starts, SUM(CASE WHEN item_code = 'H1901' THEN TRY_CAST(value AS DOUBLE) END) AS removed FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE area_name <> '全国' AND item_code IN ('H1800', 'H1901') AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year BETWEEN 2000 AND 2024 GROUP BY area_name), vac AS (SELECT area_name, MAX(CASE WHEN item_code = 'H110202' THEN TRY_CAST(value AS DOUBLE) END) AS vacant, MAX(CASE WHEN item_code = 'H1100' THEN TRY_CAST(value AS DOUBLE) END) AS total FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE area_name <> '全国' AND item_code IN ('H110202', 'H1100') AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_name), pop AS (SELECT area_name, MAX(CASE WHEN year = 2000 THEN TRY_CAST(value AS DOUBLE) END) AS p2000, MAX(CASE WHEN year = 2024 THEN TRY_CAST(value AS DOUBLE) END) AS p2024 FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE area_name <> '全国' AND item_code = 'A1101' AND year IN (2000, 2024) AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_name) SELECT agg.area_name, vac.vacant / vac.total * 100 AS vacancy_rate, agg.removed / agg.starts * 100 AS ratio, (pop.p2024 / pop.p2000 - 1) * 100 AS pop_change FROM agg JOIN vac ON agg.area_name = vac.area_name JOIN pop ON agg.area_name = pop.area_name ORDER BY vacancy_rate
 ```

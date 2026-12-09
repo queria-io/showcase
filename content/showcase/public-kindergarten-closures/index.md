@@ -144,14 +144,14 @@ socialAnnounce: |-
 
 ```sql id=sch
 WITH m AS (
-  SELECT COALESCE(municipality_code, area_code) AS mcode,
-         pref_name || COALESCE(county_name, '') || municipality_name AS k1,
-         pref_name || COALESCE(designated_city_name, '') || municipality_name AS k2
-  FROM soumu.code.municipality WHERE area_kind IN ('municipality', 'ward')
+  SELECT COALESCE(city_code, area_code) AS mcode,
+         prefecture || COALESCE(county, '') || city_and_county AS k1,
+         prefecture || COALESCE(designated_city, '') || city_and_county AS k2
+  FROM soumu.code.municipalities WHERE area_kind IN ('municipality', 'ward')
 ), keys AS (
   SELECT mcode, k1 AS k FROM m
   UNION SELECT mcode, k2 FROM m
-  UNION SELECT area_code, pref_name || designated_city_name FROM soumu.code.municipality WHERE area_kind = 'designated_city'
+  UNION SELECT area_code, prefecture || designated_city FROM soumu.code.municipalities WHERE area_kind = 'designated_city'
 )
 SELECT s.school_code, s.school_type_code, s.establishment, s.valid_from, s.valid_to, s.successor_school_codes, keys.mcode
 FROM mext.school_codes.schools s JOIN keys ON starts_with(regexp_replace(s.address, '^北海道[^市町村郡]{1,4}郡', '北海道'), keys.k)
@@ -161,8 +161,8 @@ QUALIFY row_number() OVER (PARTITION BY s.school_code ORDER BY length(keys.k) DE
 
 ```sql id=muni_stat
 WITH muni AS (
-  SELECT area_code AS mcode, pref_name || COALESCE(designated_city_name, '') || COALESCE(county_name, '') || municipality_name AS label
-  FROM soumu.code.municipality WHERE is_municipality AND area_kind IN ('municipality', 'designated_city')
+  SELECT area_code AS mcode, prefecture || COALESCE(designated_city, '') || COALESCE(county, '') || city_and_county AS label
+  FROM soumu.code.municipalities WHERE is_municipality AND area_kind IN ('municipality', 'designated_city')
 ), agg AS (
   SELECT mu.mcode, mu.label,
     count(sch.school_code) FILTER (WHERE sch.establishment = 'public' AND sch.valid_from <= DATE '2021-05-27' AND (sch.valid_to IS NULL OR sch.valid_to > DATE '2021-05-27')) AS pub21,
@@ -277,8 +277,8 @@ GROUP BY ALL ORDER BY 1, 2
 
 ```sql id=pref_rank
 WITH r AS (
-  SELECT m.pref_name AS pref, sum(k21) AS k21, sum(k26) AS k26, 100.0 * (sum(k21) - sum(k26)) / sum(k21) AS rate
-  FROM muni_stat x JOIN soumu.code.municipality m ON m.area_code = x.mcode
+  SELECT m.prefecture AS pref, sum(k21) AS k21, sum(k26) AS k26, 100.0 * (sum(k21) - sum(k26)) / sum(k21) AS rate
+  FROM muni_stat x JOIN soumu.code.municipalities m ON m.area_code = x.mcode
   GROUP BY 1 HAVING sum(k21) >= 10
 ), ranked AS (SELECT *, ROW_NUMBER() OVER (ORDER BY rate DESC, pref) AS rn, count(*) OVER () AS cnt FROM r)
 SELECT pref, k21, k26, rate,
@@ -289,7 +289,7 @@ FROM ranked ORDER BY rn
 ```sql id=muni_map
 -- 政令指定都市は区の境界で描くため、市の値を区に配る。集計には使わない
 SELECT w.area_code AS mcode, s.label, s.pub21, s.pub26, s.k21, s.k26, s.change
-FROM muni_stat s JOIN soumu.code.municipality w ON w.municipality_code = s.mcode AND w.area_kind = 'ward'
+FROM muni_stat s JOIN soumu.code.municipalities w ON w.city_code = s.mcode AND w.area_kind = 'ward'
 UNION ALL
-SELECT mcode, label, pub21, pub26, k21, k26, change FROM muni_stat WHERE mcode NOT IN (SELECT municipality_code FROM soumu.code.municipality WHERE area_kind = 'ward')
+SELECT mcode, label, pub21, pub26, k21, k26, change FROM muni_stat WHERE mcode NOT IN (SELECT city_code FROM soumu.code.municipalities WHERE area_kind = 'ward')
 ```

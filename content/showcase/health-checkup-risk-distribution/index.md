@@ -37,7 +37,7 @@ socialAnnounce: |-
 
 ## 3つの指標と集計の範囲
 
-使用するのは厚生労働省NDBオープンデータの特定健診 検査値分布（`mhlw.ndb.health_checkup`）です。2023年度分として、BMI・腹囲・血圧・血糖・脂質・肝機能・腎機能・尿検査・眼底検査など25の検査項目が収録されており、それぞれ検査値の階級（`value_class`）× 年齢階級（`age_class`、40〜74歳の5歳刻み7階級）× 性別 × 都道府県別に件数（`count`）を持ちます。都道府県には47都道府県のほか「都道府県判別不可」という区分があり、全国の値には含め、県別の集計では除外します。
+使用するのは厚生労働省NDBオープンデータの特定健診 検査値分布（`mhlw.health_checkups.checkup_results_by_prefecture`）です。2023年度分として、BMI・腹囲・血圧・血糖・脂質・肝機能・腎機能・尿検査・眼底検査など25の検査項目が収録されており、それぞれ検査値の階級（`value_class`）× 年齢階級（`age_class`、40〜74歳の5歳刻み7階級）× 性別 × 都道府県別に件数（`count`）を持ちます。都道府県には47都道府県のほか「都道府県判別不可」という区分があり、全国の値には含め、県別の集計では除外します。
 
 本記事で使う3つの指標と、集計する範囲は次のとおりです。基準以上の割合は、該当する階級の件数の合計を、その検査項目の全階級の件数の合計で割った値です。検査項目ごとに実施件数が異なるので、指標ごとに分母は異なります。
 
@@ -50,7 +50,7 @@ socialAnnounce: |-
 全国の件数と割合です。
 
 ```sql id=table_1
-SELECT '肥満（BMI 25以上・男性）' AS 指標, SUM(count) AS 検査件数, ROUND(100.0 * SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) / SUM(count), 1) AS '該当割合（%）' FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = 'BMI' AND sex = '男' UNION ALL SELECT '肥満（BMI 25以上・女性）', SUM(count), ROUND(100.0 * SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) / SUM(count), 1) FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = 'BMI' AND sex = '女' UNION ALL SELECT '収縮期血圧 140mmHg以上（男女計）', SUM(count), ROUND(100.0 * SUM(CASE WHEN value_class IN ('140以上160未満','160以上180未満','180以上') THEN count ELSE 0 END) / SUM(count), 1) FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = '収縮期血圧' UNION ALL SELECT 'HbA1c 6.5%以上（男女計）', SUM(count), ROUND(100.0 * SUM(CASE WHEN value_class IN ('6.5以上8.0未満','8.0以上8.4未満','8.4以上') THEN count ELSE 0 END) / SUM(count), 1) FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = 'HbA1C'
+SELECT '肥満（BMI 25以上・男性）' AS 指標, SUM(count) AS 検査件数, ROUND(100.0 * SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) / SUM(count), 1) AS '該当割合（%）' FROM mhlw.health_checkups.checkup_results_by_prefecture WHERE fiscal_year = 2023 AND test_item = 'BMI' AND sex = '男' UNION ALL SELECT '肥満（BMI 25以上・女性）', SUM(count), ROUND(100.0 * SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) / SUM(count), 1) FROM mhlw.health_checkups.checkup_results_by_prefecture WHERE fiscal_year = 2023 AND test_item = 'BMI' AND sex = '女' UNION ALL SELECT '収縮期血圧 140mmHg以上（男女計）', SUM(count), ROUND(100.0 * SUM(CASE WHEN value_class IN ('140以上160未満','160以上180未満','180以上') THEN count ELSE 0 END) / SUM(count), 1) FROM mhlw.health_checkups.checkup_results_by_prefecture WHERE fiscal_year = 2023 AND test_item = '収縮期血圧' UNION ALL SELECT 'HbA1c 6.5%以上（男女計）', SUM(count), ROUND(100.0 * SUM(CASE WHEN value_class IN ('6.5以上8.0未満','8.0以上8.4未満','8.4以上') THEN count ELSE 0 END) / SUM(count), 1) FROM mhlw.health_checkups.checkup_results_by_prefecture WHERE fiscal_year = 2023 AND test_item = 'HbA1C'
 ```
 
 ```spec
@@ -411,44 +411,44 @@ BMIの検査件数は男女合わせて約3,094万件です。受診者全体で
 
 本記事は厚生労働省の[第11回NDBオープンデータ](https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000177221_00017.html)に収録された[特定健康診査](https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000161103.html)の検査値分布を 2026-07-16 時点で取得して集計しています。対象は2023年度（`fiscal_year = 2023`）に実施された特定健診で、受診者は40〜74歳です。
 
-Queriaは、NDBオープンデータなどの官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[特定健診 検査値分布テーブル](/datasets/queria/mhlw/ndb/health_checkup)には腹囲・中性脂肪・肝機能など残りの20あまりの検査項目も収録されており、ほかの指標や地域についても同じ方法で割合を集計できます。
+Queriaは、NDBオープンデータなどの官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[特定健診 検査値分布テーブル](/datasets/queria/mhlw/health_checkups/checkup_results_by_prefecture)には腹囲・中性脂肪・肝機能など残りの20あまりの検査項目も収録されており、ほかの指標や地域についても同じ方法で割合を集計できます。
 
 ```sql id=bmi_m
-SELECT age_class, ROUND(100.0 * SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = 'BMI' AND sex = '男' GROUP BY age_class ORDER BY age_class
+SELECT age_class, ROUND(100.0 * SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct FROM mhlw.health_checkups.checkup_results_by_prefecture WHERE fiscal_year = 2023 AND test_item = 'BMI' AND sex = '男' GROUP BY age_class ORDER BY age_class
 ```
 
 ```sql id=bmi_f
-SELECT age_class, ROUND(100.0 * SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = 'BMI' AND sex = '女' GROUP BY age_class ORDER BY age_class
+SELECT age_class, ROUND(100.0 * SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct FROM mhlw.health_checkups.checkup_results_by_prefecture WHERE fiscal_year = 2023 AND test_item = 'BMI' AND sex = '女' GROUP BY age_class ORDER BY age_class
 ```
 
 ```sql id=bp_m
-SELECT age_class, ROUND(100.0 * SUM(CASE WHEN value_class IN ('140以上160未満','160以上180未満','180以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = '収縮期血圧' AND sex = '男' GROUP BY age_class ORDER BY age_class
+SELECT age_class, ROUND(100.0 * SUM(CASE WHEN value_class IN ('140以上160未満','160以上180未満','180以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct FROM mhlw.health_checkups.checkup_results_by_prefecture WHERE fiscal_year = 2023 AND test_item = '収縮期血圧' AND sex = '男' GROUP BY age_class ORDER BY age_class
 ```
 
 ```sql id=bp_f
-SELECT age_class, ROUND(100.0 * SUM(CASE WHEN value_class IN ('140以上160未満','160以上180未満','180以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = '収縮期血圧' AND sex = '女' GROUP BY age_class ORDER BY age_class
+SELECT age_class, ROUND(100.0 * SUM(CASE WHEN value_class IN ('140以上160未満','160以上180未満','180以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct FROM mhlw.health_checkups.checkup_results_by_prefecture WHERE fiscal_year = 2023 AND test_item = '収縮期血圧' AND sex = '女' GROUP BY age_class ORDER BY age_class
 ```
 
 ```sql id=hba1c_m
-SELECT age_class, ROUND(100.0 * SUM(CASE WHEN value_class IN ('6.5以上8.0未満','8.0以上8.4未満','8.4以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = 'HbA1C' AND sex = '男' GROUP BY age_class ORDER BY age_class
+SELECT age_class, ROUND(100.0 * SUM(CASE WHEN value_class IN ('6.5以上8.0未満','8.0以上8.4未満','8.4以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct FROM mhlw.health_checkups.checkup_results_by_prefecture WHERE fiscal_year = 2023 AND test_item = 'HbA1C' AND sex = '男' GROUP BY age_class ORDER BY age_class
 ```
 
 ```sql id=hba1c_f
-SELECT age_class, ROUND(100.0 * SUM(CASE WHEN value_class IN ('6.5以上8.0未満','8.0以上8.4未満','8.4以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = 'HbA1C' AND sex = '女' GROUP BY age_class ORDER BY age_class
+SELECT age_class, ROUND(100.0 * SUM(CASE WHEN value_class IN ('6.5以上8.0未満','8.0以上8.4未満','8.4以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct FROM mhlw.health_checkups.checkup_results_by_prefecture WHERE fiscal_year = 2023 AND test_item = 'HbA1C' AND sex = '女' GROUP BY age_class ORDER BY age_class
 ```
 
 ```sql id=bmi_top
-WITH ranked AS (SELECT prefecture, ROUND(100.0 * SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct, ROW_NUMBER() OVER (ORDER BY SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) * 1.0 / SUM(count) DESC, prefecture) AS rn FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = 'BMI' AND sex = '男' AND prefecture != '都道府県判別不可' GROUP BY prefecture) SELECT prefecture, pct FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH ranked AS (SELECT prefecture, ROUND(100.0 * SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct, ROW_NUMBER() OVER (ORDER BY SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) * 1.0 / SUM(count) DESC, prefecture) AS rn FROM mhlw.health_checkups.checkup_results_by_prefecture WHERE fiscal_year = 2023 AND test_item = 'BMI' AND sex = '男' AND prefecture != '都道府県判別不可' GROUP BY prefecture) SELECT prefecture, pct FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=bmi_mid
-WITH ranked AS (SELECT prefecture, ROUND(100.0 * SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct, ROW_NUMBER() OVER (ORDER BY SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) * 1.0 / SUM(count) DESC, prefecture) AS rn FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = 'BMI' AND sex = '男' AND prefecture != '都道府県判別不可' GROUP BY prefecture) SELECT prefecture, pct FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH ranked AS (SELECT prefecture, ROUND(100.0 * SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct, ROW_NUMBER() OVER (ORDER BY SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) * 1.0 / SUM(count) DESC, prefecture) AS rn FROM mhlw.health_checkups.checkup_results_by_prefecture WHERE fiscal_year = 2023 AND test_item = 'BMI' AND sex = '男' AND prefecture != '都道府県判別不可' GROUP BY prefecture) SELECT prefecture, pct FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=bmi_bottom
-WITH ranked AS (SELECT prefecture, ROUND(100.0 * SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct, ROW_NUMBER() OVER (ORDER BY SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) * 1.0 / SUM(count) DESC, prefecture) AS rn FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = 'BMI' AND sex = '男' AND prefecture != '都道府県判別不可' GROUP BY prefecture) SELECT prefecture, pct FROM ranked WHERE rn > 37 ORDER BY rn
+WITH ranked AS (SELECT prefecture, ROUND(100.0 * SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct, ROW_NUMBER() OVER (ORDER BY SUM(CASE WHEN value_class IN ('25.0以上30.0未満','30.0以上35.0未満','35.0以上40.0未満','40.0以上') THEN count ELSE 0 END) * 1.0 / SUM(count) DESC, prefecture) AS rn FROM mhlw.health_checkups.checkup_results_by_prefecture WHERE fiscal_year = 2023 AND test_item = 'BMI' AND sex = '男' AND prefecture != '都道府県判別不可' GROUP BY prefecture) SELECT prefecture, pct FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=bp_map
-WITH bp AS (SELECT prefecture, ROUND(100.0 * SUM(CASE WHEN value_class IN ('140以上160未満','160以上180未満','180以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct FROM mhlw.ndb.health_checkup WHERE fiscal_year = 2023 AND test_item = '収縮期血圧' AND prefecture != '都道府県判別不可' GROUP BY prefecture) SELECT b.prefecture AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, b.pct AS value, ROW_NUMBER() OVER (ORDER BY b.prefecture) - 1 AS row_id FROM bp b JOIN nlftp.boundary.prefecture p ON b.prefecture = p.prefecture_name
+WITH bp AS (SELECT prefecture, ROUND(100.0 * SUM(CASE WHEN value_class IN ('140以上160未満','160以上180未満','180以上') THEN count ELSE 0 END) / SUM(count), 2) AS pct FROM mhlw.health_checkups.checkup_results_by_prefecture WHERE fiscal_year = 2023 AND test_item = '収縮期血圧' AND prefecture != '都道府県判別不可' GROUP BY prefecture) SELECT b.prefecture AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, b.pct AS value, ROW_NUMBER() OVER (ORDER BY b.prefecture) - 1 AS row_id FROM bp b JOIN nlftp.boundary.prefectures p ON b.prefecture = p.prefecture
 ```

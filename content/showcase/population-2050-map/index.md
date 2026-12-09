@@ -55,7 +55,7 @@ socialAnnounce: |-
 
 ## 1,883市区町村のうち1,779で人口が減り、中央値は33.5%減
 
-社人研の将来推計人口を男女・5歳階級別に持つテーブル（`ipss.regional_projection.population`）です。市区町村の単位は、政令指定都市を区ごとに分けた1,883です。福島県の浜通り13市町村は、推計が1つにまとめられていて市町村ごとの推計が無いため除いています。2020年は国勢調査の人口、2050年は推計値です。
+社人研の将来推計人口を男女・5歳階級別に持つテーブル（`ipss.regional_projection.population_by_city`）です。市区町村の単位は、政令指定都市を区ごとに分けた1,883です。福島県の浜通り13市町村は、推計が1つにまとめられていて市町村ごとの推計が無いため除いています。2020年は国勢調査の人口、2050年は推計値です。
 
 2050年の人口が2020年より少ない市区町村は1,779で、全体の94.5%です。増減率の幅ごとに集計すると、半分を下回る（50%以上減る）市区町村が342、30〜50%減るのが715あります。
 
@@ -82,7 +82,7 @@ SELECT
     WHEN sum(population) FILTER (WHERE year = 2020) < 200000 THEN 3
     ELSE 4
   END AS size_order
-FROM ipss.regional_projection.population
+FROM ipss.regional_projection.population_by_city
 WHERE area_level IN ('city', 'town_village', 'ward')
 GROUP BY city_code
 ```
@@ -215,7 +215,7 @@ FROM muni
 
 本記事は、国立社会保障・人口問題研究所の[日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)を、2026年11月12日時点で集計しています。2020年は国勢調査の人口、2025年以降は推計値です。福島県の浜通り13市町村は推計が1つにまとめられているため、地図と集計から除いています。
 
-Queria は社人研の将来推計人口を、市区町村・男女・5歳階級ごとに1行のテーブルにして、列の説明を付けて公開しています。本記事で使った[将来推計人口のテーブル](/datasets/queria/ipss/regional_projection/population)から、自分の町と周りの市町村の年齢別の推移を確認できます。
+Queria は社人研の将来推計人口を、市区町村・男女・5歳階級ごとに1行のテーブルにして、列の説明を付けて公開しています。本記事で使った[将来推計人口のテーブル](/datasets/queria/ipss/regional_projection/population_by_city)から、自分の町と周りの市町村の年齢別の推移を確認できます。
 
 ```sql id=muni_map
 SELECT city_code, change_pct, label || '：' || change_pct || '%' AS label
