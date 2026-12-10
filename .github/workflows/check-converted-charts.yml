@@ -1,0 +1,26 @@
+name: Check converted charts
+
+on:
+  pull_request:
+    paths:
+      - "content/showcase/**"
+      - ".github/scripts/*normalized_stacks.py"
+      - ".github/workflows/check-converted-charts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  normalized-stacks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install "PyYAML>=6,<7"
+      # The normalization contract comes from the original chart specs.
+      - run: python .github/scripts/check_normalized_stacks.py --before-ref 8d02ad9^
+      - run: python -m unittest discover -s .github/scripts -p 'test_check_normalized_stacks.py'
