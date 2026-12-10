@@ -95,10 +95,9 @@ socialAnnounce: |-
       "data": {
         "from": "successor"
       },
-      "x": "n",
+      "x": "share",
       "y": "establishment",
       "fill": "successor",
-      "offset": "normalize",
       "tip": true
     },
     {
@@ -107,6 +106,7 @@ socialAnnounce: |-
   ],
   "colorLabel": null,
   "xLabel": "廃止された幼稚園の割合",
+  "xDomain": [0, 1],
   "xTickFormat": "%",
   "xZero": true,
   "yLabel": null
@@ -265,14 +265,20 @@ GROUP BY ALL ORDER BY year, kind
 ```
 
 ```sql id=successor
-SELECT CASE s.establishment WHEN 'public' THEN '公立' ELSE '私立' END AS establishment,
-  CASE WHEN EXISTS (SELECT 1 FROM mext.school_codes.schools b WHERE list_contains(s.successor_school_codes, b.school_code) AND b.school_type_code = 'A2') THEN 'こども園が引き継ぐ'
-       WHEN EXISTS (SELECT 1 FROM mext.school_codes.schools b WHERE list_contains(s.successor_school_codes, b.school_code) AND b.school_type_code = 'A1') THEN '幼稚園が引き継ぐ'
-       ELSE '後継の記録なし' END AS successor,
-  count(*) AS n
-FROM mext.school_codes.schools s
-WHERE s.school_type_code = 'A1' AND s.establishment IN ('public', 'private') AND s.valid_to > DATE '2021-05-27'
-GROUP BY ALL ORDER BY 1, 2
+WITH counts AS (
+  SELECT CASE s.establishment WHEN 'public' THEN '公立' ELSE '私立' END AS establishment,
+    CASE WHEN EXISTS (SELECT 1 FROM mext.school_codes.schools b WHERE list_contains(s.successor_school_codes, b.school_code) AND b.school_type_code = 'A2') THEN 'こども園が引き継ぐ'
+         WHEN EXISTS (SELECT 1 FROM mext.school_codes.schools b WHERE list_contains(s.successor_school_codes, b.school_code) AND b.school_type_code = 'A1') THEN '幼稚園が引き継ぐ'
+         ELSE '後継の記録なし' END AS successor,
+    count(*) AS n
+  FROM mext.school_codes.schools s
+  WHERE s.school_type_code = 'A1' AND s.establishment IN ('public', 'private') AND s.valid_to > DATE '2021-05-27'
+  GROUP BY ALL
+)
+SELECT establishment, successor, n,
+  n::DOUBLE / sum(n) OVER (PARTITION BY establishment) AS share
+FROM counts
+ORDER BY establishment, successor
 ```
 
 ```sql id=pref_rank
