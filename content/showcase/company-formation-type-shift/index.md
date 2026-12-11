@@ -172,7 +172,7 @@ socialAnnounce: |-
         "from": "rank_top"
       },
       "x": "share",
-      "y": "prefecture_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -187,7 +187,7 @@ socialAnnounce: |-
         "from": "rank_mid"
       },
       "x": "share",
-      "y": "prefecture_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -202,7 +202,7 @@ socialAnnounce: |-
         "from": "rank_bottom"
       },
       "x": "share",
-      "y": "prefecture_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -247,24 +247,24 @@ socialAnnounce: |-
 
 本記事は国税庁の[法人番号公表サイト](https://www.houjin-bangou.nta.go.jp/)が公開する全件データを、2026年7月11日時点で取得して集計しています。対象は法人番号の指定年月日が2016年から2024年までのレコードで、都道府県別の集計は2020年から2024年の5年分をまとめたものです。
 
-Queriaは、国税庁の法人番号データの列名・単位・文字コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[法人番号テーブル](/datasets/queria/houjin_bangou/main/mart_houjin_bangou)から、担当地域の新設件数を種別ごとに集計できます。AIに分析を依頼する方法は[Claude Codeで分析する](https://docs.queria.io/claude-code)ガイドで紹介しています。
+Queriaは、国税庁の法人番号データの列名・単位・文字コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[法人番号テーブル](/datasets/queria/houjin_bangou/legal_entities/legal_entity_numbers)から、担当地域の新設件数を種別ごとに集計できます。AIに分析を依頼する方法は[Claude Codeで分析する](https://docs.queria.io/claude-code)ガイドで紹介しています。
 
 ```sql id=trend
-SELECT EXTRACT(year FROM assignment_date)::INT AS year, SUM(CASE WHEN kind = '301' THEN 1 ELSE 0 END) AS kk, SUM(CASE WHEN kind = '305' THEN 1 ELSE 0 END) AS godo FROM houjin_bangou.main.mart_houjin_bangou WHERE assignment_date IS NOT NULL AND EXTRACT(year FROM assignment_date) BETWEEN 2016 AND 2024 GROUP BY year ORDER BY year
+SELECT EXTRACT(year FROM assignment_date)::INT AS year, SUM(CASE WHEN kind = '301' THEN 1 ELSE 0 END) AS kk, SUM(CASE WHEN kind = '305' THEN 1 ELSE 0 END) AS godo FROM houjin_bangou.legal_entities.legal_entity_numbers WHERE assignment_date IS NOT NULL AND EXTRACT(year FROM assignment_date) BETWEEN 2016 AND 2024 GROUP BY year ORDER BY year
 ```
 
 ```sql id=share
-SELECT EXTRACT(year FROM assignment_date)::INT AS year, ROUND(SUM(CASE WHEN kind = '305' THEN 1 ELSE 0 END) * 100.0 / SUM(CASE WHEN kind IN ('301', '305') THEN 1 ELSE 0 END), 1) AS godo_share FROM houjin_bangou.main.mart_houjin_bangou WHERE assignment_date IS NOT NULL AND EXTRACT(year FROM assignment_date) BETWEEN 2016 AND 2024 GROUP BY year ORDER BY year
+SELECT EXTRACT(year FROM assignment_date)::INT AS year, ROUND(SUM(CASE WHEN kind = '305' THEN 1 ELSE 0 END) * 100.0 / SUM(CASE WHEN kind IN ('301', '305') THEN 1 ELSE 0 END), 1) AS godo_share FROM houjin_bangou.legal_entities.legal_entity_numbers WHERE assignment_date IS NOT NULL AND EXTRACT(year FROM assignment_date) BETWEEN 2016 AND 2024 GROUP BY year ORDER BY year
 ```
 
 ```sql id=rank_top
-WITH ranked AS (SELECT prefecture_name, ROUND(SUM(CASE WHEN kind = '305' THEN 1 ELSE 0 END) * 100.0 / SUM(CASE WHEN kind IN ('301', '305') THEN 1 ELSE 0 END), 1) AS share, ROW_NUMBER() OVER (ORDER BY SUM(CASE WHEN kind = '305' THEN 1 ELSE 0 END) * 1.0 / SUM(CASE WHEN kind IN ('301', '305') THEN 1 ELSE 0 END) DESC, prefecture_name) AS rn FROM houjin_bangou.main.mart_houjin_bangou WHERE assignment_date IS NOT NULL AND EXTRACT(year FROM assignment_date) BETWEEN 2020 AND 2024 AND prefecture_name IS NOT NULL AND prefecture_name != '' GROUP BY prefecture_name) SELECT prefecture_name, share FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH ranked AS (SELECT prefecture, ROUND(SUM(CASE WHEN kind = '305' THEN 1 ELSE 0 END) * 100.0 / SUM(CASE WHEN kind IN ('301', '305') THEN 1 ELSE 0 END), 1) AS share, ROW_NUMBER() OVER (ORDER BY SUM(CASE WHEN kind = '305' THEN 1 ELSE 0 END) * 1.0 / SUM(CASE WHEN kind IN ('301', '305') THEN 1 ELSE 0 END) DESC, prefecture) AS rn FROM houjin_bangou.legal_entities.legal_entity_numbers WHERE assignment_date IS NOT NULL AND EXTRACT(year FROM assignment_date) BETWEEN 2020 AND 2024 AND prefecture IS NOT NULL AND prefecture != '' GROUP BY prefecture) SELECT prefecture, share FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=rank_mid
-WITH ranked AS (SELECT prefecture_name, ROUND(SUM(CASE WHEN kind = '305' THEN 1 ELSE 0 END) * 100.0 / SUM(CASE WHEN kind IN ('301', '305') THEN 1 ELSE 0 END), 1) AS share, ROW_NUMBER() OVER (ORDER BY SUM(CASE WHEN kind = '305' THEN 1 ELSE 0 END) * 1.0 / SUM(CASE WHEN kind IN ('301', '305') THEN 1 ELSE 0 END) DESC, prefecture_name) AS rn FROM houjin_bangou.main.mart_houjin_bangou WHERE assignment_date IS NOT NULL AND EXTRACT(year FROM assignment_date) BETWEEN 2020 AND 2024 AND prefecture_name IS NOT NULL AND prefecture_name != '' GROUP BY prefecture_name) SELECT prefecture_name, share FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH ranked AS (SELECT prefecture, ROUND(SUM(CASE WHEN kind = '305' THEN 1 ELSE 0 END) * 100.0 / SUM(CASE WHEN kind IN ('301', '305') THEN 1 ELSE 0 END), 1) AS share, ROW_NUMBER() OVER (ORDER BY SUM(CASE WHEN kind = '305' THEN 1 ELSE 0 END) * 1.0 / SUM(CASE WHEN kind IN ('301', '305') THEN 1 ELSE 0 END) DESC, prefecture) AS rn FROM houjin_bangou.legal_entities.legal_entity_numbers WHERE assignment_date IS NOT NULL AND EXTRACT(year FROM assignment_date) BETWEEN 2020 AND 2024 AND prefecture IS NOT NULL AND prefecture != '' GROUP BY prefecture) SELECT prefecture, share FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=rank_bottom
-WITH ranked AS (SELECT prefecture_name, ROUND(SUM(CASE WHEN kind = '305' THEN 1 ELSE 0 END) * 100.0 / SUM(CASE WHEN kind IN ('301', '305') THEN 1 ELSE 0 END), 1) AS share, ROW_NUMBER() OVER (ORDER BY SUM(CASE WHEN kind = '305' THEN 1 ELSE 0 END) * 1.0 / SUM(CASE WHEN kind IN ('301', '305') THEN 1 ELSE 0 END) DESC, prefecture_name) AS rn FROM houjin_bangou.main.mart_houjin_bangou WHERE assignment_date IS NOT NULL AND EXTRACT(year FROM assignment_date) BETWEEN 2020 AND 2024 AND prefecture_name IS NOT NULL AND prefecture_name != '' GROUP BY prefecture_name) SELECT prefecture_name, share FROM ranked WHERE rn > 37 ORDER BY rn
+WITH ranked AS (SELECT prefecture, ROUND(SUM(CASE WHEN kind = '305' THEN 1 ELSE 0 END) * 100.0 / SUM(CASE WHEN kind IN ('301', '305') THEN 1 ELSE 0 END), 1) AS share, ROW_NUMBER() OVER (ORDER BY SUM(CASE WHEN kind = '305' THEN 1 ELSE 0 END) * 1.0 / SUM(CASE WHEN kind IN ('301', '305') THEN 1 ELSE 0 END) DESC, prefecture) AS rn FROM houjin_bangou.legal_entities.legal_entity_numbers WHERE assignment_date IS NOT NULL AND EXTRACT(year FROM assignment_date) BETWEEN 2020 AND 2024 AND prefecture IS NOT NULL AND prefecture != '' GROUP BY prefecture) SELECT prefecture, share FROM ranked WHERE rn > 37 ORDER BY rn
 ```

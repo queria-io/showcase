@@ -37,15 +37,15 @@ socialAnnounce: |-
 
 ## 参院選では14回のうち13回が大都市圏のほうが低く、2022年に逆転した
 
-使ったのは e-Stat「社会・人口統計体系」の都道府県別の文化・スポーツデータ（`g_pref_culture`）に入っている国政選挙の投票率です。投票率は投票者数を選挙期日現在の有権者数で割った値で、`year` は選挙が行われた年です（`time_name` は「1996年度」のように年度の形ですが、値は選挙期日のものです）。
+使ったのは e-Stat「社会・人口統計体系」の都道府県別の文化・スポーツデータ（`culture_and_sports_by_prefecture_annual`）に入っている国政選挙の投票率です。投票率は投票者数を選挙期日現在の有権者数で割った値で、`year` は選挙が行われた年です（`time_name` は「1996年度」のように年度の形ですが、値は選挙期日のものです）。
 
 ```sql id=coverage
 -- 投票率の各指標の収録期間（プロットはしない）
-SELECT cat01, item_name, min_year, max_year, year_count FROM e_stat.ssds.series_coverage WHERE table_name = 'g_pref_culture' AND cat01 IN ('G6301', 'G6302', 'G6303', 'G6304') ORDER BY cat01
+SELECT item_code, item_name, min_year, max_year, year_count FROM e_stat.social_demographic_statistics.series_coverages WHERE table_name = 'culture_and_sports_by_prefecture_annual' AND item_code IN ('G6301', 'G6302', 'G6303', 'G6304') ORDER BY item_code
 ```
 
 ```sql id=table_1
-SELECT cat01 AS 分類コード, item_name AS 指標, min_year AS 収録開始, max_year AS 収録最終, year_count AS 選挙の回数 FROM coverage
+SELECT item_code AS 分類コード, item_name AS 指標, min_year AS 収録開始, max_year AS 収録最終, year_count AS 選挙の回数 FROM coverage
 ```
 
 ```spec
@@ -61,7 +61,7 @@ SELECT cat01 AS 分類コード, item_name AS 指標, min_year AS 収録開始, 
 
 ```sql id=metro_def
 -- 2020年の総人口の上位8都道府県（プロットはしない）
-WITH p AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS pop, TRY_CAST(value AS DOUBLE) / NULLIF(( SELECT TRY_CAST(l.value AS DOUBLE) FROM e_stat.ssds.b_pref_land l WHERE l.cat01 = 'B1103' AND l.year = 2020 AND l.area_name = a.area_name ), 0) * 100 AS density FROM e_stat.ssds.a_pref_population a WHERE cat01 = 'A1101' AND year = 2020 AND area_name <> '全国' ) SELECT RANK() OVER (ORDER BY pop DESC) AS 人口の順位, area_name AS 都道府県, ROUND(pop / 10000, 0) AS 総人口_万人, ROUND(density, 0) AS 可住地1平方キロあたり人口 FROM p ORDER BY pop DESC LIMIT 8
+WITH p AS ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS pop, TRY_CAST(value AS DOUBLE) / NULLIF(( SELECT TRY_CAST(l.value AS DOUBLE) FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual l WHERE l.item_code = 'B1103' AND l.year = 2020 AND l.area_name = a.area_name ), 0) * 100 AS density FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual a WHERE item_code = 'A1101' AND year = 2020 AND area_name <> '全国' ) SELECT RANK() OVER (ORDER BY pop DESC) AS 人口の順位, area_name AS 都道府県, ROUND(pop / 10000, 0) AS 総人口_万人, ROUND(density, 0) AS 可住地1平方キロあたり人口 FROM p ORDER BY pop DESC LIMIT 8
 ```
 
 ```sql id=table_2
@@ -157,11 +157,11 @@ SELECT * FROM metro_def
 7都府県で区切らずに、人口密度との相関でも確認しました。都道府県の投票率と可住地の人口密度（対数）の相関は、参議院選挙の1986年が −0.71、2022年が0.01です。人口が密集している県ほど投票率が低いという関係は、2022年の参院選では見られません。2022年に7都府県が40道府県を上回ったのは7都府県で区切ったときの結果で、相関から言えるのは、人口密度による差がなくなったということです。
 
 ```sql id=upper_gap
-WITH t AS ( SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS turnout, area_name IN ('東京都', '神奈川県', '大阪府', '愛知県', '埼玉県', '千葉県', '兵庫県') AS metro FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G6303' AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2022 ), d AS ( SELECT p.year, p.area_name, TRY_CAST(p.value AS DOUBLE) / TRY_CAST(l.value AS DOUBLE) AS density FROM e_stat.ssds.a_pref_population p JOIN e_stat.ssds.b_pref_land l ON l.area_name = p.area_name AND l.year = p.year AND l.cat01 = 'B1103' WHERE p.cat01 = 'A1101' AND p.area_name <> '全国' ), r AS ( SELECT t.*, d.density, RANK() OVER (PARTITION BY t.year ORDER BY t.turnout) AS low_rank FROM t LEFT JOIN d ON d.year = t.year AND d.area_name = t.area_name ) SELECT year, COUNT(*) AS prefectures, ROUND(AVG(turnout) FILTER (WHERE metro), 2) AS metro, ROUND(AVG(turnout) FILTER (WHERE NOT metro), 2) AS others, ROUND(AVG(turnout) FILTER (WHERE metro) - AVG(turnout) FILTER (WHERE NOT metro), 2) AS gap, COUNT(*) FILTER (WHERE metro AND low_rank <= 7) AS metro_in_lowest7, ROUND(CORR(turnout, LN(density)), 2) AS density_corr FROM r GROUP BY year ORDER BY year
+WITH t AS ( SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS turnout, area_name IN ('東京都', '神奈川県', '大阪府', '愛知県', '埼玉県', '千葉県', '兵庫県') AS metro FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G6303' AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2022 ), d AS ( SELECT p.year, p.area_name, TRY_CAST(p.value AS DOUBLE) / TRY_CAST(l.value AS DOUBLE) AS density FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual p JOIN e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual l ON l.area_name = p.area_name AND l.year = p.year AND l.item_code = 'B1103' WHERE p.item_code = 'A1101' AND p.area_name <> '全国' ), r AS ( SELECT t.*, d.density, RANK() OVER (PARTITION BY t.year ORDER BY t.turnout) AS low_rank FROM t LEFT JOIN d ON d.year = t.year AND d.area_name = t.area_name ) SELECT year, COUNT(*) AS prefectures, ROUND(AVG(turnout) FILTER (WHERE metro), 2) AS metro, ROUND(AVG(turnout) FILTER (WHERE NOT metro), 2) AS others, ROUND(AVG(turnout) FILTER (WHERE metro) - AVG(turnout) FILTER (WHERE NOT metro), 2) AS gap, COUNT(*) FILTER (WHERE metro AND low_rank <= 7) AS metro_in_lowest7, ROUND(CORR(turnout, LN(density)), 2) AS density_corr FROM r GROUP BY year ORDER BY year
 ```
 
 ```sql id=lower_gap
-WITH t AS ( SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS turnout, area_name IN ('東京都', '神奈川県', '大阪府', '愛知県', '埼玉県', '千葉県', '兵庫県') AS metro FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G6301' AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2021 ), d AS ( SELECT p.year, p.area_name, TRY_CAST(p.value AS DOUBLE) / TRY_CAST(l.value AS DOUBLE) AS density FROM e_stat.ssds.a_pref_population p JOIN e_stat.ssds.b_pref_land l ON l.area_name = p.area_name AND l.year = p.year AND l.cat01 = 'B1103' WHERE p.cat01 = 'A1101' AND p.area_name <> '全国' ), r AS ( SELECT t.*, d.density, RANK() OVER (PARTITION BY t.year ORDER BY t.turnout) AS low_rank FROM t LEFT JOIN d ON d.year = t.year AND d.area_name = t.area_name ) SELECT year, COUNT(*) AS prefectures, ROUND(AVG(turnout) FILTER (WHERE metro), 2) AS metro, ROUND(AVG(turnout) FILTER (WHERE NOT metro), 2) AS others, ROUND(AVG(turnout) FILTER (WHERE metro) - AVG(turnout) FILTER (WHERE NOT metro), 2) AS gap, COUNT(*) FILTER (WHERE metro AND low_rank <= 7) AS metro_in_lowest7, ROUND(CORR(turnout, LN(density)), 2) AS density_corr FROM r GROUP BY year ORDER BY year
+WITH t AS ( SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS turnout, area_name IN ('東京都', '神奈川県', '大阪府', '愛知県', '埼玉県', '千葉県', '兵庫県') AS metro FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G6301' AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2021 ), d AS ( SELECT p.year, p.area_name, TRY_CAST(p.value AS DOUBLE) / TRY_CAST(l.value AS DOUBLE) AS density FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual p JOIN e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual l ON l.area_name = p.area_name AND l.year = p.year AND l.item_code = 'B1103' WHERE p.item_code = 'A1101' AND p.area_name <> '全国' ), r AS ( SELECT t.*, d.density, RANK() OVER (PARTITION BY t.year ORDER BY t.turnout) AS low_rank FROM t LEFT JOIN d ON d.year = t.year AND d.area_name = t.area_name ) SELECT year, COUNT(*) AS prefectures, ROUND(AVG(turnout) FILTER (WHERE metro), 2) AS metro, ROUND(AVG(turnout) FILTER (WHERE NOT metro), 2) AS others, ROUND(AVG(turnout) FILTER (WHERE metro) - AVG(turnout) FILTER (WHERE NOT metro), 2) AS gap, COUNT(*) FILTER (WHERE metro AND low_rank <= 7) AS metro_in_lowest7, ROUND(CORR(turnout, LN(density)), 2) AS density_corr FROM r GROUP BY year ORDER BY year
 ```
 
 ```sql id=table_3
@@ -311,7 +311,7 @@ SELECT year AS 選挙の年, '参議院（比例代表）' AS 選挙, metro AS �
 ```
 
 ```sql id=period_avg
-WITH t AS ( SELECT cat01, year, TRY_CAST(value AS DOUBLE) AS turnout, area_name IN ('東京都', '神奈川県', '大阪府', '愛知県', '埼玉県', '千葉県', '兵庫県') AS metro FROM e_stat.ssds.g_pref_culture WHERE cat01 IN ('G6301', 'G6303') AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2022 ), p AS ( SELECT CASE WHEN cat01 = 'G6303' THEN '参議院（比例代表）' ELSE '衆議院（小選挙区）' END AS house, CASE WHEN (cat01 = 'G6303' AND year <= 1995) OR (cat01 = 'G6301' AND year <= 2003) THEN 'early' WHEN (cat01 = 'G6303' AND year >= 2013) OR (cat01 = 'G6301' AND year >= 2014) THEN 'late' END AS period, year, turnout, metro FROM t ), g AS ( SELECT house, period, MIN(year) AS y0, MAX(year) AS y1, COUNT(DISTINCT year) AS n, AVG(turnout) FILTER (WHERE metro) AS metro, AVG(turnout) FILTER (WHERE NOT metro) AS others FROM p WHERE period IS NOT NULL GROUP BY house, period ) SELECT e.house AS 選挙, e.y0 || '〜' || e.y1 || '年（' || e.n || '回）' AS 最初の期間, l.y0 || '〜' || l.y1 || '年（' || l.n || '回）' AS 最後の期間, ROUND(e.metro, 1) AS 大都市圏7都府県_最初, ROUND(l.metro, 1) AS 大都市圏7都府県_最後, ROUND(e.metro - l.metro, 1) AS 大都市圏7都府県の低下, ROUND(e.others, 1) AS ほかの40道府県_最初, ROUND(l.others, 1) AS ほかの40道府県_最後, ROUND(e.others - l.others, 1) AS ほかの40道府県の低下, ROUND(e.others - e.metro, 1) AS 差_最初, ROUND(l.others - l.metro, 1) AS 差_最後 FROM g e JOIN g l ON l.house = e.house AND l.period = 'late' WHERE e.period = 'early' ORDER BY e.house
+WITH t AS ( SELECT item_code, year, TRY_CAST(value AS DOUBLE) AS turnout, area_name IN ('東京都', '神奈川県', '大阪府', '愛知県', '埼玉県', '千葉県', '兵庫県') AS metro FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code IN ('G6301', 'G6303') AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2022 ), p AS ( SELECT CASE WHEN item_code = 'G6303' THEN '参議院（比例代表）' ELSE '衆議院（小選挙区）' END AS house, CASE WHEN (item_code = 'G6303' AND year <= 1995) OR (item_code = 'G6301' AND year <= 2003) THEN 'early' WHEN (item_code = 'G6303' AND year >= 2013) OR (item_code = 'G6301' AND year >= 2014) THEN 'late' END AS period, year, turnout, metro FROM t ), g AS ( SELECT house, period, MIN(year) AS y0, MAX(year) AS y1, COUNT(DISTINCT year) AS n, AVG(turnout) FILTER (WHERE metro) AS metro, AVG(turnout) FILTER (WHERE NOT metro) AS others FROM p WHERE period IS NOT NULL GROUP BY house, period ) SELECT e.house AS 選挙, e.y0 || '〜' || e.y1 || '年（' || e.n || '回）' AS 最初の期間, l.y0 || '〜' || l.y1 || '年（' || l.n || '回）' AS 最後の期間, ROUND(e.metro, 1) AS 大都市圏7都府県_最初, ROUND(l.metro, 1) AS 大都市圏7都府県_最後, ROUND(e.metro - l.metro, 1) AS 大都市圏7都府県の低下, ROUND(e.others, 1) AS ほかの40道府県_最初, ROUND(l.others, 1) AS ほかの40道府県_最後, ROUND(e.others - l.others, 1) AS ほかの40道府県の低下, ROUND(e.others - e.metro, 1) AS 差_最初, ROUND(l.others - l.metro, 1) AS 差_最後 FROM g e JOIN g l ON l.house = e.house AND l.period = 'late' WHERE e.period = 'early' ORDER BY e.house
 ```
 
 ```sql id=table_4
@@ -333,6 +333,6 @@ SELECT * FROM period_avg
 
 本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)の都道府県別データを2026年10月2日時点で集計しています。投票率の元データは総務省の[衆議院議員総選挙・最高裁判所裁判官国民審査結果](https://www.soumu.go.jp/senkyo/senkyo_s/data/shugiin/ichiran.html)と[参議院議員通常選挙結果](https://www.soumu.go.jp/senkyo/senkyo_s/data/sangiin/ichiran.html)で、投票率の定義は[項目定義（G 文化・スポーツ）](https://www.e-stat.go.jp/koumoku/koumoku_teigi/G)にあります。
 
-Queriaは、e-Statの社会・人口統計体系の列名・単位・文字コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[都道府県別の文化・スポーツテーブル](/datasets/queria/e_stat/ssds/g_pref_culture)から、自分の県の投票率を40年分並べたり、統一地方選挙の投票率と比較したりできます。
+Queriaは、e-Statの社会・人口統計体系の列名・単位・文字コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[都道府県別の文化・スポーツテーブル](/datasets/queria/e_stat/social_demographic_statistics/culture_and_sports_by_prefecture_annual)から、自分の県の投票率を40年分並べたり、統一地方選挙の投票率と比較したりできます。
 
 

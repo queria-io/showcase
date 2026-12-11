@@ -39,7 +39,7 @@ socialAnnounce: |-
 
 ## 5府県の事業所は34.7%増え、東京都は4.6%、ほかの41道県は5.5%
 
-介護サービス施設・事業所調査は、毎年10月1日現在で活動中の介護サービスの事業所を集計する統計です。Queria の[介護サービス事業所数のテーブル](/datasets/queria/e_stat/kaigo_service/service_establishment)は、居宅サービスや地域密着型サービスの事業所数を、都道府県ごと・サービスの種類ごとに2013年から2024年まで収録しています。この記事では次の2つを使います。
+介護サービス施設・事業所調査は、毎年10月1日現在で活動中の介護サービスの事業所を集計する統計です。Queria の[介護サービス事業所数のテーブル](/datasets/queria/e_stat/long_term_care_services/service_establishments_by_prefecture_annual)は、居宅サービスや地域密着型サービスの事業所数を、都道府県ごと・サービスの種類ごとに2013年から2024年まで収録しています。この記事では次の2つを使います。
 
 | サービスの種類（`service_type`） | 内容                                                         |
 | -------------------------------- | ------------------------------------------------------------ |
@@ -177,44 +177,44 @@ socialAnnounce: |-
 -- 都道府県 × 年の、訪問介護・訪問看護ステーションの事業所数と要介護1〜5の認定者数（プロットはしない）
 -- 事業所数は各年10月1日現在、認定者数は年度末（翌年3月末）現在で、同じ年の数字を並べる
 WITH s AS (
-  SELECT prefecture_name, survey_year AS year,
+  SELECT prefecture, survey_year AS year,
     sum(value) FILTER (WHERE service_type = '訪問介護') AS home_help,
     sum(value) FILTER (WHERE service_type = '訪問看護ステーション') AS home_nursing
-  FROM e_stat.kaigo_service.service_establishment
+  FROM e_stat.long_term_care_services.service_establishments_by_prefecture_annual
   WHERE area_kind = 'prefecture' AND survey_year BETWEEN 2013 AND 2024
   GROUP BY ALL
 ), c AS (
   -- 市町村と広域連合の保険者を足すと全国になる
-  SELECT prefecture_name, fiscal_year AS year, sum(value) AS care_needed
-  FROM e_stat.kaigo_insurance.certified_persons
+  SELECT prefecture, fiscal_year AS year, sum(value) AS care_needed
+  FROM e_stat.long_term_care_insurance.certified_persons_by_insurer_annual
   WHERE insurer_kind IN ('municipality', 'union') AND insured_category = '総数'
     AND age_group IS NULL
     AND care_level IN ('要介護1', '要介護2', '要介護3', '要介護4', '要介護5')
     AND fiscal_year BETWEEN 2013 AND 2024
   GROUP BY ALL
 )
-SELECT s.prefecture_name, s.year,
+SELECT s.prefecture, s.year,
   CAST(s.home_help AS DOUBLE) AS home_help,
   CAST(s.home_nursing AS DOUBLE) AS home_nursing,
   CAST(c.care_needed AS DOUBLE) AS care_needed,
-  CASE WHEN s.prefecture_name IN ('大阪府', '愛知県', '神奈川県', '京都府', '千葉県') THEN '大阪など5府県'
-       WHEN s.prefecture_name = '東京都' THEN '東京都'
+  CASE WHEN s.prefecture IN ('大阪府', '愛知県', '神奈川県', '京都府', '千葉県') THEN '大阪など5府県'
+       WHEN s.prefecture = '東京都' THEN '東京都'
        ELSE 'ほかの41道県' END AS grp
-FROM s JOIN c USING (prefecture_name, year)
+FROM s JOIN c USING (prefecture, year)
 ```
 
 ```sql id=decomp
 -- 2013→2024年の訪問介護の事業所数の増減を、5府県・ほかに増えた都道県・減った県に分ける
 WITH w AS (
-  SELECT prefecture_name, grp,
+  SELECT prefecture, grp,
     max(home_help) FILTER (WHERE year = 2013) AS help_2013,
     max(home_help) FILTER (WHERE year = 2024) AS help_2024
   FROM base GROUP BY ALL
 ), parts AS (
   SELECT 0 AS ord, '2013年' AS item, sum(help_2013) AS delta, 'absolute' AS measure FROM w
   UNION ALL
-  SELECT CASE prefecture_name WHEN '大阪府' THEN 1 WHEN '愛知県' THEN 2 WHEN '神奈川県' THEN 3 WHEN '京都府' THEN 4 ELSE 5 END,
-    prefecture_name, help_2024 - help_2013, 'relative'
+  SELECT CASE prefecture WHEN '大阪府' THEN 1 WHEN '愛知県' THEN 2 WHEN '神奈川県' THEN 3 WHEN '京都府' THEN 4 ELSE 5 END,
+    prefecture, help_2024 - help_2013, 'relative'
   FROM w WHERE grp = '大阪など5府県'
   UNION ALL
   SELECT 6, 'ほかに増えた' || CAST(count(*) AS VARCHAR) || '都道県', sum(help_2024 - help_2013), 'relative'
@@ -298,7 +298,7 @@ SELECT *, greatest("start", "end") AS "top" FROM (SELECT *, CASE WHEN ("measure"
 
 ## 東京都とほかの41道県では、1事業所あたりの要介護の人が増えた
 
-事業所が増えても、利用する人がそれ以上に増えていれば、1つの事業所が受け持つ人は増えます。[要介護認定者数のテーブル](/datasets/queria/e_stat/kaigo_insurance/certified_persons)から、保険者ごとの要介護1〜5の認定者数を都道府県ごとに合計し、訪問介護の事業所数で割りました。訪問介護は介護保険の要介護の人が使うサービスで、要支援の人の訪問サービスは市町村の総合事業に移っているため、要支援1・2は含めていません。認定者数は年度末（翌年3月末）現在の値で、事業所数（10月1日現在）とは半年ずれています。
+事業所が増えても、利用する人がそれ以上に増えていれば、1つの事業所が受け持つ人は増えます。[要介護認定者数のテーブル](/datasets/queria/e_stat/long_term_care_insurance/certified_persons_by_insurer_annual)から、保険者ごとの要介護1〜5の認定者数を都道府県ごとに合計し、訪問介護の事業所数で割りました。訪問介護は介護保険の要介護の人が使うサービスで、要支援の人の訪問サービスは市町村の総合事業に移っているため、要支援1・2は含めていません。認定者数は年度末（翌年3月末）現在の値で、事業所数（10月1日現在）とは半年ずれています。
 
 ```spec title="訪問介護の1事業所あたりの要介護1〜5の認定者数"
 {
@@ -422,7 +422,7 @@ SELECT *, greatest("start", "end") AS "top" FROM (SELECT *, CASE WHEN ("measure"
       "r": 5.1,
       "tip": true,
       "channels": {
-        "prefecture_name": "prefecture_name"
+        "prefecture_name": "prefecture"
       }
     },
     {
@@ -540,15 +540,15 @@ SELECT *, CASE "__series" WHEN 'care_change' THEN 0 WHEN 'help_change' THEN 1 WH
 
 本記事は、厚生労働省の[介護サービス施設・事業所調査](https://www.mhlw.go.jp/toukei/list/24-22-2.html)の都道府県別の事業所数（2013〜2024年、各年10月1日現在）と、[介護保険事業状況報告](https://www.mhlw.go.jp/toukei/list/84-1.html)（年報）の保険者別の要介護認定者数（2013〜2024年度、各年度末現在）を、2026年11月7日時点で集計しています。
 
-Queria は、介護サービス施設・事業所調査と介護保険事業状況報告を、列名と地域の区分を統一し、テーブルと列の説明を付けて公開しています。本記事で使った[介護サービス事業所数のテーブル](/datasets/queria/e_stat/kaigo_service/service_establishment)と[要介護認定者数のテーブル](/datasets/queria/e_stat/kaigo_insurance/certified_persons)から、自分の県や市の訪問介護の事業所と要介護の人の増え方を確認できます。
+Queria は、介護サービス施設・事業所調査と介護保険事業状況報告を、列名と地域の区分を統一し、テーブルと列の説明を付けて公開しています。本記事で使った[介護サービス事業所数のテーブル](/datasets/queria/e_stat/long_term_care_services/service_establishments_by_prefecture_annual)と[要介護認定者数のテーブル](/datasets/queria/e_stat/long_term_care_insurance/certified_persons_by_insurer_annual)から、自分の県や市の訪問介護の事業所と要介護の人の増え方を確認できます。
 
 ```sql id=top_contributors
 -- 2013→2024年に訪問介護の事業所が増えた数の上位（5府県の選び方の根拠。プロットはしない）
-SELECT prefecture_name,
+SELECT prefecture,
   max(home_help) FILTER (WHERE year = 2024) - max(home_help) FILTER (WHERE year = 2013) AS increase
 FROM base
 GROUP BY 1
-ORDER BY increase DESC, prefecture_name
+ORDER BY increase DESC, prefecture
 LIMIT 8
 ```
 
@@ -589,8 +589,8 @@ WITH w AS (
     sum(home_help) FILTER (WHERE year = 2024) AS help_2024,
     sum(home_help) FILTER (WHERE year = 2013 AND grp = '大阪など5府県') AS top5_help_2013,
     sum(home_help) FILTER (WHERE year = 2024 AND grp = '大阪など5府県') AS top5_help_2024,
-    sum(home_help) FILTER (WHERE year = 2013 AND prefecture_name = '大阪府') AS osaka_help_2013,
-    sum(home_help) FILTER (WHERE year = 2024 AND prefecture_name = '大阪府') AS osaka_help_2024,
+    sum(home_help) FILTER (WHERE year = 2013 AND prefecture = '大阪府') AS osaka_help_2013,
+    sum(home_help) FILTER (WHERE year = 2024 AND prefecture = '大阪府') AS osaka_help_2024,
     sum(care_needed) FILTER (WHERE year = 2013) AS care_2013,
     sum(care_needed) FILTER (WHERE year = 2024) AS care_2024,
     sum(care_needed) FILTER (WHERE year = 2013 AND grp = '大阪など5府県') AS top5_care_2013,
@@ -612,7 +612,7 @@ FROM w
 ```sql id=pref_status
 -- 都道府県ごとの2013→2024年の変化と、増えた・変わらない・減ったの数（プロットはしない）
 WITH w AS (
-  SELECT prefecture_name, grp,
+  SELECT prefecture, grp,
     max(home_help) FILTER (WHERE year = 2013) AS help_2013,
     max(home_help) FILTER (WHERE year = 2024) AS help_2024,
     max(home_nursing) FILTER (WHERE year = 2013) AS nursing_2013,
@@ -625,14 +625,14 @@ SELECT
   count(*) FILTER (WHERE help_2024 > help_2013 AND grp <> '大阪など5府県') AS other_increased,
   sum(help_2024 - help_2013) FILTER (WHERE help_2024 > help_2013 AND grp <> '大阪など5府県') AS other_increase,
   count(*) FILTER (WHERE help_2024 = help_2013) AS unchanged,
-  string_agg(prefecture_name, '・') FILTER (WHERE help_2024 = help_2013) AS unchanged_names,
+  string_agg(prefecture, '・') FILTER (WHERE help_2024 = help_2013) AS unchanged_names,
   count(*) FILTER (WHERE help_2024 < help_2013) AS decreased,
   sum(help_2024 - help_2013) FILTER (WHERE help_2024 < help_2013) AS decrease,
   count(*) FILTER (WHERE help_2024 < help_2013 AND care_2024 > care_2013) AS decreased_while_care_increased,
   count(*) FILTER (WHERE care_2024 / help_2024 > care_2013 / help_2013) AS per_office_increased,
   count(*) FILTER (WHERE grp = 'ほかの41道県' AND care_2024 / help_2024 > care_2013 / help_2013) AS other_per_office_increased,
   count(*) FILTER (WHERE grp = 'ほかの41道県' AND care_2024 / help_2024 <= care_2013 / help_2013) AS other_per_office_not_increased,
-  string_agg(prefecture_name, '・' ORDER BY prefecture_name) FILTER (WHERE grp = 'ほかの41道県' AND care_2024 / help_2024 <= care_2013 / help_2013) AS other_not_increased_names,
+  string_agg(prefecture, '・' ORDER BY prefecture) FILTER (WHERE grp = 'ほかの41道県' AND care_2024 / help_2024 <= care_2013 / help_2013) AS other_not_increased_names,
   count(*) FILTER (WHERE nursing_2024 > nursing_2013) AS nursing_increased
 FROM w
 ```
@@ -640,19 +640,19 @@ FROM w
 ```sql id=pref_change
 -- 都道府県別の2013→2024年の増減率（要介護1〜5の認定者数と訪問介護の事業所数）
 WITH w AS (
-  SELECT prefecture_name, grp,
+  SELECT prefecture, grp,
     max(home_help) FILTER (WHERE year = 2013) AS help_2013,
     max(home_help) FILTER (WHERE year = 2024) AS help_2024,
     max(care_needed) FILTER (WHERE year = 2013) AS care_2013,
     max(care_needed) FILTER (WHERE year = 2024) AS care_2024
   FROM base GROUP BY ALL
 )
-SELECT prefecture_name, grp,
+SELECT prefecture, grp,
   round((care_2024 / care_2013 - 1) * 100, 1) AS care_change,
   round((help_2024 / help_2013 - 1) * 100, 1) AS help_change,
   CASE grp WHEN '大阪など5府県' THEN '#ef4444' WHEN '東京都' THEN '#3b82f6' ELSE '#94a3b8' END AS color
 FROM w
-ORDER BY care_change DESC, prefecture_name
+ORDER BY care_change DESC, prefecture
 ```
 
 

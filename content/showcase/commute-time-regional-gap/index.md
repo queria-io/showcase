@@ -28,7 +28,7 @@ sources:
   - title: 平成15年調査調査票と平成20年調査調査票の対照表（案）
     url: https://www.soumu.go.jp/main_sosiki/singi/toukei/meetings/iinkai_1/siryou_8-11.pdf
     publisher: 総務省
-agentHint: 2023年の通勤時間の構成を市区町村別（h_municipal_housing の H7405 系）に出して、千葉県・埼玉県・神奈川県のどの市で片道1時間以上の世帯が多いかを比べて
+agentHint: 2023年の通勤時間の構成を市区町村別（housing_by_city_annual の H7405 系）に出して、千葉県・埼玉県・神奈川県のどの市で片道1時間以上の世帯が多いかを比べて
 socialAnnounce: |-
   片道1時間以上かけて通勤する世帯の割合は、1978〜2023年の10回の調査すべてで千葉・埼玉・神奈川・奈良・東京が上位5です。
 
@@ -41,15 +41,15 @@ socialAnnounce: |-
 
 ## 通勤時間は、雇われて働く世帯を4つの区分で集計している
 
-データは e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別の居住テーブル（`h_pref_housing`）から取っています。家計を主に支える人が雇われて働いている世帯を、片道の通勤時間で4つに分けた世帯数です。
+データは e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別の居住テーブル（`housing_by_prefecture_annual`）から取っています。家計を主に支える人が雇われて働いている世帯を、片道の通勤時間で4つに分けた世帯数です。
 
 ```sql id=coverage
 -- 使う指標の収録年。2018年までは普通世帯、2023年は主世帯の系列
-SELECT cat01, item_name, min_year, max_year, year_count
-FROM e_stat.ssds.series_coverage
-WHERE table_name = 'h_pref_housing'
-  AND cat01 IN ('H740101','H740102','H740103','H740104','H740501','H740502','H740503','H740504')
-ORDER BY cat01
+SELECT item_code, item_name, min_year, max_year, year_count
+FROM e_stat.social_demographic_statistics.series_coverages
+WHERE table_name = 'housing_by_prefecture_annual'
+  AND item_code IN ('H740101','H740102','H740103','H740104','H740501','H740502','H740503','H740504')
+ORDER BY item_code
 ```
 
 ```sql id=table_1
@@ -175,12 +175,12 @@ SELECT * FROM coverage
 -- 都道府県・調査年ごとの通勤時間の構成比（%）。分母は4区分の合計。rk は全国を除く47都道府県の順位
 WITH d AS (
   SELECT year, area_name,
-    SUM(CASE WHEN cat01 IN ('H740101','H740501') THEN TRY_CAST(value AS DOUBLE) END) AS u30,
-    SUM(CASE WHEN cat01 IN ('H740102','H740502') THEN TRY_CAST(value AS DOUBLE) END) AS m3060,
-    SUM(CASE WHEN cat01 IN ('H740103','H740503') THEN TRY_CAST(value AS DOUBLE) END) AS m6090,
-    SUM(CASE WHEN cat01 IN ('H740104','H740504') THEN TRY_CAST(value AS DOUBLE) END) AS o90
-  FROM e_stat.ssds.h_pref_housing
-  WHERE cat01 IN ('H740101','H740102','H740103','H740104','H740501','H740502','H740503','H740504')
+    SUM(CASE WHEN item_code IN ('H740101','H740501') THEN TRY_CAST(value AS DOUBLE) END) AS u30,
+    SUM(CASE WHEN item_code IN ('H740102','H740502') THEN TRY_CAST(value AS DOUBLE) END) AS m3060,
+    SUM(CASE WHEN item_code IN ('H740103','H740503') THEN TRY_CAST(value AS DOUBLE) END) AS m6090,
+    SUM(CASE WHEN item_code IN ('H740104','H740504') THEN TRY_CAST(value AS DOUBLE) END) AS o90
+  FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual
+  WHERE item_code IN ('H740101','H740102','H740103','H740104','H740501','H740502','H740503','H740504')
   GROUP BY year, area_name
 )
 SELECT year, area_name,
@@ -609,13 +609,13 @@ SELECT * FROM three_pref_range
 }
 ```
 
-この割合の分母は3県に住む勤め人の世帯全体で、県内に勤める世帯も含みます。東京都の勤め先に通う世帯だけに限った1時間以上の割合は、この表からは計算できませんが、これより高くなると考えられます。東京都に拠点を置く会社の採用担当者は、3県の勤め人の世帯の3分の1ほどが片道1時間以上かけて通っていることを、出社日の数や始業時刻を決めるときの手がかりにできます。この割合は2008年から少しずつ下がっているものの、2023年も32%を下回った県はありません。サテライトオフィスを置く市を選ぶときは、2023年の値を市区町村別（`h_municipal_housing` の `H7405` 系）に引くと、片道1時間以上かかる世帯の割合が高い市を絞り込めます。
+この割合の分母は3県に住む勤め人の世帯全体で、県内に勤める世帯も含みます。東京都の勤め先に通う世帯だけに限った1時間以上の割合は、この表からは計算できませんが、これより高くなると考えられます。東京都に拠点を置く会社の採用担当者は、3県の勤め人の世帯の3分の1ほどが片道1時間以上かけて通っていることを、出社日の数や始業時刻を決めるときの手がかりにできます。この割合は2008年から少しずつ下がっているものの、2023年も32%を下回った県はありません。サテライトオフィスを置く市を選ぶときは、2023年の値を市区町村別（`housing_by_city_annual` の `H7405` 系）に引くと、片道1時間以上かかる世帯の割合が高い市を絞り込めます。
 
 ## データの出典
 
-本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別データ（`h_pref_housing`）を2026年11月8日時点で集計しています。元データは総務省統計局の住宅・土地統計調査（1978〜2023年、5年ごとの10回）です。
+本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別データ（`housing_by_prefecture_annual`）を2026年11月8日時点で集計しています。元データは総務省統計局の住宅・土地統計調査（1978〜2023年、5年ごとの10回）です。
 
-Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名と単位を統一して公開しています。本記事で使った[都道府県別の住宅・土地統計データのテーブル](/datasets/queria/e_stat/ssds/h_pref_housing)では、住宅・土地統計調査の10回分が同じテーブルに入っているので、自社の採用圏の県を選んで推移を比較できます。
+Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名と単位を統一して公開しています。本記事で使った[都道府県別の住宅・土地統計データのテーブル](/datasets/queria/e_stat/social_demographic_statistics/housing_by_prefecture_annual)では、住宅・土地統計調査の10回分が同じテーブルに入っているので、自社の採用圏の県を選んで推移を比較できます。
 
 ```sql id=rank_2023_top10
 SELECT area_name, pct FROM shares WHERE year = 2023 AND rk <= 10 ORDER BY rk
@@ -630,9 +630,9 @@ SELECT area_name, pct FROM shares WHERE year = 2023 AND rk > 37 ORDER BY rk
 ```
 
 ```sql id=map_2023
-SELECT p.prefecture_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, s.pct AS value
-FROM nlftp.boundary.prefecture p
-JOIN shares s ON p.prefecture_name = s.area_name
+SELECT p.prefecture AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, s.pct AS value
+FROM nlftp.boundary.prefectures p
+JOIN shares s ON p.prefecture = s.area_name
 WHERE s.year = 2023
 ```
 

@@ -28,7 +28,7 @@ sources:
   - title: 社会・人口統計体系
     url: https://www.e-stat.go.jp/statistics/00200502
     publisher: 総務省統計局
-agentHint: e_stat.building_starts.municipality_use の宿泊業・飲食サービス業用建築物（use_code = '56'）について、自分が出店を考えている県の市区町村ごとに、2016〜2019年と2021〜2024年の着工床面積と棟数を並べて出して。年ごとの値も見たい
+agentHint: e_stat.building_starts.construction_starts_by_use_and_city_annual の宿泊業・飲食サービス業用建築物（use_code = '56'）について、自分が出店を考えている県の市区町村ごとに、2016〜2019年と2021〜2024年の着工床面積と棟数を並べて出して。年ごとの値も見たい
 socialAnnounce: |-
   ホテルや飲食店用に着工した建物の床面積を、市区町村別に2011年から2024年まで追いました。
 
@@ -42,7 +42,7 @@ socialAnnounce: |-
 
 ## 京都市の着工は2018年の35.2万㎡から、2024年は3.3万㎡に
 
-建築着工統計調査は、建築基準法の届出をもとに、床面積10㎡を超える建物の着工を全数で集計しています。Queria の `e_stat.building_starts.municipality_use` は、その市区町村別・用途別のテーブルを2011年から2024年まで収録したもので、年は1月から12月に着工した分です。用途は建物の主な使い道で18に分かれていて、この記事で使うのはそのうちの1つです。
+建築着工統計調査は、建築基準法の届出をもとに、床面積10㎡を超える建物の着工を全数で集計しています。Queria の `e_stat.building_starts.construction_starts_by_use_and_city_annual` は、その市区町村別・用途別のテーブルを2011年から2024年まで収録したもので、年は1月から12月に着工した分です。用途は建物の主な使い道で18に分かれていて、この記事で使うのはそのうちの1つです。
 
 | コード | 用途                             | 主な内容                       |
 | ------ | -------------------------------- | ------------------------------ |
@@ -159,7 +159,7 @@ socialAnnounce: |-
 
 ## 京都府の客室は5割増え、着工が減ったあとも2023年度まで増え続けた
 
-着工した建物が開業するまでには時間がかかります。厚生労働省の[衛生行政報告例](https://www.mhlw.go.jp/toukei/list/36-19.html)にもとづく、旅館業法の許可を受けたホテル・旅館の客室数（`C3802`、社会・人口統計体系の `c_pref_economy`）を京都府について重ねました。客室数は各年度の3月31日現在の値で、都道府県単位なので京都府全体です。ホテル営業と旅館営業の許可を受けた施設の客室で、簡易宿所の客室は含みません。2016年から2019年に京都府で着工したホテル・飲食店の床面積の96%は京都市です。
+着工した建物が開業するまでには時間がかかります。厚生労働省の[衛生行政報告例](https://www.mhlw.go.jp/toukei/list/36-19.html)にもとづく、旅館業法の許可を受けたホテル・旅館の客室数（`C3802`、社会・人口統計体系の `economic_base_by_prefecture_annual`）を京都府について重ねました。客室数は各年度の3月31日現在の値で、都道府県単位なので京都府全体です。ホテル営業と旅館営業の許可を受けた施設の客室で、簡易宿所の客室は含みません。2016年から2019年に京都府で着工したホテル・飲食店の床面積の96%は京都市です。
 
 ```spec
 {
@@ -255,7 +255,7 @@ socialAnnounce: |-
 
 ## 宿泊者の増減と着工床面積の比の相関は-0.23
 
-都道府県ごとに、2016〜2019年と2021〜2024年の4年間の着工床面積を比較し、宿泊者の増減と並べました。宿泊者は観光庁の[宿泊旅行統計調査](https://www.mlit.go.jp/kankocho/tokei_hakusyo/shukuhakutokei.html)の延べ宿泊者数（`G7101`、社会・人口統計体系の `g_pref_culture`）で、暦年の値です。従業者10人以上の施設の宿泊者で、小さな簡易宿所などの宿泊者は含みません。ホテル・飲食店の着工床面積は、全国では2021〜2024年が2016〜2019年の65%です。
+都道府県ごとに、2016〜2019年と2021〜2024年の4年間の着工床面積を比較し、宿泊者の増減と並べました。宿泊者は観光庁の[宿泊旅行統計調査](https://www.mlit.go.jp/kankocho/tokei_hakusyo/shukuhakutokei.html)の延べ宿泊者数（`G7101`、社会・人口統計体系の `culture_and_sports_by_prefecture_annual`）で、暦年の値です。従業者10人以上の施設の宿泊者で、小さな簡易宿所などの宿泊者は含みません。ホテル・飲食店の着工床面積は、全国では2021〜2024年が2016〜2019年の65%です。
 
 ```spec
 {
@@ -320,23 +320,23 @@ socialAnnounce: |-
 ```sql id=top_muni
 -- 2021〜2024年の着工床面積が多い15市区町村と、2016〜2019年の値・順位
 WITH p AS (
-  SELECT DISTINCT area, area_name AS pref
-  FROM e_stat.ssds.g_pref_culture
-  WHERE cat01 = 'G7101' AND area_name <> '全国'
+  SELECT DISTINCT area_code, area_name AS pref
+  FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual
+  WHERE item_code = 'G7101' AND area_name <> '全国'
 ), m AS (
   SELECT
-    b.area,
+    b.area_code,
     p.pref || ' ' || b.area_name AS name,
     CAST(SUM(b.floor_area) FILTER (WHERE b.year BETWEEN 2016 AND 2019) AS DOUBLE) / 10000 AS before_floor_man,
     CAST(SUM(b.floor_area) FILTER (WHERE b.year BETWEEN 2021 AND 2024) AS DOUBLE) / 10000 AS after_floor_man
-  FROM e_stat.building_starts.municipality_use b
-  JOIN p ON p.area = b.parent_area
+  FROM e_stat.building_starts.construction_starts_by_use_and_city_annual b
+  JOIN p ON p.area_code = b.parent_area
   WHERE b.use_code = '56' AND b.area_level = 'municipality'
-  GROUP BY b.area, p.pref, b.area_name
+  GROUP BY b.area_code, p.pref, b.area_name
 ), ranked AS (
   SELECT
     *,
-    ROW_NUMBER() OVER (ORDER BY after_floor_man DESC, area) AS rn,
+    ROW_NUMBER() OVER (ORDER BY after_floor_man DESC, area_code) AS rn,
     RANK() OVER (ORDER BY before_floor_man DESC NULLS LAST) AS before_rank
   FROM m
 )
@@ -415,18 +415,18 @@ SELECT *, CASE "__series" WHEN 'before_floor_man' THEN 0 WHEN 'after_floor_man' 
 
 本記事は国土交通省の[建築着工統計調査](https://www.e-stat.go.jp/statistics/00600120)の市区町村別・用途別データと、総務省統計局の[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別データ（観光庁の[宿泊旅行統計調査](https://www.mlit.go.jp/kankocho/tokei_hakusyo/shukuhakutokei.html)、厚生労働省の[衛生行政報告例](https://www.mhlw.go.jp/toukei/list/36-19.html)）を、2026-10-07 時点で集計しています。着工床面積と延べ宿泊者数は暦年、客室数は年度末の値です。
 
-Queriaは、建築着工統計の市区町村別のテーブルと社会・人口統計体系を、列名と単位を統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[建築着工統計のテーブル](/datasets/e_stat/building_starts/municipality_use)から、候補地の市区町村でホテルや飲食店の新築がいつ、どれだけあったかを確認したり、[宿泊者数のテーブル](/datasets/e_stat/ssds/g_pref_culture)で県の宿泊者の推移と並べたりできます。
+Queriaは、建築着工統計の市区町村別のテーブルと社会・人口統計体系を、列名と単位を統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[建築着工統計のテーブル](/datasets/e_stat/building_starts/construction_starts_by_use_and_city_annual)から、候補地の市区町村でホテルや飲食店の新築がいつ、どれだけあったかを確認したり、[宿泊者数のテーブル](/datasets/e_stat/social_demographic_statistics/culture_and_sports_by_prefecture_annual)で県の宿泊者の推移と並べたりできます。
 
 ```sql id=city_trend
 -- 京都市・大阪市・東京23区と全国の、ホテル・飲食店用の着工床面積（万㎡）
 SELECT
   year,
-  CAST(SUM(floor_area) FILTER (WHERE area = '26100') AS DOUBLE) / 10000 AS kyoto,
-  CAST(SUM(floor_area) FILTER (WHERE area = '27100') AS DOUBLE) / 10000 AS osaka,
-  CAST(SUM(floor_area) FILTER (WHERE area LIKE '131%') AS DOUBLE) / 10000 AS tokyo23,
+  CAST(SUM(floor_area) FILTER (WHERE area_code = '26100') AS DOUBLE) / 10000 AS kyoto,
+  CAST(SUM(floor_area) FILTER (WHERE area_code = '27100') AS DOUBLE) / 10000 AS osaka,
+  CAST(SUM(floor_area) FILTER (WHERE area_code LIKE '131%') AS DOUBLE) / 10000 AS tokyo23,
   CAST(SUM(floor_area) AS DOUBLE) / 10000 AS national,
-  CAST(SUM(floor_area) FILTER (WHERE area LIKE '131%') AS DOUBLE) / SUM(floor_area) * 100 AS tokyo23_share
-FROM e_stat.building_starts.municipality_use
+  CAST(SUM(floor_area) FILTER (WHERE area_code LIKE '131%') AS DOUBLE) / SUM(floor_area) * 100 AS tokyo23_share
+FROM e_stat.building_starts.construction_starts_by_use_and_city_annual
 WHERE use_code = '56' AND area_level = 'municipality' AND year BETWEEN 2011 AND 2024
 GROUP BY year
 ORDER BY year
@@ -436,12 +436,12 @@ ORDER BY year
 -- 京都市の着工床面積・棟数と、京都府のホテル・旅館の客室数
 WITH b AS (
   SELECT year, CAST(floor_area AS DOUBLE) / 10000 AS floor_man, CAST(buildings AS DOUBLE) AS buildings
-  FROM e_stat.building_starts.municipality_use
-  WHERE use_code = '56' AND area = '26100' AND year BETWEEN 2011 AND 2024
+  FROM e_stat.building_starts.construction_starts_by_use_and_city_annual
+  WHERE use_code = '56' AND area_code = '26100' AND year BETWEEN 2011 AND 2024
 ), r AS (
   SELECT year, TRY_CAST(value AS DOUBLE) AS rooms
-  FROM e_stat.ssds.c_pref_economy
-  WHERE cat01 = 'C3802' AND area_name = '京都府' AND year BETWEEN 2011 AND 2023
+  FROM e_stat.social_demographic_statistics.economic_base_by_prefecture_annual
+  WHERE item_code = 'C3802' AND area_name = '京都府' AND year BETWEEN 2011 AND 2023
     AND TRY_CAST(value AS DOUBLE) IS NOT NULL
 )
 SELECT b.year, b.floor_man, b.buildings, r.rooms
@@ -454,13 +454,13 @@ ORDER BY b.year
 WITH t AS (
   SELECT
     CASE
-      WHEN area LIKE '131%' THEN '東京23区'
-      WHEN area IN ('26100', '27100', '23100', '40130', '01100', '14100') THEN area_name
+      WHEN area_code LIKE '131%' THEN '東京23区'
+      WHEN area_code IN ('26100', '27100', '23100', '40130', '01100', '14100') THEN area_name
       WHEN parent_area = '26000' THEN '京都府（京都市以外）'
       ELSE 'その他の市区町村'
     END AS grp,
     year, floor_area, buildings
-  FROM e_stat.building_starts.municipality_use
+  FROM e_stat.building_starts.construction_starts_by_use_and_city_annual
   WHERE use_code = '56' AND area_level = 'municipality' AND year BETWEEN 2016 AND 2024
 )
 SELECT
@@ -482,18 +482,18 @@ WITH c AS (
     parent_area,
     CAST(SUM(floor_area) FILTER (WHERE year BETWEEN 2016 AND 2019) AS DOUBLE) AS before_floor,
     CAST(SUM(floor_area) FILTER (WHERE year BETWEEN 2021 AND 2024) AS DOUBLE) AS after_floor
-  FROM e_stat.building_starts.municipality_use
+  FROM e_stat.building_starts.construction_starts_by_use_and_city_annual
   WHERE use_code = '56' AND area_level = 'municipality'
   GROUP BY parent_area
 ), g AS (
   SELECT
-    area,
+    area_code,
     area_name AS pref,
     MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2019) AS guests2019,
     MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS guests2024
-  FROM e_stat.ssds.g_pref_culture
-  WHERE cat01 = 'G7101' AND area_name <> '全国'
-  GROUP BY area, area_name
+  FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual
+  WHERE item_code = 'G7101' AND area_name <> '全国'
+  GROUP BY area_code, area_name
 ), j AS (
   SELECT
     g.pref,
@@ -501,7 +501,7 @@ WITH c AS (
     c.after_floor / 10000 AS after_floor_man,
     c.after_floor / c.before_floor * 100 AS floor_ratio,
     (g.guests2024 / g.guests2019 - 1) * 100 AS guests_change
-  FROM c JOIN g ON c.parent_area = g.area
+  FROM c JOIN g ON c.parent_area = g.area_code
 )
 SELECT
   *,
@@ -518,24 +518,24 @@ WITH c AS (
     parent_area,
     CAST(SUM(floor_area) FILTER (WHERE year BETWEEN 2016 AND 2019) AS DOUBLE) AS before_floor,
     CAST(SUM(floor_area) FILTER (WHERE year BETWEEN 2021 AND 2024) AS DOUBLE) AS after_floor
-  FROM e_stat.building_starts.municipality_use
+  FROM e_stat.building_starts.construction_starts_by_use_and_city_annual
   WHERE use_code = '56' AND area_level = 'municipality' AND parent_area IN ('26000', '13000')
   GROUP BY parent_area
 ), g AS (
   SELECT
-    area,
+    area_code,
     area_name AS pref,
     MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2019) AS guests2019,
     MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS guests2024
-  FROM e_stat.ssds.g_pref_culture
-  WHERE cat01 = 'G7101' AND area_name IN ('京都府', '東京都')
-  GROUP BY area, area_name
+  FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual
+  WHERE item_code = 'G7101' AND area_name IN ('京都府', '東京都')
+  GROUP BY area_code, area_name
 )
 SELECT
   g.pref,
   c.after_floor / c.before_floor * 100 AS floor_ratio,
   (g.guests2024 / g.guests2019 - 1) * 100 AS guests_change
-FROM c JOIN g ON c.parent_area = g.area
+FROM c JOIN g ON c.parent_area = g.area_code
 ORDER BY g.pref
 ```
 
@@ -546,17 +546,17 @@ WITH c AS (
     parent_area,
     SUM(floor_area) FILTER (WHERE year BETWEEN 2016 AND 2019) AS before_floor,
     SUM(floor_area) FILTER (WHERE year BETWEEN 2021 AND 2024) AS after_floor
-  FROM e_stat.building_starts.municipality_use
+  FROM e_stat.building_starts.construction_starts_by_use_and_city_annual
   WHERE use_code = '56' AND area_level = 'municipality'
   GROUP BY parent_area
 ), g AS (
   SELECT
-    area,
+    area_code,
     MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2019) AS guests2019,
     MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS guests2024
-  FROM e_stat.ssds.g_pref_culture
-  WHERE cat01 = 'G7101' AND area_name <> '全国'
-  GROUP BY area
+  FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual
+  WHERE item_code = 'G7101' AND area_name <> '全国'
+  GROUP BY area_code
 )
 SELECT
   CAST(SUM(c.after_floor) AS DOUBLE) / SUM(c.before_floor) * 100 AS national_floor_ratio,
@@ -566,17 +566,17 @@ SELECT
   CORR(CAST(c.after_floor AS DOUBLE) / c.before_floor, g.guests2024 / g.guests2019) AS corr_floor_guests,
   (
     SELECT (MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) / MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2019) - 1) * 100
-    FROM e_stat.ssds.g_pref_culture
-    WHERE cat01 = 'G7101' AND area_name = '全国'
+    FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual
+    WHERE item_code = 'G7101' AND area_name = '全国'
   ) AS national_guests_change
-FROM c JOIN g ON c.parent_area = g.area
+FROM c JOIN g ON c.parent_area = g.area_code
 ```
 
 ```sql id=big_projects
 -- 2023・2024年に1年で10万㎡を超えた区・市と、その棟数（プロットはしない）
 SELECT year, area_name, CAST(floor_area AS DOUBLE) / 10000 AS floor_man, CAST(buildings AS DOUBLE) AS buildings
-FROM e_stat.building_starts.municipality_use
+FROM e_stat.building_starts.construction_starts_by_use_and_city_annual
 WHERE use_code = '56' AND area_level = 'municipality'
-  AND (area LIKE '131%' OR area = '42201') AND year BETWEEN 2021 AND 2024 AND floor_area >= 100000
+  AND (area_code LIKE '131%' OR area_code = '42201') AND year BETWEEN 2021 AND 2024 AND floor_area >= 100000
 ORDER BY year, floor_area DESC
 ```

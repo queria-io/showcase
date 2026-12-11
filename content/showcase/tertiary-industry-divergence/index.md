@@ -42,7 +42,7 @@ socialAnnounce: |-
 Queriaのデータセットには大分類から細かい品目までが収録されています。このうち日本標準産業分類に対応した13業種と、その合計である「第3次産業総合」を使います。経済産業省が主系列としているのは日本標準産業分類を組み替えた10業種で、13業種は参考系列として公表されているものです。各業種には産業規模に応じたウエイトが与えられ、合計が10000になります。ウエイトは全体値を計算するときの重みであると同時に、その業種がサービス産業に占める大きさの目安にもなります。
 
 ```sql id=table_1
-WITH j AS (SELECT item_name, weight, year_month, index_value FROM meti.main.tertiary_industry_activity_index WHERE series_type = 'original' AND item_code LIKE 'J%' AND item_code <> 'J000000I') SELECT item_name AS 業種, CAST(weight AS INTEGER) AS ウエイト, ROUND(AVG(CASE WHEN year_month BETWEEN '202510' AND '202609' THEN index_value END) / AVG(CASE WHEN year_month BETWEEN '201901' AND '201912' THEN index_value END) * 100 - 100, 1) AS '2019年平均比（%）' FROM j GROUP BY 1, weight ORDER BY weight DESC
+WITH j AS (SELECT item_name, weight, year_month, index_value FROM meti.tertiary_industry.activity_index_by_industry_monthly WHERE series_type = 'original' AND item_code LIKE 'J%' AND item_code <> 'J000000I') SELECT item_name AS 業種, CAST(weight AS INTEGER) AS ウエイト, ROUND(AVG(CASE WHEN year_month BETWEEN '202510' AND '202609' THEN index_value END) / AVG(CASE WHEN year_month BETWEEN '201901' AND '201912' THEN index_value END) * 100 - 100, 1) AS '2019年平均比（%）' FROM j GROUP BY 1, weight ORDER BY weight DESC
 ```
 
 ```spec
@@ -59,7 +59,7 @@ WITH j AS (SELECT item_name, weight, year_month, index_value FROM meti.main.tert
 この統計は「2020年基準」と呼ばれますが、指数が100になるのは2020年ではありません。2020年は感染症の影響で活動が大きく落ち込んだ年のため、[2020年基準改定の概要](https://www.meti.go.jp/statistics/tyo/sanzi/result/pdf/b2020_ITA_ovvj.pdf)で基準時が2019年と2020年の2年平均とされています。
 
 ```sql id=table_2
-SELECT item_name AS 業種, ROUND(AVG(CASE WHEN year = 2019 THEN index_value END), 1) AS '2019年平均', ROUND(AVG(CASE WHEN year = 2020 THEN index_value END), 1) AS '2020年平均', ROUND((AVG(CASE WHEN year = 2019 THEN index_value END) + AVG(CASE WHEN year = 2020 THEN index_value END)) / 2, 2) AS '2年平均' FROM meti.main.tertiary_industry_activity_index WHERE series_type = 'original' AND (item_code LIKE 'J%' AND item_code <> 'J000000I' OR item_code = 'K1D000000I') GROUP BY 1 ORDER BY 2 DESC
+SELECT item_name AS 業種, ROUND(AVG(CASE WHEN year = 2019 THEN index_value END), 1) AS '2019年平均', ROUND(AVG(CASE WHEN year = 2020 THEN index_value END), 1) AS '2020年平均', ROUND((AVG(CASE WHEN year = 2019 THEN index_value END) + AVG(CASE WHEN year = 2020 THEN index_value END)) / 2, 2) AS '2年平均' FROM meti.tertiary_industry.activity_index_by_industry_monthly WHERE series_type = 'original' AND (item_code LIKE 'J%' AND item_code <> 'J000000I' OR item_code = 'K1D000000I') GROUP BY 1 ORDER BY 2 DESC
 ```
 
 ```spec
@@ -142,7 +142,7 @@ SELECT item_name AS 業種, ROUND(AVG(CASE WHEN year = 2019 THEN index_value END
 季節変動の大きさは業種によってまったく違います。2023年から2025年の月別平均をとり、13業種それぞれの最大と最小の幅を並べます。
 
 ```sql id=table_3
-WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.main.tertiary_industry_activity_index WHERE series_type = 'original' AND year = 2019 GROUP BY 1), m AS (SELECT t.item_name, t.month, AVG(t.index_value / b.base * 100) AS v FROM meti.main.tertiary_industry_activity_index t JOIN b USING (item_code) WHERE t.series_type = 'original' AND t.year BETWEEN 2023 AND 2025 AND t.item_code LIKE 'J%' AND t.item_code <> 'J000000I' GROUP BY 1, 2) SELECT item_name AS 業種, ROUND(MAX(v), 1) AS '月別平均の最大', ROUND(MIN(v), 1) AS '月別平均の最小', ROUND(MAX(v) - MIN(v), 1) AS '幅' FROM m GROUP BY 1 ORDER BY 4 DESC, 1
+WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.tertiary_industry.activity_index_by_industry_monthly WHERE series_type = 'original' AND year = 2019 GROUP BY 1), m AS (SELECT t.item_name, t.month, AVG(t.index_value / b.base * 100) AS v FROM meti.tertiary_industry.activity_index_by_industry_monthly t JOIN b USING (item_code) WHERE t.series_type = 'original' AND t.year BETWEEN 2023 AND 2025 AND t.item_code LIKE 'J%' AND t.item_code <> 'J000000I' GROUP BY 1, 2) SELECT item_name AS 業種, ROUND(MAX(v), 1) AS '月別平均の最大', ROUND(MIN(v), 1) AS '月別平均の最小', ROUND(MAX(v) - MIN(v), 1) AS '幅' FROM m GROUP BY 1 ORDER BY 4 DESC, 1
 ```
 
 ```spec
@@ -464,7 +464,7 @@ WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.main.tertiary_in
 「卸売業、小売業」の大分類の下には、卸売業と小売業が別々の系列として収録されています。2つを分けて、大分類の値と並べました。
 
 ```sql id=table_4
-WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.main.tertiary_industry_activity_index WHERE series_type = 'original' AND year = 2019 GROUP BY 1) SELECT t.item_name AS 業種, ROUND(AVG(CASE WHEN t.year = 2020 THEN t.index_value / b.base * 100 END), 1) AS '2020年', ROUND(AVG(CASE WHEN t.year_month BETWEEN '202510' AND '202609' THEN t.index_value / b.base * 100 END), 1) AS '直近12か月' FROM meti.main.tertiary_industry_activity_index t JOIN b USING (item_code) WHERE t.series_type = 'original' AND t.item_code IN ('K1D000000I', 'JI00000I', 'DD00000I', 'DG00000I') GROUP BY 1 ORDER BY 3
+WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.tertiary_industry.activity_index_by_industry_monthly WHERE series_type = 'original' AND year = 2019 GROUP BY 1) SELECT t.item_name AS 業種, ROUND(AVG(CASE WHEN t.year = 2020 THEN t.index_value / b.base * 100 END), 1) AS '2020年', ROUND(AVG(CASE WHEN t.year_month BETWEEN '202510' AND '202609' THEN t.index_value / b.base * 100 END), 1) AS '直近12か月' FROM meti.tertiary_industry.activity_index_by_industry_monthly t JOIN b USING (item_code) WHERE t.series_type = 'original' AND t.item_code IN ('K1D000000I', 'JI00000I', 'DD00000I', 'DG00000I') GROUP BY 1 ORDER BY 3
 ```
 
 ```spec
@@ -530,24 +530,24 @@ WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.main.tertiary_in
 
 本記事は経済産業省の[第3次産業活動指数](https://www.meti.go.jp/statistics/tyo/sanzi/index.html)（2020年基準）の月次系列を、2026年12月8日時点で集計しています。対象期間は2018年1月から2026年9月までの105か月で、全国値のみです。基準時とウエイト、卸売業のデフレータは[2020年基準改定の概要](https://www.meti.go.jp/statistics/tyo/sanzi/result/pdf/b2020_ITA_ovvj.pdf)、遡及改定と年間補正は[統計の概要](https://www.meti.go.jp/statistics/tyo/sanzi/gaiyo.html)によります。
 
-Queriaは、経済産業省の第3次産業活動指数を、原指数と季節調整済指数を同じテーブルにまとめ、業種コード・業種名・ウエイトを列に持たせた形で公開しています。本記事で使った[第3次産業活動指数のテーブル](/datasets/queria/meti/main/tertiary_industry_activity_index)から、大分類の下にある細かい品目まで降りて、自分の業界に近い系列の動きを確認できます。
+Queriaは、経済産業省の第3次産業活動指数を、原指数と季節調整済指数を同じテーブルにまとめ、業種コード・業種名・ウエイトを列に持たせた形で公開しています。本記事で使った[第3次産業活動指数のテーブル](/datasets/queria/meti/tertiary_industry/activity_index_by_industry_monthly)から、大分類の下にある細かい品目まで降りて、自分の業界に近い系列の動きを確認できます。
 
 ```sql id=total_monthly
-WITH b AS (SELECT AVG(index_value) AS base FROM meti.main.tertiary_industry_activity_index WHERE item_code = 'K1D000000I' AND series_type = 'original' AND year = 2019) SELECT CAST(t.year AS DOUBLE) + (t.month - 1) / 12.0 AS t, ROUND(MAX(CASE WHEN t.series_type = 'original' THEN t.index_value END) / b.base * 100, 1) AS original, ROUND(MAX(CASE WHEN t.series_type = 'seasonally_adjusted' THEN t.index_value END) / b.base * 100, 1) AS adjusted FROM meti.main.tertiary_industry_activity_index t CROSS JOIN b WHERE t.item_code = 'K1D000000I' GROUP BY 1, b.base ORDER BY 1
+WITH b AS (SELECT AVG(index_value) AS base FROM meti.tertiary_industry.activity_index_by_industry_monthly WHERE item_code = 'K1D000000I' AND series_type = 'original' AND year = 2019) SELECT CAST(t.year AS DOUBLE) + (t.month - 1) / 12.0 AS t, ROUND(MAX(CASE WHEN t.series_type = 'original' THEN t.index_value END) / b.base * 100, 1) AS original, ROUND(MAX(CASE WHEN t.series_type = 'seasonally_adjusted' THEN t.index_value END) / b.base * 100, 1) AS adjusted FROM meti.tertiary_industry.activity_index_by_industry_monthly t CROSS JOIN b WHERE t.item_code = 'K1D000000I' GROUP BY 1, b.base ORDER BY 1
 ```
 
 ```sql id=seasonal
-WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.main.tertiary_industry_activity_index WHERE series_type = 'original' AND year = 2019 GROUP BY 1) SELECT t.month, ROUND(AVG(CASE WHEN t.item_code = 'JG00000I' THEN t.index_value / b.base * 100 END), 1) AS infocomm, ROUND(AVG(CASE WHEN t.item_code = 'JP00000I' THEN t.index_value / b.base * 100 END), 1) AS health FROM meti.main.tertiary_industry_activity_index t JOIN b USING (item_code) WHERE t.series_type = 'original' AND t.year BETWEEN 2023 AND 2025 AND t.item_code IN ('JG00000I', 'JP00000I') GROUP BY 1 ORDER BY 1
+WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.tertiary_industry.activity_index_by_industry_monthly WHERE series_type = 'original' AND year = 2019 GROUP BY 1) SELECT t.month, ROUND(AVG(CASE WHEN t.item_code = 'JG00000I' THEN t.index_value / b.base * 100 END), 1) AS infocomm, ROUND(AVG(CASE WHEN t.item_code = 'JP00000I' THEN t.index_value / b.base * 100 END), 1) AS health FROM meti.tertiary_industry.activity_index_by_industry_monthly t JOIN b USING (item_code) WHERE t.series_type = 'original' AND t.year BETWEEN 2023 AND 2025 AND t.item_code IN ('JG00000I', 'JP00000I') GROUP BY 1 ORDER BY 1
 ```
 
 ```sql id=change_rate
-WITH j AS (SELECT item_name, year_month, index_value FROM meti.main.tertiary_industry_activity_index WHERE series_type = 'original' AND item_code LIKE 'J%' AND item_code <> 'J000000I') SELECT item_name, ROUND(AVG(CASE WHEN year_month BETWEEN '202510' AND '202609' THEN index_value END) / AVG(CASE WHEN year_month BETWEEN '201901' AND '201912' THEN index_value END) * 100 - 100, 1) AS pct FROM j GROUP BY 1 ORDER BY pct DESC
+WITH j AS (SELECT item_name, year_month, index_value FROM meti.tertiary_industry.activity_index_by_industry_monthly WHERE series_type = 'original' AND item_code LIKE 'J%' AND item_code <> 'J000000I') SELECT item_name, ROUND(AVG(CASE WHEN year_month BETWEEN '202510' AND '202609' THEN index_value END) / AVG(CASE WHEN year_month BETWEEN '201901' AND '201912' THEN index_value END) * 100 - 100, 1) AS pct FROM j GROUP BY 1 ORDER BY pct DESC
 ```
 
 ```sql id=yearly
-WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.main.tertiary_industry_activity_index WHERE series_type = 'original' AND year = 2019 GROUP BY 1) SELECT t.year, ROUND(AVG(CASE WHEN t.item_code = 'K1D000000I' THEN t.index_value / b.base * 100 END), 1) AS total, ROUND(AVG(CASE WHEN t.item_code = 'JI00000I' THEN t.index_value / b.base * 100 END), 1) AS retail, ROUND(AVG(CASE WHEN t.item_code = 'JJ00000I' THEN t.index_value / b.base * 100 END), 1) AS finance, ROUND(AVG(CASE WHEN t.item_code = 'JG00000I' THEN t.index_value / b.base * 100 END), 1) AS infocomm, ROUND(AVG(CASE WHEN t.item_code = 'JH00000I' THEN t.index_value / b.base * 100 END), 1) AS transport, ROUND(AVG(CASE WHEN t.item_code = 'JM00000I' THEN t.index_value / b.base * 100 END), 1) AS hotel FROM meti.main.tertiary_industry_activity_index t JOIN b USING (item_code) WHERE t.series_type = 'original' AND t.year BETWEEN 2018 AND 2025 GROUP BY t.year ORDER BY t.year
+WITH b AS (SELECT item_code, AVG(index_value) AS base FROM meti.tertiary_industry.activity_index_by_industry_monthly WHERE series_type = 'original' AND year = 2019 GROUP BY 1) SELECT t.year, ROUND(AVG(CASE WHEN t.item_code = 'K1D000000I' THEN t.index_value / b.base * 100 END), 1) AS total, ROUND(AVG(CASE WHEN t.item_code = 'JI00000I' THEN t.index_value / b.base * 100 END), 1) AS retail, ROUND(AVG(CASE WHEN t.item_code = 'JJ00000I' THEN t.index_value / b.base * 100 END), 1) AS finance, ROUND(AVG(CASE WHEN t.item_code = 'JG00000I' THEN t.index_value / b.base * 100 END), 1) AS infocomm, ROUND(AVG(CASE WHEN t.item_code = 'JH00000I' THEN t.index_value / b.base * 100 END), 1) AS transport, ROUND(AVG(CASE WHEN t.item_code = 'JM00000I' THEN t.index_value / b.base * 100 END), 1) AS hotel FROM meti.tertiary_industry.activity_index_by_industry_monthly t JOIN b USING (item_code) WHERE t.series_type = 'original' AND t.year BETWEEN 2018 AND 2025 GROUP BY t.year ORDER BY t.year
 ```
 
 ```sql id=contribution
-WITH tb AS (SELECT AVG(index_value) AS base FROM meti.main.tertiary_industry_activity_index WHERE item_code = 'K1D000000I' AND series_type = 'original' AND year = 2019), j AS (SELECT item_name, weight, year_month, index_value FROM meti.main.tertiary_industry_activity_index WHERE series_type = 'original' AND item_code LIKE 'J%' AND item_code <> 'J000000I') SELECT j.item_name, ROUND((AVG(CASE WHEN year_month BETWEEN '202510' AND '202609' THEN index_value END) - AVG(CASE WHEN year_month BETWEEN '201901' AND '201912' THEN index_value END)) * weight / 10000 / tb.base * 100, 2) AS contrib FROM j CROSS JOIN tb GROUP BY j.item_name, weight, tb.base ORDER BY contrib DESC
+WITH tb AS (SELECT AVG(index_value) AS base FROM meti.tertiary_industry.activity_index_by_industry_monthly WHERE item_code = 'K1D000000I' AND series_type = 'original' AND year = 2019), j AS (SELECT item_name, weight, year_month, index_value FROM meti.tertiary_industry.activity_index_by_industry_monthly WHERE series_type = 'original' AND item_code LIKE 'J%' AND item_code <> 'J000000I') SELECT j.item_name, ROUND((AVG(CASE WHEN year_month BETWEEN '202510' AND '202609' THEN index_value END) - AVG(CASE WHEN year_month BETWEEN '201901' AND '201912' THEN index_value END)) * weight / 10000 / tb.base * 100, 2) AS contrib FROM j CROSS JOIN tb GROUP BY j.item_name, weight, tb.base ORDER BY contrib DESC
 ```

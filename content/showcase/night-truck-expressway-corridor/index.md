@@ -33,7 +33,7 @@ socialAnnounce: |-
 
 ## 深夜の高速道路は、通る車の8割以上が大型車
 
-道路交通センサスの一般交通量調査は、高速道路・一般国道・都道府県道などの区間ごとに、平日1日の交通量を1時間ごとに集計しています。車はナンバープレートの分類で小型車と大型車の2つに分けられ、大型車には大型のトラックのほかバスも含まれます。Queria では、この時間帯別の値を `traffic_census_hourly`（1行 = 調査の単位区間 × 上下 × 車種 × 時間帯）、区間の路線名や形状を `traffic_census_section` に収めています。
+道路交通センサスの一般交通量調査は、高速道路・一般国道・都道府県道などの区間ごとに、平日1日の交通量を1時間ごとに集計しています。車はナンバープレートの分類で小型車と大型車の2つに分けられ、大型車には大型のトラックのほかバスも含まれます。Queria では、この時間帯別の値を `traffic_volumes_by_survey_unit_hourly`（1行 = 調査の単位区間 × 上下 × 車種 × 時間帯）、区間の路線名や形状を `traffic_census_sections` に収めています。
 
 調査の1日は朝7時台に始まり、翌朝6時台に終わります。ここでは7時台から18時台を「昼」、19時台から翌6時台を「夜」と呼びます。夜の交通量は24時間観測した地点にしかないので、以下は24時間観測した地点だけを使います。観測した日は高速道路では2021年9月から11月の平日で、上りと下りは合算しています。この記事で「高速道路」と呼ぶのは高速自動車国道で、首都高速や阪神高速などの都市高速道路は含めていません。
 
@@ -390,7 +390,7 @@ socialAnnounce: |-
 
 本記事は国土交通省の[令和3年度 全国道路・街路交通情勢調査（道路交通センサス）](https://www.mlit.go.jp/road/census/r3/)の一般交通量調査を、2026年10月25日時点で集計しています。値は地点ごとに観測した平日1日の交通量で、24時間観測した地点の観測日は大半が2021年9月から12月です。
 
-道路交通センサスの時間帯別交通量は都道府県ごとに配布されています。Queriaは全国分の表を1つのテーブルにまとめて列名を統一し、区間の形状と各列の説明を付けて公開しています。本記事で使った[時間帯別交通量のテーブル](/datasets/queria/mlit/road/traffic_census_hourly)と[区間ごとの交通量のテーブル](/datasets/queria/mlit/road/traffic_census_section)から、自社の拠点の候補地に近い区間で、何時ごろに何台の大型車が通っているかを確認できます。
+道路交通センサスの時間帯別交通量は都道府県ごとに配布されています。Queriaは全国分の表を1つのテーブルにまとめて列名を統一し、区間の形状と各列の説明を付けて公開しています。本記事で使った[時間帯別交通量のテーブル](/datasets/queria/mlit/road/traffic_volumes_by_survey_unit_hourly)と[区間ごとの交通量のテーブル](/datasets/queria/mlit/road/traffic_census_sections)から、自社の拠点の候補地に近い区間で、何時ごろに何台の大型車が通っているかを確認できます。
 
 ```sql id=hourly_share
 -- 道路の種類ごと・時間帯ごとの大型車の割合。24時間観測した地点だけを使う
@@ -405,7 +405,7 @@ WITH h AS (
     hour_order,
     SUM(volume) FILTER (WHERE vehicle_type = '大型車') AS large,
     SUM(volume) AS total
-  FROM mlit.road.traffic_census_hourly
+  FROM mlit.road.traffic_volumes_by_survey_unit_hourly
   WHERE observation_type = '観測'
     AND observation_hours_code = 2
     AND road_type_code IN (1, 3, 4, 6)
@@ -426,7 +426,7 @@ ORDER BY hour_order
 -- 都県内の高速自動車国道で、1日の大型車のうち各時間帯に通った割合
 WITH h AS (
   SELECT prefecture_code, hour, hour_order, SUM(volume) AS large
-  FROM mlit.road.traffic_census_hourly
+  FROM mlit.road.traffic_volumes_by_survey_unit_hourly
   WHERE road_type_code = 1
     AND observation_type = '観測'
     AND observation_hours_code = 2
@@ -453,29 +453,29 @@ ORDER BY hour_order
 -- 高速自動車国道の観測地点（調査の単位区間）ごとの昼と夜の大型車。上下は合算
 WITH h AS (
   SELECT
-    pref_city_code,
+    area_code,
     survey_unit_id,
     ANY_VALUE(prefecture_code) AS prefecture_code,
     SUM(volume) FILTER (WHERE vehicle_type = '大型車' AND is_daytime_12h) AS day_large,
     SUM(volume) FILTER (WHERE vehicle_type = '大型車' AND NOT is_daytime_12h) AS night_large
-  FROM mlit.road.traffic_census_hourly
+  FROM mlit.road.traffic_volumes_by_survey_unit_hourly
   WHERE road_type_code = 1
     AND observation_type = '観測'
     AND observation_hours_code = 2
-  GROUP BY pref_city_code, survey_unit_id
+  GROUP BY area_code, survey_unit_id
 ),
 s AS (
   SELECT
-    traffic_pref_city_code,
+    traffic_area_code,
     traffic_survey_unit_id,
     MIN(route_name) AS route_name,
     ST_Centroid(ST_Union_Agg(geometry)) AS c
-  FROM mlit.road.traffic_census_section
+  FROM mlit.road.traffic_census_sections
   WHERE road_type_code = 1 AND geometry IS NOT NULL
-  GROUP BY traffic_pref_city_code, traffic_survey_unit_id
+  GROUP BY traffic_area_code, traffic_survey_unit_id
 )
 SELECT
-  h.pref_city_code || '-' || h.survey_unit_id AS unit_id,
+  h.area_code || '-' || h.survey_unit_id AS unit_id,
   h.prefecture_code,
   s.route_name,
   CAST(h.day_large AS DOUBLE) AS day_large,
@@ -485,7 +485,7 @@ SELECT
   ROUND(ST_Y(s.c), 6) AS lat
 FROM h
 JOIN s
-  ON h.pref_city_code = s.traffic_pref_city_code
+  ON h.area_code = s.traffic_area_code
   AND h.survey_unit_id = s.traffic_survey_unit_id
 WHERE h.day_large > 0
 ORDER BY unit_id
@@ -542,17 +542,17 @@ ORDER BY night_day_ratio DESC, route_name
 -- 一般国道で夜の大型車が昼を上回った地点（プロットはしない）
 WITH h AS (
   SELECT
-    pref_city_code,
+    area_code,
     survey_unit_id,
     ANY_VALUE(route_number) AS route_number,
     ANY_VALUE(prefecture_code) AS prefecture_code,
     SUM(volume) FILTER (WHERE vehicle_type = '大型車' AND is_daytime_12h) AS day_large,
     SUM(volume) FILTER (WHERE vehicle_type = '大型車' AND NOT is_daytime_12h) AS night_large
-  FROM mlit.road.traffic_census_hourly
+  FROM mlit.road.traffic_volumes_by_survey_unit_hourly
   WHERE road_type_code = 3
     AND observation_type = '観測'
     AND observation_hours_code = 2
-  GROUP BY pref_city_code, survey_unit_id
+  GROUP BY area_code, survey_unit_id
 )
 SELECT
   COUNT(*) AS units,
@@ -568,8 +568,8 @@ WHERE day_large > 0
 SELECT
   road_type_code,
   observation_date // 100 AS observation_month,
-  COUNT(DISTINCT pref_city_code || '-' || survey_unit_id) AS units
-FROM mlit.road.traffic_census_hourly
+  COUNT(DISTINCT area_code || '-' || survey_unit_id) AS units
+FROM mlit.road.traffic_volumes_by_survey_unit_hourly
 WHERE observation_type = '観測'
   AND observation_hours_code = 2
 GROUP BY ALL

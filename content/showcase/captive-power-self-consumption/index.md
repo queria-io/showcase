@@ -22,7 +22,7 @@ sources:
   - title: 国土数値情報 行政区域データ
     url: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html
     publisher: 国土交通省
-agentHint: enecho.electric_power.captive_power_generation_by_prefecture から、自分の県の自家用発電所の発電量を原動力別・月別に出して。自家消費電力量と送電電力量の内訳も月ごとに比べて
+agentHint: enecho.electric_power.captive_power_generation_by_prefecture_monthly から、自分の県の自家用発電所の発電量を原動力別・月別に出して。自家消費電力量と送電電力量の内訳も月ごとに比べて
 socialAnnounce: |-
   資源エネルギー庁の電力調査統計から、自家用発電所の実績を都道府県別に集計しました。
 
@@ -64,7 +64,7 @@ socialAnnounce: |-
       },
       "geometry": "geojson",
       "fill": "pct",
-      "label": "pref_name",
+      "label": "prefecture",
       "name": "小売販売量に対する割合（%）"
     }
   ],
@@ -85,7 +85,7 @@ socialAnnounce: |-
         "from": "rank_top"
       },
       "x": "pct",
-      "y": "pref_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -100,7 +100,7 @@ socialAnnounce: |-
         "from": "rank_mid"
       },
       "x": "pct",
-      "y": "pref_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -115,7 +115,7 @@ socialAnnounce: |-
         "from": "rank_bottom"
       },
       "x": "pct",
-      "y": "pref_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -159,7 +159,7 @@ socialAnnounce: |-
 自家用発電所の統計には、原動力別の内訳もあります。2025年度の全国の内訳は次のとおりです。
 
 ```sql id=table_1
-SELECT CASE WHEN power_source_group = '火力' THEN '火力（計）' WHEN power_source_group = '新エネルギー' AND power_source_name = '計' THEN '新エネルギー（計）' ELSE power_source_name END AS '電源', ROUND(SUM(generation_mwh) / 1000) AS '発電量(GWh)', ROUND(SUM(generation_mwh) / (SELECT SUM(generation_mwh) FROM enecho.electric_power.captive_power_generation_by_prefecture WHERE fiscal_year = 2025 AND power_source_group = '合計') * 100, 1) AS '構成比(%)' FROM enecho.electric_power.captive_power_generation_by_prefecture WHERE fiscal_year = 2025 AND ((power_source_group = '火力' AND power_source_name = '計') OR (power_source_group = '新エネルギー' AND power_source_name IN ('計', '太陽光', '風力', '地熱', 'バイオマス')) OR power_source_group = '水力') GROUP BY 1 ORDER BY 2 DESC
+SELECT CASE WHEN power_source_group = '火力' THEN '火力（計）' WHEN power_source_group = '新エネルギー' AND power_source_name = '計' THEN '新エネルギー（計）' ELSE power_source_name END AS '電源', ROUND(SUM(generation_mwh) / 1000) AS '発電量(GWh)', ROUND(SUM(generation_mwh) / (SELECT SUM(generation_mwh) FROM enecho.electric_power.captive_power_generation_by_prefecture_monthly WHERE fiscal_year = 2025 AND power_source_group = '合計') * 100, 1) AS '構成比(%)' FROM enecho.electric_power.captive_power_generation_by_prefecture_monthly WHERE fiscal_year = 2025 AND ((power_source_group = '火力' AND power_source_name = '計') OR (power_source_group = '新エネルギー' AND power_source_name IN ('計', '太陽光', '風力', '地熱', 'バイオマス')) OR power_source_group = '水力') GROUP BY 1 ORDER BY 2 DESC
 ```
 
 ```spec
@@ -188,7 +188,7 @@ SELECT CASE WHEN power_source_group = '火力' THEN '火力（計）' WHEN power
       "opacity": 0.65,
       "tip": true,
       "channels": {
-        "pref_name": "pref_name"
+        "pref_name": "prefecture"
       }
     }
   ],
@@ -215,7 +215,7 @@ SELECT CASE WHEN power_source_group = '火力' THEN '火力（計）' WHEN power
 全国では、送電された26,064GWhのうち21,025GWhが電気事業者へ、4,899GWhが特定供給の相手方へ送られています。送電量の多い15県について内訳を示します。
 
 ```sql id=dest
-WITH t AS (SELECT pref_name, SUM(transmission_to_utilities_mwh) / 1000 AS util, SUM(transmission_to_specified_supply_mwh) / 1000 AS spec, SUM(transmission_to_other_operators_mwh) / 1000 AS other, SUM(transmission_total_mwh) / 1000 AS tot FROM enecho.electric_power.captive_power_generation_by_prefecture WHERE fiscal_year = 2025 AND power_source_group = '合計' GROUP BY 1), r AS (SELECT pref_name, util, spec, other, tot, ROW_NUMBER() OVER (ORDER BY tot DESC, pref_name) AS rn FROM t) SELECT pref_name, ROUND(util, 1) AS util_gwh, ROUND(spec, 1) AS spec_gwh, ROUND(other, 1) AS other_gwh, ROUND(tot, 1) AS tot_gwh, ROUND(spec / NULLIF(tot, 0) * 100, 1) AS spec_share FROM r WHERE rn <= 15 ORDER BY rn
+WITH t AS (SELECT prefecture, SUM(transmission_to_utilities_mwh) / 1000 AS util, SUM(transmission_to_specified_supply_mwh) / 1000 AS spec, SUM(transmission_to_other_operators_mwh) / 1000 AS other, SUM(transmission_total_mwh) / 1000 AS tot FROM enecho.electric_power.captive_power_generation_by_prefecture_monthly WHERE fiscal_year = 2025 AND power_source_group = '合計' GROUP BY 1), r AS (SELECT prefecture, util, spec, other, tot, ROW_NUMBER() OVER (ORDER BY tot DESC, prefecture) AS rn FROM t) SELECT prefecture, ROUND(util, 1) AS util_gwh, ROUND(spec, 1) AS spec_gwh, ROUND(other, 1) AS other_gwh, ROUND(tot, 1) AS tot_gwh, ROUND(spec / NULLIF(tot, 0) * 100, 1) AS spec_share FROM r WHERE rn <= 15 ORDER BY rn
 ```
 
 ```sql id=dest_v
@@ -231,7 +231,7 @@ SELECT *, CASE "__series" WHEN 'util_gwh' THEN 0 WHEN 'spec_gwh' THEN 1 WHEN 'ot
         "from": "dest_v"
       },
       "x": "__value",
-      "y": "pref_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -284,34 +284,34 @@ SELECT *, CASE "__series" WHEN 'util_gwh' THEN 0 WHEN 'spec_gwh' THEN 1 WHEN 'ot
 
 本記事は経済産業省 資源エネルギー庁の[電力調査統計](https://www.enecho.meti.go.jp/statistics/electric_power/ep002/)のうち、統計表5「自家用発電所等実績」と統計表3-(2)「都道府県別電力需要実績」を2026年9月5日時点で集計しています。自家用発電所の都道府県別のデータは2024年4月から2026年3月までで、本記事はこのうち2025年度（2025年4月〜2026年3月）の12か月を対象にしています。電力量の単位はいずれもMWhで、本文と図では1,000で割ったGWhで表示しています。都道府県の地図は国土交通省の[国土数値情報 行政区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html)を使っています。
 
-Queriaは、原典で月ごと・原動力ごとのExcelに分かれている自家用発電所の実績を、都道府県コードと年月を列にした1つのテーブルにまとめ、合計・内訳・再掲の区別をメタデータに記載して公開しています。本記事で使った[自家用発電所の実績テーブル](/datasets/queria/enecho/electric_power/captive_power_generation_by_prefecture)と[都道府県別電力需要テーブル](/datasets/queria/enecho/electric_power/power_demand_by_prefecture)から、自分の県の数字を月単位で確認したり、原動力別の内訳を追ったりできます。
+Queriaは、原典で月ごと・原動力ごとのExcelに分かれている自家用発電所の実績を、都道府県コードと年月を列にした1つのテーブルにまとめ、合計・内訳・再掲の区別をメタデータに記載して公開しています。本記事で使った[自家用発電所の実績テーブル](/datasets/queria/enecho/electric_power/captive_power_generation_by_prefecture_monthly)と[都道府県別電力需要テーブル](/datasets/queria/enecho/electric_power/power_demand_by_prefecture_monthly)から、自分の県の数字を月単位で確認したり、原動力別の内訳を追ったりできます。
 
 ```sql id=national
-WITH c AS (SELECT SUM(generation_mwh) AS gen, SUM(self_consumption_mwh) AS self_used, SUM(station_use_and_loss_mwh) AS loss, SUM(transmission_total_mwh) AS tx, SUM(transmission_to_utilities_mwh) AS to_util, SUM(transmission_to_specified_supply_mwh) AS to_spec FROM enecho.electric_power.captive_power_generation_by_prefecture WHERE fiscal_year = 2025 AND power_source_group = '合計'), d AS (SELECT SUM(total_demand_mwh) AS dem FROM enecho.electric_power.power_demand_by_prefecture WHERE fiscal_year = 2025) SELECT ROUND(c.gen / 1000) AS gen_gwh, ROUND(c.self_used / 1000) AS self_gwh, ROUND(c.loss / 1000) AS loss_gwh, ROUND(c.tx / 1000) AS tx_gwh, ROUND(c.to_util / 1000) AS to_util_gwh, ROUND(c.to_spec / 1000) AS to_spec_gwh, ROUND(d.dem / 1000) AS demand_gwh, ROUND(c.self_used / d.dem * 100, 1) AS self_pct_of_demand, ROUND(c.self_used / c.gen * 100, 1) AS self_share, ROUND(c.tx / c.gen * 100, 1) AS tx_share FROM c, d
+WITH c AS (SELECT SUM(generation_mwh) AS gen, SUM(self_consumption_mwh) AS self_used, SUM(station_use_and_loss_mwh) AS loss, SUM(transmission_total_mwh) AS tx, SUM(transmission_to_utilities_mwh) AS to_util, SUM(transmission_to_specified_supply_mwh) AS to_spec FROM enecho.electric_power.captive_power_generation_by_prefecture_monthly WHERE fiscal_year = 2025 AND power_source_group = '合計'), d AS (SELECT SUM(total_demand_mwh) AS dem FROM enecho.electric_power.power_demand_by_prefecture_monthly WHERE fiscal_year = 2025) SELECT ROUND(c.gen / 1000) AS gen_gwh, ROUND(c.self_used / 1000) AS self_gwh, ROUND(c.loss / 1000) AS loss_gwh, ROUND(c.tx / 1000) AS tx_gwh, ROUND(c.to_util / 1000) AS to_util_gwh, ROUND(c.to_spec / 1000) AS to_spec_gwh, ROUND(d.dem / 1000) AS demand_gwh, ROUND(c.self_used / d.dem * 100, 1) AS self_pct_of_demand, ROUND(c.self_used / c.gen * 100, 1) AS self_share, ROUND(c.tx / c.gen * 100, 1) AS tx_share FROM c, d
 ```
 
 ```sql id=coverage
-SELECT MIN(year_month) AS first_month, MAX(year_month) AS last_month, COUNT(DISTINCT pref_name) AS prefs, COUNT(*) AS rows_total FROM enecho.electric_power.captive_power_generation_by_prefecture
+SELECT MIN(year_month) AS first_month, MAX(year_month) AS last_month, COUNT(DISTINCT prefecture) AS prefs, COUNT(*) AS rows_total FROM enecho.electric_power.captive_power_generation_by_prefecture_monthly
 ```
 
 ```sql id=map
-WITH c AS (SELECT pref_name, SUM(self_consumption_mwh) AS self_used FROM enecho.electric_power.captive_power_generation_by_prefecture WHERE fiscal_year = 2025 AND power_source_group = '合計' GROUP BY 1), d AS (SELECT pref_name, SUM(total_demand_mwh) AS dem FROM enecho.electric_power.power_demand_by_prefecture WHERE fiscal_year = 2025 GROUP BY 1) SELECT ST_AsGeoJSON(ST_Simplify(b.geometry, 0.01)) AS geojson, ROUND(c.self_used / d.dem * 100, 1) AS pct, b.prefecture_name AS pref_name FROM nlftp.boundary.prefecture b JOIN c ON b.prefecture_name = c.pref_name JOIN d ON d.pref_name = c.pref_name
+WITH c AS (SELECT prefecture, SUM(self_consumption_mwh) AS self_used FROM enecho.electric_power.captive_power_generation_by_prefecture_monthly WHERE fiscal_year = 2025 AND power_source_group = '合計' GROUP BY 1), d AS (SELECT prefecture, SUM(total_demand_mwh) AS dem FROM enecho.electric_power.power_demand_by_prefecture_monthly WHERE fiscal_year = 2025 GROUP BY 1) SELECT ST_AsGeoJSON(ST_Simplify(b.geometry, 0.01)) AS geojson, ROUND(c.self_used / d.dem * 100, 1) AS pct, b.prefecture AS prefecture FROM nlftp.boundary.prefectures b JOIN c ON b.prefecture = c.prefecture JOIN d ON d.prefecture = c.prefecture
 ```
 
 ```sql id=rank_top
-WITH c AS (SELECT pref_name, SUM(self_consumption_mwh) AS self_used FROM enecho.electric_power.captive_power_generation_by_prefecture WHERE fiscal_year = 2025 AND power_source_group = '合計' GROUP BY 1), d AS (SELECT pref_name, SUM(total_demand_mwh) AS dem FROM enecho.electric_power.power_demand_by_prefecture WHERE fiscal_year = 2025 GROUP BY 1), ranked AS (SELECT c.pref_name AS pref_name, ROUND(c.self_used / d.dem * 100, 1) AS pct, ROW_NUMBER() OVER (ORDER BY c.self_used / d.dem DESC, c.pref_name) AS rn FROM c JOIN d ON c.pref_name = d.pref_name) SELECT pref_name, pct FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH c AS (SELECT prefecture, SUM(self_consumption_mwh) AS self_used FROM enecho.electric_power.captive_power_generation_by_prefecture_monthly WHERE fiscal_year = 2025 AND power_source_group = '合計' GROUP BY 1), d AS (SELECT prefecture, SUM(total_demand_mwh) AS dem FROM enecho.electric_power.power_demand_by_prefecture_monthly WHERE fiscal_year = 2025 GROUP BY 1), ranked AS (SELECT c.prefecture AS prefecture, ROUND(c.self_used / d.dem * 100, 1) AS pct, ROW_NUMBER() OVER (ORDER BY c.self_used / d.dem DESC, c.prefecture) AS rn FROM c JOIN d ON c.prefecture = d.prefecture) SELECT prefecture, pct FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=rank_mid
-WITH c AS (SELECT pref_name, SUM(self_consumption_mwh) AS self_used FROM enecho.electric_power.captive_power_generation_by_prefecture WHERE fiscal_year = 2025 AND power_source_group = '合計' GROUP BY 1), d AS (SELECT pref_name, SUM(total_demand_mwh) AS dem FROM enecho.electric_power.power_demand_by_prefecture WHERE fiscal_year = 2025 GROUP BY 1), ranked AS (SELECT c.pref_name AS pref_name, ROUND(c.self_used / d.dem * 100, 1) AS pct, ROW_NUMBER() OVER (ORDER BY c.self_used / d.dem DESC, c.pref_name) AS rn FROM c JOIN d ON c.pref_name = d.pref_name) SELECT pref_name, pct FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH c AS (SELECT prefecture, SUM(self_consumption_mwh) AS self_used FROM enecho.electric_power.captive_power_generation_by_prefecture_monthly WHERE fiscal_year = 2025 AND power_source_group = '合計' GROUP BY 1), d AS (SELECT prefecture, SUM(total_demand_mwh) AS dem FROM enecho.electric_power.power_demand_by_prefecture_monthly WHERE fiscal_year = 2025 GROUP BY 1), ranked AS (SELECT c.prefecture AS prefecture, ROUND(c.self_used / d.dem * 100, 1) AS pct, ROW_NUMBER() OVER (ORDER BY c.self_used / d.dem DESC, c.prefecture) AS rn FROM c JOIN d ON c.prefecture = d.prefecture) SELECT prefecture, pct FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=rank_bottom
-WITH c AS (SELECT pref_name, SUM(self_consumption_mwh) AS self_used FROM enecho.electric_power.captive_power_generation_by_prefecture WHERE fiscal_year = 2025 AND power_source_group = '合計' GROUP BY 1), d AS (SELECT pref_name, SUM(total_demand_mwh) AS dem FROM enecho.electric_power.power_demand_by_prefecture WHERE fiscal_year = 2025 GROUP BY 1), ranked AS (SELECT c.pref_name AS pref_name, ROUND(c.self_used / d.dem * 100, 1) AS pct, ROW_NUMBER() OVER (ORDER BY c.self_used / d.dem DESC, c.pref_name) AS rn FROM c JOIN d ON c.pref_name = d.pref_name) SELECT pref_name, pct FROM ranked WHERE rn > 37 ORDER BY rn
+WITH c AS (SELECT prefecture, SUM(self_consumption_mwh) AS self_used FROM enecho.electric_power.captive_power_generation_by_prefecture_monthly WHERE fiscal_year = 2025 AND power_source_group = '合計' GROUP BY 1), d AS (SELECT prefecture, SUM(total_demand_mwh) AS dem FROM enecho.electric_power.power_demand_by_prefecture_monthly WHERE fiscal_year = 2025 GROUP BY 1), ranked AS (SELECT c.prefecture AS prefecture, ROUND(c.self_used / d.dem * 100, 1) AS pct, ROW_NUMBER() OVER (ORDER BY c.self_used / d.dem DESC, c.prefecture) AS rn FROM c JOIN d ON c.prefecture = d.prefecture) SELECT prefecture, pct FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=mix
-WITH b AS (SELECT pref_name, SUM(CASE WHEN power_source_group = '合計' THEN generation_mwh ELSE 0 END) AS tot, SUM(CASE WHEN power_source_group = '合計' THEN transmission_total_mwh ELSE 0 END) AS tx, SUM(CASE WHEN power_source_group = '新エネルギー' AND power_source_name IN ('太陽光', '風力', '地熱') THEN generation_mwh ELSE 0 END) AS vre, SUM(CASE WHEN power_source_group = '火力（燃料別）' AND power_source_name = '石炭' THEN generation_mwh ELSE 0 END) AS coal, SUM(CASE WHEN power_source_group = '新エネルギー' AND power_source_name = '風力' THEN generation_mwh ELSE 0 END) AS wind FROM enecho.electric_power.captive_power_generation_by_prefecture WHERE fiscal_year = 2025 GROUP BY 1) SELECT pref_name, ROUND(vre / NULLIF(tot, 0) * 100, 1) AS vre_pct, ROUND(tx / NULLIF(tot, 0) * 100, 1) AS tx_pct, ROUND(coal / NULLIF(tot, 0) * 100, 1) AS coal_pct, ROUND(wind / NULLIF(tot, 0) * 100, 1) AS wind_pct, ROUND(tot / 1000, 1) AS gen_gwh, ROUND(SQRT(tot / 1000) / 5 + 5, 1) AS bubble FROM b ORDER BY vre_pct DESC
+WITH b AS (SELECT prefecture, SUM(CASE WHEN power_source_group = '合計' THEN generation_mwh ELSE 0 END) AS tot, SUM(CASE WHEN power_source_group = '合計' THEN transmission_total_mwh ELSE 0 END) AS tx, SUM(CASE WHEN power_source_group = '新エネルギー' AND power_source_name IN ('太陽光', '風力', '地熱') THEN generation_mwh ELSE 0 END) AS vre, SUM(CASE WHEN power_source_group = '火力（燃料別）' AND power_source_name = '石炭' THEN generation_mwh ELSE 0 END) AS coal, SUM(CASE WHEN power_source_group = '新エネルギー' AND power_source_name = '風力' THEN generation_mwh ELSE 0 END) AS wind FROM enecho.electric_power.captive_power_generation_by_prefecture_monthly WHERE fiscal_year = 2025 GROUP BY 1) SELECT prefecture, ROUND(vre / NULLIF(tot, 0) * 100, 1) AS vre_pct, ROUND(tx / NULLIF(tot, 0) * 100, 1) AS tx_pct, ROUND(coal / NULLIF(tot, 0) * 100, 1) AS coal_pct, ROUND(wind / NULLIF(tot, 0) * 100, 1) AS wind_pct, ROUND(tot / 1000, 1) AS gen_gwh, ROUND(SQRT(tot / 1000) / 5 + 5, 1) AS bubble FROM b ORDER BY vre_pct DESC
 ```
 
 

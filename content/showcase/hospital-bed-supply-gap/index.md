@@ -38,10 +38,10 @@ socialAnnounce: |-
 
 ## 医療機関の点データを、都道府県の境界と人口で集計する
 
-使うのは[国土数値情報の医療機関データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P04-v3_0.html)（`nlftp.facility.medical_institution`）です。全国の医療機関が緯度経度付きの点データとして収録されており、施設ごとに病院・診療所・歯科診療所の種別（`medical_class`）、病床数（`bed_count`）、開設者種別（`establisher_type`）、診療科目（`departments`）などの列があります。
+使うのは[国土数値情報の医療機関データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P04-v3_0.html)（`nlftp.facility.medical_institutions`）です。全国の医療機関が緯度経度付きの点データとして収録されており、施設ごとに病院・診療所・歯科診療所の種別（`medical_class`）、病床数（`bed_count`）、開設者種別（`establisher_type`）、診療科目（`departments`）などの列があります。
 
 ```sql id=table_1
-SELECT medical_class AS 種別, COUNT(*) AS 施設数, SUM(bed_count) AS 病床数 FROM nlftp.facility.medical_institution GROUP BY medical_class ORDER BY 施設数 DESC
+SELECT medical_class AS 種別, COUNT(*) AS 施設数, SUM(bed_count) AS 病床数 FROM nlftp.facility.medical_institutions GROUP BY medical_class ORDER BY 施設数 DESC
 ```
 
 ```spec
@@ -53,7 +53,7 @@ SELECT medical_class AS 種別, COUNT(*) AS 施設数, SUM(bed_count) AS 病床�
 
 施設数は診療所が最も多く、次いで歯科診療所、病院の順です。病床数は病院に集中しており、診療所の病床は一部の有床診療所に限られます。歯科診療所はほぼ無床です。入院医療の供給量は病院の病床数で、外来医療の窓口の多さは診療所の数で比較します。この記事では、病床数は病院（`medical_class_code = 1`）だけ、診療所数は診療所（`medical_class_code = 2`）だけを集計しています。
 
-各施設には緯度経度が付いているので、[都道府県境界データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v2_2.html)（`nlftp.boundary.prefecture`）と空間結合すると、施設がどの都道府県にあるかを判定できます。住所の文字列を使わずに、座標から都道府県を判定できます。以下では病床数・診療所数を都道府県ごとに集計し、[e-Stat「社会・人口統計体系」の人口データ](https://www.e-stat.go.jp/regional-statistics/ssdsview)（`e_stat.ssds.a_pref_population`）の総人口（`A1101`）の2024年値で割って、人口10万人あたりの値にします。
+各施設には緯度経度が付いているので、[都道府県境界データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v2_2.html)（`nlftp.boundary.prefectures`）と空間結合すると、施設がどの都道府県にあるかを判定できます。住所の文字列を使わずに、座標から都道府県を判定できます。以下では病床数・診療所数を都道府県ごとに集計し、[e-Stat「社会・人口統計体系」の人口データ](https://www.e-stat.go.jp/regional-statistics/ssdsview)（`e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual`）の総人口（`A1101`）の2024年値で割って、人口10万人あたりの値にします。
 
 ## 人口あたりの病床数は、西日本で多く、大都市圏で少ない
 
@@ -216,24 +216,24 @@ SELECT medical_class AS 種別, COUNT(*) AS 施設数, SUM(bed_count) AS 病床�
 
 本記事は[国土数値情報の医療機関データ（P04）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P04-v3_0.html)と、e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)の都道府県別人口データを 2026-07-11 時点で取得して集計しています。人口は総人口（`A1101`）の2024年値です。医療機関データの整備時点は国土数値情報の公開年次によるので、直近の開設・閉院は含まれていない場合があります。
 
-Queriaは、国土数値情報やe-Statのオープンデータを、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[医療機関データ](/datasets/queria/nlftp/facility/medical_institution)から対象地域の病床数や診療科目を確認したり、[都道府県別人口データ](/datasets/queria/e_stat/ssds/a_pref_population)と結合して人口あたりの値を出したりできます。
+Queriaは、国土数値情報やe-Statのオープンデータを、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[医療機関データ](/datasets/queria/nlftp/facility/medical_institutions)から対象地域の病床数や診療科目を確認したり、[都道府県別人口データ](/datasets/queria/e_stat/social_demographic_statistics/population_and_households_by_prefecture_annual)と結合して人口あたりの値を出したりできます。
 
 ```sql id=map_beds
-SELECT p.prefecture_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, ROUND(SUM(m.bed_count) * 100000.0 / pop.p, 0) AS beds FROM nlftp.facility.medical_institution m JOIN nlftp.boundary.prefecture p ON ST_Contains(p.geometry, m.geometry) JOIN (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS p FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2024 GROUP BY area_name) pop ON p.prefecture_name = pop.area_name WHERE m.medical_class_code = 1 GROUP BY p.prefecture_name, p.geometry, pop.p
+SELECT p.prefecture AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, ROUND(SUM(m.bed_count) * 100000.0 / pop.p, 0) AS beds FROM nlftp.facility.medical_institutions m JOIN nlftp.boundary.prefectures p ON ST_Contains(p.geometry, m.geometry) JOIN (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS p FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND year = 2024 GROUP BY area_name) pop ON p.prefecture = pop.area_name WHERE m.medical_class_code = 1 GROUP BY p.prefecture, p.geometry, pop.p
 ```
 
 ```sql id=rank_top
-WITH base AS (SELECT p.prefecture_name AS pref, SUM(m.bed_count) * 100000.0 / pop.p AS beds FROM nlftp.facility.medical_institution m JOIN nlftp.boundary.prefecture p ON ST_Contains(p.geometry, m.geometry) JOIN (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS p FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2024 GROUP BY area_name) pop ON p.prefecture_name = pop.area_name WHERE m.medical_class_code = 1 GROUP BY p.prefecture_name, pop.p), ranked AS (SELECT pref, ROUND(beds, 0) AS beds, ROW_NUMBER() OVER (ORDER BY beds DESC, pref) AS rn FROM base) SELECT pref, beds FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH base AS (SELECT p.prefecture AS pref, SUM(m.bed_count) * 100000.0 / pop.p AS beds FROM nlftp.facility.medical_institutions m JOIN nlftp.boundary.prefectures p ON ST_Contains(p.geometry, m.geometry) JOIN (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS p FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND year = 2024 GROUP BY area_name) pop ON p.prefecture = pop.area_name WHERE m.medical_class_code = 1 GROUP BY p.prefecture, pop.p), ranked AS (SELECT pref, ROUND(beds, 0) AS beds, ROW_NUMBER() OVER (ORDER BY beds DESC, pref) AS rn FROM base) SELECT pref, beds FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=rank_mid
-WITH base AS (SELECT p.prefecture_name AS pref, SUM(m.bed_count) * 100000.0 / pop.p AS beds FROM nlftp.facility.medical_institution m JOIN nlftp.boundary.prefecture p ON ST_Contains(p.geometry, m.geometry) JOIN (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS p FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2024 GROUP BY area_name) pop ON p.prefecture_name = pop.area_name WHERE m.medical_class_code = 1 GROUP BY p.prefecture_name, pop.p), ranked AS (SELECT pref, ROUND(beds, 0) AS beds, ROW_NUMBER() OVER (ORDER BY beds DESC, pref) AS rn FROM base) SELECT pref, beds FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH base AS (SELECT p.prefecture AS pref, SUM(m.bed_count) * 100000.0 / pop.p AS beds FROM nlftp.facility.medical_institutions m JOIN nlftp.boundary.prefectures p ON ST_Contains(p.geometry, m.geometry) JOIN (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS p FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND year = 2024 GROUP BY area_name) pop ON p.prefecture = pop.area_name WHERE m.medical_class_code = 1 GROUP BY p.prefecture, pop.p), ranked AS (SELECT pref, ROUND(beds, 0) AS beds, ROW_NUMBER() OVER (ORDER BY beds DESC, pref) AS rn FROM base) SELECT pref, beds FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=rank_bottom
-WITH base AS (SELECT p.prefecture_name AS pref, SUM(m.bed_count) * 100000.0 / pop.p AS beds FROM nlftp.facility.medical_institution m JOIN nlftp.boundary.prefecture p ON ST_Contains(p.geometry, m.geometry) JOIN (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS p FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2024 GROUP BY area_name) pop ON p.prefecture_name = pop.area_name WHERE m.medical_class_code = 1 GROUP BY p.prefecture_name, pop.p), ranked AS (SELECT pref, ROUND(beds, 0) AS beds, ROW_NUMBER() OVER (ORDER BY beds DESC, pref) AS rn FROM base) SELECT pref, beds FROM ranked WHERE rn > 37 ORDER BY rn
+WITH base AS (SELECT p.prefecture AS pref, SUM(m.bed_count) * 100000.0 / pop.p AS beds FROM nlftp.facility.medical_institutions m JOIN nlftp.boundary.prefectures p ON ST_Contains(p.geometry, m.geometry) JOIN (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS p FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND year = 2024 GROUP BY area_name) pop ON p.prefecture = pop.area_name WHERE m.medical_class_code = 1 GROUP BY p.prefecture, pop.p), ranked AS (SELECT pref, ROUND(beds, 0) AS beds, ROW_NUMBER() OVER (ORDER BY beds DESC, pref) AS rn FROM base) SELECT pref, beds FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=scatter
-WITH fac AS (SELECT p.prefecture_name AS pref, SUM(CASE WHEN m.medical_class_code = 1 THEN m.bed_count ELSE 0 END) AS beds, SUM(CASE WHEN m.medical_class_code = 2 THEN 1 ELSE 0 END) AS clinic FROM nlftp.facility.medical_institution m JOIN nlftp.boundary.prefecture p ON ST_Contains(p.geometry, m.geometry) GROUP BY p.prefecture_name), pop AS (SELECT area_name AS pref, MAX(TRY_CAST(value AS DOUBLE)) AS p FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2024 GROUP BY area_name) SELECT f.pref, ROUND(f.beds * 100000.0 / pop.p, 0) AS beds_per, ROUND(f.clinic * 100000.0 / pop.p, 1) AS clinic_per, CASE WHEN f.pref IN ('高知県', '鹿児島県', '東京都', '埼玉県', '和歌山県', '神奈川県', '大阪府', '千葉県') THEN f.pref ELSE '' END AS label FROM fac f JOIN pop ON f.pref = pop.pref ORDER BY beds_per DESC
+WITH fac AS (SELECT p.prefecture AS pref, SUM(CASE WHEN m.medical_class_code = 1 THEN m.bed_count ELSE 0 END) AS beds, SUM(CASE WHEN m.medical_class_code = 2 THEN 1 ELSE 0 END) AS clinic FROM nlftp.facility.medical_institutions m JOIN nlftp.boundary.prefectures p ON ST_Contains(p.geometry, m.geometry) GROUP BY p.prefecture), pop AS (SELECT area_name AS pref, MAX(TRY_CAST(value AS DOUBLE)) AS p FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND year = 2024 GROUP BY area_name) SELECT f.pref, ROUND(f.beds * 100000.0 / pop.p, 0) AS beds_per, ROUND(f.clinic * 100000.0 / pop.p, 1) AS clinic_per, CASE WHEN f.pref IN ('高知県', '鹿児島県', '東京都', '埼玉県', '和歌山県', '神奈川県', '大阪府', '千葉県') THEN f.pref ELSE '' END AS label FROM fac f JOIN pop ON f.pref = pop.pref ORDER BY beds_per DESC
 ```

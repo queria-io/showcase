@@ -31,7 +31,7 @@ sources:
   - title: 社会・人口統計体系
     url: https://www.e-stat.go.jp/statistics/00200502
     publisher: 総務省統計局
-agentHint: gbizinfo.main.mart_gbizinfo_certification の title が '事業継続力強化計画認定' の法人を houjin_bangou.main.mart_houjin_bangou と法人番号で突き合わせて、自分の県の市区町村別に会社1万社あたりの認定数を出して。認定数と会社数の実数も一緒に見せて
+agentHint: gbizinfo.corporate_activities.certifications の title が '事業継続力強化計画認定' の法人を houjin_bangou.legal_entities.legal_entity_numbers と法人番号で突き合わせて、自分の県の市区町村別に会社1万社あたりの認定数を出して。認定数と会社数の実数も一緒に見せて
 socialAnnounce: |-
   災害に備える計画をつくった会社を、法人番号と突き合わせて県別に数えました。
 
@@ -48,7 +48,7 @@ socialAnnounce: |-
 
 ## 認定・届出情報のうち、事業継続力強化計画は2番目に多い33,598件
 
-gBizINFOの認定・届出情報テーブル（`mart_gbizinfo_certification`）は、各省庁の認定・登録・届出を法人番号つきで1件1行に収めています。制度名は`title`列に入っていて、件数の多いものは次のとおりです。
+gBizINFOの認定・届出情報テーブル（`certifications`）は、各省庁の認定・登録・届出を法人番号つきで1件1行に収めています。制度名は`title`列に入っていて、件数の多いものは次のとおりです。
 
 | 制度名                         | 件数   |
 | ------------------------------ | ------ |
@@ -78,7 +78,7 @@ gBizINFOの認定・届出情報テーブル（`mart_gbizinfo_certification`）�
         "from": "pref_top"
       },
       "x": "rate",
-      "y": "prefecture_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -93,7 +93,7 @@ gBizINFOの認定・届出情報テーブル（`mart_gbizinfo_certification`）�
         "from": "pref_mid"
       },
       "x": "rate",
-      "y": "prefecture_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -108,7 +108,7 @@ gBizINFOの認定・届出情報テーブル（`mart_gbizinfo_certification`）�
         "from": "pref_bottom"
       },
       "x": "rate",
-      "y": "prefecture_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -285,44 +285,44 @@ e-Statの[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200
 
 本記事は経済産業省の[gBizINFO](https://info.gbiz.go.jp/)の認定・届出情報、[国税庁法人番号公表サイト](https://www.houjin-bangou.nta.go.jp/)の基本3情報、e-Statの[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)を2026年8月23日時点で取得して集計しています。認定は2023年2月から2026年6月まで、災害被害額は1985年度から2023年度まで、第2次産業就業者数は2020年の国勢調査の値です。
 
-Queriaは、省庁ごとに別々に公表されるこれらのオープンデータを、列名・単位・文字コードを統一し、法人番号や地域コードで結合できる形で公開しています。本記事で使った[認定・届出情報テーブル](/datasets/queria/gbizinfo/main/mart_gbizinfo_certification)で担当エリアの認定先を名前で確認したり、[法人番号テーブル](/datasets/queria/houjin_bangou/main/mart_houjin_bangou)と結合して市区町村ごとの会社数を集計したりできます。
+Queriaは、省庁ごとに別々に公表されるこれらのオープンデータを、列名・単位・文字コードを統一し、法人番号や地域コードで結合できる形で公開しています。本記事で使った[認定・届出情報テーブル](/datasets/queria/gbizinfo/corporate_activities/certifications)で担当エリアの認定先を名前で確認したり、[法人番号テーブル](/datasets/queria/houjin_bangou/legal_entities/legal_entity_numbers)と結合して市区町村ごとの会社数を集計したりできます。
 
 ```sql id=cert_kinds
-SELECT title, COUNT(*) AS records FROM gbizinfo.main.mart_gbizinfo_certification GROUP BY title ORDER BY records DESC, title LIMIT 8
+SELECT title, COUNT(*) AS records FROM gbizinfo.corporate_activities.certifications GROUP BY title ORDER BY records DESC, title LIMIT 8
 ```
 
 ```sql id=cert_period
-SELECT MIN(certification_date) AS first_date, MAX(certification_date) AS last_date, COUNT(*) AS records FROM gbizinfo.main.mart_gbizinfo_certification WHERE title = '事業継続力強化計画認定'
+SELECT MIN(certification_date) AS first_date, MAX(certification_date) AS last_date, COUNT(*) AS records FROM gbizinfo.corporate_activities.certifications WHERE title = '事業継続力強化計画認定'
 ```
 
 ```sql id=national
-WITH cert AS (SELECT DISTINCT corporate_number FROM gbizinfo.main.mart_gbizinfo_certification WHERE title = '事業継続力強化計画認定') SELECT (SELECT COUNT(*) FROM cert) AS cert_companies, COUNT(*) AS corps, COUNT(*) FILTER (WHERE corporate_number IN (SELECT corporate_number FROM cert)) AS certified, ROUND(CAST(COUNT(*) FILTER (WHERE corporate_number IN (SELECT corporate_number FROM cert)) AS DOUBLE) * 10000 / COUNT(*), 1) AS rate FROM houjin_bangou.main.mart_houjin_bangou WHERE kind IN ('301', '302', '303', '304', '305') AND prefecture_name IS NOT NULL
+WITH cert AS (SELECT DISTINCT legal_entity_number FROM gbizinfo.corporate_activities.certifications WHERE title = '事業継続力強化計画認定') SELECT (SELECT COUNT(*) FROM cert) AS cert_companies, COUNT(*) AS corps, COUNT(*) FILTER (WHERE legal_entity_number IN (SELECT legal_entity_number FROM cert)) AS certified, ROUND(CAST(COUNT(*) FILTER (WHERE legal_entity_number IN (SELECT legal_entity_number FROM cert)) AS DOUBLE) * 10000 / COUNT(*), 1) AS rate FROM houjin_bangou.legal_entities.legal_entity_numbers WHERE kind IN ('301', '302', '303', '304', '305') AND prefecture IS NOT NULL
 ```
 
 ```sql id=pref_top
-WITH cert AS (SELECT DISTINCT corporate_number FROM gbizinfo.main.mart_gbizinfo_certification WHERE title = '事業継続力強化計画認定'), agg AS (SELECT prefecture_name, COUNT(*) AS corps, COUNT(*) FILTER (WHERE corporate_number IN (SELECT corporate_number FROM cert)) AS certified FROM houjin_bangou.main.mart_houjin_bangou WHERE kind IN ('301', '302', '303', '304', '305') AND prefecture_name IS NOT NULL GROUP BY prefecture_name), ranked AS (SELECT prefecture_name, ROUND(CAST(certified AS DOUBLE) * 10000 / corps, 1) AS rate, ROW_NUMBER() OVER (ORDER BY CAST(certified AS DOUBLE) * 10000 / corps DESC, prefecture_name) AS rn FROM agg) SELECT prefecture_name, rate FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH cert AS (SELECT DISTINCT legal_entity_number FROM gbizinfo.corporate_activities.certifications WHERE title = '事業継続力強化計画認定'), agg AS (SELECT prefecture, COUNT(*) AS corps, COUNT(*) FILTER (WHERE legal_entity_number IN (SELECT legal_entity_number FROM cert)) AS certified FROM houjin_bangou.legal_entities.legal_entity_numbers WHERE kind IN ('301', '302', '303', '304', '305') AND prefecture IS NOT NULL GROUP BY prefecture), ranked AS (SELECT prefecture, ROUND(CAST(certified AS DOUBLE) * 10000 / corps, 1) AS rate, ROW_NUMBER() OVER (ORDER BY CAST(certified AS DOUBLE) * 10000 / corps DESC, prefecture) AS rn FROM agg) SELECT prefecture, rate FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=pref_mid
-WITH cert AS (SELECT DISTINCT corporate_number FROM gbizinfo.main.mart_gbizinfo_certification WHERE title = '事業継続力強化計画認定'), agg AS (SELECT prefecture_name, COUNT(*) AS corps, COUNT(*) FILTER (WHERE corporate_number IN (SELECT corporate_number FROM cert)) AS certified FROM houjin_bangou.main.mart_houjin_bangou WHERE kind IN ('301', '302', '303', '304', '305') AND prefecture_name IS NOT NULL GROUP BY prefecture_name), ranked AS (SELECT prefecture_name, ROUND(CAST(certified AS DOUBLE) * 10000 / corps, 1) AS rate, ROW_NUMBER() OVER (ORDER BY CAST(certified AS DOUBLE) * 10000 / corps DESC, prefecture_name) AS rn FROM agg) SELECT prefecture_name, rate FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH cert AS (SELECT DISTINCT legal_entity_number FROM gbizinfo.corporate_activities.certifications WHERE title = '事業継続力強化計画認定'), agg AS (SELECT prefecture, COUNT(*) AS corps, COUNT(*) FILTER (WHERE legal_entity_number IN (SELECT legal_entity_number FROM cert)) AS certified FROM houjin_bangou.legal_entities.legal_entity_numbers WHERE kind IN ('301', '302', '303', '304', '305') AND prefecture IS NOT NULL GROUP BY prefecture), ranked AS (SELECT prefecture, ROUND(CAST(certified AS DOUBLE) * 10000 / corps, 1) AS rate, ROW_NUMBER() OVER (ORDER BY CAST(certified AS DOUBLE) * 10000 / corps DESC, prefecture) AS rn FROM agg) SELECT prefecture, rate FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=pref_bottom
-WITH cert AS (SELECT DISTINCT corporate_number FROM gbizinfo.main.mart_gbizinfo_certification WHERE title = '事業継続力強化計画認定'), agg AS (SELECT prefecture_name, COUNT(*) AS corps, COUNT(*) FILTER (WHERE corporate_number IN (SELECT corporate_number FROM cert)) AS certified FROM houjin_bangou.main.mart_houjin_bangou WHERE kind IN ('301', '302', '303', '304', '305') AND prefecture_name IS NOT NULL GROUP BY prefecture_name), ranked AS (SELECT prefecture_name, ROUND(CAST(certified AS DOUBLE) * 10000 / corps, 1) AS rate, ROW_NUMBER() OVER (ORDER BY CAST(certified AS DOUBLE) * 10000 / corps DESC, prefecture_name) AS rn FROM agg) SELECT prefecture_name, rate FROM ranked WHERE rn > 37 ORDER BY rn
+WITH cert AS (SELECT DISTINCT legal_entity_number FROM gbizinfo.corporate_activities.certifications WHERE title = '事業継続力強化計画認定'), agg AS (SELECT prefecture, COUNT(*) AS corps, COUNT(*) FILTER (WHERE legal_entity_number IN (SELECT legal_entity_number FROM cert)) AS certified FROM houjin_bangou.legal_entities.legal_entity_numbers WHERE kind IN ('301', '302', '303', '304', '305') AND prefecture IS NOT NULL GROUP BY prefecture), ranked AS (SELECT prefecture, ROUND(CAST(certified AS DOUBLE) * 10000 / corps, 1) AS rate, ROW_NUMBER() OVER (ORDER BY CAST(certified AS DOUBLE) * 10000 / corps DESC, prefecture) AS rn FROM agg) SELECT prefecture, rate FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=damage_coverage
-SELECT MIN(year) AS first_year, MAX(year) AS last_year, COUNT(DISTINCT year) AS years, MIN(unit) AS unit FROM e_stat.ssds.k_pref_safety WHERE cat01 = 'K5112' AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL
+SELECT MIN(year) AS first_year, MAX(year) AS last_year, COUNT(DISTINCT year) AS years, MIN(unit) AS unit FROM e_stat.social_demographic_statistics.safety_by_prefecture_annual WHERE item_code = 'K5112' AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL
 ```
 
 ```sql id=damage
-WITH cert AS (SELECT DISTINCT corporate_number FROM gbizinfo.main.mart_gbizinfo_certification WHERE title = '事業継続力強化計画認定'), agg AS (SELECT prefecture_name, COUNT(*) AS corps, COUNT(*) FILTER (WHERE corporate_number IN (SELECT corporate_number FROM cert)) AS certified FROM houjin_bangou.main.mart_houjin_bangou WHERE kind IN ('301', '302', '303', '304', '305') AND prefecture_name IS NOT NULL GROUP BY prefecture_name), dmg AS (SELECT area_name, SUM(TRY_CAST(value AS DOUBLE)) AS dmg_myen FROM e_stat.ssds.k_pref_safety WHERE cat01 = 'K5112' AND area_name <> '全国' AND year BETWEEN 1985 AND 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_name), pop AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS people FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2020 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT a.prefecture_name, ROUND(d.dmg_myen * 1000000 / p.people) AS dmg_per_capita, ROUND(CAST(a.certified AS DOUBLE) * 10000 / a.corps, 1) AS rate, CASE WHEN a.prefecture_name IN ('徳島県', '高知県', '静岡県', '宮城県', '兵庫県', '岩手県', '熊本県', '東京都', '沖縄県') THEN a.prefecture_name ELSE '' END AS label FROM agg a JOIN dmg d ON d.area_name = a.prefecture_name JOIN pop p ON p.area_name = a.prefecture_name ORDER BY a.prefecture_name
+WITH cert AS (SELECT DISTINCT legal_entity_number FROM gbizinfo.corporate_activities.certifications WHERE title = '事業継続力強化計画認定'), agg AS (SELECT prefecture, COUNT(*) AS corps, COUNT(*) FILTER (WHERE legal_entity_number IN (SELECT legal_entity_number FROM cert)) AS certified FROM houjin_bangou.legal_entities.legal_entity_numbers WHERE kind IN ('301', '302', '303', '304', '305') AND prefecture IS NOT NULL GROUP BY prefecture), dmg AS (SELECT area_name, SUM(TRY_CAST(value AS DOUBLE)) AS dmg_myen FROM e_stat.social_demographic_statistics.safety_by_prefecture_annual WHERE item_code = 'K5112' AND area_name <> '全国' AND year BETWEEN 1985 AND 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_name), pop AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS people FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND year = 2020 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT a.prefecture, ROUND(d.dmg_myen * 1000000 / p.people) AS dmg_per_capita, ROUND(CAST(a.certified AS DOUBLE) * 10000 / a.corps, 1) AS rate, CASE WHEN a.prefecture IN ('徳島県', '高知県', '静岡県', '宮城県', '兵庫県', '岩手県', '熊本県', '東京都', '沖縄県') THEN a.prefecture ELSE '' END AS label FROM agg a JOIN dmg d ON d.area_name = a.prefecture JOIN pop p ON p.area_name = a.prefecture ORDER BY a.prefecture
 ```
 
 ```sql id=industry_band
-WITH cert AS (SELECT DISTINCT corporate_number FROM gbizinfo.main.mart_gbizinfo_certification WHERE title = '事業継続力強化計画認定'), raw AS (SELECT substr(lg_code, 1, 5) AS ac, COUNT(*) AS corps, COUNT(*) FILTER (WHERE corporate_number IN (SELECT corporate_number FROM cert)) AS certified FROM houjin_bangou.main.mart_houjin_bangou WHERE kind IN ('301', '302', '303', '304', '305') AND lg_code IS NOT NULL GROUP BY ac), folded AS (SELECT c.municipality_code AS area, SUM(raw.corps) AS corps, SUM(raw.certified) AS certified FROM raw JOIN soumu.code.municipality c ON c.area_code = raw.ac WHERE c.municipality_code IS NOT NULL GROUP BY c.municipality_code), sec AS (SELECT area, MAX(value) FILTER (WHERE cat01 = 'F2211') AS second_ind, MAX(value) FILTER (WHERE cat01 = 'F1102') AS workers FROM e_stat.ssds.f_municipal_labor WHERE year = 2020 AND cat01 IN ('F2211', 'F1102') GROUP BY area), j AS (SELECT folded.corps, folded.certified, sec.second_ind * 100.0 / sec.workers AS share FROM folded JOIN sec ON sec.area = folded.area WHERE sec.workers > 0) SELECT CASE WHEN share < 15 THEN '15%未満' WHEN share < 20 THEN '15〜20%' WHEN share < 25 THEN '20〜25%' WHEN share < 30 THEN '25〜30%' ELSE '30%以上' END AS band, CASE WHEN share < 15 THEN 1 WHEN share < 20 THEN 2 WHEN share < 25 THEN 3 WHEN share < 30 THEN 4 ELSE 5 END AS ord, COUNT(*) AS municipalities, ROUND(CAST(SUM(certified) AS DOUBLE) * 10000 / SUM(corps), 1) AS rate FROM j GROUP BY band, ord ORDER BY ord
+WITH cert AS (SELECT DISTINCT legal_entity_number FROM gbizinfo.corporate_activities.certifications WHERE title = '事業継続力強化計画認定'), raw AS (SELECT substr(local_government_code, 1, 5) AS ac, COUNT(*) AS corps, COUNT(*) FILTER (WHERE legal_entity_number IN (SELECT legal_entity_number FROM cert)) AS certified FROM houjin_bangou.legal_entities.legal_entity_numbers WHERE kind IN ('301', '302', '303', '304', '305') AND local_government_code IS NOT NULL GROUP BY ac), folded AS (SELECT c.city_code AS area_code, SUM(raw.corps) AS corps, SUM(raw.certified) AS certified FROM raw JOIN soumu.code.municipalities c ON c.area_code = raw.ac WHERE c.city_code IS NOT NULL GROUP BY c.city_code), sec AS (SELECT area_code, MAX(value) FILTER (WHERE item_code = 'F2211') AS second_ind, MAX(value) FILTER (WHERE item_code = 'F1102') AS workers FROM e_stat.social_demographic_statistics.labor_by_city_annual WHERE year = 2020 AND item_code IN ('F2211', 'F1102') GROUP BY area_code), j AS (SELECT folded.corps, folded.certified, sec.second_ind * 100.0 / sec.workers AS share FROM folded JOIN sec ON sec.area_code = folded.area_code WHERE sec.workers > 0) SELECT CASE WHEN share < 15 THEN '15%未満' WHEN share < 20 THEN '15〜20%' WHEN share < 25 THEN '20〜25%' WHEN share < 30 THEN '25〜30%' ELSE '30%以上' END AS band, CASE WHEN share < 15 THEN 1 WHEN share < 20 THEN 2 WHEN share < 25 THEN 3 WHEN share < 30 THEN 4 ELSE 5 END AS ord, COUNT(*) AS municipalities, ROUND(CAST(SUM(certified) AS DOUBLE) * 10000 / SUM(corps), 1) AS rate FROM j GROUP BY band, ord ORDER BY ord
 ```
 
 ```sql id=city_top
-WITH cert AS (SELECT DISTINCT corporate_number FROM gbizinfo.main.mart_gbizinfo_certification WHERE title = '事業継続力強化計画認定'), raw AS (SELECT substr(lg_code, 1, 5) AS ac, COUNT(*) AS corps, COUNT(*) FILTER (WHERE corporate_number IN (SELECT corporate_number FROM cert)) AS certified FROM houjin_bangou.main.mart_houjin_bangou WHERE kind IN ('301', '302', '303', '304', '305') AND lg_code IS NOT NULL GROUP BY ac), folded AS (SELECT c.municipality_code AS area, SUM(raw.corps) AS corps, SUM(raw.certified) AS certified FROM raw JOIN soumu.code.municipality c ON c.area_code = raw.ac WHERE c.municipality_code IS NOT NULL GROUP BY c.municipality_code), named AS (SELECT n.pref_name || ' ' || COALESCE(n.municipality_name, n.designated_city_name) AS label, folded.corps, folded.certified, CAST(folded.certified AS DOUBLE) * 10000 / folded.corps AS rate FROM folded JOIN soumu.code.municipality n ON n.area_code = folded.area AND n.is_municipality WHERE folded.corps >= 1000), ranked AS (SELECT label, ROUND(rate, 1) AS rate, ROW_NUMBER() OVER (ORDER BY rate DESC, label) AS rn FROM named) SELECT label, rate FROM ranked WHERE rn <= 15 ORDER BY rn
+WITH cert AS (SELECT DISTINCT legal_entity_number FROM gbizinfo.corporate_activities.certifications WHERE title = '事業継続力強化計画認定'), raw AS (SELECT substr(local_government_code, 1, 5) AS ac, COUNT(*) AS corps, COUNT(*) FILTER (WHERE legal_entity_number IN (SELECT legal_entity_number FROM cert)) AS certified FROM houjin_bangou.legal_entities.legal_entity_numbers WHERE kind IN ('301', '302', '303', '304', '305') AND local_government_code IS NOT NULL GROUP BY ac), folded AS (SELECT c.city_code AS area, SUM(raw.corps) AS corps, SUM(raw.certified) AS certified FROM raw JOIN soumu.code.municipalities c ON c.area_code = raw.ac WHERE c.city_code IS NOT NULL GROUP BY c.city_code), named AS (SELECT n.prefecture || ' ' || COALESCE(n.city_and_county, n.designated_city) AS label, folded.corps, folded.certified, CAST(folded.certified AS DOUBLE) * 10000 / folded.corps AS rate FROM folded JOIN soumu.code.municipalities n ON n.area_code = folded.area AND n.is_municipality WHERE folded.corps >= 1000), ranked AS (SELECT label, ROUND(rate, 1) AS rate, ROW_NUMBER() OVER (ORDER BY rate DESC, label) AS rn FROM named) SELECT label, rate FROM ranked WHERE rn <= 15 ORDER BY rn
 ```

@@ -35,7 +35,7 @@ socialAnnounce: |-
 2019年に大学を出て就職した男性の初任給は、東京都で月22万4,100円、沖縄県で17万4,700円で、差は4万9,400円です。1977年の最高（東京都10万4,700円）と最低（鳥取県8万8,000円）の差は1万6,700円でした。同じ期間に、全国の初任給も10万1,000円から21万2,800円へ約2.1倍になっています。最高県が最低県の何倍かで比較すると、1977年は1.19倍、2019年は1.28倍です。1年だけの比は年によって大きく変わり、1977年はその後の数年より低い年です。
 
 ```sql id=ends
-WITH p AS (SELECT year, area_name, CAST(ROUND(TRY_CAST(value AS DOUBLE) * 1000) AS INTEGER) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6403' AND year IN (1977, 2019) AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT year AS "年", MAX(v) FILTER (WHERE area_name = '全国') AS "全国（円）", arg_max(area_name, v) FILTER (WHERE area_name != '全国') AS "最高の県", MAX(v) FILTER (WHERE area_name != '全国') AS "最高額（円）", arg_min(area_name, v) FILTER (WHERE area_name != '全国') AS "最低の県", MIN(v) FILTER (WHERE area_name != '全国') AS "最低額（円）", MAX(v) FILTER (WHERE area_name != '全国') - MIN(v) FILTER (WHERE area_name != '全国') AS "差（円）", ROUND(MAX(v) FILTER (WHERE area_name != '全国') / MIN(v) FILTER (WHERE area_name != '全国'), 2) AS "比（最高÷最低）" FROM p GROUP BY year ORDER BY year
+WITH p AS (SELECT year, area_name, CAST(ROUND(TRY_CAST(value AS DOUBLE) * 1000) AS INTEGER) AS v FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F6403' AND year IN (1977, 2019) AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT year AS "年", MAX(v) FILTER (WHERE area_name = '全国') AS "全国（円）", arg_max(area_name, v) FILTER (WHERE area_name != '全国') AS "最高の県", MAX(v) FILTER (WHERE area_name != '全国') AS "最高額（円）", arg_min(area_name, v) FILTER (WHERE area_name != '全国') AS "最低の県", MIN(v) FILTER (WHERE area_name != '全国') AS "最低額（円）", MAX(v) FILTER (WHERE area_name != '全国') - MIN(v) FILTER (WHERE area_name != '全国') AS "差（円）", ROUND(MAX(v) FILTER (WHERE area_name != '全国') / MIN(v) FILTER (WHERE area_name != '全国'), 2) AS "比（最高÷最低）" FROM p GROUP BY year ORDER BY year
 ```
 
 ```sql id=table_1
@@ -51,7 +51,7 @@ SELECT * FROM ends
 
 ## 大卒男性の初任給は、1977年から2019年まで同じ調査の値がある
 
-[賃金構造基本統計調査](https://www.mhlw.go.jp/toukei/list/chinginkouzou.html)（厚生労働省）の都道府県別の値を、e-Stat「社会・人口統計体系」の都道府県別労働データ（`f_pref_labor`）から取得しています。新規学卒者の給与は学歴と性別の組み合わせで収録されていて、2019年までと2020年からで項目が分かれています。
+[賃金構造基本統計調査](https://www.mhlw.go.jp/toukei/list/chinginkouzou.html)（厚生労働省）の都道府県別の値を、e-Stat「社会・人口統計体系」の都道府県別労働データ（`labor_by_prefecture_annual`）から取得しています。新規学卒者の給与は学歴と性別の組み合わせで収録されていて、2019年までと2020年からで項目が分かれています。
 
 | 学歴・性別         | 初任給（〜2019年）    | 所定内給与額（2020年〜） |
 | ------------------ | --------------------- | ------------------------ |
@@ -181,7 +181,7 @@ SELECT * FROM ends
 最高県÷最低県は、1977年から2019年までおおむね1.2倍前後で上下しています。2011年のように最高と最低の両方が前後の年と大きく異なり比が1.5倍になる年や、2001年のように最低の県だけが下がって1.3倍を超える年もありますが、翌年には元の水準に戻ります。賃金構造基本統計調査は事業所を抽出した標本調査なので、県ごとの1年だけの値には標本による誤差が含まれます。5年ごとの平均で並べると次のとおりです。
 
 ```sql id=period_avg
-WITH p AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6403' AND area_name != '全国' AND year BETWEEN 1977 AND 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL), r AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY year ORDER BY v DESC, area_name) AS hi, ROW_NUMBER() OVER (PARTITION BY year ORDER BY v, area_name) AS lo, MEDIAN(v) OVER (PARTITION BY year) AS med FROM p), y AS (SELECT year, MAX(v) / MIN(v) AS max_min, MAX(v) FILTER (WHERE area_name != '沖縄県') / MIN(v) FILTER (WHERE area_name != '沖縄県') AS max_min_ex, MAX(v) FILTER (WHERE hi = 10) / MAX(v) FILTER (WHERE lo = 10) AS tenth, MAX(v / med) FILTER (WHERE area_name = '東京都') AS tokyo, MAX(v / med) FILTER (WHERE area_name = '沖縄県') AS okinawa FROM r GROUP BY year), b AS (SELECT *, GREATEST(1980 + 5 * CAST(FLOOR((year - 1980) / 5) AS INTEGER), 1977) AS s FROM y) SELECT s || '〜' || MAX(year) || '年' AS "期間（平均）", ROUND(AVG(max_min), 2) AS "最高県÷最低県", ROUND(AVG(max_min_ex), 2) AS "沖縄県を除く最高県÷最低県", ROUND(AVG(tenth), 2) AS "上から10番目÷下から10番目", ROUND(AVG(tokyo), 2) AS "東京都÷中央値", ROUND(AVG(okinawa), 2) AS "沖縄県÷中央値" FROM b GROUP BY s ORDER BY s
+WITH p AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F6403' AND area_name != '全国' AND year BETWEEN 1977 AND 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL), r AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY year ORDER BY v DESC, area_name) AS hi, ROW_NUMBER() OVER (PARTITION BY year ORDER BY v, area_name) AS lo, MEDIAN(v) OVER (PARTITION BY year) AS med FROM p), y AS (SELECT year, MAX(v) / MIN(v) AS max_min, MAX(v) FILTER (WHERE area_name != '沖縄県') / MIN(v) FILTER (WHERE area_name != '沖縄県') AS max_min_ex, MAX(v) FILTER (WHERE hi = 10) / MAX(v) FILTER (WHERE lo = 10) AS tenth, MAX(v / med) FILTER (WHERE area_name = '東京都') AS tokyo, MAX(v / med) FILTER (WHERE area_name = '沖縄県') AS okinawa FROM r GROUP BY year), b AS (SELECT *, GREATEST(1980 + 5 * CAST(FLOOR((year - 1980) / 5) AS INTEGER), 1977) AS s FROM y) SELECT s || '〜' || MAX(year) || '年' AS "期間（平均）", ROUND(AVG(max_min), 2) AS "最高県÷最低県", ROUND(AVG(max_min_ex), 2) AS "沖縄県を除く最高県÷最低県", ROUND(AVG(tenth), 2) AS "上から10番目÷下から10番目", ROUND(AVG(tokyo), 2) AS "東京都÷中央値", ROUND(AVG(okinawa), 2) AS "沖縄県÷中央値" FROM b GROUP BY s ORDER BY s
 ```
 
 ```sql id=table_2
@@ -286,7 +286,7 @@ SELECT * FROM period_avg
 最低の県も時期によって変わっています。1977〜1992年の16年間は9つの県が年によって最低になり、沖縄県が最低だったのは2年だけでした。1993〜2019年の27年間では24年が沖縄県です。1年ごとの順位には標本による誤差が含まれますが、27年中24年という偏りは誤差だけでは説明しにくいものです。
 
 ```sql id=lowest
-WITH p AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 IN ('F6403', 'F6411') AND area_name != '全国' AND year BETWEEN 1977 AND 2024 AND TRY_CAST(value AS DOUBLE) IS NOT NULL), r AS (SELECT *, RANK() OVER (PARTITION BY year ORDER BY v) AS rk, CASE WHEN year <= 1992 THEN '1977〜1992年' WHEN year <= 2019 THEN '1993〜2019年' ELSE '2020〜2024年' END AS period FROM p), n AS (SELECT period, COUNT(DISTINCT year) AS years FROM r GROUP BY period), c AS (SELECT period, area_name, COUNT(*) AS cnt FROM r WHERE rk = 1 GROUP BY period, area_name) SELECT n.period AS "期間", n.years AS "年数", COALESCE(MAX(c.cnt) FILTER (WHERE c.area_name = '沖縄県'), 0) AS "沖縄県が最低だった年", string_agg(c.area_name || '（' || c.cnt || '）', '、' ORDER BY c.cnt DESC, c.area_name) AS "最低だった県（年数）" FROM n JOIN c USING (period) GROUP BY n.period, n.years ORDER BY n.period
+WITH p AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code IN ('F6403', 'F6411') AND area_name != '全国' AND year BETWEEN 1977 AND 2024 AND TRY_CAST(value AS DOUBLE) IS NOT NULL), r AS (SELECT *, RANK() OVER (PARTITION BY year ORDER BY v) AS rk, CASE WHEN year <= 1992 THEN '1977〜1992年' WHEN year <= 2019 THEN '1993〜2019年' ELSE '2020〜2024年' END AS period FROM p), n AS (SELECT period, COUNT(DISTINCT year) AS years FROM r GROUP BY period), c AS (SELECT period, area_name, COUNT(*) AS cnt FROM r WHERE rk = 1 GROUP BY period, area_name) SELECT n.period AS "期間", n.years AS "年数", COALESCE(MAX(c.cnt) FILTER (WHERE c.area_name = '沖縄県'), 0) AS "沖縄県が最低だった年", string_agg(c.area_name || '（' || c.cnt || '）', '、' ORDER BY c.cnt DESC, c.area_name) AS "最低だった県（年数）" FROM n JOIN c USING (period) GROUP BY n.period, n.years ORDER BY n.period
 ```
 
 ```sql id=table_3
@@ -329,7 +329,7 @@ SELECT * FROM lowest
 2020年から、同じ調査の都道府県別の値は新規学卒者所定内給与額（`F6411`）に替わりました。2019年までの初任給は通勤手当を除いた額で、2020年からは通勤手当を含むので、金額は2019年までの値と比較できません。
 
 ```sql id=recent
-WITH p AS (SELECT year, area_name, CAST(ROUND(TRY_CAST(value AS DOUBLE) * 1000) AS INTEGER) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6411' AND year BETWEEN 2020 AND 2024 AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT year AS "年", MAX(v) FILTER (WHERE area_name = '全国') AS "全国（円）", arg_max(area_name, v) FILTER (WHERE area_name != '全国') AS "最高の県", MAX(v) FILTER (WHERE area_name != '全国') AS "最高額（円）", arg_min(area_name, v) FILTER (WHERE area_name != '全国') AS "最低の県", MIN(v) FILTER (WHERE area_name != '全国') AS "最低額（円）", MAX(v) FILTER (WHERE area_name = '東京都') AS "東京都（円）", MAX(v) FILTER (WHERE area_name = '沖縄県') AS "沖縄県（円）" FROM p GROUP BY year ORDER BY year
+WITH p AS (SELECT year, area_name, CAST(ROUND(TRY_CAST(value AS DOUBLE) * 1000) AS INTEGER) AS v FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F6411' AND year BETWEEN 2020 AND 2024 AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT year AS "年", MAX(v) FILTER (WHERE area_name = '全国') AS "全国（円）", arg_max(area_name, v) FILTER (WHERE area_name != '全国') AS "最高の県", MAX(v) FILTER (WHERE area_name != '全国') AS "最高額（円）", arg_min(area_name, v) FILTER (WHERE area_name != '全国') AS "最低の県", MIN(v) FILTER (WHERE area_name != '全国') AS "最低額（円）", MAX(v) FILTER (WHERE area_name = '東京都') AS "東京都（円）", MAX(v) FILTER (WHERE area_name = '沖縄県') AS "沖縄県（円）" FROM p GROUP BY year ORDER BY year
 ```
 
 ```sql id=table_4
@@ -355,22 +355,22 @@ SELECT * FROM recent
 
 本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)の都道府県別労働データを2026年9月24日時点で集計しています。元データは厚生労働省の[賃金構造基本統計調査](https://www.mhlw.go.jp/toukei/list/chinginkouzou.html)で、金額は各年6月分の名目値です。
 
-Queriaは、e-Statなどの官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[都道府県別の労働データのテーブル](/datasets/queria/e_stat/ssds/f_pref_labor)から、自県の初任給と47都道府県の中での順位を年ごとに確認できます。
+Queriaは、e-Statなどの官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[都道府県別の労働データのテーブル](/datasets/queria/e_stat/social_demographic_statistics/labor_by_prefecture_annual)から、自県の初任給と47都道府県の中での順位を年ごとに確認できます。
 
 ```sql id=spread_old
-WITH p AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6403' AND area_name != '全国' AND year BETWEEN 1977 AND 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL), r AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY year ORDER BY v DESC, area_name) AS hi, ROW_NUMBER() OVER (PARTITION BY year ORDER BY v, area_name) AS lo FROM p) SELECT year, ROUND(MAX(v) / MIN(v), 3) AS max_min, ROUND(MAX(v) FILTER (WHERE hi = 10) / MAX(v) FILTER (WHERE lo = 10), 3) AS tenth FROM r GROUP BY year ORDER BY year
+WITH p AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F6403' AND area_name != '全国' AND year BETWEEN 1977 AND 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL), r AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY year ORDER BY v DESC, area_name) AS hi, ROW_NUMBER() OVER (PARTITION BY year ORDER BY v, area_name) AS lo FROM p) SELECT year, ROUND(MAX(v) / MIN(v), 3) AS max_min, ROUND(MAX(v) FILTER (WHERE hi = 10) / MAX(v) FILTER (WHERE lo = 10), 3) AS tenth FROM r GROUP BY year ORDER BY year
 ```
 
 ```sql id=spread_new
-WITH p AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6411' AND area_name != '全国' AND year BETWEEN 2020 AND 2024 AND TRY_CAST(value AS DOUBLE) IS NOT NULL), r AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY year ORDER BY v DESC, area_name) AS hi, ROW_NUMBER() OVER (PARTITION BY year ORDER BY v, area_name) AS lo FROM p) SELECT year, ROUND(MAX(v) / MIN(v), 3) AS max_min, ROUND(MAX(v) FILTER (WHERE hi = 10) / MAX(v) FILTER (WHERE lo = 10), 3) AS tenth FROM r GROUP BY year ORDER BY year
+WITH p AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F6411' AND area_name != '全国' AND year BETWEEN 2020 AND 2024 AND TRY_CAST(value AS DOUBLE) IS NOT NULL), r AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY year ORDER BY v DESC, area_name) AS hi, ROW_NUMBER() OVER (PARTITION BY year ORDER BY v, area_name) AS lo FROM p) SELECT year, ROUND(MAX(v) / MIN(v), 3) AS max_min, ROUND(MAX(v) FILTER (WHERE hi = 10) / MAX(v) FILTER (WHERE lo = 10), 3) AS tenth FROM r GROUP BY year ORDER BY year
 ```
 
 ```sql id=rel
-WITH p AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6403' AND area_name != '全国' AND year BETWEEN 1977 AND 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL), m AS (SELECT year, MEDIAN(v) AS med FROM p GROUP BY year) SELECT p.year, ROUND(MAX(v / med) FILTER (WHERE area_name = '東京都'), 3) AS tokyo, ROUND(MAX(v / med) FILTER (WHERE area_name = '沖縄県'), 3) AS okinawa FROM p JOIN m USING (year) GROUP BY p.year ORDER BY p.year
+WITH p AS (SELECT year, area_name, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F6403' AND area_name != '全国' AND year BETWEEN 1977 AND 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL), m AS (SELECT year, MEDIAN(v) AS med FROM p GROUP BY year) SELECT p.year, ROUND(MAX(v / med) FILTER (WHERE area_name = '東京都'), 3) AS tokyo, ROUND(MAX(v / med) FILTER (WHERE area_name = '沖縄県'), 3) AS okinawa FROM p JOIN m USING (year) GROUP BY p.year ORDER BY p.year
 ```
 
 ```sql id=salary_map
-SELECT p.prefecture_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, l.salary * 1000 AS salary FROM nlftp.boundary.prefecture p JOIN ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS salary FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6403' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ) l ON p.prefecture_name = l.area_name
+SELECT p.prefecture AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, l.salary * 1000 AS salary FROM nlftp.boundary.prefectures p JOIN ( SELECT area_name, TRY_CAST(value AS DOUBLE) AS salary FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F6403' AND year = 2019 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND area_name != '全国' ) l ON p.prefecture = l.area_name
 ```
 
 

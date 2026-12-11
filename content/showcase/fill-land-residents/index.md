@@ -43,15 +43,15 @@ socialAnnounce: |-
 
 | テーブル                                       | 内容                                                                                                                                                                                                 |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `nlftp.hazard.large_fill_area`                 | [大規模盛土造成地](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A54-2023.html)。谷や沢を埋めた盛土（谷埋め型）と、傾斜地に土を盛った盛土（腹付け型）のうち、一定の規模を超える造成地のポリゴン |
-| `nlftp.population.future_population_mesh_500m` | [500mメッシュ別将来推計人口](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh500r6.html)。500m四方の区画ごとの2025年・2050年の人口（`population_*`）と65歳以上の割合（`elderly_ratio_*`）     |
+| `nlftp.hazard.large_fill_areas`                 | [大規模盛土造成地](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A54-2023.html)。谷や沢を埋めた盛土（谷埋め型）と、傾斜地に土を盛った盛土（腹付け型）のうち、一定の規模を超える造成地のポリゴン |
+| `nlftp.population.future_population_by_mesh_500m` | [500mメッシュ別将来推計人口](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh500r6.html)。500m四方の区画ごとの2025年・2050年の人口（`population_*`）と65歳以上の割合（`elderly_ratio_*`）     |
 
 盛土造成地のポリゴンは全国で52,530あり、盛土の区分（`fill_type`）は次の3つです。
 
 ```sql id=fill_types
 -- 盛土の区分ごとのポリゴンの数
 SELECT fill_type AS "盛土の区分", count(*) AS "ポリゴンの数"
-FROM nlftp.hazard.large_fill_area
+FROM nlftp.hazard.large_fill_areas
 GROUP BY fill_type
 ORDER BY count(*) DESC
 ```
@@ -81,7 +81,7 @@ SELECT * FROM fill_types
       "data": {
         "from": "pref"
       },
-      "x": "pref_name",
+      "x": "prefecture",
       "y": "fill_2025_k",
       "sort": {
         "x": "data"
@@ -211,15 +211,15 @@ SELECT * FROM fill_types
 -- 市区町村コード 07999 は福島県の浜通りなどの市町村をまとめて推計した区画で、muni_code は NULL になる
 WITH mesh AS (
   SELECT
-    m.mesh_id,
-    left(m.city_code, 2) AS pref_code,
-    CASE WHEN left(m.city_code, 4) = '2213' THEN '22130' ELSE c.municipality_code END AS muni_code,
+    m.mesh_code,
+    left(m.city_code, 2) AS prefecture_code,
+    CASE WHEN left(m.city_code, 4) = '2213' THEN '22130' ELSE c.city_code END AS muni_code,
     m.geometry,
     m.population_2025 AS pop_2025,
     m.population_2050 AS pop_2050,
     m.population_2025 * m.elderly_ratio_2025 / 100 AS elderly_2025
-  FROM nlftp.population.future_population_mesh_500m AS m
-  LEFT JOIN soumu.code.municipality AS c ON c.area_code = split_part(m.city_code, '_', 1)
+  FROM nlftp.population.future_population_by_mesh_500m AS m
+  LEFT JOIN soumu.code.municipalities AS c ON c.area_code = split_part(m.city_code, '_', 1)
 ),
 fill_cell AS (
   -- 500mメッシュは緯度方向に1/240度、経度方向に1/160度の格子
@@ -229,7 +229,7 @@ fill_cell AS (
     lpad(CAST(i // 160 AS VARCHAR), 2, '0') || lpad(CAST(j // 160 AS VARCHAR), 2, '0')
       || CAST((i % 160) // 20 AS VARCHAR) || CAST((j % 160) // 20 AS VARCHAR)
       || CAST((i % 20) // 2 AS VARCHAR) || CAST((j % 20) // 2 AS VARCHAR)
-      || CAST(1 + (i % 2) * 2 + (j % 2) AS VARCHAR) AS mesh_id
+      || CAST(1 + (i % 2) * 2 + (j % 2) AS VARCHAR) AS mesh_code
   FROM (
     SELECT
       prefecture_code,
@@ -238,25 +238,25 @@ fill_cell AS (
       CAST(floor(ST_YMax(geometry) * 240) AS BIGINT) AS i1,
       CAST(floor((ST_XMin(geometry) - 100) * 160) AS BIGINT) AS j0,
       CAST(floor((ST_XMax(geometry) - 100) * 160) AS BIGINT) AS j1
-    FROM nlftp.hazard.large_fill_area
+    FROM nlftp.hazard.large_fill_areas
   ) AS f,
   generate_series(f.i0, f.i1) AS gi(i),
   generate_series(f.j0, f.j1) AS gj(j)
 ),
 fill AS (
   SELECT
-    mesh.pref_code,
+    mesh.prefecture_code,
     mesh.muni_code,
     ST_Area(ST_Intersection(fc.geometry, mesh.geometry)) / ST_Area(mesh.geometry) AS share,
     mesh.pop_2025,
     mesh.pop_2050,
     mesh.elderly_2025
   FROM fill_cell AS fc
-  JOIN mesh ON mesh.mesh_id = fc.mesh_id AND mesh.pref_code = fc.prefecture_code
+  JOIN mesh ON mesh.mesh_code = fc.mesh_code AND mesh.prefecture_code = fc.prefecture_code
 ),
 on_fill AS (
   SELECT
-    pref_code,
+    prefecture_code,
     muni_code,
     sum(share * pop_2025) AS fill_2025,
     sum(share * pop_2050) AS fill_2050,
@@ -266,7 +266,7 @@ on_fill AS (
 ),
 whole AS (
   SELECT
-    pref_code,
+    prefecture_code,
     muni_code,
     sum(pop_2025) AS all_2025,
     sum(pop_2050) AS all_2050,
@@ -275,7 +275,7 @@ whole AS (
   GROUP BY ALL
 )
 SELECT
-  w.pref_code,
+  w.prefecture_code,
   w.muni_code,
   coalesce(o.fill_2025, 0) AS fill_2025,
   coalesce(o.fill_2050, 0) AS fill_2050,
@@ -284,14 +284,14 @@ SELECT
   w.all_2050,
   w.all_elderly_2025
 FROM whole AS w
-LEFT JOIN on_fill AS o ON o.pref_code = w.pref_code AND o.muni_code IS NOT DISTINCT FROM w.muni_code
+LEFT JOIN on_fill AS o ON o.prefecture_code = w.prefecture_code AND o.muni_code IS NOT DISTINCT FROM w.muni_code
 ```
 
 ```sql id=city
 -- 市区町村ごとの盛土造成地の上の推計人口と、市区町村全体との比較。盛土の上の推計人口が0の市区町村は含めない
 SELECT
-  c.pref_name,
-  coalesce(c.municipality_name, c.designated_city_name) AS city_name,
+  c.prefecture,
+  coalesce(c.city_and_county, c.designated_city) AS city_name,
   b.muni_code,
   s.fill_sites,
   b.fill_2025,
@@ -302,12 +302,12 @@ SELECT
   b.fill_elderly_2025 / b.fill_2025 * 100 AS fill_elderly_pct,
   b.all_elderly_2025 / b.all_2025 * 100 AS all_elderly_pct
 FROM base AS b
-JOIN soumu.code.municipality AS c ON c.area_code = b.muni_code
+JOIN soumu.code.municipalities AS c ON c.area_code = b.muni_code
 LEFT JOIN (
-  SELECT municipality_code, count(*) AS fill_sites
-  FROM nlftp.hazard.large_fill_area
-  GROUP BY municipality_code
-) AS s ON s.municipality_code = b.muni_code
+  SELECT city_code, count(*) AS fill_sites
+  FROM nlftp.hazard.large_fill_areas
+  GROUP BY city_code
+) AS s ON s.city_code = b.muni_code
 WHERE b.fill_2025 > 0
 ```
 
@@ -319,7 +319,7 @@ WITH ranked AS (
   WHERE fill_2025 >= 10000
 )
 SELECT
-  pref_name || ' ' || city_name AS "市区町村",
+  prefecture || ' ' || city_name AS "市区町村",
   round(fill_2025) AS "盛土の上の人口（2025年）",
   round(fill_change_pct, 1) AS "盛土の上の増減率（%）",
   round(all_change_pct, 1) AS "市区町村全体の増減率（%）",
@@ -355,12 +355,12 @@ SELECT * FROM gap
 
 本記事は国土交通省の国土数値情報から、[大規模盛土造成地データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A54-2023.html)と[500mメッシュ別将来推計人口データ（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh500r6.html)を、2026年10月22日時点で集計しています。将来推計人口は総務省「令和2年国勢調査」と国立社会保障・人口問題研究所「日本の地域別将来推計人口（令和5年推計）」に基づく推計値で、盛土の調査と対策の進め方は国土交通省の[大規模盛土造成地の滑動崩落対策](https://www.mlit.go.jp/toshi/toshi_tobou_fr_000004.html)にまとめられています。
 
-Queriaは国土数値情報を、列名と座標系を統一し、各列の説明を付けて公開しています。本記事で使った[大規模盛土造成地のテーブル](/datasets/queria/nlftp/hazard/large_fill_area)と[500mメッシュの将来推計人口のテーブル](/datasets/queria/nlftp/population/future_population_mesh_500m)を SQL で重ねて、自分の市区町村の盛土の上に住む人の数と、2050年までの増減を確認できます。
+Queriaは国土数値情報を、列名と座標系を統一し、各列の説明を付けて公開しています。本記事で使った[大規模盛土造成地のテーブル](/datasets/queria/nlftp/hazard/large_fill_areas)と[500mメッシュの将来推計人口のテーブル](/datasets/queria/nlftp/population/future_population_by_mesh_500m)を SQL で重ねて、自分の市区町村の盛土の上に住む人の数と、2050年までの増減を確認できます。
 
 ```sql id=national
 -- 全国の合計と、住民に占める割合で数えた市区町村の数（プロットはしない）
 SELECT
-  (SELECT count(*) FROM nlftp.hazard.large_fill_area) AS fill_rows,
+  (SELECT count(*) FROM nlftp.hazard.large_fill_areas) AS fill_rows,
   sum(fill_2025) AS fill_2025,
   sum(fill_2050) AS fill_2050,
   sum(all_2025) AS all_2025,
@@ -376,11 +376,11 @@ FROM base
 
 ```sql id=pref
 -- 都道府県ごとの盛土造成地の上の推計人口（2025年、千人）
-SELECT p.pref_name, round(sum(b.fill_2025) / 1000, 1) AS fill_2025_k, round(sum(b.fill_2025) / sum(b.all_2025) * 100, 1) AS fill_share_pct
+SELECT p.prefecture, round(sum(b.fill_2025) / 1000, 1) AS fill_2025_k, round(sum(b.fill_2025) / sum(b.all_2025) * 100, 1) AS fill_share_pct
 FROM base AS b
-JOIN soumu.code.municipality AS p ON p.area_code = b.pref_code || '000'
-GROUP BY p.pref_name
-ORDER BY fill_2025_k DESC, p.pref_name
+JOIN soumu.code.municipalities AS p ON p.area_code = b.prefecture_code || '000'
+GROUP BY p.prefecture
+ORDER BY fill_2025_k DESC, p.prefecture
 ```
 
 ```sql id=share_top
@@ -390,7 +390,7 @@ WITH ranked AS (
   FROM city
 )
 SELECT
-  pref_name || ' ' || city_name AS label,
+  prefecture || ' ' || city_name AS label,
   round(fill_share_pct, 1) AS fill_share_pct,
   round(fill_2025) AS fill_2025,
   fill_sites
@@ -402,7 +402,7 @@ ORDER BY rn
 ```sql id=change
 -- 盛土造成地の上の推計人口が1万人以上の市区町村。2025年から2050年の増減率を、盛土の上と市区町村全体で比べる
 SELECT
-  pref_name || ' ' || city_name AS label,
+  prefecture || ' ' || city_name AS label,
   round(all_change_pct, 1) AS all_change_pct,
   round(fill_change_pct, 1) AS fill_change_pct,
   round(fill_2025) AS fill_2025

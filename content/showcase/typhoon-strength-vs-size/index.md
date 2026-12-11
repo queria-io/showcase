@@ -325,7 +325,7 @@ SELECT *, CASE "__series" WHEN 'none_n' THEN 0 WHEN 'large_n' THEN 1 WHEN 'xlarg
 上陸・通過地点の座標に最も近い都道府県を割り当て、7地点以上ある16都道府県について、「強い」以上だった割合と「大型」以上だった割合を並べました。解析時刻の中心位置は上陸の直前で海上にあることが多いので、県境の内側にあるかどうかではなく、最も近い県で割り当てています。
 
 ```sql id=pref_share
-WITH lf AS (SELECT international_id, analysis_time, longitude, latitude, max_wind_speed_ms, CAST(wind30_longest_radius_nm AS DOUBLE) * 1.852 AS r30_km FROM jma.main.mart_jma_typhoon_tracks WHERE is_landfall AND wind30_longest_radius_nm IS NOT NULL), j AS (SELECT lf.*, p.prefecture_name, ROW_NUMBER() OVER (PARTITION BY lf.international_id, lf.analysis_time ORDER BY ST_Distance(p.geometry, ST_Point(lf.longitude, lf.latitude)), p.prefecture_name) AS rn FROM lf CROSS JOIN nlftp.boundary.prefecture p) SELECT prefecture_name, CAST(COUNT(*) AS INTEGER) AS n, ROUND(100.0 * SUM(CASE WHEN max_wind_speed_ms >= 33 THEN 1 ELSE 0 END) / COUNT(*), 0) AS pct_strong, ROUND(100.0 * SUM(CASE WHEN r30_km >= 500 THEN 1 ELSE 0 END) / COUNT(*), 0) AS pct_large FROM j WHERE rn = 1 GROUP BY prefecture_name HAVING COUNT(*) >= 7 ORDER BY pct_strong, prefecture_name
+WITH lf AS (SELECT international_id, analysis_time, longitude, latitude, max_wind_speed_ms, CAST(wind30_longest_radius_nm AS DOUBLE) * 1.852 AS r30_km FROM jma.main.mart_jma_typhoon_tracks WHERE is_landfall AND wind30_longest_radius_nm IS NOT NULL), j AS (SELECT lf.*, p.prefecture, ROW_NUMBER() OVER (PARTITION BY lf.international_id, lf.analysis_time ORDER BY ST_Distance(p.geometry, ST_Point(lf.longitude, lf.latitude)), p.prefecture) AS rn FROM lf CROSS JOIN nlftp.boundary.prefectures p) SELECT prefecture, CAST(COUNT(*) AS INTEGER) AS n, ROUND(100.0 * SUM(CASE WHEN max_wind_speed_ms >= 33 THEN 1 ELSE 0 END) / COUNT(*), 0) AS pct_strong, ROUND(100.0 * SUM(CASE WHEN r30_km >= 500 THEN 1 ELSE 0 END) / COUNT(*), 0) AS pct_large FROM j WHERE rn = 1 GROUP BY prefecture HAVING COUNT(*) >= 7 ORDER BY pct_strong, prefecture
 ```
 
 ```sql id=pref_share_v
@@ -350,7 +350,7 @@ SELECT *, CASE "__series" WHEN 'pct_strong' THEN 0 WHEN 'pct_large' THEN 1 ELSE 
         "「強い」以上だった割合",
         "「大型」以上だった割合"
       ],
-      "fy": "prefecture_name",
+      "fy": "prefecture",
       "tip": true
     },
     {

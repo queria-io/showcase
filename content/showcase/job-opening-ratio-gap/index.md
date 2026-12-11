@@ -38,7 +38,7 @@ socialAnnounce: |-
 
 2024年度の有効求人倍率は、東京都の1.76倍から神奈川県の0.91倍まで、都道府県で約1.9倍の差があります。倍率が1倍前後の県は2種類に分かれます。埼玉県・千葉県・神奈川県ではハローワーク経由の就職の約3割が他県での就職で、北海道（4.9%）・沖縄県（7.1%）では1割未満です。都道府県の順位は、2015年度と2024年度でも相関が0.74あり、年度による入れ替わりは限られています。
 
-有効求人倍率は、ハローワークに登録された求職者1人あたり何件の求人があるかを表し、1を超えると求人が求職者を上回ります。複数の拠点で人を採用する企業は、出店や拠点新設の候補地でこの値を確認します。この記事では、厚生労働省の[一般職業紹介状況（職業安定業務統計）](https://www.mhlw.go.jp/toukei/list/114-1.html)をもとにした e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/stat-search/database?statdisp_id=0000010106)の都道府県別労働データ（`f_pref_labor`）を使い、有効求人倍率の地域差と推移を集計しました。労働の指標は同じテーブルに数百種類が収録されていて、ここでは有効求人倍率（`F310301`）を使います。値はパートタイムを含む年度平均で、収録は2015年度から2024年度までの10年分です。
+有効求人倍率は、ハローワークに登録された求職者1人あたり何件の求人があるかを表し、1を超えると求人が求職者を上回ります。複数の拠点で人を採用する企業は、出店や拠点新設の候補地でこの値を確認します。この記事では、厚生労働省の[一般職業紹介状況（職業安定業務統計）](https://www.mhlw.go.jp/toukei/list/114-1.html)をもとにした e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/stat-search/database?statdisp_id=0000010106)の都道府県別労働データ（`labor_by_prefecture_annual`）を使い、有効求人倍率の地域差と推移を集計しました。労働の指標は同じテーブルに数百種類が収録されていて、ここでは有効求人倍率（`F310301`）を使います。値はパートタイムを含む年度平均で、収録は2015年度から2024年度までの10年分です。
 
 この倍率は、求人を受け付けたハローワークの所在地で集計されています（受理地別）。本社が全国の勤務地の求人をまとめて出すと、その求人は本社のある県に数えられます。厚生労働省は求人票の就業地で集計した値も[同じ統計から公表していて](https://www.mhlw.go.jp/stf/newpage_57261.html)、勤務地で集計すると順位は変わります。この記事の数字はすべて受理地別です。
 
@@ -198,7 +198,7 @@ socialAnnounce: |-
 同じ統計には、その県のハローワークで職を得た人が何件で、うち何件が他県での就職だったかも収録されています。就職件数（`F3105`）に対する他県への就職件数（`F310603`）の割合を出すと、県境をまたぐ就職がどれくらいあるかが分かります。2024年度の全国の値は次のとおりです。
 
 ```sql id=national_outflow
-SELECT MAX(CASE WHEN cat01 = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) AS "就職件数（件）", MAX(CASE WHEN cat01 = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) AS "うち他県への就職（件）", ROUND(MAX(CASE WHEN cat01 = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) / MAX(CASE WHEN cat01 = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) * 100, 1) AS "割合（%）" FROM e_stat.ssds.f_pref_labor WHERE cat01 IN ('F3105', 'F310603') AND year = 2024 AND area_name = '全国'
+SELECT MAX(CASE WHEN item_code = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) AS "就職件数（件）", MAX(CASE WHEN item_code = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) AS "うち他県への就職（件）", ROUND(MAX(CASE WHEN item_code = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) / MAX(CASE WHEN item_code = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) * 100, 1) AS "割合（%）" FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code IN ('F3105', 'F310603') AND year = 2024 AND area_name = '全国'
 ```
 
 ```sql id=table_1
@@ -426,7 +426,7 @@ SELECT * FROM national_outflow
 各年度の47都道府県の順位と、2024年度の順位との相関は次のとおりです。
 
 ```sql id=rank_stability
-WITH d AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS ratio FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F310301' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL), rk AS (SELECT area_name, year, ROW_NUMBER() OVER (PARTITION BY year ORDER BY ratio DESC, area_name) AS rn FROM d) SELECT a.year AS "年度", ROUND(CORR(a.rn, b.rn), 2) AS "2024年度との順位相関" FROM rk a JOIN rk b ON a.area_name = b.area_name AND b.year = 2024 WHERE a.year < 2024 GROUP BY a.year ORDER BY a.year
+WITH d AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS ratio FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F310301' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL), rk AS (SELECT area_name, year, ROW_NUMBER() OVER (PARTITION BY year ORDER BY ratio DESC, area_name) AS rn FROM d) SELECT a.year AS "年度", ROUND(CORR(a.rn, b.rn), 2) AS "2024年度との順位相関" FROM rk a JOIN rk b ON a.area_name = b.area_name AND b.year = 2024 WHERE a.year < 2024 GROUP BY a.year ORDER BY a.year
 ```
 
 ```sql id=table_2
@@ -501,54 +501,54 @@ SELECT * FROM rank_stability
 
 ## データの出典
 
-本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/stat-search/database?statdisp_id=0000010106) の都道府県別労働データ（`f_pref_labor`）を2026年8月22日時点で集計しています。有効求人倍率・就職件数・他県への就職件数の出典は厚生労働省の[一般職業紹介状況（職業安定業務統計）](https://www.mhlw.go.jp/toukei/list/114-1.html)で、いずれも年度の値です。散布図の所定内給与額は[賃金構造基本統計調査](https://www.mhlw.go.jp/toukei/list/chinginkouzou.html)による2024年6月分の値で、男性一般労働者を対象としています。各指標の定義は e-Stat の[項目定義 Ｆ 労働](https://www.e-stat.go.jp/koumoku/koumoku_teigi/F)によります。
+本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/stat-search/database?statdisp_id=0000010106) の都道府県別労働データ（`labor_by_prefecture_annual`）を2026年8月22日時点で集計しています。有効求人倍率・就職件数・他県への就職件数の出典は厚生労働省の[一般職業紹介状況（職業安定業務統計）](https://www.mhlw.go.jp/toukei/list/114-1.html)で、いずれも年度の値です。散布図の所定内給与額は[賃金構造基本統計調査](https://www.mhlw.go.jp/toukei/list/chinginkouzou.html)による2024年6月分の値で、男性一般労働者を対象としています。各指標の定義は e-Stat の[項目定義 Ｆ 労働](https://www.e-stat.go.jp/koumoku/koumoku_teigi/F)によります。
 
-Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の労働統計テーブル](/datasets/queria/e_stat/ssds/f_pref_labor)には、有効求人倍率のほかに就職件数や賃金などの指標が入っているので、自社の拠点候補地の倍率・他県への就職の割合・賃金水準を確認できます。
+Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の労働統計テーブル](/datasets/queria/e_stat/social_demographic_statistics/labor_by_prefecture_annual)には、有効求人倍率のほかに就職件数や賃金などの指標が入っているので、自社の拠点候補地の倍率・他県への就職の割合・賃金水準を確認できます。
 
 ```sql id=national_trend
-SELECT year, TRY_CAST(value AS DOUBLE) AS ratio FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F310301' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS ratio FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F310301' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ORDER BY year
 ```
 
 ```sql id=rank_top
-WITH ranked AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS ratio, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F310301' AND year = 2024 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, ratio FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH ranked AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS ratio, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F310301' AND year = 2024 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, ratio FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=rank_mid
-WITH ranked AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS ratio, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F310301' AND year = 2024 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, ratio FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH ranked AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS ratio, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F310301' AND year = 2024 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, ratio FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=rank_bottom
-WITH ranked AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS ratio, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F310301' AND year = 2024 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, ratio FROM ranked WHERE rn > 37 ORDER BY rn
+WITH ranked AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS ratio, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F310301' AND year = 2024 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, ratio FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=map_data
-WITH d AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS ratio FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F310301' AND year = 2024 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT d.area_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, d.ratio AS value, ROW_NUMBER() OVER (ORDER BY d.area_name) - 1 AS row_id FROM d JOIN nlftp.boundary.prefecture p ON d.area_name = p.prefecture_name
+WITH d AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS ratio FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F310301' AND year = 2024 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT d.area_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, d.ratio AS value, ROW_NUMBER() OVER (ORDER BY d.area_name) - 1 AS row_id FROM d JOIN nlftp.boundary.prefectures p ON d.area_name = p.prefecture
 ```
 
 ```sql id=outflow_local
-WITH r AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS ratio, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F310301' AND year = 2024 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL), s AS (SELECT area_name, MAX(CASE WHEN cat01 = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) AS placements, MAX(CASE WHEN cat01 = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) AS outflow FROM e_stat.ssds.f_pref_labor WHERE cat01 IN ('F3105', 'F310603') AND year = 2024 AND area_name != '全国' GROUP BY area_name), nat AS (SELECT MAX(CASE WHEN cat01 = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) / MAX(CASE WHEN cat01 = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) * 100 AS pct FROM e_stat.ssds.f_pref_labor WHERE cat01 IN ('F3105', 'F310603') AND year = 2024 AND area_name = '全国'), j AS (SELECT r.area_name, r.ratio, s.outflow / s.placements * 100 AS out_pct FROM r JOIN s ON r.area_name = s.area_name WHERE r.rn > 37) SELECT area_name, ratio, ROUND(out_pct, 1) AS out_pct FROM j, nat WHERE out_pct < nat.pct ORDER BY out_pct
+WITH r AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS ratio, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F310301' AND year = 2024 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL), s AS (SELECT area_name, MAX(CASE WHEN item_code = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) AS placements, MAX(CASE WHEN item_code = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) AS outflow FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code IN ('F3105', 'F310603') AND year = 2024 AND area_name != '全国' GROUP BY area_name), nat AS (SELECT MAX(CASE WHEN item_code = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) / MAX(CASE WHEN item_code = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) * 100 AS pct FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code IN ('F3105', 'F310603') AND year = 2024 AND area_name = '全国'), j AS (SELECT r.area_name, r.ratio, s.outflow / s.placements * 100 AS out_pct FROM r JOIN s ON r.area_name = s.area_name WHERE r.rn > 37) SELECT area_name, ratio, ROUND(out_pct, 1) AS out_pct FROM j, nat WHERE out_pct < nat.pct ORDER BY out_pct
 ```
 
 ```sql id=outflow_cross
-WITH r AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS ratio, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F310301' AND year = 2024 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL), s AS (SELECT area_name, MAX(CASE WHEN cat01 = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) AS placements, MAX(CASE WHEN cat01 = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) AS outflow FROM e_stat.ssds.f_pref_labor WHERE cat01 IN ('F3105', 'F310603') AND year = 2024 AND area_name != '全国' GROUP BY area_name), nat AS (SELECT MAX(CASE WHEN cat01 = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) / MAX(CASE WHEN cat01 = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) * 100 AS pct FROM e_stat.ssds.f_pref_labor WHERE cat01 IN ('F3105', 'F310603') AND year = 2024 AND area_name = '全国'), j AS (SELECT r.area_name, r.ratio, s.outflow / s.placements * 100 AS out_pct FROM r JOIN s ON r.area_name = s.area_name WHERE r.rn > 37) SELECT area_name, ratio, ROUND(out_pct, 1) AS out_pct FROM j, nat WHERE out_pct >= nat.pct ORDER BY out_pct
+WITH r AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS ratio, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F310301' AND year = 2024 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL), s AS (SELECT area_name, MAX(CASE WHEN item_code = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) AS placements, MAX(CASE WHEN item_code = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) AS outflow FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code IN ('F3105', 'F310603') AND year = 2024 AND area_name != '全国' GROUP BY area_name), nat AS (SELECT MAX(CASE WHEN item_code = 'F310603' THEN TRY_CAST(value AS DOUBLE) END) / MAX(CASE WHEN item_code = 'F3105' THEN TRY_CAST(value AS DOUBLE) END) * 100 AS pct FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code IN ('F3105', 'F310603') AND year = 2024 AND area_name = '全国'), j AS (SELECT r.area_name, r.ratio, s.outflow / s.placements * 100 AS out_pct FROM r JOIN s ON r.area_name = s.area_name WHERE r.rn > 37) SELECT area_name, ratio, ROUND(out_pct, 1) AS out_pct FROM j, nat WHERE out_pct >= nat.pct ORDER BY out_pct
 ```
 
 ```sql id=ts_tokyo
-SELECT year, TRY_CAST(value AS DOUBLE) AS ratio FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F310301' AND area_name = '東京都' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS ratio FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F310301' AND area_name = '東京都' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ORDER BY year
 ```
 
 ```sql id=ts_fukui
-SELECT year, TRY_CAST(value AS DOUBLE) AS ratio FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F310301' AND area_name = '福井県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS ratio FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F310301' AND area_name = '福井県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ORDER BY year
 ```
 
 ```sql id=ts_kanagawa
-SELECT year, TRY_CAST(value AS DOUBLE) AS ratio FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F310301' AND area_name = '神奈川県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS ratio FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F310301' AND area_name = '神奈川県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ORDER BY year
 ```
 
 ```sql id=ts_okinawa
-SELECT year, TRY_CAST(value AS DOUBLE) AS ratio FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F310301' AND area_name = '沖縄県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS ratio FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F310301' AND area_name = '沖縄県' AND TRY_CAST(value AS DOUBLE) IS NOT NULL ORDER BY year
 ```
 
 ```sql id=scatter
-SELECT j.area_name, TRY_CAST(j.value AS DOUBLE) AS ratio, TRY_CAST(w.value AS DOUBLE) AS wage FROM e_stat.ssds.f_pref_labor j JOIN e_stat.ssds.f_pref_labor w ON j.area_name = w.area_name AND j.year = w.year WHERE j.cat01 = 'F310301' AND w.cat01 = 'F620217' AND j.year = 2024 AND j.area_name != '全国' AND TRY_CAST(j.value AS DOUBLE) IS NOT NULL AND TRY_CAST(w.value AS DOUBLE) IS NOT NULL
+SELECT j.area_name, TRY_CAST(j.value AS DOUBLE) AS ratio, TRY_CAST(w.value AS DOUBLE) AS wage FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual j JOIN e_stat.social_demographic_statistics.labor_by_prefecture_annual w ON j.area_name = w.area_name AND j.year = w.year WHERE j.item_code = 'F310301' AND w.item_code = 'F620217' AND j.year = 2024 AND j.area_name != '全国' AND TRY_CAST(j.value AS DOUBLE) IS NOT NULL AND TRY_CAST(w.value AS DOUBLE) IS NOT NULL
 ```

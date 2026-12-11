@@ -45,7 +45,7 @@ socialAnnounce: |-
 
 ## 過疎地域は、神奈川県を除く46都道府県にある
 
-過疎地域データ（`nlftp.region.depopulated_area`）は1行が1つの指定区域で、全国に816区域あります。指定は3つの区分に分かれていて、`category_code` で区別します。
+過疎地域データ（`nlftp.region.depopulated_areas`）は1行が1つの指定区域で、全国に816区域あります。指定は3つの区分に分かれていて、`category_code` で区別します。
 
 | コード | 区分                       | 区域数 | 意味                                       |
 | ------ | -------------------------- | ------ | ------------------------------------------ |
@@ -203,40 +203,40 @@ socialAnnounce: |-
 
 本記事は[国土数値情報の過疎地域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A17-v4_0.html)（A17、2017年版）、[人口集中地区データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A16-v2_3.html)（A16、令和2年国勢調査）、[行政区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html)（N03、令和7年版）と、e-Stat [社会・人口統計体系の市区町村データ](https://www.e-stat.go.jp/regional-statistics/ssdsview/municipality)の総人口（`A1101`、2020年）を2026年9月17日時点で集計しています。
 
-Queria は、国土数値情報や e-Stat のデータを、列名・単位・文字コードを統一し、各列の意味の説明を付けて公開しています。本記事で使った[過疎地域データ](/datasets/nlftp/region/depopulated_area)と[人口集中地区データ](/datasets/nlftp/boundary/did)から、候補地のある市の指定状況を確認したり、市街地との重なりを集計したりできます。
+Queria は、国土数値情報や e-Stat のデータを、列名・単位・文字コードを統一し、各列の意味の説明を付けて公開しています。本記事で使った[過疎地域データ](/datasets/nlftp/region/depopulated_areas)と[人口集中地区データ](/datasets/nlftp/boundary/densely_inhabited_districts)から、候補地のある市の指定状況を確認したり、市街地との重なりを集計したりできます。
 
 ```sql id=overview
-SELECT category AS label, COUNT(*) AS areas, COUNT(DISTINCT lg_code) AS lgs FROM nlftp.region.depopulated_area GROUP BY category_code, category ORDER BY category_code
+SELECT category AS label, COUNT(*) AS areas, COUNT(DISTINCT city_code) AS lgs FROM nlftp.region.depopulated_areas GROUP BY category_code, category ORDER BY category_code
 ```
 
 ```sql id=pref_map
-SELECT ST_AsGeoJSON(ST_SimplifyPreserveTopology(b.geometry, 0.01)) AS geojson, COALESCE(k.n, 0) AS z_val, b.prefecture_name AS pref_name FROM nlftp.boundary.prefecture b LEFT JOIN (SELECT prefecture_name, COUNT(*) AS n FROM nlftp.region.depopulated_area GROUP BY prefecture_name) k ON k.prefecture_name = b.prefecture_name
+SELECT ST_AsGeoJSON(ST_SimplifyPreserveTopology(b.geometry, 0.01)) AS geojson, COALESCE(k.n, 0) AS z_val, b.prefecture AS pref_name FROM nlftp.boundary.prefectures b LEFT JOIN (SELECT prefecture, COUNT(*) AS n FROM nlftp.region.depopulated_areas GROUP BY prefecture) k ON k.prefecture = b.prefecture
 ```
 
 ```sql id=metro_areas
-SELECT prefecture_name AS pref, municipality_name AS city, category FROM nlftp.region.depopulated_area WHERE prefecture_name IN ('東京都', '大阪府') ORDER BY prefecture_name DESC, municipality_name
+SELECT prefecture AS pref, city_and_county AS city, category FROM nlftp.region.depopulated_areas WHERE prefecture IN ('東京都', '大阪府') ORDER BY prefecture DESC, city_and_county
 ```
 
 ```sql id=did_summary
-WITH whole AS (SELECT DISTINCT lg_code FROM nlftp.region.depopulated_area WHERE category_code IN (1, 2)), d AS (SELECT i.* FROM nlftp.boundary.did i JOIN whole w ON w.lg_code = i.lg_code) SELECT (SELECT COUNT(*) FROM nlftp.boundary.did) AS dids_national, SUM(CASE WHEN previous_population IS NULL THEN 1 ELSE 0 END) AS no_prev, COUNT(*) AS dids, COUNT(DISTINCT lg_code) AS cities, SUM(population) AS pop_2020, ROUND(SUM(area_km2), 1) AS km2_2020, SUM(CASE WHEN previous_population IS NOT NULL THEN population END) AS pop_2020_cmp, SUM(previous_population) AS pop_2015_cmp, ROUND(SUM(CASE WHEN previous_area_km2 IS NOT NULL THEN area_km2 END), 1) AS km2_2020_cmp, ROUND(SUM(previous_area_km2), 1) AS km2_2015_cmp FROM d
+WITH whole AS (SELECT DISTINCT city_code FROM nlftp.region.depopulated_areas WHERE category_code IN (1, 2)), d AS (SELECT i.* FROM nlftp.boundary.densely_inhabited_districts i JOIN whole w ON w.city_code = i.city_code) SELECT (SELECT COUNT(*) FROM nlftp.boundary.densely_inhabited_districts) AS dids_national, SUM(CASE WHEN previous_population IS NULL THEN 1 ELSE 0 END) AS no_prev, COUNT(*) AS dids, COUNT(DISTINCT city_code) AS cities, SUM(population) AS pop_2020, ROUND(SUM(area_km2), 1) AS km2_2020, SUM(CASE WHEN previous_population IS NOT NULL THEN population END) AS pop_2020_cmp, SUM(previous_population) AS pop_2015_cmp, ROUND(SUM(CASE WHEN previous_area_km2 IS NOT NULL THEN area_km2 END), 1) AS km2_2020_cmp, ROUND(SUM(previous_area_km2), 1) AS km2_2015_cmp FROM d
 ```
 
 ```sql id=did_cities
-WITH whole AS (SELECT DISTINCT lg_code FROM nlftp.region.depopulated_area WHERE category_code IN (1, 2)) SELECT i.prefecture_name || ' ' || i.municipality_name AS city, SUM(i.population) AS pop FROM nlftp.boundary.did i JOIN whole w ON w.lg_code = i.lg_code GROUP BY 1 ORDER BY pop DESC, city LIMIT 15
+WITH whole AS (SELECT DISTINCT city_code FROM nlftp.region.depopulated_areas WHERE category_code IN (1, 2)) SELECT i.prefecture || ' ' || i.city_and_county AS city, SUM(i.population) AS pop FROM nlftp.boundary.densely_inhabited_districts i JOIN whole w ON w.city_code = i.city_code GROUP BY 1 ORDER BY pop DESC, city LIMIT 15
 ```
 
 ```sql id=did_change
-WITH whole AS (SELECT DISTINCT lg_code FROM nlftp.region.depopulated_area WHERE category_code IN (1, 2)), c AS (SELECT i.prefecture_name || ' ' || i.municipality_name AS city, SUM(i.population) AS p20, SUM(i.previous_population) AS p15 FROM nlftp.boundary.did i JOIN whole w ON w.lg_code = i.lg_code WHERE i.previous_population IS NOT NULL GROUP BY 1), r AS (SELECT city, ROUND(100.0 * (p20 - p15) / CAST(p15 AS DOUBLE), 1) AS chg FROM c) SELECT city, chg FROM (SELECT city, chg, ROW_NUMBER() OVER (ORDER BY chg DESC, city) AS rn_hi, ROW_NUMBER() OVER (ORDER BY chg ASC, city) AS rn_lo FROM r) WHERE rn_hi <= 7 OR rn_lo <= 8 ORDER BY chg DESC, city
+WITH whole AS (SELECT DISTINCT city_code FROM nlftp.region.depopulated_areas WHERE category_code IN (1, 2)), c AS (SELECT i.prefecture || ' ' || i.city_and_county AS city, SUM(i.population) AS p20, SUM(i.previous_population) AS p15 FROM nlftp.boundary.densely_inhabited_districts i JOIN whole w ON w.city_code = i.city_code WHERE i.previous_population IS NOT NULL GROUP BY 1), r AS (SELECT city, ROUND(100.0 * (p20 - p15) / CAST(p15 AS DOUBLE), 1) AS chg FROM c) SELECT city, chg FROM (SELECT city, chg, ROW_NUMBER() OVER (ORDER BY chg DESC, city) AS rn_hi, ROW_NUMBER() OVER (ORDER BY chg ASC, city) AS rn_lo FROM r) WHERE rn_hi <= 7 OR rn_lo <= 8 ORDER BY chg DESC, city
 ```
 
 ```sql id=did_change_summary
-WITH whole AS (SELECT DISTINCT lg_code FROM nlftp.region.depopulated_area WHERE category_code IN (1, 2)), c AS (SELECT i.prefecture_name || ' ' || i.municipality_name AS city, SUM(i.population) AS p20, SUM(i.previous_population) AS p15 FROM nlftp.boundary.did i JOIN whole w ON w.lg_code = i.lg_code WHERE i.previous_population IS NOT NULL GROUP BY 1) SELECT COUNT(*) AS cities, SUM(CASE WHEN p20 > p15 THEN 1 ELSE 0 END) AS grew, ROUND(MEDIAN(100.0 * (p20 - p15) / CAST(p15 AS DOUBLE)), 1) AS median_chg FROM c
+WITH whole AS (SELECT DISTINCT city_code FROM nlftp.region.depopulated_areas WHERE category_code IN (1, 2)), c AS (SELECT i.prefecture || ' ' || i.city_and_county AS city, SUM(i.population) AS p20, SUM(i.previous_population) AS p15 FROM nlftp.boundary.densely_inhabited_districts i JOIN whole w ON w.city_code = i.city_code WHERE i.previous_population IS NOT NULL GROUP BY 1) SELECT COUNT(*) AS cities, SUM(CASE WHEN p20 > p15 THEN 1 ELSE 0 END) AS grew, ROUND(MEDIAN(100.0 * (p20 - p15) / CAST(p15 AS DOUBLE)), 1) AS median_chg FROM c
 ```
 
 ```sql id=partial_summary
-WITH target AS (SELECT DISTINCT prefecture_name, REPLACE(municipality_name, '¥', '') AS mname FROM nlftp.region.depopulated_area WHERE category_code = 3), city AS (SELECT m.prefecture_name, m.city_name, SUM(ST_Area(m.geometry)) AS a FROM nlftp.boundary.municipality m JOIN target t ON t.prefecture_name = m.prefecture_name AND t.mname = m.city_name GROUP BY 1, 2), kaso AS (SELECT prefecture_name, REPLACE(municipality_name, '¥', '') AS mname, SUM(ST_Area(geometry)) AS a FROM nlftp.region.depopulated_area WHERE category_code = 3 GROUP BY 1, 2), shares AS (SELECT k.prefecture_name || k.mname AS full_name, 100.0 * k.a / c.a AS pct FROM kaso k JOIN city c ON c.prefecture_name = k.prefecture_name AND c.city_name = k.mname) SELECT COUNT(*) AS cities, ROUND(MEDIAN(pct), 1) AS median_pct, ROUND(MIN(pct), 1) AS min_pct, ROUND(MAX(pct), 1) AS max_pct, SUM(CASE WHEN pct >= 50 THEN 1 ELSE 0 END) AS half_or_more, ARG_MAX(full_name, pct) AS max_city, ARG_MIN(full_name, pct) AS min_city FROM shares
+WITH target AS (SELECT DISTINCT prefecture, REPLACE(city_and_county, '¥', '') AS mname FROM nlftp.region.depopulated_areas WHERE category_code = 3), city AS (SELECT m.prefecture, m.city_and_county, SUM(ST_Area(m.geometry)) AS a FROM nlftp.boundary.municipalities m JOIN target t ON t.prefecture = m.prefecture AND t.mname = m.city_and_county GROUP BY 1, 2), kaso AS (SELECT prefecture, REPLACE(city_and_county, '¥', '') AS mname, SUM(ST_Area(geometry)) AS a FROM nlftp.region.depopulated_areas WHERE category_code = 3 GROUP BY 1, 2), shares AS (SELECT k.prefecture || k.mname AS full_name, 100.0 * k.a / c.a AS pct FROM kaso k JOIN city c ON c.prefecture = k.prefecture AND c.city_and_county = k.mname) SELECT COUNT(*) AS cities, ROUND(MEDIAN(pct), 1) AS median_pct, ROUND(MIN(pct), 1) AS min_pct, ROUND(MAX(pct), 1) AS max_pct, SUM(CASE WHEN pct >= 50 THEN 1 ELSE 0 END) AS half_or_more, ARG_MAX(full_name, pct) AS max_city, ARG_MIN(full_name, pct) AS min_city FROM shares
 ```
 
 ```sql id=partial_big
-WITH target AS (SELECT DISTINCT prefecture_name, REPLACE(municipality_name, '¥', '') AS mname FROM nlftp.region.depopulated_area WHERE category_code = 3), city AS (SELECT m.prefecture_name, m.city_name, SUM(ST_Area(m.geometry)) AS a FROM nlftp.boundary.municipality m JOIN target t ON t.prefecture_name = m.prefecture_name AND t.mname = m.city_name GROUP BY 1, 2), kaso AS (SELECT prefecture_name, REPLACE(municipality_name, '¥', '') AS mname, SUM(ST_Area(geometry)) AS a FROM nlftp.region.depopulated_area WHERE category_code = 3 GROUP BY 1, 2), pop AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS p FROM e_stat.ssds.a_municipal_population WHERE cat01 = 'A1101' AND year = 2020 AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT k.mname AS city, ROUND(100.0 * k.a / c.a, 1) AS pct, CAST(p.p AS BIGINT) AS pop FROM kaso k JOIN city c ON c.prefecture_name = k.prefecture_name AND c.city_name = k.mname JOIN pop p ON p.area_name = k.prefecture_name || ' ' || k.mname ORDER BY p.p DESC, city LIMIT 15
+WITH target AS (SELECT DISTINCT prefecture, REPLACE(city_and_county, '¥', '') AS mname FROM nlftp.region.depopulated_areas WHERE category_code = 3), city AS (SELECT m.prefecture, m.city_and_county, SUM(ST_Area(m.geometry)) AS a FROM nlftp.boundary.municipalities m JOIN target t ON t.prefecture = m.prefecture AND t.mname = m.city_and_county GROUP BY 1, 2), kaso AS (SELECT prefecture, REPLACE(city_and_county, '¥', '') AS mname, SUM(ST_Area(geometry)) AS a FROM nlftp.region.depopulated_areas WHERE category_code = 3 GROUP BY 1, 2), pop AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS p FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE item_code = 'A1101' AND year = 2020 AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT k.mname AS city, ROUND(100.0 * k.a / c.a, 1) AS pct, CAST(p.p AS BIGINT) AS pop FROM kaso k JOIN city c ON c.prefecture = k.prefecture AND c.city_and_county = k.mname JOIN pop p ON p.area_name = k.prefecture || ' ' || k.mname ORDER BY p.p DESC, city LIMIT 15
 ```

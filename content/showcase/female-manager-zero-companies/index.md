@@ -314,7 +314,7 @@ socialAnnounce: |-
 
 本記事は[厚生労働省の女性の活躍推進企業データベース](https://positive-ryouritsu.mhlw.go.jp/positivedb/opendata/)のオープンデータを2026年8月9日時点で集計しています。従業員に占める女性の割合は[gBizINFO](https://info.gbiz.go.jp/)の企業情報を法人番号で照合したもので、公表値はいずれも各社が自ら登録し、更新した日付も会社ごとに異なります。
 
-Queriaは、企業が公表した指標を1社1行のテーブルにし、法人番号で他の行政データと結合できる形で、列の説明を付けて公開しています。本記事で使った[女性活躍推進企業テーブル](/datasets/queria/positive_ryouritsu/josei_katsuyaku/company)から自社と同じ業種・規模の会社を抽出したり、[gBizINFOの企業テーブル](/datasets/queria/gbizinfo/main/mart_gbizinfo_company)と結合して従業員構成も含めて比較したりできます。
+Queriaは、企業が公表した指標を1社1行のテーブルにし、法人番号で他の行政データと結合できる形で、列の説明を付けて公開しています。本記事で使った[女性活躍推進企業テーブル](/datasets/queria/positive_ryouritsu/josei_katsuyaku/company)から自社と同じ業種・規模の会社を抽出したり、[gBizINFOの企業テーブル](/datasets/queria/gbizinfo/corporate_activities/companies)と結合して従業員構成も含めて比較したりできます。
 
 ```sql id=by_size
 SELECT company_size AS size_band, COUNT(*) AS n, SUM(CASE WHEN women_in_management_pct = 0 THEN 1 ELSE 0 END) AS zero_n, ROUND(CAST(SUM(CASE WHEN women_in_management_pct = 0 THEN 1 ELSE 0 END) AS DOUBLE) * 100 / COUNT(*), 1) AS zero_pct, ROUND(QUANTILE_CONT(women_in_management_pct, 0.5), 1) AS median_pct FROM positive_ryouritsu.josei_katsuyaku.company WHERE women_in_management_pct IS NOT NULL AND company_size IN ('101～300人', '301～500人', '501～1000人', '1001～5000人', '5001人以上') GROUP BY company_size ORDER BY CASE company_size WHEN '101～300人' THEN 1 WHEN '301～500人' THEN 2 WHEN '501～1000人' THEN 3 WHEN '1001～5000人' THEN 4 ELSE 5 END
@@ -329,7 +329,7 @@ SELECT CASE industry WHEN '電子部品・デバイス・電子回路・電気�
 ```
 
 ```sql id=by_female_ratio
-SELECT CASE WHEN g.female_ratio < 20 THEN '20%未満' WHEN g.female_ratio < 40 THEN '20〜40%' WHEN g.female_ratio < 60 THEN '40〜60%' ELSE '60%以上' END AS band, COUNT(*) AS n, SUM(CASE WHEN c.women_in_management_pct = 0 THEN 1 ELSE 0 END) AS zero_n, ROUND(CAST(SUM(CASE WHEN c.women_in_management_pct = 0 THEN 1 ELSE 0 END) AS DOUBLE) * 100 / COUNT(*), 1) AS zero_pct FROM positive_ryouritsu.josei_katsuyaku.company c JOIN gbizinfo.main.mart_gbizinfo_company g ON c.corporate_number = g.corporate_number WHERE c.company_size = '101～300人' AND c.women_in_management_pct IS NOT NULL AND g.female_ratio IS NOT NULL GROUP BY 1 ORDER BY MIN(g.female_ratio)
+SELECT CASE WHEN g.female_ratio < 20 THEN '20%未満' WHEN g.female_ratio < 40 THEN '20〜40%' WHEN g.female_ratio < 60 THEN '40〜60%' ELSE '60%以上' END AS band, COUNT(*) AS n, SUM(CASE WHEN c.women_in_management_pct = 0 THEN 1 ELSE 0 END) AS zero_n, ROUND(CAST(SUM(CASE WHEN c.women_in_management_pct = 0 THEN 1 ELSE 0 END) AS DOUBLE) * 100 / COUNT(*), 1) AS zero_pct FROM positive_ryouritsu.josei_katsuyaku.company c JOIN gbizinfo.corporate_activities.companies g ON c.legal_entity_number = g.legal_entity_number WHERE c.company_size = '101～300人' AND c.women_in_management_pct IS NOT NULL AND g.female_ratio IS NOT NULL GROUP BY 1 ORDER BY MIN(g.female_ratio)
 ```
 
 ```sql id=by_kakaricho

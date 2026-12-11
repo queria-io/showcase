@@ -302,7 +302,7 @@ SELECT area_name AS "都道府県", grp AS "地域区分", annual AS "年間（�
 
 ```sql id=latest_extremes
 -- 2024年の最多と最少。プロットはしない
-WITH r AS (SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE)) AS h, RANK() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC) AS rk_desc, RANK() OVER (ORDER BY TRY_CAST(value AS DOUBLE)) AS rk_asc FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B4108' AND year = 2024 AND TRY_CAST(value AS DOUBLE) IS NOT NULL)
+WITH r AS (SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE)) AS h, RANK() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC) AS rk_desc, RANK() OVER (ORDER BY TRY_CAST(value AS DOUBLE)) AS rk_asc FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B4108' AND year = 2024 AND TRY_CAST(value AS DOUBLE) IS NOT NULL)
 SELECT area_name AS "都道府県", h AS "2024年の日照時間（時間）", CASE WHEN rk_desc = 1 THEN '最多' ELSE '最少' END AS "順位" FROM r WHERE rk_desc = 1 OR rk_asc = 1 ORDER BY h DESC
 ```
 
@@ -417,7 +417,7 @@ SELECT * FROM latest_extremes
 
 ```sql id=yearly_group
 -- 社会・人口統計体系の年間日照時間（B4108）を地域区分ごとに平均する。値の欠けた県はその年の平均から外れる
-WITH v AS (SELECT b.year, s.grp, TRY_CAST(b.value AS DOUBLE) AS h FROM e_stat.ssds.b_pref_land b JOIN stations s ON b.area_name = s.area_name WHERE b.cat01 = 'B4108' AND TRY_CAST(b.value AS DOUBLE) IS NOT NULL AND b.year <= 2024)
+WITH v AS (SELECT b.year, s.grp, TRY_CAST(b.value AS DOUBLE) AS h FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual b JOIN stations s ON b.area_name = s.area_name WHERE b.item_code = 'B4108' AND TRY_CAST(b.value AS DOUBLE) IS NOT NULL AND b.year <= 2024)
 SELECT year, ROUND(AVG(h) FILTER (WHERE grp = '日本海側')) AS sea, ROUND(AVG(h) FILTER (WHERE grp = '太平洋側・内陸')) AS pacific, ROUND(AVG(h) FILTER (WHERE grp = '太平洋側・内陸') - AVG(h) FILTER (WHERE grp = '日本海側')) AS gap, COUNT(*) FILTER (WHERE grp = '日本海側') AS sea_n FROM v GROUP BY year ORDER BY year
 ```
 
@@ -449,7 +449,7 @@ SELECT * FROM gap_by_period
 
 本記事は気象庁の[平年値](https://www.data.jma.go.jp/stats/data/mdrr/normal/index.html)（統計期間1991〜2020年）の日別平年値と、e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)の都道府県別の年間日照時間（`B4108`）を、2026年10月12日時点で集計しています。社会・人口統計体系の値は気象庁の観測値で、`time_name` は「年度」と表記されていますが、[項目定義](https://www.e-stat.go.jp/koumoku/koumoku_teigi/B)のとおり1月から12月の暦年の合計です。
 
-Queriaは、官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[気象庁の日別平年値のテーブル](/datasets/queria/jma/main/mart_jma_normals_daily)と[都道府県別の自然環境データのテーブル](/datasets/queria/e_stat/ssds/b_pref_land)から、自分の地域の観測所の月ごとの日照時間や、気温・降水量の季節ごとの変化を確認できます。
+Queriaは、官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[気象庁の日別平年値のテーブル](/datasets/queria/jma/main/mart_jma_normals_daily)と[都道府県別の自然環境データのテーブル](/datasets/queria/e_stat/social_demographic_statistics/natural_environment_by_prefecture_annual)から、自分の地域の観測所の月ごとの日照時間や、気温・降水量の季節ごとの変化を確認できます。
 
 ```sql id=season_pacific
 SELECT area_name, winter, summer FROM pref_season WHERE grp = '太平洋側・内陸'

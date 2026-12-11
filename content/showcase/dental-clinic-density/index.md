@@ -42,7 +42,7 @@ socialAnnounce: |-
 
 ## 全国の歯科診療所は2016年の68,940施設が最多で、2023年は66,818施設
 
-使うのは、e-Stat「社会・人口統計体系」の都道府県別データ（`i_pref_health`）です。医療提供体制に関する複数のカテゴリが収録されており、今回は主に次の2つを使います。
+使うのは、e-Stat「社会・人口統計体系」の都道府県別データ（`health_and_medical_care_by_prefecture_annual`）です。医療提供体制に関する複数のカテゴリが収録されており、今回は主に次の2つを使います。
 
 | コード | 内容                           |
 | ------ | ------------------------------ |
@@ -210,7 +210,7 @@ socialAnnounce: |-
 
 ## 密度の高い県は、大都市圏に加えて徳島県・和歌山県・長崎県など西日本にもある
 
-同じ人口10万人あたり歯科診療所数を、都道府県の境界（`nlftp.boundary.prefecture`）に塗って地図にしました。
+同じ人口10万人あたり歯科診療所数を、都道府県の境界（`nlftp.boundary.prefectures`）に塗って地図にしました。
 
 ```spec
 {
@@ -280,7 +280,7 @@ socialAnnounce: |-
 
 ## 人口5万人以上の市で最も密度が低いのは南魚沼市の25.0、最も高いのは千代田区の510.0
 
-市区町村別データ（`i_municipal_health`、`a_municipal_population`）から、住民基本台帳人口（`A2101`）が5万人以上の市区町村に絞り、2023年の人口10万人あたり歯科診療所数を出しました。診療所の商圏が成り立つ規模の市区町村に絞ることで、開業の判断に使えるリストになります。
+市区町村別データ（`health_and_medical_care_by_city_annual`、`population_and_households_by_city_annual`）から、住民基本台帳人口（`A2101`）が5万人以上の市区町村に絞り、2023年の人口10万人あたり歯科診療所数を出しました。診療所の商圏が成り立つ規模の市区町村に絞ることで、開業の判断に使えるリストになります。
 
 ここでの分母は日本人住民に限った住民基本台帳人口で、都道府県の集計で使った総人口（`A1101`、外国人住民を含む）とは範囲が違います。外国人住民の多い都心区や工業都市では分母が小さくなり、密度が高めに出るので、都道府県の数値とは比較せず、市区町村どうしで比較してください。
 
@@ -364,40 +364,40 @@ socialAnnounce: |-
 
 本記事は総務省統計局の[社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)を e-Stat から取得し、2026年8月8日時点のデータで集計しています。歯科診療所数（`I5103`）のもとは厚生労働省の[医療施設調査](https://www.mhlw.go.jp/toukei/list/79-1.html)、歯科医師数（`I6200`）のもとは[医師・歯科医師・薬剤師統計](https://www.mhlw.go.jp/toukei/saikin/hw/ishi/22/index.html)です。地域別の値は歯科診療所数が2023年、歯科医師数が2022年で、地図の境界線には国土交通省の[国土数値情報 行政区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html)を使っています。
 
-Queriaは、e-Statの医療施設データなどの官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[都道府県別の医療施設テーブル](/datasets/queria/e_stat/ssds/i_pref_health)から、自院や候補地のある地域の歯科診療所数を取得できます。
+Queriaは、e-Statの医療施設データなどの官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[都道府県別の医療施設テーブル](/datasets/queria/e_stat/social_demographic_statistics/health_and_medical_care_by_prefecture_annual)から、自院や候補地のある地域の歯科診療所数を取得できます。
 
 ```sql id=trend_clinics
-SELECT year, MAX(TRY_CAST(value AS DOUBLE)) AS clinics FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I5103' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 GROUP BY year ORDER BY year
+SELECT year, MAX(TRY_CAST(value AS DOUBLE)) AS clinics FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I5103' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 GROUP BY year ORDER BY year
 ```
 
 ```sql id=trend_dentists
-SELECT year, MAX(TRY_CAST(value AS DOUBLE)) AS dentists FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I6200' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2022 GROUP BY year ORDER BY year
+SELECT year, MAX(TRY_CAST(value AS DOUBLE)) AS dentists FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I6200' AND area_name = '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2022 GROUP BY year ORDER BY year
 ```
 
 ```sql id=pref_top
-WITH clinics AS ( SELECT area, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I5103' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area, area_name ), pop AS ( SELECT area, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area ), ranked AS ( SELECT c.area_name, ROUND(c.val / p.val * 100000, 1) AS per_100k, ROW_NUMBER() OVER (ORDER BY c.val / p.val DESC, c.area_name) AS rn FROM clinics c JOIN pop p ON c.area = p.area ) SELECT area_name, per_100k FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH clinics AS ( SELECT area_code, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I5103' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code, area_name ), pop AS ( SELECT area_code, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code ), ranked AS ( SELECT c.area_name, ROUND(c.val / p.val * 100000, 1) AS per_100k, ROW_NUMBER() OVER (ORDER BY c.val / p.val DESC, c.area_name) AS rn FROM clinics c JOIN pop p ON c.area_code = p.area_code ) SELECT area_name, per_100k FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=pref_mid
-WITH clinics AS ( SELECT area, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I5103' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area, area_name ), pop AS ( SELECT area, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area ), ranked AS ( SELECT c.area_name, ROUND(c.val / p.val * 100000, 1) AS per_100k, ROW_NUMBER() OVER (ORDER BY c.val / p.val DESC, c.area_name) AS rn FROM clinics c JOIN pop p ON c.area = p.area ) SELECT area_name, per_100k FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH clinics AS ( SELECT area_code, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I5103' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code, area_name ), pop AS ( SELECT area_code, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code ), ranked AS ( SELECT c.area_name, ROUND(c.val / p.val * 100000, 1) AS per_100k, ROW_NUMBER() OVER (ORDER BY c.val / p.val DESC, c.area_name) AS rn FROM clinics c JOIN pop p ON c.area_code = p.area_code ) SELECT area_name, per_100k FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=pref_bottom
-WITH clinics AS ( SELECT area, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I5103' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area, area_name ), pop AS ( SELECT area, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area ), ranked AS ( SELECT c.area_name, ROUND(c.val / p.val * 100000, 1) AS per_100k, ROW_NUMBER() OVER (ORDER BY c.val / p.val DESC, c.area_name) AS rn FROM clinics c JOIN pop p ON c.area = p.area ) SELECT area_name, per_100k FROM ranked WHERE rn > 37 ORDER BY rn
+WITH clinics AS ( SELECT area_code, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I5103' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code, area_name ), pop AS ( SELECT area_code, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code ), ranked AS ( SELECT c.area_name, ROUND(c.val / p.val * 100000, 1) AS per_100k, ROW_NUMBER() OVER (ORDER BY c.val / p.val DESC, c.area_name) AS rn FROM clinics c JOIN pop p ON c.area_code = p.area_code ) SELECT area_name, per_100k FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=pref_map
-WITH clinics AS ( SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I5103' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_name ), pop AS ( SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_name ), rates AS ( SELECT c.area_name, ROUND(c.val / p.val * 100000, 1) AS per_100k FROM clinics c JOIN pop p ON c.area_name = p.area_name ) SELECT r.area_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, r.per_100k AS value, ROW_NUMBER() OVER (ORDER BY r.area_name) - 1 AS row_id FROM rates r JOIN nlftp.boundary.prefecture p ON r.area_name = p.prefecture_name
+WITH clinics AS ( SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I5103' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_name ), pop AS ( SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_name ), rates AS ( SELECT c.area_name, ROUND(c.val / p.val * 100000, 1) AS per_100k FROM clinics c JOIN pop p ON c.area_name = p.area_name ) SELECT r.area_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, r.per_100k AS value, ROW_NUMBER() OVER (ORDER BY r.area_name) - 1 AS row_id FROM rates r JOIN nlftp.boundary.prefectures p ON r.area_name = p.prefecture
 ```
 
 ```sql id=elderly_scatter
-WITH clinics AS ( SELECT area, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.ssds.i_pref_health WHERE cat01 = 'I5103' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area, area_name ), pop AS ( SELECT area, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area ), elderly AS ( SELECT area, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1303' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area ) SELECT c.area_name AS pref_name, ROUND(c.val / p.val * 100000, 1) AS per_100k, ROUND(e.val / p.val * 100, 1) AS elderly_pct FROM clinics c JOIN pop p ON c.area = p.area JOIN elderly e ON c.area = e.area
+WITH clinics AS ( SELECT area_code, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.social_demographic_statistics.health_and_medical_care_by_prefecture_annual WHERE item_code = 'I5103' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code, area_name ), pop AS ( SELECT area_code, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code ), elderly AS ( SELECT area_code, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1303' AND year = 2023 AND area_name <> '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code ) SELECT c.area_name AS pref_name, ROUND(c.val / p.val * 100000, 1) AS per_100k, ROUND(e.val / p.val * 100, 1) AS elderly_pct FROM clinics c JOIN pop p ON c.area_code = p.area_code JOIN elderly e ON c.area_code = e.area_code
 ```
 
 ```sql id=muni_low
-WITH clinics AS ( SELECT area, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.ssds.i_municipal_health WHERE cat01 = 'I5103' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area, area_name ), pop AS ( SELECT area, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.ssds.a_municipal_population WHERE cat01 = 'A2101' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND TRY_CAST(value AS DOUBLE) >= 50000 GROUP BY area ) SELECT area_name, per_100k FROM ( SELECT c.area_name, ROUND(c.val / p.val * 100000, 1) AS per_100k FROM clinics c JOIN pop p ON c.area = p.area ORDER BY per_100k ASC, area_name LIMIT 10 ) ORDER BY per_100k DESC, area_name
+WITH clinics AS ( SELECT area_code, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.social_demographic_statistics.health_and_medical_care_by_city_annual WHERE item_code = 'I5103' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code, area_name ), pop AS ( SELECT area_code, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE item_code = 'A2101' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND TRY_CAST(value AS DOUBLE) >= 50000 GROUP BY area_code ) SELECT area_name, per_100k FROM ( SELECT c.area_name, ROUND(c.val / p.val * 100000, 1) AS per_100k FROM clinics c JOIN pop p ON c.area_code = p.area_code ORDER BY per_100k ASC, area_name LIMIT 10 ) ORDER BY per_100k DESC, area_name
 ```
 
 ```sql id=muni_high
-WITH clinics AS ( SELECT area, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.ssds.i_municipal_health WHERE cat01 = 'I5103' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area, area_name ), pop AS ( SELECT area, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.ssds.a_municipal_population WHERE cat01 = 'A2101' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND TRY_CAST(value AS DOUBLE) >= 50000 GROUP BY area ) SELECT c.area_name, ROUND(c.val / p.val * 100000, 1) AS per_100k FROM clinics c JOIN pop p ON c.area = p.area ORDER BY per_100k DESC, c.area_name LIMIT 10
+WITH clinics AS ( SELECT area_code, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.social_demographic_statistics.health_and_medical_care_by_city_annual WHERE item_code = 'I5103' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code, area_name ), pop AS ( SELECT area_code, MAX(TRY_CAST(value AS DOUBLE)) AS val FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE item_code = 'A2101' AND year = 2023 AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND TRY_CAST(value AS DOUBLE) >= 50000 GROUP BY area_code ) SELECT c.area_name, ROUND(c.val / p.val * 100000, 1) AS per_100k FROM clinics c JOIN pop p ON c.area_code = p.area_code ORDER BY per_100k DESC, c.area_name LIMIT 10
 ```

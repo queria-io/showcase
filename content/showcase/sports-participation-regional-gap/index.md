@@ -21,7 +21,7 @@ sources:
   - title: 社会・人口統計体系
     url: https://www.e-stat.go.jp/regional-statistics/ssdsview
     publisher: 総務省統計局
-agentHint: 都道府県別に、男性(cat01=G650001)と女性(cat01=G650002)のスポーツ行動者率の差を2021年で出して、男女差が大きい県と小さい県を並べて
+agentHint: 都道府県別に、男性(item_code=G650001)と女性(item_code=G650002)のスポーツ行動者率の差を2021年で出して、男女差が大きい県と小さい県を並べて
 socialAnnounce: |-
   都道府県別のスポーツ行動者率データで、住民がどれだけ運動しているかを比較しました。
 
@@ -32,7 +32,7 @@ socialAnnounce: |-
 
 2021年に過去1年間で運動・スポーツをした人の割合（スポーツ行動者率）は、東京都の74.5%が最も高く、青森県の52.1%が最も低くなりました。差は22.4ポイントで、約1.4倍です。上位には大都市圏の都県が、下位には北東北や日本海側の県が並びます。1人当たり県民所得との相関係数は0.47で、栃木県・富山県・福井県は所得が中央値より高いのに、スポーツ行動者率は中央値を下回っています。
 
-フィットネスクラブやスポーツ施設の新規出店では、商圏人口や所得水準に加えて、その地域の住民がどれだけ運動しているかが会員数に影響します。この記事では、e-Stat「社会・人口統計体系」の都道府県別の文化・スポーツデータ（`g_pref_culture`）を使い、スポーツ行動者率の地域差と推移を集計しました。スポーツ行動者率（`G6500`）は、総務省の[社会生活基本調査](https://www.stat.go.jp/data/shakai/2021/index.html)をもとに、過去1年間に運動・スポーツを行った人の割合（10歳以上）を表します。調査は5年ごとに実施され、男女別の値（男性 `G650001`、女性 `G650002`）も収録されています。「運動・スポーツ」にはウォーキングや体操など日常的な運動も含まれ、年に1回だけ運動した人も含まれるので、行動者率が高いことはフィットネスクラブの利用者が多いことと同じではありません。
+フィットネスクラブやスポーツ施設の新規出店では、商圏人口や所得水準に加えて、その地域の住民がどれだけ運動しているかが会員数に影響します。この記事では、e-Stat「社会・人口統計体系」の都道府県別の文化・スポーツデータ（`culture_and_sports_by_prefecture_annual`）を使い、スポーツ行動者率の地域差と推移を集計しました。スポーツ行動者率（`G6500`）は、総務省の[社会生活基本調査](https://www.stat.go.jp/data/shakai/2021/index.html)をもとに、過去1年間に運動・スポーツを行った人の割合（10歳以上）を表します。調査は5年ごとに実施され、男女別の値（男性 `G650001`、女性 `G650002`）も収録されています。「運動・スポーツ」にはウォーキングや体操など日常的な運動も含まれ、年に1回だけ運動した人も含まれるので、行動者率が高いことはフィットネスクラブの利用者が多いことと同じではありません。
 
 ## 全国のスポーツ行動者率は2021年に66.5%で、男女差は6.6ポイントに縮んだ
 
@@ -304,28 +304,28 @@ socialAnnounce: |-
 
 本記事は総務省統計局の[社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)に収録された都道府県別の文化・スポーツデータを、2026年7月11日時点で取得して集計しています。スポーツ行動者率の元データは同じく総務省統計局の[社会生活基本調査](https://www.stat.go.jp/data/shakai/2021/index.html)で、調査は5年ごとです。
 
-Queriaは、e-Statの社会・人口統計体系の列名・単位・文字コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[都道府県別の文化・スポーツ統計テーブル](/datasets/queria/e_stat/ssds/g_pref_culture)から、出店候補地のスポーツ行動者率を所得水準と並べて確認できます。
+Queriaは、e-Statの社会・人口統計体系の列名・単位・文字コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[都道府県別の文化・スポーツ統計テーブル](/datasets/queria/e_stat/social_demographic_statistics/culture_and_sports_by_prefecture_annual)から、出店候補地のスポーツ行動者率を所得水準と並べて確認できます。
 
 ```sql id=national_trend
-SELECT t.year AS year, TRY_CAST(t.value AS DOUBLE) AS total, TRY_CAST(m.value AS DOUBLE) AS male, TRY_CAST(f.value AS DOUBLE) AS female FROM e_stat.ssds.g_pref_culture t JOIN e_stat.ssds.g_pref_culture m ON t.year = m.year AND m.cat01 = 'G650001' AND m.area_name = '全国' JOIN e_stat.ssds.g_pref_culture f ON t.year = f.year AND f.cat01 = 'G650002' AND f.area_name = '全国' WHERE t.cat01 = 'G6500' AND t.area_name = '全国' AND TRY_CAST(t.value AS DOUBLE) IS NOT NULL ORDER BY t.year
+SELECT t.year AS year, TRY_CAST(t.value AS DOUBLE) AS total, TRY_CAST(m.value AS DOUBLE) AS male, TRY_CAST(f.value AS DOUBLE) AS female FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual t JOIN e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual m ON t.year = m.year AND m.item_code = 'G650001' AND m.area_name = '全国' JOIN e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual f ON t.year = f.year AND f.item_code = 'G650002' AND f.area_name = '全国' WHERE t.item_code = 'G6500' AND t.area_name = '全国' AND TRY_CAST(t.value AS DOUBLE) IS NOT NULL ORDER BY t.year
 ```
 
 ```sql id=rank_top
-WITH ranked AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS rate, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G6500' AND year = 2021 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, rate FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH ranked AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS rate, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G6500' AND year = 2021 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, rate FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=rank_mid
-WITH ranked AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS rate, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G6500' AND year = 2021 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, rate FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH ranked AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS rate, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G6500' AND year = 2021 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, rate FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=rank_bottom
-WITH ranked AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS rate, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G6500' AND year = 2021 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, rate FROM ranked WHERE rn > 37 ORDER BY rn
+WITH ranked AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS rate, ROW_NUMBER() OVER (ORDER BY TRY_CAST(value AS DOUBLE) DESC, area_name) AS rn FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G6500' AND year = 2021 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT area_name, rate FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=map_data
-WITH d AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS rate FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G6500' AND year = 2021 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT d.area_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, d.rate AS value, ROW_NUMBER() OVER (ORDER BY d.area_name) - 1 AS row_id FROM d JOIN nlftp.boundary.prefecture p ON d.area_name = p.prefecture_name
+WITH d AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS rate FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G6500' AND year = 2021 AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT d.area_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, d.rate AS value, ROW_NUMBER() OVER (ORDER BY d.area_name) - 1 AS row_id FROM d JOIN nlftp.boundary.prefectures p ON d.area_name = p.prefecture
 ```
 
 ```sql id=scatter
-SELECT s.area_name AS area_name, TRY_CAST(s.value AS DOUBLE) AS rate, TRY_CAST(i.value AS DOUBLE) AS income FROM e_stat.ssds.g_pref_culture s JOIN e_stat.ssds.c_pref_economy i ON s.area_name = i.area_name WHERE s.cat01 = 'G6500' AND s.year = 2021 AND i.cat01 = 'C122101' AND i.year = 2021 AND s.area_name != '全国' AND TRY_CAST(s.value AS DOUBLE) IS NOT NULL AND TRY_CAST(i.value AS DOUBLE) IS NOT NULL
+SELECT s.area_name AS area_name, TRY_CAST(s.value AS DOUBLE) AS rate, TRY_CAST(i.value AS DOUBLE) AS income FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual s JOIN e_stat.social_demographic_statistics.economic_base_by_prefecture_annual i ON s.area_name = i.area_name WHERE s.item_code = 'G6500' AND s.year = 2021 AND i.item_code = 'C122101' AND i.year = 2021 AND s.area_name != '全国' AND TRY_CAST(s.value AS DOUBLE) IS NOT NULL AND TRY_CAST(i.value AS DOUBLE) IS NOT NULL
 ```

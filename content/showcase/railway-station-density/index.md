@@ -38,7 +38,7 @@ socialAnnounce: |-
 
 ## 乗換駅を1駅にまとめると、全国の駅は約9,000駅
 
-駅の位置は[国土数値情報の鉄道データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-v3_1.html)（`nlftp.railway.station`）を使います。全国の駅が緯度経度付きの点データとして収録されており、主な列は次のとおりです。
+駅の位置は[国土数値情報の鉄道データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-v3_1.html)（`nlftp.railway.stations`）を使います。全国の駅が緯度経度付きの点データとして収録されており、主な列は次のとおりです。
 
 | 列名               | 内容                                                                     |
 | ------------------ | ------------------------------------------------------------------------ |
@@ -49,9 +49,9 @@ socialAnnounce: |-
 | station_group_code | 同一地点の駅をまとめるコード                                             |
 | geometry           | 駅の位置（点）                                                           |
 
-複数の路線が乗り入れる乗換駅は路線ごとに別の行に入っているので、同一地点をまとめる `station_group_code` で重複を除き、1つの駅として集計します。この方法で全国の駅数は約9,000駅になります。各駅の位置を[都道府県境界データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v2_2.html)（`nlftp.boundary.prefecture`）と空間結合し、どの都道府県にあるかを判定しています。境界のポリゴンの内側にある点だけを集計するので、境界線の上にある駅は集計に含まれない場合があります。
+複数の路線が乗り入れる乗換駅は路線ごとに別の行に入っているので、同一地点をまとめる `station_group_code` で重複を除き、1つの駅として集計します。この方法で全国の駅数は約9,000駅になります。各駅の位置を[都道府県境界データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v2_2.html)（`nlftp.boundary.prefectures`）と空間結合し、どの都道府県にあるかを判定しています。境界のポリゴンの内側にある点だけを集計するので、境界線の上にある駅は集計に含まれない場合があります。
 
-分母には、e-Stat「社会・人口統計体系」の都道府県別自然環境データ（`e_stat.ssds.b_pref_land`）の可住地面積（`B1103`）と、人口・世帯データ（`e_stat.ssds.a_pref_population`）の総人口（`A1101`）の2024年値を使います。可住地面積は総面積から林野や湖沼などを除いた、人が住める土地の面積です。総面積で割ると山林の多い県で駅の密度が低く出るので、可住地面積で割っています。
+分母には、e-Stat「社会・人口統計体系」の都道府県別自然環境データ（`e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual`）の可住地面積（`B1103`）と、人口・世帯データ（`e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual`）の総人口（`A1101`）の2024年値を使います。可住地面積は総面積から林野や湖沼などを除いた、人が住める土地の面積です。総面積で割ると山林の多い県で駅の密度が低く出るので、可住地面積で割っています。
 
 ## 駅の密度が高いのは、首都圏・近畿圏・福岡周辺の都市圏
 
@@ -236,24 +236,24 @@ socialAnnounce: |-
 
 本記事は国土交通省の[国土数値情報 鉄道データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-v3_1.html)と[行政区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v2_2.html)、総務省統計局の[社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)を、2026年7月11日時点で取得して集計しています。分母には2024年の可住地面積（`B1103`）と総人口（`A1101`）を使っています。
 
-Queriaは、国土数値情報の鉄道データや行政区域データ、e-Statの統計を、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[鉄道駅テーブル](/datasets/queria/nlftp/railway/station)や[都道府県別自然環境テーブル](/datasets/queria/e_stat/ssds/b_pref_land)から、検討している地域の駅の数や位置を確認できます。
+Queriaは、国土数値情報の鉄道データや行政区域データ、e-Statの統計を、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[鉄道駅テーブル](/datasets/queria/nlftp/railway/stations)や[都道府県別自然環境テーブル](/datasets/queria/e_stat/social_demographic_statistics/natural_environment_by_prefecture_annual)から、検討している地域の駅の数や位置を確認できます。
 
 ```sql id=map_data
-SELECT p.prefecture_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, ROUND(COUNT(DISTINCT s.station_group_code) * 10000.0 / l.ha, 1) AS density FROM nlftp.boundary.prefecture p JOIN nlftp.railway.station s ON ST_Contains(p.geometry, s.geometry) JOIN (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS ha FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B1103' AND year = 2024 GROUP BY area_name) l ON p.prefecture_name = l.area_name GROUP BY p.prefecture_name, p.geometry, l.ha
+SELECT p.prefecture AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, ROUND(COUNT(DISTINCT s.station_group_code) * 10000.0 / l.ha, 1) AS density FROM nlftp.boundary.prefectures p JOIN nlftp.railway.stations s ON ST_Contains(p.geometry, s.geometry) JOIN (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS ha FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B1103' AND year = 2024 GROUP BY area_name) l ON p.prefecture = l.area_name GROUP BY p.prefecture, p.geometry, l.ha
 ```
 
 ```sql id=rank_top
-WITH base AS (SELECT p.prefecture_name AS pref, COUNT(DISTINCT s.station_group_code) * 10000.0 / l.ha AS density FROM nlftp.boundary.prefecture p JOIN nlftp.railway.station s ON ST_Contains(p.geometry, s.geometry) JOIN (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS ha FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B1103' AND year = 2024 GROUP BY area_name) l ON p.prefecture_name = l.area_name GROUP BY p.prefecture_name, l.ha), ranked AS (SELECT pref, ROUND(density, 1) AS density, ROW_NUMBER() OVER (ORDER BY density DESC, pref) AS rn FROM base) SELECT pref, density FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH base AS (SELECT p.prefecture AS pref, COUNT(DISTINCT s.station_group_code) * 10000.0 / l.ha AS density FROM nlftp.boundary.prefectures p JOIN nlftp.railway.stations s ON ST_Contains(p.geometry, s.geometry) JOIN (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS ha FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B1103' AND year = 2024 GROUP BY area_name) l ON p.prefecture = l.area_name GROUP BY p.prefecture, l.ha), ranked AS (SELECT pref, ROUND(density, 1) AS density, ROW_NUMBER() OVER (ORDER BY density DESC, pref) AS rn FROM base) SELECT pref, density FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=rank_mid
-WITH base AS (SELECT p.prefecture_name AS pref, COUNT(DISTINCT s.station_group_code) * 10000.0 / l.ha AS density FROM nlftp.boundary.prefecture p JOIN nlftp.railway.station s ON ST_Contains(p.geometry, s.geometry) JOIN (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS ha FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B1103' AND year = 2024 GROUP BY area_name) l ON p.prefecture_name = l.area_name GROUP BY p.prefecture_name, l.ha), ranked AS (SELECT pref, ROUND(density, 1) AS density, ROW_NUMBER() OVER (ORDER BY density DESC, pref) AS rn FROM base) SELECT pref, density FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH base AS (SELECT p.prefecture AS pref, COUNT(DISTINCT s.station_group_code) * 10000.0 / l.ha AS density FROM nlftp.boundary.prefectures p JOIN nlftp.railway.stations s ON ST_Contains(p.geometry, s.geometry) JOIN (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS ha FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B1103' AND year = 2024 GROUP BY area_name) l ON p.prefecture = l.area_name GROUP BY p.prefecture, l.ha), ranked AS (SELECT pref, ROUND(density, 1) AS density, ROW_NUMBER() OVER (ORDER BY density DESC, pref) AS rn FROM base) SELECT pref, density FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=rank_bottom
-WITH base AS (SELECT p.prefecture_name AS pref, COUNT(DISTINCT s.station_group_code) * 10000.0 / l.ha AS density FROM nlftp.boundary.prefecture p JOIN nlftp.railway.station s ON ST_Contains(p.geometry, s.geometry) JOIN (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS ha FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B1103' AND year = 2024 GROUP BY area_name) l ON p.prefecture_name = l.area_name GROUP BY p.prefecture_name, l.ha), ranked AS (SELECT pref, ROUND(density, 1) AS density, ROW_NUMBER() OVER (ORDER BY density DESC, pref) AS rn FROM base) SELECT pref, density FROM ranked WHERE rn > 37 ORDER BY rn
+WITH base AS (SELECT p.prefecture AS pref, COUNT(DISTINCT s.station_group_code) * 10000.0 / l.ha AS density FROM nlftp.boundary.prefectures p JOIN nlftp.railway.stations s ON ST_Contains(p.geometry, s.geometry) JOIN (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) AS ha FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B1103' AND year = 2024 GROUP BY area_name) l ON p.prefecture = l.area_name GROUP BY p.prefecture, l.ha), ranked AS (SELECT pref, ROUND(density, 1) AS density, ROW_NUMBER() OVER (ORDER BY density DESC, pref) AS rn FROM base) SELECT pref, density FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=scatter
-WITH st AS (SELECT p.prefecture_name AS pref, COUNT(DISTINCT s.station_group_code) AS stations FROM nlftp.railway.station s JOIN nlftp.boundary.prefecture p ON ST_Contains(p.geometry, s.geometry) GROUP BY p.prefecture_name), land AS (SELECT area_name AS pref, MAX(TRY_CAST(value AS DOUBLE)) AS ha FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B1103' AND year = 2024 GROUP BY area_name), pop AS (SELECT area_name AS pref, MAX(TRY_CAST(value AS DOUBLE)) AS p FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year = 2024 GROUP BY area_name) SELECT st.pref, ROUND(st.stations * 10000.0 / land.ha, 1) AS per_area, ROUND(st.stations * 100000.0 / pop.p, 1) AS per_pop, CASE WHEN st.pref IN ('東京都', '大阪府', '神奈川県', '埼玉県', '京都府', '高知県', '秋田県', '北海道', '沖縄県') THEN st.pref ELSE '' END AS label FROM st JOIN land ON st.pref = land.pref JOIN pop ON st.pref = pop.pref ORDER BY per_area DESC
+WITH st AS (SELECT p.prefecture AS pref, COUNT(DISTINCT s.station_group_code) AS stations FROM nlftp.railway.stations s JOIN nlftp.boundary.prefectures p ON ST_Contains(p.geometry, s.geometry) GROUP BY p.prefecture), land AS (SELECT area_name AS pref, MAX(TRY_CAST(value AS DOUBLE)) AS ha FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B1103' AND year = 2024 GROUP BY area_name), pop AS (SELECT area_name AS pref, MAX(TRY_CAST(value AS DOUBLE)) AS p FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND year = 2024 GROUP BY area_name) SELECT st.pref, ROUND(st.stations * 10000.0 / land.ha, 1) AS per_area, ROUND(st.stations * 100000.0 / pop.p, 1) AS per_pop, CASE WHEN st.pref IN ('東京都', '大阪府', '神奈川県', '埼玉県', '京都府', '高知県', '秋田県', '北海道', '沖縄県') THEN st.pref ELSE '' END AS label FROM st JOIN land ON st.pref = land.pref JOIN pop ON st.pref = pop.pref ORDER BY per_area DESC
 ```

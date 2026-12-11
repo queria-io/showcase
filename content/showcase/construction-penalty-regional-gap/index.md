@@ -33,7 +33,7 @@ socialAnnounce: |
 
 処分の理由と種類も県によって違います。高知県の処分53件のうち32件は、違反の説明に「技術者」が出てきます。大阪府は処分325件のうち108件が許可の取消で、許可を得ずに請け負ったと説明される処分が78件あります。複数の県に営業所を持つ建設会社の法務・コンプライアンス担当者は、拠点のある県ごとに処分の種類と違反の内容が違うことを前提に、社内監査の項目を決められます。
 
-使ったデータは、国土交通省の「ネガティブ情報等検索サイト」にある建設業者への行政処分（`mlit.disposition.administrative_action`）と、「建設業者・宅建業者等企業情報検索システム」の許可業者の一覧（`etsuran.construction.contractor`）です。行政処分は、処分した行政庁・処分の日付・処分の種類（指示・営業停止・許可取消）・違反の内容の説明を持ちます。許可業者の一覧は、許可した行政庁と許可の種類（知事・大臣）を持ちます。
+使ったデータは、国土交通省の「ネガティブ情報等検索サイト」にある建設業者への行政処分（`mlit.disposition.administrative_actions`）と、「建設業者・宅建業者等企業情報検索システム」の許可業者の一覧（`etsuran.construction.contractor`）です。行政処分は、処分した行政庁・処分の日付・処分の種類（指示・営業停止・許可取消）・違反の内容の説明を持ちます。許可業者の一覧は、許可した行政庁と許可の種類（知事・大臣）を持ちます。
 
 処分の件数は、処分した都道府県と同じ都道府県の知事許可の業者数で割りました。国土交通大臣が許可した業者への処分は、地方整備局などが出すので含めていません。処分した都道府県の分を数えているため、許可番号が大臣許可の処分が4件、許可番号の種類が読み取れない処分が79件含まれます。分母の業者数は、2026年11月に収録した一覧の件数なので、2022〜2025年に許可を取り消された業者は入っていません。処分の件数が多いのが、違反が多いからか、取り締まりが厳しいからか、公表の基準が県で違うからかは、このデータからは分かりません。
 
@@ -53,18 +53,18 @@ WITH lic AS (
     SUM((action_type = '許可取消')::INT) AS torikeshi,
     SUM((action_type = '営業停止')::INT) AS teishi,
     SUM((action_type = '指示')::INT) AS shiji
-  FROM mlit.disposition.administrative_action
+  FROM mlit.disposition.administrative_actions
   WHERE field = '建設業者' AND action_type IS NOT NULL
     AND action_date BETWEEN DATE '2022-01-01' AND DATE '2025-12-31'
   GROUP BY authority
 )
-SELECT p.pref_code, l.authority AS pref_name, l.licensed, COALESCE(a.n, 0) AS n,
+SELECT p.prefecture_code, l.authority AS prefecture, l.licensed, COALESCE(a.n, 0) AS n,
   COALESCE(a.torikeshi, 0) AS torikeshi, COALESCE(a.teishi, 0) AS teishi, COALESCE(a.shiji, 0) AS shiji,
   ROUND(COALESCE(a.n, 0) * 10000.0 / l.licensed, 1) AS per10k
 FROM lic l
-JOIN address_br.main.mart_pref p ON p.pref_name = l.authority
+JOIN address_br.addresses.prefectures p ON p.prefecture = l.authority
 LEFT JOIN act a ON a.authority = l.authority
-ORDER BY per10k DESC, pref_name
+ORDER BY per10k DESC, prefecture
 ```
 
 ```spec title="知事許可の業者1万社あたりの処分件数（2022〜2025年）"
@@ -74,9 +74,9 @@ ORDER BY per10k DESC, pref_name
       "mark": "area",
       "data": { "from": "rate" },
       "area": "prefecture",
-      "code": "pref_code",
+      "code": "prefecture_code",
       "fill": "per10k",
-      "label": "pref_name",
+      "label": "prefecture",
       "name": "1万社あたりの処分件数"
     }
   ],
@@ -92,12 +92,12 @@ ORDER BY per10k DESC, pref_name
 
 ```sql id=rank
 -- 上位10県と、許可業者が多い県のうち下位5県（地図と同じ値）
-WITH r AS (SELECT *, ROW_NUMBER() OVER (ORDER BY per10k DESC, pref_name) AS rn FROM rate)
-SELECT pref_name, per10k,
+WITH r AS (SELECT *, ROW_NUMBER() OVER (ORDER BY per10k DESC, prefecture) AS rn FROM rate)
+SELECT prefecture, per10k,
   CASE WHEN rn <= 10 THEN '上位10県' ELSE '許可業者が1万社以上の県のうち下位5県' END AS grp
 FROM r
-WHERE rn <= 10 OR pref_name IN (SELECT pref_name FROM rate WHERE licensed >= 10000 ORDER BY per10k, pref_name LIMIT 5)
-ORDER BY per10k DESC, pref_name
+WHERE rn <= 10 OR prefecture IN (SELECT prefecture FROM rate WHERE licensed >= 10000 ORDER BY per10k, prefecture LIMIT 5)
+ORDER BY per10k DESC, prefecture
 ```
 
 ```spec title="上位10県と、許可業者が1万社以上ある県の下位5県"
@@ -107,7 +107,7 @@ ORDER BY per10k DESC, pref_name
       "mark": "barX",
       "data": { "from": "rank" },
       "x": "per10k",
-      "y": "pref_name",
+      "y": "prefecture",
       "sort": { "y": "data" },
       "fill": "grp",
       "tip": true
@@ -129,9 +129,9 @@ ORDER BY per10k DESC, pref_name
 -- 47都道府県の合計と、上位5県の割合（プロットはしない）
 SELECT SUM(licensed) AS licensed, SUM(n) AS n,
   ROUND(SUM(n) * 10000.0 / SUM(licensed), 1) AS per10k,
-  SUM(n) FILTER (WHERE pref_name IN ('高知県', '宮城県', '大阪府', '奈良県', '福島県')) AS top5_n,
-  ROUND(SUM(n) FILTER (WHERE pref_name IN ('高知県', '宮城県', '大阪府', '奈良県', '福島県')) * 100.0 / SUM(n), 1) AS top5_n_pct,
-  ROUND(SUM(licensed) FILTER (WHERE pref_name IN ('高知県', '宮城県', '大阪府', '奈良県', '福島県')) * 100.0 / SUM(licensed), 1) AS top5_licensed_pct,
+  SUM(n) FILTER (WHERE prefecture IN ('高知県', '宮城県', '大阪府', '奈良県', '福島県')) AS top5_n,
+  ROUND(SUM(n) FILTER (WHERE prefecture IN ('高知県', '宮城県', '大阪府', '奈良県', '福島県')) * 100.0 / SUM(n), 1) AS top5_n_pct,
+  ROUND(SUM(licensed) FILTER (WHERE prefecture IN ('高知県', '宮城県', '大阪府', '奈良県', '福島県')) * 100.0 / SUM(licensed), 1) AS top5_licensed_pct,
   COUNT(*) FILTER (WHERE per10k >= 50) AS over50
 FROM rate
 ```
@@ -146,15 +146,15 @@ WITH lic AS (
   SELECT CASE WHEN authority IN ('高知県', '宮城県', '大阪府', '奈良県', '福島県') THEN authority ELSE 'その他42都道府県' END AS grp,
     COUNT(*) AS licensed
   FROM etsuran.construction.contractor
-  WHERE license_kind = '知事' AND authority IN (SELECT pref_name FROM address_br.main.mart_pref)
+  WHERE license_kind = '知事' AND authority IN (SELECT prefecture FROM address_br.addresses.prefectures)
   GROUP BY 1
 ), act AS (
   SELECT CASE WHEN authority IN ('高知県', '宮城県', '大阪府', '奈良県', '福島県') THEN authority ELSE 'その他42都道府県' END AS grp,
     action_type, COUNT(*) AS n
-  FROM mlit.disposition.administrative_action
+  FROM mlit.disposition.administrative_actions
   WHERE field = '建設業者' AND action_type IS NOT NULL
     AND action_date BETWEEN DATE '2022-01-01' AND DATE '2025-12-31'
-    AND authority IN (SELECT pref_name FROM address_br.main.mart_pref)
+    AND authority IN (SELECT prefecture FROM address_br.addresses.prefectures)
   GROUP BY 1, 2
 )
 SELECT l.grp, a.action_type, a.n, l.licensed, ROUND(a.n * 10000.0 / l.licensed, 1) AS per10k
@@ -204,10 +204,10 @@ WITH a AS (
       OR violation_summary LIKE '%許可を有せず%' OR violation_summary LIKE '%許可を受けない%')::INT AS mukyoka,
     (violation_summary LIKE '%所在%確知%')::INT AS shozai,
     (violation_summary LIKE '%労働者%' OR violation_summary LIKE '%死亡%')::INT AS rosai
-  FROM mlit.disposition.administrative_action
+  FROM mlit.disposition.administrative_actions
   WHERE field = '建設業者' AND action_type IS NOT NULL
     AND action_date BETWEEN DATE '2022-01-01' AND DATE '2025-12-31'
-    AND authority IN (SELECT pref_name FROM address_br.main.mart_pref)
+    AND authority IN (SELECT prefecture FROM address_br.addresses.prefectures)
 )
 SELECT CASE WHEN authority IN ('高知県', '宮城県', '大阪府', '奈良県', '福島県') THEN authority ELSE 'その他42都道府県' END AS "県",
   COUNT(*) AS "処分の件数",
@@ -237,7 +237,7 @@ SELECT COUNT(*) AS n,
   SUM((violation_summary LIKE '%主任技術者%')::INT) AS shunin,
   SUM((violation_summary LIKE '%監理技術者%')::INT) AS kanri,
   SUM((violation_summary LIKE '%営業所%技術者%')::INT) AS eigyosho
-FROM mlit.disposition.administrative_action
+FROM mlit.disposition.administrative_actions
 WHERE field = '建設業者' AND action_type IS NOT NULL AND authority = '高知県'
   AND violation_summary LIKE '%技術者%'
   AND action_date BETWEEN DATE '2022-01-01' AND DATE '2025-12-31'
@@ -252,11 +252,11 @@ WHERE field = '建設業者' AND action_type IS NOT NULL AND authority = '高知
 WITH lic AS (
   SELECT authority, COUNT(*) AS licensed
   FROM etsuran.construction.contractor
-  WHERE license_kind = '知事' AND authority IN (SELECT pref_name FROM address_br.main.mart_pref)
+  WHERE license_kind = '知事' AND authority IN (SELECT prefecture FROM address_br.addresses.prefectures)
   GROUP BY authority
 ), a AS (
   SELECT authority, YEAR(action_date) AS y, COUNT(*) AS n
-  FROM mlit.disposition.administrative_action
+  FROM mlit.disposition.administrative_actions
   WHERE field = '建設業者' AND action_type IS NOT NULL
     AND action_date BETWEEN DATE '2022-01-01' AND DATE '2025-12-31'
   GROUP BY 1, 2
@@ -316,4 +316,4 @@ ORDER BY grp, y
 
 本記事は、国土交通省の[ネガティブ情報等検索サイト](https://www.mlit.go.jp/nega-inf/)にある建設業者への行政処分（2022年1月〜2025年12月の処分日）と、[建設業者・宅建業者等企業情報検索システム](https://etsuran2.mlit.go.jp/TAKKEN/)の許可業者の一覧（2026年11月に収録）を集計しています。
 
-記事で使ったテーブルは、処分を受けた業者の名前・所在地・法人番号・違反の説明まで持っています。建設業の行政処分は[行政処分のテーブル](/datasets/queria/mlit/disposition/administrative_action)に、許可業者は[許可業者のテーブル](/datasets/queria/etsuran/construction/contractor)にあります。Queriaは、列名・単位・文字コードを揃え、テーブルや列の意味をメタデータとして添えて公開しています。データを集めて整える手間をかけずに、自社の拠点がある県の処分の種類と違反の内容を確かめ、社内監査の項目を決める判断に時間を使えます。
+記事で使ったテーブルは、処分を受けた業者の名前・所在地・法人番号・違反の説明まで持っています。建設業の行政処分は[行政処分のテーブル](/datasets/queria/mlit/disposition/administrative_actions)に、許可業者は[許可業者のテーブル](/datasets/queria/etsuran/construction/contractor)にあります。Queriaは、列名・単位・文字コードを揃え、テーブルや列の意味をメタデータとして添えて公開しています。データを集めて整える手間をかけずに、自社の拠点がある県の処分の種類と違反の内容を確かめ、社内監査の項目を決める判断に時間を使えます。

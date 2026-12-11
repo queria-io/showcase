@@ -224,24 +224,24 @@ socialAnnounce: |-
 
 本記事は [gBizINFO](https://info.gbiz.go.jp/)（経済産業省）が公開する「調達（受注）実績」データを、2026年7月11日時点で取得して集計しています。
 
-Queriaは、gBizINFOをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[国の調達実績テーブル](/datasets/queria/gbizinfo/main/mart_gbizinfo_procurement)から、自社の事業領域を所管する機関の発注件数や時期を確認したり、規模帯を変えて集計したりできます。
+Queriaは、gBizINFOをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[国の調達実績テーブル](/datasets/queria/gbizinfo/corporate_activities/procurements)から、自社の事業領域を所管する機関の発注件数や時期を確認したり、規模帯を変えて集計したりできます。
 
 ```sql id=season_2023
-SELECT EXTRACT(month FROM order_date) AS mo, COUNT(*) AS n FROM gbizinfo.main.mart_gbizinfo_procurement WHERE order_date BETWEEN DATE '2023-01-01' AND DATE '2023-12-31' GROUP BY mo ORDER BY mo
+SELECT EXTRACT(month FROM order_date) AS mo, COUNT(*) AS n FROM gbizinfo.corporate_activities.procurements WHERE order_date BETWEEN DATE '2023-01-01' AND DATE '2023-12-31' GROUP BY mo ORDER BY mo
 ```
 
 ```sql id=season_2024
-SELECT EXTRACT(month FROM order_date) AS mo, COUNT(*) AS n FROM gbizinfo.main.mart_gbizinfo_procurement WHERE order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY mo ORDER BY mo
+SELECT EXTRACT(month FROM order_date) AS mo, COUNT(*) AS n FROM gbizinfo.corporate_activities.procurements WHERE order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY mo ORDER BY mo
 ```
 
 ```sql id=season_2025
-SELECT EXTRACT(month FROM order_date) AS mo, COUNT(*) AS n FROM gbizinfo.main.mart_gbizinfo_procurement WHERE order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY mo ORDER BY mo
+SELECT EXTRACT(month FROM order_date) AS mo, COUNT(*) AS n FROM gbizinfo.corporate_activities.procurements WHERE order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY mo ORDER BY mo
 ```
 
 ```sql id=size_band
-WITH b AS (SELECT CASE WHEN award_price < 1000000 THEN '100万円未満' WHEN award_price < 5000000 THEN '100万〜500万円' WHEN award_price < 10000000 THEN '500万〜1000万円' WHEN award_price < 50000000 THEN '1000万〜5000万円' WHEN award_price < 100000000 THEN '5000万〜1億円' WHEN award_price < 500000000 THEN '1億〜5億円' ELSE '5億円以上' END AS band, CASE WHEN award_price < 1000000 THEN 1 WHEN award_price < 5000000 THEN 2 WHEN award_price < 10000000 THEN 3 WHEN award_price < 50000000 THEN 4 WHEN award_price < 100000000 THEN 5 WHEN award_price < 500000000 THEN 6 ELSE 7 END AS ord FROM gbizinfo.main.mart_gbizinfo_procurement WHERE order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' AND award_price > 0) SELECT band, COUNT(*) AS n FROM b GROUP BY band, ord ORDER BY ord
+WITH b AS (SELECT CASE WHEN award_price < 1000000 THEN '100万円未満' WHEN award_price < 5000000 THEN '100万〜500万円' WHEN award_price < 10000000 THEN '500万〜1000万円' WHEN award_price < 50000000 THEN '1000万〜5000万円' WHEN award_price < 100000000 THEN '5000万〜1億円' WHEN award_price < 500000000 THEN '1億〜5億円' ELSE '5億円以上' END AS band, CASE WHEN award_price < 1000000 THEN 1 WHEN award_price < 5000000 THEN 2 WHEN award_price < 10000000 THEN 3 WHEN award_price < 50000000 THEN 4 WHEN award_price < 100000000 THEN 5 WHEN award_price < 500000000 THEN 6 ELSE 7 END AS ord FROM gbizinfo.corporate_activities.procurements WHERE order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' AND award_price > 0) SELECT band, COUNT(*) AS n FROM b GROUP BY band, ord ORDER BY ord
 ```
 
 ```sql id=agency
-SELECT org_name, n FROM (SELECT org_name, COUNT(*) AS n FROM gbizinfo.main.mart_gbizinfo_procurement WHERE order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY org_name ORDER BY n DESC LIMIT 15) ORDER BY n ASC
+SELECT org_name, n FROM (SELECT org_name, COUNT(*) AS n FROM gbizinfo.corporate_activities.procurements WHERE order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY org_name ORDER BY n DESC LIMIT 15) ORDER BY n ASC
 ```

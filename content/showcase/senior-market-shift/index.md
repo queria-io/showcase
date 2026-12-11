@@ -25,7 +25,7 @@ sources:
   - title: 統計に用いる標準地域コード
     url: https://www.soumu.go.jp/toukei_toukatsu/index/seido/9-5.htm
     publisher: 総務省
-agentHint: nlftp.population.future_population_municipality を soumu.code.municipality の municipality_code で市単位に畳んで、2025→2050年の高齢者実数（population×elderly_ratio）の増加分の上位30自治体を出して。そのうち首都圏1都3県の外にある市がいくつあるかも数えて
+agentHint: nlftp.population.future_population_by_city を soumu.code.municipalities の municipality_code で市単位に畳んで、2025→2050年の高齢者実数（population×elderly_ratio）の増加分の上位30自治体を出して。そのうち首都圏1都3県の外にある市がいくつあるかも数えて
 socialAnnounce: |-
   将来推計人口で、高齢者の実数がどこで伸びるかを読み解きました。
 
@@ -40,7 +40,7 @@ socialAnnounce: |-
 
 ## データの概要
 
-使用するのは国土交通省の[国土数値情報「1kmメッシュ別将来推計人口（令和6年国政局推計）」](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh1000r6.html)を市区町村単位に集計した[将来推計人口（市区町村別）テーブル](/datasets/queria/nlftp/population/future_population_municipality)です。推計値は令和2年国勢調査と国立社会保障・人口問題研究所の[日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)に基づいており、総人口は2020年から2070年まで5年ごと、高齢化率は2025年と2050年の2時点を収録しています。政令指定都市は、市ではなく行政区の単位で入っています。主な列は次のとおりです。
+使用するのは国土交通省の[国土数値情報「1kmメッシュ別将来推計人口（令和6年国政局推計）」](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh1000r6.html)を市区町村単位に集計した[将来推計人口（市区町村別）テーブル](/datasets/queria/nlftp/population/future_population_by_city)です。推計値は令和2年国勢調査と国立社会保障・人口問題研究所の[日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)に基づいており、総人口は2020年から2070年まで5年ごと、高齢化率は2025年と2050年の2時点を収録しています。政令指定都市は、市ではなく行政区の単位で入っています。主な列は次のとおりです。
 
 | 列                                          | 内容                                |
 | ------------------------------------------- | ----------------------------------- |
@@ -51,7 +51,7 @@ socialAnnounce: |-
 このテーブルには65歳以上人口の実数が入っていないので、本記事の「高齢者人口」は総人口に高齢化率を掛けて求めています。高齢化率は小数第1位までの値なので、求めた人数には丸めの誤差が含まれ、1人単位の比較には使えません。全国の合計で、総人口と高齢者人口の増減を集計しました。
 
 ```sql id=national
-SELECT '総人口' AS "区分", ROUND(SUM(population_2025) / 10000) AS "2025年（万人）", ROUND(SUM(population_2050) / 10000) AS "2050年（万人）", ROUND(SUM(population_2050) / SUM(population_2025) * 100 - 100, 1) AS "増減率（%）" FROM nlftp.population.future_population_municipality UNION ALL SELECT '高齢者人口（65歳以上）', ROUND(SUM(population_2025 * elderly_ratio_2025 / 100.0) / 10000), ROUND(SUM(population_2050 * elderly_ratio_2050 / 100.0) / 10000), ROUND(SUM(population_2050 * elderly_ratio_2050 / 100.0) / SUM(population_2025 * elderly_ratio_2025 / 100.0) * 100 - 100, 1) FROM nlftp.population.future_population_municipality
+SELECT '総人口' AS "区分", ROUND(SUM(population_2025) / 10000) AS "2025年（万人）", ROUND(SUM(population_2050) / 10000) AS "2050年（万人）", ROUND(SUM(population_2050) / SUM(population_2025) * 100 - 100, 1) AS "増減率（%）" FROM nlftp.population.future_population_by_city UNION ALL SELECT '高齢者人口（65歳以上）', ROUND(SUM(population_2025 * elderly_ratio_2025 / 100.0) / 10000), ROUND(SUM(population_2050 * elderly_ratio_2050 / 100.0) / 10000), ROUND(SUM(population_2050 * elderly_ratio_2050 / 100.0) / SUM(population_2025 * elderly_ratio_2025 / 100.0) * 100 - 100, 1) FROM nlftp.population.future_population_by_city
 ```
 
 ```sql id=table_1
@@ -214,7 +214,7 @@ SELECT * FROM national
 
 ## 高齢者の増加は横浜市の23.9万人が最も多く、上位15の44%は首都圏の外の7市
 
-高齢者人口の増加が大きい自治体を集計しました。このテーブルは政令指定都市を行政区の単位で収録しているので、そのままでは1つの市が複数の区に分かれ、東京23区の各区と同じ単位で比較できません。e-Statの[市区町村マスタ](/datasets/queria/e_stat/code/municipality)の `municipality_code` で行政区を市にまとめてから、2025年から2050年の増加分の上位15を並べました。
+高齢者人口の増加が大きい自治体を集計しました。このテーブルは政令指定都市を行政区の単位で収録しているので、そのままでは1つの市が複数の区に分かれ、東京23区の各区と同じ単位で比較できません。e-Statの[市区町村マスタ](/datasets/queria/e_stat/code/municipality)の `city_code` で行政区を市にまとめてから、2025年から2050年の増加分の上位15を並べました。
 
 ```spec
 {
@@ -254,30 +254,30 @@ SELECT * FROM national
 
 ## データの出典
 
-本記事は国土交通省の[国土数値情報「1kmメッシュ別将来推計人口（令和6年国政局推計）」](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh1000r6.html)を市区町村単位に集計した[将来推計人口（市区町村別）](/datasets/queria/nlftp/population/future_population_municipality)を、2026年8月20日時点で集計しています。推計値の基礎は令和2年国勢調査と、国立社会保障・人口問題研究所の[日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)です。政令指定都市の行政区を市単位にまとめる対応は、総務省の[統計に用いる標準地域コード](https://www.soumu.go.jp/toukei_toukatsu/index/seido/9-5.htm)から作った[市区町村マスタ](/datasets/queria/e_stat/code/municipality)を使いました。
+本記事は国土交通省の[国土数値情報「1kmメッシュ別将来推計人口（令和6年国政局推計）」](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh1000r6.html)を市区町村単位に集計した[将来推計人口（市区町村別）](/datasets/queria/nlftp/population/future_population_by_city)を、2026年8月20日時点で集計しています。推計値の基礎は令和2年国勢調査と、国立社会保障・人口問題研究所の[日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)です。政令指定都市の行政区を市単位にまとめる対応は、総務省の[統計に用いる標準地域コード](https://www.soumu.go.jp/toukei_toukatsu/index/seido/9-5.htm)から作った[市区町村マスタ](/datasets/queria/e_stat/code/municipality)を使いました。
 
-Queriaは、国土数値情報の将来推計人口を、列名・単位・文字コードと地域コードの体系を統一し、テーブルと列の説明を付けて公開しています。本記事のように[将来推計人口テーブル](/datasets/queria/nlftp/population/future_population_municipality)と[市区町村マスタ](/datasets/queria/e_stat/code/municipality)を結合して、対象エリアの高齢者人口の増減を集計できます。
+Queriaは、国土数値情報の将来推計人口を、列名・単位・文字コードと地域コードの体系を統一し、テーブルと列の説明を付けて公開しています。本記事のように[将来推計人口テーブル](/datasets/queria/nlftp/population/future_population_by_city)と[市区町村マスタ](/datasets/queria/e_stat/code/municipality)を結合して、対象エリアの高齢者人口の増減を集計できます。
 
 ```sql id=map_data
-WITH agg AS (SELECT prefecture_code AS pcode, SUM(population_2050 * elderly_ratio_2050 / 100.0) AS s50 FROM nlftp.population.future_population_municipality GROUP BY 1) SELECT p.prefecture_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, ROUND(agg.s50 / 10000, 1) AS value, ROW_NUMBER() OVER (ORDER BY p.prefecture_name) - 1 AS row_id FROM agg JOIN nlftp.boundary.prefecture p ON agg.pcode = p.prefecture_code
+WITH agg AS (SELECT prefecture_code AS pcode, SUM(population_2050 * elderly_ratio_2050 / 100.0) AS s50 FROM nlftp.population.future_population_by_city GROUP BY 1) SELECT p.prefecture AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, ROUND(agg.s50 / 10000, 1) AS value, ROW_NUMBER() OVER (ORDER BY p.prefecture) - 1 AS row_id FROM agg JOIN nlftp.boundary.prefectures p ON agg.pcode = p.prefecture_code
 ```
 
 ```sql id=rank_top
-WITH p AS (SELECT prefecture_code AS c, prefecture_name AS pn, population_2025 * elderly_ratio_2025 / 100.0 AS e25, population_2050 * elderly_ratio_2050 / 100.0 AS e50 FROM nlftp.population.future_population_municipality), agg AS (SELECT c, MAX(pn) AS area_name, SUM(e50) / SUM(e25) * 100 - 100 AS chg FROM p GROUP BY c), ranked AS (SELECT area_name, ROUND(chg, 1) AS chg, ROW_NUMBER() OVER (ORDER BY chg DESC, area_name) AS rn FROM agg) SELECT area_name, chg FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH p AS (SELECT prefecture_code AS c, prefecture AS pn, population_2025 * elderly_ratio_2025 / 100.0 AS e25, population_2050 * elderly_ratio_2050 / 100.0 AS e50 FROM nlftp.population.future_population_by_city), agg AS (SELECT c, MAX(pn) AS area_name, SUM(e50) / SUM(e25) * 100 - 100 AS chg FROM p GROUP BY c), ranked AS (SELECT area_name, ROUND(chg, 1) AS chg, ROW_NUMBER() OVER (ORDER BY chg DESC, area_name) AS rn FROM agg) SELECT area_name, chg FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=rank_mid
-WITH p AS (SELECT prefecture_code AS c, prefecture_name AS pn, population_2025 * elderly_ratio_2025 / 100.0 AS e25, population_2050 * elderly_ratio_2050 / 100.0 AS e50 FROM nlftp.population.future_population_municipality), agg AS (SELECT c, MAX(pn) AS area_name, SUM(e50) / SUM(e25) * 100 - 100 AS chg FROM p GROUP BY c), ranked AS (SELECT area_name, ROUND(chg, 1) AS chg, ROW_NUMBER() OVER (ORDER BY chg DESC, area_name) AS rn FROM agg) SELECT area_name, chg FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH p AS (SELECT prefecture_code AS c, prefecture AS pn, population_2025 * elderly_ratio_2025 / 100.0 AS e25, population_2050 * elderly_ratio_2050 / 100.0 AS e50 FROM nlftp.population.future_population_by_city), agg AS (SELECT c, MAX(pn) AS area_name, SUM(e50) / SUM(e25) * 100 - 100 AS chg FROM p GROUP BY c), ranked AS (SELECT area_name, ROUND(chg, 1) AS chg, ROW_NUMBER() OVER (ORDER BY chg DESC, area_name) AS rn FROM agg) SELECT area_name, chg FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=rank_bottom
-WITH p AS (SELECT prefecture_code AS c, prefecture_name AS pn, population_2025 * elderly_ratio_2025 / 100.0 AS e25, population_2050 * elderly_ratio_2050 / 100.0 AS e50 FROM nlftp.population.future_population_municipality), agg AS (SELECT c, MAX(pn) AS area_name, SUM(e50) / SUM(e25) * 100 - 100 AS chg FROM p GROUP BY c), ranked AS (SELECT area_name, ROUND(chg, 1) AS chg, ROW_NUMBER() OVER (ORDER BY chg DESC, area_name) AS rn FROM agg) SELECT area_name, chg FROM ranked WHERE rn > 37 ORDER BY rn
+WITH p AS (SELECT prefecture_code AS c, prefecture AS pn, population_2025 * elderly_ratio_2025 / 100.0 AS e25, population_2050 * elderly_ratio_2050 / 100.0 AS e50 FROM nlftp.population.future_population_by_city), agg AS (SELECT c, MAX(pn) AS area_name, SUM(e50) / SUM(e25) * 100 - 100 AS chg FROM p GROUP BY c), ranked AS (SELECT area_name, ROUND(chg, 1) AS chg, ROW_NUMBER() OVER (ORDER BY chg DESC, area_name) AS rn FROM agg) SELECT area_name, chg FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=scatter
-SELECT ROUND(elderly_ratio_2025, 1) AS ratio25, ROUND((population_2050 * elderly_ratio_2050) / NULLIF(population_2025 * elderly_ratio_2025, 0) * 100 - 100, 1) AS chg FROM nlftp.population.future_population_municipality WHERE population_2025 >= 10000
+SELECT ROUND(elderly_ratio_2025, 1) AS ratio25, ROUND((population_2050 * elderly_ratio_2050) / NULLIF(population_2025 * elderly_ratio_2025, 0) * 100 - 100, 1) AS chg FROM nlftp.population.future_population_by_city WHERE population_2025 >= 10000
 ```
 
 ```sql id=top_inc
-WITH base AS (SELECT COALESCE(m.municipality_code, f.city_code) AS mcode, f.population_2050 * f.elderly_ratio_2050 / 100.0 - f.population_2025 * f.elderly_ratio_2025 / 100.0 AS d FROM nlftp.population.future_population_municipality f LEFT JOIN soumu.code.municipality m ON m.area_code = f.city_code), agg AS (SELECT mcode, ROUND(SUM(d) / 10000, 1) AS inc FROM base GROUP BY 1), named AS (SELECT n.pref_name || ' ' || COALESCE(n.municipality_name, n.designated_city_name) AS name, agg.inc FROM agg JOIN soumu.code.municipality n ON n.area_code = agg.mcode AND n.is_municipality), ranked AS (SELECT name, inc, ROW_NUMBER() OVER (ORDER BY inc DESC, name) AS rn FROM named) SELECT name, inc FROM ranked WHERE rn <= 15 ORDER BY rn DESC
+WITH base AS (SELECT COALESCE(m.city_code, f.city_code) AS mcode, f.population_2050 * f.elderly_ratio_2050 / 100.0 - f.population_2025 * f.elderly_ratio_2025 / 100.0 AS d FROM nlftp.population.future_population_by_city f LEFT JOIN soumu.code.municipalities m ON m.area_code = f.city_code), agg AS (SELECT mcode, ROUND(SUM(d) / 10000, 1) AS inc FROM base GROUP BY 1), named AS (SELECT n.prefecture || ' ' || COALESCE(n.city_and_county, n.designated_city) AS name, agg.inc FROM agg JOIN soumu.code.municipalities n ON n.area_code = agg.mcode AND n.is_municipality), ranked AS (SELECT name, inc, ROW_NUMBER() OVER (ORDER BY inc DESC, name) AS rn FROM named) SELECT name, inc FROM ranked WHERE rn <= 15 ORDER BY rn DESC
 ```

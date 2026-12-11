@@ -36,7 +36,7 @@ socialAnnounce: |-
 
 ## 人口あたりの図書館数と貸出冊数の相関係数は0.13
 
-文部科学省の[社会教育調査](https://www.mext.go.jp/b_menu/toukei/chousa02/shakai/index.htm)は、公立図書館の数・職員数・蔵書冊数・館外貸出冊数などを都道府県別に集計しています。e-Stat の社会・人口統計体系には、この調査の次の指標が都道府県別に収録されています（`e_stat.ssds.g_pref_culture`）。
+文部科学省の[社会教育調査](https://www.mext.go.jp/b_menu/toukei/chousa02/shakai/index.htm)は、公立図書館の数・職員数・蔵書冊数・館外貸出冊数などを都道府県別に集計しています。e-Stat の社会・人口統計体系には、この調査の次の指標が都道府県別に収録されています（`e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual`）。
 
 | コード | 内容               | 時点        |
 | ------ | ------------------ | ----------- |
@@ -49,7 +49,7 @@ socialAnnounce: |-
 
 貸出冊数（`G1406`）は、自動車文庫・巡回文庫での貸出を含む、1年度間の館外貸出の延べ冊数です。最新の2020年度は新型コロナウイルス感染症の拡大で多くの図書館が休館した年度なので、都道府県の比較には、その前の調査の2017年度の値を使います。
 
-2018年10月1日現在の図書館数を人口10万人あたりに換算し、2017年度の人口1人あたり貸出冊数と並べました。人口は総人口（`A1101`、`e_stat.ssds.a_pref_population`）です。社会教育調査はおおむね3年ごとの調査で、貸出冊数は調査の前年度1年間、図書館数は調査年の10月1日現在の値です。図書館数は分館も1館として集計しています（[項目定義 G](https://www.e-stat.go.jp/koumoku/koumoku_teigi/G)）。
+2018年10月1日現在の図書館数を人口10万人あたりに換算し、2017年度の人口1人あたり貸出冊数と並べました。人口は総人口（`A1101`、`e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual`）です。社会教育調査はおおむね3年ごとの調査で、貸出冊数は調査の前年度1年間、図書館数は調査年の10月1日現在の値です。図書館数は分館も1館として集計しています（[項目定義 G](https://www.e-stat.go.jp/koumoku/koumoku_teigi/G)）。
 
 ```spec
 {
@@ -94,7 +94,7 @@ socialAnnounce: |-
 
 ```sql id=pref_library
 -- 貸出冊数は2017年度間、図書館数・職員数・蔵書数は2018年調査の値。人口はそれぞれの年の総人口。可住地面積は ha
-WITH g AS (SELECT area, area_name, MAX(CASE WHEN cat01 = 'G1401' AND year = 2018 THEN value END) AS libraries, MAX(CASE WHEN cat01 = 'G1402' AND year = 2018 THEN value END) AS staff, MAX(CASE WHEN cat01 = 'G1403' AND year = 2018 THEN value END) AS books, MAX(CASE WHEN cat01 = 'G1406' AND year = 2017 THEN value END) AS lending FROM e_stat.ssds.g_pref_culture WHERE area <> '00000' GROUP BY area, area_name), p AS (SELECT area, MAX(CASE WHEN year = 2017 THEN value END) AS pop_2017, MAX(CASE WHEN year = 2018 THEN value END) AS pop_2018 FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND year IN (2017, 2018) GROUP BY area), d AS (SELECT area, value AS daytime_ratio FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A6108' AND year = 2015), h AS (SELECT area, value AS habitable_ha FROM e_stat.ssds.b_pref_land WHERE cat01 = 'B1103' AND year = 2018) SELECT g.area_name, libraries / pop_2018 * 100000 AS lib_per_100k, habitable_ha / 100 / libraries AS km2_per_library, daytime_ratio, staff / pop_2018 * 100000 AS staff_per_100k, books / pop_2018 AS books_per_person, lending / pop_2017 AS lending_per_person FROM g JOIN p USING (area) JOIN d USING (area) JOIN h USING (area)
+WITH g AS (SELECT area_code, area_name, MAX(CASE WHEN item_code = 'G1401' AND year = 2018 THEN value END) AS libraries, MAX(CASE WHEN item_code = 'G1402' AND year = 2018 THEN value END) AS staff, MAX(CASE WHEN item_code = 'G1403' AND year = 2018 THEN value END) AS books, MAX(CASE WHEN item_code = 'G1406' AND year = 2017 THEN value END) AS lending FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE area_code <> '00000' GROUP BY area_code, area_name), p AS (SELECT area_code, MAX(CASE WHEN year = 2017 THEN value END) AS pop_2017, MAX(CASE WHEN year = 2018 THEN value END) AS pop_2018 FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND year IN (2017, 2018) GROUP BY area_code), d AS (SELECT area_code, value AS daytime_ratio FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A6108' AND year = 2015), h AS (SELECT area_code, value AS habitable_ha FROM e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual WHERE item_code = 'B1103' AND year = 2018) SELECT g.area_name, libraries / pop_2018 * 100000 AS lib_per_100k, habitable_ha / 100 / libraries AS km2_per_library, daytime_ratio, staff / pop_2018 * 100000 AS staff_per_100k, books / pop_2018 AS books_per_person, lending / pop_2017 AS lending_per_person FROM g JOIN p USING (area_code) JOIN d USING (area_code) JOIN h USING (area_code)
 ```
 
 ```sql id=lib_vs_lending
@@ -133,7 +133,7 @@ SELECT corr_libraries AS 図書館数との相関係数, corr_staff AS 職員数
 
 ## 1館あたりの可住地面積は秋田県が66.8km²で、東京都の約19倍
 
-人口あたりの館数には、県内のどれだけの範囲に図書館が分布しているかが反映されません。人が住める土地の広さに対する館数を見るため、可住地面積（`B1103`、`e_stat.ssds.b_pref_land`、2018年度）を図書館数で割りました。図の横軸は対数目盛です。
+人口あたりの館数には、県内のどれだけの範囲に図書館が分布しているかが反映されません。人が住める土地の広さに対する館数を見るため、可住地面積（`B1103`、`e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual`、2018年度）を図書館数で割りました。図の横軸は対数目盛です。
 
 ```spec
 {
@@ -346,19 +346,19 @@ SELECT area_name AS 都道府県, km2_per_library AS 一館あたり可住地面
 
 本記事は総務省統計局の[社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)に収録された文部科学省の[社会教育調査](https://www.mext.go.jp/b_menu/toukei/chousa02/shakai/index.htm)の都道府県別データを、2026-10-22 時点で集計しています。
 
-Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位を統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。記事内のSQLを実行して数字を確認したり、本記事で使った[都道府県別の社会教育統計テーブル](/datasets/queria/e_stat/ssds/g_pref_culture)で自県と近隣県の図書館数・職員数・貸出冊数の推移を比較したりできます。
+Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位を統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。記事内のSQLを実行して数字を確認したり、本記事で使った[都道府県別の社会教育統計テーブル](/datasets/queria/e_stat/social_demographic_statistics/culture_and_sports_by_prefecture_annual)で自県と近隣県の図書館数・職員数・貸出冊数の推移を比較したりできます。
 
 ```sql id=lending_trend
-SELECT year, CAST(value AS DOUBLE) / 10000 AS lending_10k FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G1406' AND area = '00000' ORDER BY year
+SELECT year, CAST(value AS DOUBLE) / 10000 AS lending_10k FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G1406' AND area_code = '00000' ORDER BY year
 ```
 
 ```sql id=lib_count
-SELECT year, value AS lib_count FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G1401' AND area = '00000' AND year >= 2005 ORDER BY year
+SELECT year, value AS lib_count FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G1401' AND area_code = '00000' AND year >= 2005 ORDER BY year
 ```
 
 ```sql id=national_summary
 -- 本文の全国値。貸出冊数は2017年度から2020年度への変化率も出す
-SELECT MAX(CASE WHEN cat01 = 'G1401' AND year = 2005 THEN value END) AS libraries_2005, MAX(CASE WHEN cat01 = 'G1401' AND year = 2021 THEN value END) AS libraries_2021, MAX(CASE WHEN cat01 = 'G1406' AND year = 2010 THEN value END) AS lending_2010, MAX(CASE WHEN cat01 = 'G1406' AND year = 2017 THEN value END) AS lending_2017, MAX(CASE WHEN cat01 = 'G1406' AND year = 2020 THEN value END) AS lending_2020, ROUND((MAX(CASE WHEN cat01 = 'G1406' AND year = 2020 THEN value END) / MAX(CASE WHEN cat01 = 'G1406' AND year = 2017 THEN value END) - 1) * 100, 1) AS change_pct_2017_2020 FROM e_stat.ssds.g_pref_culture WHERE area = '00000'
+SELECT MAX(CASE WHEN item_code = 'G1401' AND year = 2005 THEN value END) AS libraries_2005, MAX(CASE WHEN item_code = 'G1401' AND year = 2021 THEN value END) AS libraries_2021, MAX(CASE WHEN item_code = 'G1406' AND year = 2010 THEN value END) AS lending_2010, MAX(CASE WHEN item_code = 'G1406' AND year = 2017 THEN value END) AS lending_2017, MAX(CASE WHEN item_code = 'G1406' AND year = 2020 THEN value END) AS lending_2020, ROUND((MAX(CASE WHEN item_code = 'G1406' AND year = 2020 THEN value END) / MAX(CASE WHEN item_code = 'G1406' AND year = 2017 THEN value END) - 1) * 100, 1) AS change_pct_2017_2020 FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE area_code = '00000'
 ```
 
 ```sql id=lending_ranking

@@ -42,7 +42,7 @@ socialAnnounce: つくば市が公開している指定緊急避難場所オー�
 公式のCSVには11件の指定緊急避難場所が載っています。住所の文字列から緯度経度を補完できた件数は次のとおりです。
 
 ```sql
-SELECT n AS "件数", geocoded AS "緯度経度を補完できた件数" FROM (SELECT COUNT(*) AS n, COUNT(latitude) AS geocoded FROM tsukuba.main.mart_tsukuba_emergency_shelter)
+SELECT n AS "件数", geocoded AS "緯度経度を補完できた件数" FROM (SELECT COUNT(*) AS n, COUNT(latitude) AS geocoded FROM tsukuba.city.emergency_shelters)
 ```
 
 11件すべてで、住所の文字列から緯度経度を取得できました。
@@ -96,34 +96,34 @@ SELECT
   prefecture AS "都道府県",
   city AS "市区町村",
   town AS "町字",
-  addr_detail AS "番地以下",
-  building AS "建物名等（方書）",
+  city_block AS "番地以下",
+  building_name AS "建物名等（方書）",
   latitude AS "緯度",
   longitude AS "経度",
   elevation AS "標高",
-  phone AS "電話番号",
-  phone_ext AS "内線番号",
+  phone_number AS "電話番号",
+  phone_extension AS "内線番号",
   email AS "連絡先メールアドレス",
   form_url AS "連絡先FormURL",
   contact_note AS "連絡先備考",
   postal_code AS "郵便番号",
-  lg_name AS "地方公共団体名",
-  flood AS "災害種別_洪水",
-  landslide AS "災害種別_崖崩れ・土石流・地滑り",
-  storm_surge AS "災害種別_高潮",
-  earthquake AS "災害種別_地震",
-  tsunami AS "災害種別_津波",
-  large_fire AS "災害種別_大規模な火事",
-  inland_flooding AS "災害種別_内水氾濫",
-  volcanic AS "災害種別_火山現象",
+  local_government_name AS "地方公共団体名",
+  is_flood_shelter AS "災害種別_洪水",
+  is_landslide_shelter AS "災害種別_崖崩れ・土石流・地滑り",
+  is_storm_surge_shelter AS "災害種別_高潮",
+  is_earthquake_shelter AS "災害種別_地震",
+  is_tsunami_shelter AS "災害種別_津波",
+  is_large_fire_shelter AS "災害種別_大規模な火事",
+  is_inland_flooding_shelter AS "災害種別_内水氾濫",
+  is_volcanic_shelter AS "災害種別_火山現象",
   duplicated_with_shelter AS "指定避難所との重複",
   capacity AS "想定収容人数",
   target_areas AS "対象となる町会・自治会",
-  url AS "URL",
+  source_url AS "URL",
   image_url AS "画像URL",
   image_license AS "画像ライセンス",
   note AS "備考"
-FROM tsukuba.main.mart_tsukuba_emergency_shelter ORDER BY shelter_id
+FROM tsukuba.city.emergency_shelters ORDER BY shelter_id
 ```
 
 ## 災害種別の5区分と想定収容人数は、元のCSVに情報がない
@@ -146,16 +146,16 @@ FROM tsukuba.main.mart_tsukuba_emergency_shelter ORDER BY shelter_id
 
 本記事は、つくば市が公開する[指定緊急避難場所](https://www.city.tsukuba.lg.jp/soshikikarasagasu/shichokoshitsukikikanrika/gyomuannai/1/2/1000608.html)のCSVを、デジタル庁の[自治体標準オープンデータセット](https://www.digital.go.jp/resources/open_data/municipal-standard-data-set-test)の項目に変換したものです。カタログのデータは2026年7月11日時点のものです。
 
-Queriaは、つくば市の指定緊急避難場所を自治体標準オープンデータセットの項目に変換し、列名・単位・文字コードを統一して、緯度経度の補完の出典を列の説明に書いて公開しています。本記事で変換した[つくば市の指定緊急避難場所テーブル](/datasets/queria/tsukuba/main/mart_tsukuba_emergency_shelter)から、地図に表示したりほかのデータと結合したり、空欄の項目を確認したりできます。
+Queriaは、つくば市の指定緊急避難場所を自治体標準オープンデータセットの項目に変換し、列名・単位・文字コードを統一して、緯度経度の補完の出典を列の説明に書いて公開しています。本記事で変換した[つくば市の指定緊急避難場所テーブル](/datasets/queria/tsukuba/city/emergency_shelters)から、地図に表示したりほかのデータと結合したり、空欄の項目を確認したりできます。
 
 ```sql id=shelters
-SELECT CAST(ROW_NUMBER() OVER (ORDER BY shelter_id) AS VARCHAR) AS no, name, full_address, latitude, longitude FROM tsukuba.main.mart_tsukuba_emergency_shelter ORDER BY shelter_id
+SELECT CAST(ROW_NUMBER() OVER (ORDER BY shelter_id) AS VARCHAR) AS no, name, full_address, latitude, longitude FROM tsukuba.city.emergency_shelters ORDER BY shelter_id
 ```
 
 ```sql id=shelter_count
-SELECT COUNT(*) AS n, COUNT(latitude) AS geocoded FROM tsukuba.main.mart_tsukuba_emergency_shelter
+SELECT COUNT(*) AS n, COUNT(latitude) AS geocoded FROM tsukuba.city.emergency_shelters
 ```
 
 ```sql id=tsukuba_boundary
-SELECT ST_AsGeoJSON(m.geometry) AS geojson, 1 AS z_val FROM nlftp.boundary.municipality m, (VALUES (1), (2)) v(i) WHERE m.prefecture_code = '08' AND m.city_name = 'つくば市'
+SELECT ST_AsGeoJSON(m.geometry) AS geojson, 1 AS z_val FROM nlftp.boundary.municipalities m, (VALUES (1), (2)) v(i) WHERE m.prefecture_code = '08' AND m.city_and_county = 'つくば市'
 ```

@@ -153,7 +153,7 @@ socialAnnounce: |-
 2025年に給食費が0円の11市について、2019年と2023年の額を並べます。
 
 ```sql id=table_1
-SELECT regexp_replace(p25.area_name, '【.*$', '') AS '市', CAST(ROUND(p19.value) AS BIGINT) AS '2019年（円）', CAST(ROUND(p23.value) AS BIGINT) AS '2023年（円）', CAST(ROUND(p25.value) AS BIGINT) AS '2025年（円）' FROM e_stat.retail_price.item_price p25 JOIN e_stat.retail_price.item_price p19 ON p19.area = p25.area AND p19.cat02 = p25.cat02 AND p19.year = 2019 JOIN e_stat.retail_price.item_price p23 ON p23.area = p25.area AND p23.cat02 = p25.cat02 AND p23.year = 2023 WHERE p25.cat02 = '02182' AND p25.year = 2025 AND p25.value = 0 ORDER BY p19.value DESC
+SELECT regexp_replace(p25.area_name, '【.*$', '') AS '市', CAST(ROUND(p19.value) AS BIGINT) AS '2019年（円）', CAST(ROUND(p23.value) AS BIGINT) AS '2023年（円）', CAST(ROUND(p25.value) AS BIGINT) AS '2025年（円）' FROM e_stat.retail_price.average_prices_by_item_and_city_annual p25 JOIN e_stat.retail_price.average_prices_by_item_and_city_annual p19 ON p19.area_code = p25.area_code AND p19.cat02 = p25.cat02 AND p19.year = 2019 JOIN e_stat.retail_price.average_prices_by_item_and_city_annual p23 ON p23.area_code = p25.area_code AND p23.cat02 = p25.cat02 AND p23.year = 2023 WHERE p25.cat02 = '02182' AND p25.year = 2025 AND p25.value = 0 ORDER BY p19.value DESC
 ```
 
 ```spec
@@ -254,7 +254,7 @@ SELECT regexp_replace(p25.area_name, '【.*$', '') AS '市', CAST(ROUND(p19.valu
 同じテーブルには学校給食(中学校)（`02183`）も入っています。対象の市は2021年以降が81市で、それより前は77市から80市です。小学校と中学校で、0円の市の数を並べます。
 
 ```sql id=grade
-SELECT year, COUNT(*) FILTER (WHERE cat02 = '02182' AND value = 0) AS elem_free, COUNT(*) FILTER (WHERE cat02 = '02183' AND value = 0) AS jhs_free, COUNT(*) FILTER (WHERE cat02 = '02182') AS elem_n, COUNT(*) FILTER (WHERE cat02 = '02183') AS jhs_n, ROUND(MEDIAN(value) FILTER (WHERE cat02 = '02182')) AS elem_med, ROUND(MEDIAN(value) FILTER (WHERE cat02 = '02183')) AS jhs_med FROM e_stat.retail_price.item_price WHERE cat02 IN ('02182', '02183') AND year BETWEEN 2015 AND 2025 AND value IS NOT NULL GROUP BY year ORDER BY year
+SELECT year, COUNT(*) FILTER (WHERE cat02 = '02182' AND value = 0) AS elem_free, COUNT(*) FILTER (WHERE cat02 = '02183' AND value = 0) AS jhs_free, COUNT(*) FILTER (WHERE cat02 = '02182') AS elem_n, COUNT(*) FILTER (WHERE cat02 = '02183') AS jhs_n, ROUND(MEDIAN(value) FILTER (WHERE cat02 = '02182')) AS elem_med, ROUND(MEDIAN(value) FILTER (WHERE cat02 = '02183')) AS jhs_med FROM e_stat.retail_price.average_prices_by_item_and_city_annual WHERE cat02 IN ('02182', '02183') AND year BETWEEN 2015 AND 2025 AND value IS NOT NULL GROUP BY year ORDER BY year
 ```
 
 ```sql id=grade_v
@@ -386,32 +386,32 @@ SELECT *, CASE "__series" WHEN 'elem_free' THEN 0 WHEN 'jhs_free' THEN 1 ELSE -1
 
 本記事は総務省統計局の[小売物価統計調査（動向編）](https://www.stat.go.jp/data/kouri/index.html)の調査品目の年平均価格と、総務省の[地方財政状況調査](https://www.e-stat.go.jp/stat-search/files?toukei=00200251)を2026年9月21日時点で集計しています。給食費は2015年から2025年の年額、財政力指数は2024年度決算の値です。対象は都道府県庁所在市と人口15万以上の市で、2015年以降は81市です。
 
-Queria は、小売物価統計と地方財政状況調査の市のコードを標準地域コードに統一し、品目コードと品目名、単位や収録年の注意点の説明を付けて公開しています。本記事で使った[品目別価格テーブル](/datasets/queria/e_stat/retail_price/item_price)と[財政力テーブル](/datasets/queria/e_stat/local_finance/fiscal_capacity)から、自分の市の11年分を近隣の市と並べたり、給食以外の品目で同じ比較をしたりできます。
+Queria は、小売物価統計と地方財政状況調査の市のコードを標準地域コードに統一し、品目コードと品目名、単位や収録年の注意点の説明を付けて公開しています。本記事で使った[品目別価格テーブル](/datasets/queria/e_stat/retail_price/average_prices_by_item_and_city_annual)と[財政力テーブル](/datasets/queria/e_stat/local_finance/fiscal_capacity_by_city_annual)から、自分の市の11年分を近隣の市と並べたり、給食以外の品目で同じ比較をしたりできます。
 
 ```sql id=spread
-SELECT year, ROUND(MAX(value)) AS max_fee, ARG_MAX(regexp_replace(area_name, '【.*$', ''), value) AS max_city, ROUND(MEDIAN(value)) AS med_fee, ROUND(MIN(value)) AS min_fee, ARG_MIN(regexp_replace(area_name, '【.*$', ''), value) AS min_city, COUNT(*) AS n_city FROM e_stat.retail_price.item_price WHERE cat02 = '02182' AND year BETWEEN 2015 AND 2025 AND value IS NOT NULL GROUP BY year ORDER BY year
+SELECT year, ROUND(MAX(value)) AS max_fee, ARG_MAX(regexp_replace(area_name, '【.*$', ''), value) AS max_city, ROUND(MEDIAN(value)) AS med_fee, ROUND(MIN(value)) AS min_fee, ARG_MIN(regexp_replace(area_name, '【.*$', ''), value) AS min_city, COUNT(*) AS n_city FROM e_stat.retail_price.average_prices_by_item_and_city_annual WHERE cat02 = '02182' AND year BETWEEN 2015 AND 2025 AND value IS NOT NULL GROUP BY year ORDER BY year
 ```
 
 ```sql id=rank_top
-WITH ranked AS (SELECT regexp_replace(area_name, '【.*$', '') AS city, value, ROW_NUMBER() OVER (ORDER BY value DESC, area_name) AS rn FROM e_stat.retail_price.item_price WHERE cat02 = '02182' AND year = 2025 AND value IS NOT NULL) SELECT city, value FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH ranked AS (SELECT regexp_replace(area_name, '【.*$', '') AS city, value, ROW_NUMBER() OVER (ORDER BY value DESC, area_name) AS rn FROM e_stat.retail_price.average_prices_by_item_and_city_annual WHERE cat02 = '02182' AND year = 2025 AND value IS NOT NULL) SELECT city, value FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=rank_mid
-WITH ranked AS (SELECT regexp_replace(area_name, '【.*$', '') AS city, value, ROW_NUMBER() OVER (ORDER BY value DESC, area_name) AS rn FROM e_stat.retail_price.item_price WHERE cat02 = '02182' AND year = 2025 AND value IS NOT NULL) SELECT city, value FROM ranked WHERE rn > 10 AND rn <= 70 ORDER BY rn
+WITH ranked AS (SELECT regexp_replace(area_name, '【.*$', '') AS city, value, ROW_NUMBER() OVER (ORDER BY value DESC, area_name) AS rn FROM e_stat.retail_price.average_prices_by_item_and_city_annual WHERE cat02 = '02182' AND year = 2025 AND value IS NOT NULL) SELECT city, value FROM ranked WHERE rn > 10 AND rn <= 70 ORDER BY rn
 ```
 
 ```sql id=rank_free
-WITH ranked AS (SELECT regexp_replace(area_name, '【.*$', '') AS city, value, ROW_NUMBER() OVER (ORDER BY value DESC, area_name) AS rn FROM e_stat.retail_price.item_price WHERE cat02 = '02182' AND year = 2025 AND value IS NOT NULL) SELECT city, value FROM ranked WHERE rn > 70 ORDER BY rn
+WITH ranked AS (SELECT regexp_replace(area_name, '【.*$', '') AS city, value, ROW_NUMBER() OVER (ORDER BY value DESC, area_name) AS rn FROM e_stat.retail_price.average_prices_by_item_and_city_annual WHERE cat02 = '02182' AND year = 2025 AND value IS NOT NULL) SELECT city, value FROM ranked WHERE rn > 70 ORDER BY rn
 ```
 
 ```sql id=jhs_only
-SELECT regexp_replace(j.area_name, '【.*$', '') AS city, j.value AS jhs_fee, e.value AS elem_fee FROM e_stat.retail_price.item_price j JOIN e_stat.retail_price.item_price e ON e.area = j.area AND e.year = j.year AND e.cat02 = '02182' WHERE j.cat02 = '02183' AND j.year = 2025 AND j.value = 0 AND e.value > 0 ORDER BY e.value DESC
+SELECT regexp_replace(j.area_name, '【.*$', '') AS city, j.value AS jhs_fee, e.value AS elem_fee FROM e_stat.retail_price.average_prices_by_item_and_city_annual j JOIN e_stat.retail_price.average_prices_by_item_and_city_annual e ON e.area_code = j.area_code AND e.year = j.year AND e.cat02 = '02182' WHERE j.cat02 = '02183' AND j.year = 2025 AND j.value = 0 AND e.value > 0 ORDER BY e.value DESC
 ```
 
 ```sql id=fci_free
-WITH j AS (SELECT regexp_replace(p.area_name, '【.*$', '') AS city, p.value AS fee, f.fiscal_capacity_index AS fci FROM e_stat.retail_price.item_price p JOIN e_stat.local_finance.fiscal_capacity f ON f.area_code = p.area AND f.fiscal_year = 2024 WHERE p.cat02 = '02182' AND p.year = 2025 AND p.value IS NOT NULL) SELECT city, fee, fci FROM j WHERE fee = 0 ORDER BY fci
+WITH j AS (SELECT regexp_replace(p.area_name, '【.*$', '') AS city, p.value AS fee, f.fiscal_capacity_index AS fci FROM e_stat.retail_price.average_prices_by_item_and_city_annual p JOIN e_stat.local_finance.fiscal_capacity_by_city_annual f ON f.city_code = p.area_code AND f.fiscal_year = 2024 WHERE p.cat02 = '02182' AND p.year = 2025 AND p.value IS NOT NULL) SELECT city, fee, fci FROM j WHERE fee = 0 ORDER BY fci
 ```
 
 ```sql id=fci_paid
-WITH j AS (SELECT regexp_replace(p.area_name, '【.*$', '') AS city, p.value AS fee, f.fiscal_capacity_index AS fci FROM e_stat.retail_price.item_price p JOIN e_stat.local_finance.fiscal_capacity f ON f.area_code = p.area AND f.fiscal_year = 2024 WHERE p.cat02 = '02182' AND p.year = 2025 AND p.value IS NOT NULL) SELECT city, fee, fci FROM j WHERE fee > 0 ORDER BY fci
+WITH j AS (SELECT regexp_replace(p.area_name, '【.*$', '') AS city, p.value AS fee, f.fiscal_capacity_index AS fci FROM e_stat.retail_price.average_prices_by_item_and_city_annual p JOIN e_stat.local_finance.fiscal_capacity_by_city_annual f ON f.city_code = p.area_code AND f.fiscal_year = 2024 WHERE p.cat02 = '02182' AND p.year = 2025 AND p.value IS NOT NULL) SELECT city, fee, fci FROM j WHERE fee > 0 ORDER BY fci
 ```

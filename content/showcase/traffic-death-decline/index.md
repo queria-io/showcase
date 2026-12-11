@@ -38,7 +38,7 @@ socialAnnounce: |-
 
 ## 死者は1992年から77%減った
 
-使ったのは e-Stat「社会・人口統計体系」の都道府県別の安全データ（`k_pref_safety`）と、人口データ（`a_pref_population`）の総人口（`A1101`）です。交通事故については次の項目が1975年から2024年まで入っています。
+使ったのは e-Stat「社会・人口統計体系」の都道府県別の安全データ（`safety_by_prefecture_annual`）と、人口データ（`population_and_households_by_prefecture_annual`）の総人口（`A1101`）です。交通事故については次の項目が1975年から2024年まで入っています。
 
 | コード  | 内容                                             |
 | ------- | ------------------------------------------------ |
@@ -184,7 +184,7 @@ socialAnnounce: |-
 
 ```sql id=elderly_share
 -- 交通事故死傷者数に占める65歳以上の割合（%）。K310203 は1986年から
-SELECT year, ROUND(SUM(CASE WHEN cat01 = 'K310203' THEN TRY_CAST(value AS DOUBLE) END) / SUM(CASE WHEN cat01 = 'K3102' THEN TRY_CAST(value AS DOUBLE) END) * 100, 1) AS elderly_pct FROM e_stat.ssds.k_pref_safety WHERE cat01 IN ('K3102', 'K310203') AND area_name != '全国' AND year BETWEEN 1986 AND 2024 GROUP BY year ORDER BY year
+SELECT year, ROUND(SUM(CASE WHEN item_code = 'K310203' THEN TRY_CAST(value AS DOUBLE) END) / SUM(CASE WHEN item_code = 'K3102' THEN TRY_CAST(value AS DOUBLE) END) * 100, 1) AS elderly_pct FROM e_stat.social_demographic_statistics.safety_by_prefecture_annual WHERE item_code IN ('K3102', 'K310203') AND area_name != '全国' AND year BETWEEN 1986 AND 2024 GROUP BY year ORDER BY year
 ```
 
 ```sql id=table_1
@@ -263,7 +263,7 @@ SELECT year AS 年, elderly_pct AS 死傷者に占める65歳以上の割合 FRO
 
 ```sql id=leth_robust
 -- 比べる期間を変えたときに、事故1,000件あたり死者数が上がった・下がった都道府県の数
-WITH k AS (SELECT area_name, year, MAX(CASE WHEN cat01 = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths, MAX(CASE WHEN cat01 = 'K3101' THEN TRY_CAST(value AS DOUBLE) END) AS accidents FROM e_stat.ssds.k_pref_safety WHERE cat01 IN ('K3101', 'K3103') AND area_name != '全国' AND year <= 2024 GROUP BY area_name, year),
+WITH k AS (SELECT area_name, year, MAX(CASE WHEN item_code = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths, MAX(CASE WHEN item_code = 'K3101' THEN TRY_CAST(value AS DOUBLE) END) AS accidents FROM e_stat.social_demographic_statistics.safety_by_prefecture_annual WHERE item_code IN ('K3101', 'K3103') AND area_name != '全国' AND year <= 2024 GROUP BY area_name, year),
 w AS (SELECT * FROM (VALUES ('1975〜77年 → 2010〜12年', 1, 1975, 1977, 2010, 2012), ('2012年 → 2024年', 2, 2012, 2012, 2024, 2024), ('2010〜12年 → 2022〜24年', 3, 2010, 2012, 2022, 2024), ('2011〜13年 → 2022〜24年', 4, 2011, 2013, 2022, 2024)) AS t(comparison, ord, a0, a1, b0, b1)),
 l AS (SELECT w.comparison, w.ord, k.area_name, SUM(CASE WHEN k.year BETWEEN w.a0 AND w.a1 THEN k.deaths END) / SUM(CASE WHEN k.year BETWEEN w.a0 AND w.a1 THEN k.accidents END) AS l0, SUM(CASE WHEN k.year BETWEEN w.b0 AND w.b1 THEN k.deaths END) / SUM(CASE WHEN k.year BETWEEN w.b0 AND w.b1 THEN k.accidents END) AS l1 FROM k CROSS JOIN w GROUP BY w.comparison, w.ord, k.area_name)
 SELECT comparison, COUNT(*) AS prefectures, COUNT(*) FILTER (WHERE l1 > l0) AS rose, COUNT(*) FILTER (WHERE l1 < l0) AS fell FROM l GROUP BY comparison, ord ORDER BY ord
@@ -286,8 +286,8 @@ SELECT comparison AS 比べた期間, prefectures AS 都道府県の数, rose AS
 
 ```sql id=fixed_groups
 -- 2022〜24年に人口10万人あたり死者数が多かった10県・少なかった10都府県の顔ぶれを固定し、各期間の人口10万人あたり事故件数を出す
-WITH k AS (SELECT area_name, year, MAX(CASE WHEN cat01 = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths, MAX(CASE WHEN cat01 = 'K3101' THEN TRY_CAST(value AS DOUBLE) END) AS accidents FROM e_stat.ssds.k_pref_safety WHERE cat01 IN ('K3101', 'K3103') AND area_name != '全国' AND year <= 2024 GROUP BY area_name, year),
-p AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND area_name != '全国' AND year <= 2024),
+WITH k AS (SELECT area_name, year, MAX(CASE WHEN item_code = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths, MAX(CASE WHEN item_code = 'K3101' THEN TRY_CAST(value AS DOUBLE) END) AS accidents FROM e_stat.social_demographic_statistics.safety_by_prefecture_annual WHERE item_code IN ('K3101', 'K3103') AND area_name != '全国' AND year <= 2024 GROUP BY area_name, year),
+p AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND area_name != '全国' AND year <= 2024),
 kp AS (SELECT k.area_name, k.year, k.deaths, k.accidents, p.pop FROM k JOIN p ON k.area_name = p.area_name AND k.year = p.year),
 g AS (SELECT area_name, ROW_NUMBER() OVER (ORDER BY SUM(deaths) / SUM(pop) DESC, area_name) AS rn_hi, ROW_NUMBER() OVER (ORDER BY SUM(deaths) / SUM(pop) ASC, area_name) AS rn_lo FROM kp WHERE year BETWEEN 2022 AND 2024 GROUP BY area_name),
 w AS (SELECT * FROM (VALUES ('1975〜77年', 1, 1975, 1977), ('1990〜92年', 2, 1990, 1992), ('2010〜12年', 3, 2010, 2012), ('2022〜24年', 4, 2022, 2024)) AS t(period, ord, y0, y1))
@@ -368,8 +368,8 @@ SELECT period AS 期間, hi_acc_per_100k AS 死者が多い10県, all_acc_per_10
 
 ```sql id=group_compare
 -- 期間ごとに人口10万人あたり死者数で都道府県を並べ、多い10と少ない10の事故件数・事故1,000件あたり死者数を出す。3年分を合算する
-WITH k AS (SELECT area_name, year, MAX(CASE WHEN cat01 = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths, MAX(CASE WHEN cat01 = 'K3101' THEN TRY_CAST(value AS DOUBLE) END) AS accidents FROM e_stat.ssds.k_pref_safety WHERE cat01 IN ('K3101', 'K3103') AND area_name != '全国' AND year <= 2024 GROUP BY area_name, year),
-p AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND area_name != '全国' AND year <= 2024),
+WITH k AS (SELECT area_name, year, MAX(CASE WHEN item_code = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths, MAX(CASE WHEN item_code = 'K3101' THEN TRY_CAST(value AS DOUBLE) END) AS accidents FROM e_stat.social_demographic_statistics.safety_by_prefecture_annual WHERE item_code IN ('K3101', 'K3103') AND area_name != '全国' AND year <= 2024 GROUP BY area_name, year),
+p AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND area_name != '全国' AND year <= 2024),
 kp AS (SELECT k.area_name, k.year, k.deaths, k.accidents, p.pop FROM k JOIN p ON k.area_name = p.area_name AND k.year = p.year),
 w AS (SELECT * FROM (VALUES ('1975〜77年', 1, 1975, 1977), ('1990〜92年', 2, 1990, 1992), ('2010〜12年', 3, 2010, 2012), ('2022〜24年', 4, 2022, 2024)) AS t(period, ord, y0, y1)),
 s AS (SELECT w.period, w.ord, kp.area_name, SUM(kp.deaths) AS deaths, SUM(kp.accidents) AS accidents, SUM(kp.pop) AS pop FROM kp JOIN w ON kp.year BETWEEN w.y0 AND w.y1 GROUP BY w.period, w.ord, kp.area_name),
@@ -390,8 +390,8 @@ SELECT period AS 期間, hi_acc_per_100k AS 件数_死者が多い10県, lo_acc_
 
 ```sql id=group_members
 -- group_compare の多い10・少ない10に入った都道府県（死者の多い順・少ない順）
-WITH k AS (SELECT area_name, year, MAX(CASE WHEN cat01 = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths FROM e_stat.ssds.k_pref_safety WHERE cat01 = 'K3103' AND area_name != '全国' AND year <= 2024 GROUP BY area_name, year),
-p AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND area_name != '全国' AND year <= 2024),
+WITH k AS (SELECT area_name, year, MAX(CASE WHEN item_code = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths FROM e_stat.social_demographic_statistics.safety_by_prefecture_annual WHERE item_code = 'K3103' AND area_name != '全国' AND year <= 2024 GROUP BY area_name, year),
+p AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND area_name != '全国' AND year <= 2024),
 w AS (SELECT * FROM (VALUES ('1975〜77年', 1, 1975, 1977), ('1990〜92年', 2, 1990, 1992), ('2010〜12年', 3, 2010, 2012), ('2022〜24年', 4, 2022, 2024)) AS t(period, ord, y0, y1)),
 s AS (SELECT w.period, w.ord, k.area_name, SUM(k.deaths) AS deaths, SUM(p.pop) AS pop FROM k JOIN p ON k.area_name = p.area_name AND k.year = p.year JOIN w ON k.year BETWEEN w.y0 AND w.y1 GROUP BY w.period, w.ord, k.area_name),
 r AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY period ORDER BY deaths / pop DESC, area_name) AS rn_hi, ROW_NUMBER() OVER (PARTITION BY period ORDER BY deaths / pop ASC, area_name) AS rn_lo FROM s)
@@ -440,8 +440,8 @@ SELECT period AS 期間, hi_10 AS 死者が多い10県, lo_10 AS 死者が少な
 
 ```sql id=tokyo_min
 -- 人口10万人あたり死者数が最も少ない都道府県が東京都だった年の数（プロットはしない）
-WITH k AS (SELECT area_name, year, MAX(CASE WHEN cat01 = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths FROM e_stat.ssds.k_pref_safety WHERE cat01 = 'K3103' AND area_name != '全国' AND year <= 2024 GROUP BY area_name, year),
-p AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND area_name != '全国' AND year <= 2024),
+WITH k AS (SELECT area_name, year, MAX(CASE WHEN item_code = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths FROM e_stat.social_demographic_statistics.safety_by_prefecture_annual WHERE item_code = 'K3103' AND area_name != '全国' AND year <= 2024 GROUP BY area_name, year),
+p AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND area_name != '全国' AND year <= 2024),
 r AS (SELECT k.year, k.area_name, ROW_NUMBER() OVER (PARTITION BY k.year ORDER BY k.deaths / p.pop, k.area_name) AS rn FROM k JOIN p ON k.area_name = p.area_name AND k.year = p.year)
 SELECT COUNT(DISTINCT year) AS years, COUNT(DISTINCT CASE WHEN rn = 1 AND area_name = '東京都' THEN year END) AS tokyo_lowest_years, MIN(year) AS first_year, MAX(year) AS last_year FROM r
 ```
@@ -459,8 +459,8 @@ SELECT years AS 年数, tokyo_lowest_years AS 東京都が最も少なかった�
 
 ```sql id=pref_2022_24
 -- 2022〜24年の3年合算。人口あたりは3年分の人口の合計で割るので、1年あたりの値になる
-WITH k AS (SELECT area_name, year, MAX(CASE WHEN cat01 = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths, MAX(CASE WHEN cat01 = 'K3101' THEN TRY_CAST(value AS DOUBLE) END) AS accidents FROM e_stat.ssds.k_pref_safety WHERE cat01 IN ('K3101', 'K3103') AND area_name != '全国' AND year BETWEEN 2022 AND 2024 GROUP BY area_name, year),
-p AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1101' AND area_name != '全国' AND year BETWEEN 2022 AND 2024)
+WITH k AS (SELECT area_name, year, MAX(CASE WHEN item_code = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths, MAX(CASE WHEN item_code = 'K3101' THEN TRY_CAST(value AS DOUBLE) END) AS accidents FROM e_stat.social_demographic_statistics.safety_by_prefecture_annual WHERE item_code IN ('K3101', 'K3103') AND area_name != '全国' AND year BETWEEN 2022 AND 2024 GROUP BY area_name, year),
+p AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1101' AND area_name != '全国' AND year BETWEEN 2022 AND 2024)
 SELECT k.area_name, ROUND(SUM(k.accidents) / SUM(p.pop) * 100000) AS acc_per_100k, ROUND(SUM(k.deaths) / SUM(p.pop) * 100000, 2) AS deaths_per_100k, ROUND(SUM(k.deaths) / SUM(k.accidents) * 1000, 2) AS deaths_per_1000 FROM k JOIN p ON k.area_name = p.area_name AND k.year = p.year GROUP BY k.area_name ORDER BY deaths_per_100k DESC, k.area_name
 ```
 
@@ -485,25 +485,25 @@ SELECT area_name AS 都道府県, deaths_per_100k AS 人口10万人あたり死�
 
 本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)の都道府県別データを2026年10月16日時点で集計しています。交通事故の元データは警察庁の[道路の交通に関する統計](https://www.e-stat.go.jp/statistics/00130002)で、定義と時点は[項目定義（K 安全）](https://www.e-stat.go.jp/koumoku/koumoku_teigi/K)にあります。
 
-Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の安全統計テーブル](/datasets/queria/e_stat/ssds/k_pref_safety)から、自分の県の死者と件数を1975年から並べたり、高齢者の死傷者の推移と比較したりできます。
+Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の安全統計テーブル](/datasets/queria/e_stat/social_demographic_statistics/safety_by_prefecture_annual)から、自分の県の死者と件数を1975年から並べたり、高齢者の死傷者の推移と比較したりできます。
 
 ```sql id=death_trend
-SELECT year, SUM(TRY_CAST(value AS DOUBLE)) AS total_deaths FROM e_stat.ssds.k_pref_safety WHERE cat01 = 'K3103' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024 GROUP BY year ORDER BY year
+SELECT year, SUM(TRY_CAST(value AS DOUBLE)) AS total_deaths FROM e_stat.social_demographic_statistics.safety_by_prefecture_annual WHERE item_code = 'K3103' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024 GROUP BY year ORDER BY year
 ```
 
 ```sql id=accident_trend
-SELECT year, SUM(TRY_CAST(value AS DOUBLE)) AS total_accidents FROM e_stat.ssds.k_pref_safety WHERE cat01 = 'K3101' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024 GROUP BY year ORDER BY year
+SELECT year, SUM(TRY_CAST(value AS DOUBLE)) AS total_accidents FROM e_stat.social_demographic_statistics.safety_by_prefecture_annual WHERE item_code = 'K3101' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024 GROUP BY year ORDER BY year
 ```
 
 ```sql id=lethality
 -- 交通事故1,000件あたりの死者数（全国。47都道府県の合計どうしで割る）
-WITH k AS (SELECT area_name, year, MAX(CASE WHEN cat01 = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths, MAX(CASE WHEN cat01 = 'K3101' THEN TRY_CAST(value AS DOUBLE) END) AS accidents FROM e_stat.ssds.k_pref_safety WHERE cat01 IN ('K3101', 'K3103') AND area_name != '全国' AND year <= 2024 GROUP BY area_name, year)
+WITH k AS (SELECT area_name, year, MAX(CASE WHEN item_code = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths, MAX(CASE WHEN item_code = 'K3101' THEN TRY_CAST(value AS DOUBLE) END) AS accidents FROM e_stat.social_demographic_statistics.safety_by_prefecture_annual WHERE item_code IN ('K3101', 'K3103') AND area_name != '全国' AND year <= 2024 GROUP BY area_name, year)
 SELECT year, ROUND(SUM(deaths) / SUM(accidents) * 1000, 2) AS deaths_per_1000 FROM k GROUP BY year ORDER BY year
 ```
 
 ```sql id=leth_up
 -- 都道府県別の事故1,000件あたり死者数。2010〜12年と2022〜24年をそれぞれ3年合算して比べる
-WITH k AS (SELECT area_name, year, MAX(CASE WHEN cat01 = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths, MAX(CASE WHEN cat01 = 'K3101' THEN TRY_CAST(value AS DOUBLE) END) AS accidents FROM e_stat.ssds.k_pref_safety WHERE cat01 IN ('K3101', 'K3103') AND area_name != '全国' AND year <= 2024 GROUP BY area_name, year),
+WITH k AS (SELECT area_name, year, MAX(CASE WHEN item_code = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths, MAX(CASE WHEN item_code = 'K3101' THEN TRY_CAST(value AS DOUBLE) END) AS accidents FROM e_stat.social_demographic_statistics.safety_by_prefecture_annual WHERE item_code IN ('K3101', 'K3103') AND area_name != '全国' AND year <= 2024 GROUP BY area_name, year),
 l AS (SELECT area_name, SUM(CASE WHEN year BETWEEN 2010 AND 2012 THEN deaths END) / SUM(CASE WHEN year BETWEEN 2010 AND 2012 THEN accidents END) * 1000 AS l0, SUM(CASE WHEN year BETWEEN 2022 AND 2024 THEN deaths END) / SUM(CASE WHEN year BETWEEN 2022 AND 2024 THEN accidents END) * 1000 AS l1 FROM k GROUP BY area_name),
 c AS (SELECT area_name, ROUND(l0, 2) AS l0, ROUND(l1, 2) AS l1, ROUND((l1 / l0 - 1) * 100, 1) AS chg_pct, ROW_NUMBER() OVER (ORDER BY l1 / l0 DESC, area_name) AS rn FROM l)
 SELECT area_name, l0, l1, chg_pct FROM c WHERE l1 > l0 ORDER BY rn
@@ -511,7 +511,7 @@ SELECT area_name, l0, l1, chg_pct FROM c WHERE l1 > l0 ORDER BY rn
 
 ```sql id=leth_down
 -- leth_up と同じ計算で、下がった都道府県
-WITH k AS (SELECT area_name, year, MAX(CASE WHEN cat01 = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths, MAX(CASE WHEN cat01 = 'K3101' THEN TRY_CAST(value AS DOUBLE) END) AS accidents FROM e_stat.ssds.k_pref_safety WHERE cat01 IN ('K3101', 'K3103') AND area_name != '全国' AND year <= 2024 GROUP BY area_name, year),
+WITH k AS (SELECT area_name, year, MAX(CASE WHEN item_code = 'K3103' THEN TRY_CAST(value AS DOUBLE) END) AS deaths, MAX(CASE WHEN item_code = 'K3101' THEN TRY_CAST(value AS DOUBLE) END) AS accidents FROM e_stat.social_demographic_statistics.safety_by_prefecture_annual WHERE item_code IN ('K3101', 'K3103') AND area_name != '全国' AND year <= 2024 GROUP BY area_name, year),
 l AS (SELECT area_name, SUM(CASE WHEN year BETWEEN 2010 AND 2012 THEN deaths END) / SUM(CASE WHEN year BETWEEN 2010 AND 2012 THEN accidents END) * 1000 AS l0, SUM(CASE WHEN year BETWEEN 2022 AND 2024 THEN deaths END) / SUM(CASE WHEN year BETWEEN 2022 AND 2024 THEN accidents END) * 1000 AS l1 FROM k GROUP BY area_name),
 c AS (SELECT area_name, ROUND(l0, 2) AS l0, ROUND(l1, 2) AS l1, ROUND((l1 / l0 - 1) * 100, 1) AS chg_pct, ROW_NUMBER() OVER (ORDER BY l1 / l0 DESC, area_name) AS rn FROM l)
 SELECT area_name, l0, l1, chg_pct FROM c WHERE l1 <= l0 ORDER BY rn

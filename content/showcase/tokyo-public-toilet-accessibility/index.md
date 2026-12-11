@@ -37,7 +37,7 @@ socialAnnounce: |-
 公開件数と、各項目が記録されている件数を集計しました。
 
 ```sql id=table_1
-SELECT '公表している自治体数' AS 項目, COUNT(DISTINCT org_title) AS 件数 FROM metro_tokyo.ods.public_toilet UNION ALL SELECT '公衆トイレの件数', COUNT(*) FROM metro_tokyo.ods.public_toilet UNION ALL SELECT '緯度経度の記録あり', COUNT(lat) FROM metro_tokyo.ods.public_toilet UNION ALL SELECT '車椅子対応の記録あり', COUNT(wheelchair) FROM metro_tokyo.ods.public_toilet UNION ALL SELECT 'ベビーシート等の記録あり', COUNT(baby_facility) FROM metro_tokyo.ods.public_toilet UNION ALL SELECT 'オストメイト対応の記録あり', COUNT(ostomate) FROM metro_tokyo.ods.public_toilet
+SELECT '公表している自治体数' AS 項目, COUNT(DISTINCT org_title) AS 件数 FROM metro_tokyo.ods.public_toilets UNION ALL SELECT '公衆トイレの件数', COUNT(*) FROM metro_tokyo.ods.public_toilets UNION ALL SELECT '緯度経度の記録あり', COUNT(latitude) FROM metro_tokyo.ods.public_toilets UNION ALL SELECT '車椅子対応の記録あり', COUNT(wheelchair) FROM metro_tokyo.ods.public_toilets UNION ALL SELECT 'ベビーシート等の記録あり', COUNT(baby_facility) FROM metro_tokyo.ods.public_toilets UNION ALL SELECT 'オストメイト対応の記録あり', COUNT(ostomate) FROM metro_tokyo.ods.public_toilets
 ```
 
 ```spec
@@ -60,7 +60,7 @@ SELECT '公表している自治体数' AS 項目, COUNT(DISTINCT org_title) AS 
 オストメイト対応の項目について、自治体ごとに「有」「無」「空欄」の件数を集計しました。
 
 ```sql id=rec
-SELECT org_title, SUM(CASE WHEN ostomate IS TRUE THEN 1 ELSE 0 END) AS yes_n, SUM(CASE WHEN ostomate IS FALSE THEN 1 ELSE 0 END) AS no_n, SUM(CASE WHEN ostomate IS NULL THEN 1 ELSE 0 END) AS blank_n FROM metro_tokyo.ods.public_toilet GROUP BY org_title ORDER BY COUNT(*) DESC
+SELECT org_title, SUM(CASE WHEN ostomate IS TRUE THEN 1 ELSE 0 END) AS yes_n, SUM(CASE WHEN ostomate IS FALSE THEN 1 ELSE 0 END) AS no_n, SUM(CASE WHEN ostomate IS NULL THEN 1 ELSE 0 END) AS blank_n FROM metro_tokyo.ods.public_toilets GROUP BY org_title ORDER BY COUNT(*) DESC
 ```
 
 ```sql id=rec_v
@@ -123,7 +123,7 @@ SELECT *, CASE "__series" WHEN 'yes_n' THEN 0 WHEN 'no_n' THEN 1 WHEN 'blank_n' 
 13自治体について、3項目の設置率を自治体別に集計しました。分母は各項目に「有」または「無」が記録されている件数です。
 
 ```sql id=rates
-WITH b AS (SELECT org_title, COUNT(*) AS n, SUM(CASE WHEN wheelchair IS TRUE THEN 1 ELSE 0 END) AS wt, SUM(CASE WHEN wheelchair IS FALSE THEN 1 ELSE 0 END) AS wf, SUM(CASE WHEN baby_facility IS TRUE THEN 1 ELSE 0 END) AS bt, SUM(CASE WHEN baby_facility IS FALSE THEN 1 ELSE 0 END) AS bf, SUM(CASE WHEN ostomate IS TRUE THEN 1 ELSE 0 END) AS ot, SUM(CASE WHEN ostomate IS FALSE THEN 1 ELSE 0 END) AS of_ FROM metro_tokyo.ods.public_toilet GROUP BY org_title) SELECT org_title, ROUND(wt * 100.0 / (wt + wf), 1) AS wc_rate, ROUND(bt * 100.0 / (bt + bf), 1) AS baby_rate, ROUND(ot * 100.0 / (ot + of_), 1) AS osto_rate FROM b WHERE wf > 0 AND bf > 0 AND of_ > 0 ORDER BY osto_rate DESC
+WITH b AS (SELECT org_title, COUNT(*) AS n, SUM(CASE WHEN wheelchair IS TRUE THEN 1 ELSE 0 END) AS wt, SUM(CASE WHEN wheelchair IS FALSE THEN 1 ELSE 0 END) AS wf, SUM(CASE WHEN baby_facility IS TRUE THEN 1 ELSE 0 END) AS bt, SUM(CASE WHEN baby_facility IS FALSE THEN 1 ELSE 0 END) AS bf, SUM(CASE WHEN ostomate IS TRUE THEN 1 ELSE 0 END) AS ot, SUM(CASE WHEN ostomate IS FALSE THEN 1 ELSE 0 END) AS of_ FROM metro_tokyo.ods.public_toilets GROUP BY org_title) SELECT org_title, ROUND(wt * 100.0 / (wt + wf), 1) AS wc_rate, ROUND(bt * 100.0 / (bt + bf), 1) AS baby_rate, ROUND(ot * 100.0 / (ot + of_), 1) AS osto_rate FROM b WHERE wf > 0 AND bf > 0 AND of_ > 0 ORDER BY osto_rate DESC
 ```
 
 ```sql id=rates_v
@@ -252,8 +252,8 @@ SELECT *, CASE "__series" WHEN 'wc_rate' THEN 0 WHEN 'baby_rate' THEN 1 WHEN 'os
       "data": {
         "from": "map_yes"
       },
-      "lng": "lon",
-      "lat": "lat",
+      "lng": "longitude",
+      "lat": "latitude",
       "label": "name",
       "name": "オストメイト対応あり"
     },
@@ -262,8 +262,8 @@ SELECT *, CASE "__series" WHEN 'wc_rate' THEN 0 WHEN 'baby_rate' THEN 1 WHEN 'os
       "data": {
         "from": "map_no"
       },
-      "lng": "lon",
-      "lat": "lat",
+      "lng": "longitude",
+      "lat": "latitude",
       "label": "name",
       "name": "オストメイト対応なし"
     }
@@ -292,16 +292,16 @@ SELECT *, CASE "__series" WHEN 'wc_rate' THEN 0 WHEN 'baby_rate' THEN 1 WHEN 'os
 
 本記事は、デジタル庁の[自治体標準オープンデータセット](https://www.digital.go.jp/resources/data_dataset)の様式に沿って東京都内の自治体が公開した公衆トイレ一覧を、[東京都オープンデータカタログサイト](https://portal.data.metro.tokyo.lg.jp/)から2026年7月19日時点で取得して集計しています。収録されているのは公表している25自治体の2,851件です。
 
-Queriaは、東京都の自治体標準オープンデータセットを、列名・単位・文字コードを統一し、「有」「無」の表記を真偽値に変換して、テーブルと列の説明を付けて公開しています。本記事で使った[公衆トイレのテーブル](/datasets/queria/metro_tokyo/ods/public_toilet)から、自分の住む自治体の記録状況を確認したり、男女別の便房数や利用時間といったほかの項目を集計したりできます。
+Queriaは、東京都の自治体標準オープンデータセットを、列名・単位・文字コードを統一し、「有」「無」の表記を真偽値に変換して、テーブルと列の説明を付けて公開しています。本記事で使った[公衆トイレのテーブル](/datasets/queria/metro_tokyo/ods/public_toilets)から、自分の住む自治体の記録状況を確認したり、男女別の便房数や利用時間といったほかの項目を集計したりできます。
 
 ```sql id=coverage
-WITH b AS (SELECT org_title, COUNT(*) AS n, SUM(CASE WHEN wheelchair IS FALSE THEN 1 ELSE 0 END) AS wf, SUM(CASE WHEN baby_facility IS FALSE THEN 1 ELSE 0 END) AS bf, SUM(CASE WHEN ostomate IS TRUE THEN 1 ELSE 0 END) AS ot, SUM(CASE WHEN ostomate IS FALSE THEN 1 ELSE 0 END) AS of_ FROM metro_tokyo.ods.public_toilet GROUP BY org_title) SELECT org_title, n, ROUND(ot * 100.0 / (ot + of_), 1) AS osto_rate FROM b WHERE wf > 0 AND bf > 0 AND of_ > 0 ORDER BY n
+WITH b AS (SELECT org_title, COUNT(*) AS n, SUM(CASE WHEN wheelchair IS FALSE THEN 1 ELSE 0 END) AS wf, SUM(CASE WHEN baby_facility IS FALSE THEN 1 ELSE 0 END) AS bf, SUM(CASE WHEN ostomate IS TRUE THEN 1 ELSE 0 END) AS ot, SUM(CASE WHEN ostomate IS FALSE THEN 1 ELSE 0 END) AS of_ FROM metro_tokyo.ods.public_toilets GROUP BY org_title) SELECT org_title, n, ROUND(ot * 100.0 / (ot + of_), 1) AS osto_rate FROM b WHERE wf > 0 AND bf > 0 AND of_ > 0 ORDER BY n
 ```
 
 ```sql id=map_yes
-WITH b AS (SELECT org_title, SUM(CASE WHEN wheelchair IS FALSE THEN 1 ELSE 0 END) AS wf, SUM(CASE WHEN baby_facility IS FALSE THEN 1 ELSE 0 END) AS bf, SUM(CASE WHEN ostomate IS FALSE THEN 1 ELSE 0 END) AS of_ FROM metro_tokyo.ods.public_toilet GROUP BY org_title) SELECT t.lat, t.lon, t.name FROM metro_tokyo.ods.public_toilet t JOIN b ON b.org_title = t.org_title WHERE b.wf > 0 AND b.bf > 0 AND b.of_ > 0 AND t.ostomate IS TRUE AND t.lat IS NOT NULL
+WITH b AS (SELECT org_title, SUM(CASE WHEN wheelchair IS FALSE THEN 1 ELSE 0 END) AS wf, SUM(CASE WHEN baby_facility IS FALSE THEN 1 ELSE 0 END) AS bf, SUM(CASE WHEN ostomate IS FALSE THEN 1 ELSE 0 END) AS of_ FROM metro_tokyo.ods.public_toilets GROUP BY org_title) SELECT t.latitude, t.longitude, t.name FROM metro_tokyo.ods.public_toilets t JOIN b ON b.org_title = t.org_title WHERE b.wf > 0 AND b.bf > 0 AND b.of_ > 0 AND t.ostomate IS TRUE AND t.latitude IS NOT NULL
 ```
 
 ```sql id=map_no
-WITH b AS (SELECT org_title, SUM(CASE WHEN wheelchair IS FALSE THEN 1 ELSE 0 END) AS wf, SUM(CASE WHEN baby_facility IS FALSE THEN 1 ELSE 0 END) AS bf, SUM(CASE WHEN ostomate IS FALSE THEN 1 ELSE 0 END) AS of_ FROM metro_tokyo.ods.public_toilet GROUP BY org_title) SELECT t.lat, t.lon, t.name FROM metro_tokyo.ods.public_toilet t JOIN b ON b.org_title = t.org_title WHERE b.wf > 0 AND b.bf > 0 AND b.of_ > 0 AND t.ostomate IS FALSE AND t.lat IS NOT NULL
+WITH b AS (SELECT org_title, SUM(CASE WHEN wheelchair IS FALSE THEN 1 ELSE 0 END) AS wf, SUM(CASE WHEN baby_facility IS FALSE THEN 1 ELSE 0 END) AS bf, SUM(CASE WHEN ostomate IS FALSE THEN 1 ELSE 0 END) AS of_ FROM metro_tokyo.ods.public_toilets GROUP BY org_title) SELECT t.latitude, t.longitude, t.name FROM metro_tokyo.ods.public_toilets t JOIN b ON b.org_title = t.org_title WHERE b.wf > 0 AND b.bf > 0 AND b.of_ > 0 AND t.ostomate IS FALSE AND t.latitude IS NOT NULL
 ```

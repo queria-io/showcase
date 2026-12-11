@@ -36,7 +36,7 @@ socialAnnounce: |-
 47都道府県すべての事業所が入っていて、市区町村は1,888です（政令指定都市の行政区を1つの市区町村として集計しています）。事業所数の多いサービス種類の上位は次のとおりです。
 
 ```sql id=table_1
-SELECT service_type AS サービス種類, COUNT(*) AS 事業所数, COUNT(DISTINCT city_code) AS 市区町村数 FROM mhlw.kaigo.establishment WHERE city_code IS NOT NULL AND city_code <> '' GROUP BY service_type ORDER BY 事業所数 DESC LIMIT 8
+SELECT service_type AS サービス種類, COUNT(*) AS 事業所数, COUNT(DISTINCT city_code) AS 市区町村数 FROM mhlw.long_term_care.establishments WHERE city_code IS NOT NULL AND city_code <> '' GROUP BY service_type ORDER BY 事業所数 DESC LIMIT 8
 ```
 
 ```spec
@@ -53,7 +53,7 @@ SELECT service_type AS サービス種類, COUNT(*) AS 事業所数, COUNT(DISTI
 サービス種類ごとに、事業所が1つ以上ある市区町村の数を1,888で割った割合を「カバー率」と呼びます。代表的な16のサービスを、カバー率の高い順に並べました。市区町村コードが空のレコードは集計から除いています。
 
 ```sql id=coverage
-WITH base AS (SELECT * FROM mhlw.kaigo.establishment WHERE city_code IS NOT NULL AND city_code <> ''), tot AS (SELECT COUNT(DISTINCT city_code) t FROM base) SELECT CASE service_type WHEN '介護老人福祉施設' THEN '介護老人福祉施設(特養)' WHEN '通所介護' THEN '通所介護(デイ)' WHEN '認知症対応型共同生活介護' THEN '認知症グループホーム' WHEN '通所リハビリテーション' THEN '通所リハ' WHEN '介護老人保健施設' THEN '介護老人保健施設(老健)' WHEN '小規模多機能型居宅介護' THEN '小規模多機能' WHEN '認知症対応型通所介護' THEN '認知症デイ' WHEN '特定施設入居者生活介護（有料老人ホーム）' THEN '有料老人ホーム' WHEN '訪問入浴介護' THEN '訪問入浴' WHEN '定期巡回・随時対応型訪問介護看護' THEN '定期巡回・随時対応' WHEN '看護小規模多機能型居宅介護（複合型サービス）' THEN '看護小規模多機能' ELSE service_type END AS label, ROUND(COUNT(DISTINCT city_code) * 100.0 / (SELECT t FROM tot), 1) AS cov FROM base WHERE service_type IN ('居宅介護支援','訪問介護','介護老人福祉施設','通所介護','認知症対応型共同生活介護','訪問看護','通所リハビリテーション','介護老人保健施設','小規模多機能型居宅介護','認知症対応型通所介護','特定施設入居者生活介護（有料老人ホーム）','訪問入浴介護','定期巡回・随時対応型訪問介護看護','介護医療院','看護小規模多機能型居宅介護（複合型サービス）','夜間対応型訪問介護') GROUP BY service_type ORDER BY cov DESC, label
+WITH base AS (SELECT * FROM mhlw.long_term_care.establishments WHERE city_code IS NOT NULL AND city_code <> ''), tot AS (SELECT COUNT(DISTINCT city_code) t FROM base) SELECT CASE service_type WHEN '介護老人福祉施設' THEN '介護老人福祉施設(特養)' WHEN '通所介護' THEN '通所介護(デイ)' WHEN '認知症対応型共同生活介護' THEN '認知症グループホーム' WHEN '通所リハビリテーション' THEN '通所リハ' WHEN '介護老人保健施設' THEN '介護老人保健施設(老健)' WHEN '小規模多機能型居宅介護' THEN '小規模多機能' WHEN '認知症対応型通所介護' THEN '認知症デイ' WHEN '特定施設入居者生活介護（有料老人ホーム）' THEN '有料老人ホーム' WHEN '訪問入浴介護' THEN '訪問入浴' WHEN '定期巡回・随時対応型訪問介護看護' THEN '定期巡回・随時対応' WHEN '看護小規模多機能型居宅介護（複合型サービス）' THEN '看護小規模多機能' ELSE service_type END AS label, ROUND(COUNT(DISTINCT city_code) * 100.0 / (SELECT t FROM tot), 1) AS cov FROM base WHERE service_type IN ('居宅介護支援','訪問介護','介護老人福祉施設','通所介護','認知症対応型共同生活介護','訪問看護','通所リハビリテーション','介護老人保健施設','小規模多機能型居宅介護','認知症対応型通所介護','特定施設入居者生活介護（有料老人ホーム）','訪問入浴介護','定期巡回・随時対応型訪問介護看護','介護医療院','看護小規模多機能型居宅介護（複合型サービス）','夜間対応型訪問介護') GROUP BY service_type ORDER BY cov DESC, label
 ```
 
 ```sql id=coverage_v
@@ -184,16 +184,16 @@ SELECT *, list_extract(['#3b82f6', '#3b82f6', '#3b82f6', '#3b82f6', '#3b82f6', '
 
 本記事は厚生労働省の[介護サービス情報公表システム](https://www.mhlw.go.jp/stf/kaigo-kouhyou_opendata.html)が公開する介護サービス事業所データを、2026年7月12日時点で取得して集計しています。
 
-Queriaは、介護サービス情報公表システムなどの行政のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[介護サービス事業所テーブル](/datasets/queria/mhlw/kaigo/establishment)には市区町村コードと緯度経度も入っているので、特定の市区町村の事業所の一覧を作ったり、サービスが1つもない自治体を抽出したり、事業所の分布を地図で確認したりできます。外部ツールからの接続方法は[ガイド](https://docs.queria.io)にまとめています。自分の地域について詳しく分析したい場合は[お問い合わせ](/contact)からご相談ください。
+Queriaは、介護サービス情報公表システムなどの行政のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[介護サービス事業所テーブル](/datasets/queria/mhlw/long_term_care/establishments)には市区町村コードと緯度経度も入っているので、特定の市区町村の事業所の一覧を作ったり、サービスが1つもない自治体を抽出したり、事業所の分布を地図で確認したりできます。外部ツールからの接続方法は[ガイド](https://docs.queria.io)にまとめています。自分の地域について詳しく分析したい場合は[お問い合わせ](/contact)からご相談ください。
 
 ```sql id=teiki_top
-WITH base AS (SELECT * FROM mhlw.kaigo.establishment WHERE city_code IS NOT NULL AND city_code <> ''), d AS (SELECT prefecture, COUNT(DISTINCT city_code) munis FROM base GROUP BY prefecture), n AS (SELECT prefecture, COUNT(DISTINCT city_code) w FROM base WHERE service_type = '定期巡回・随時対応型訪問介護看護' GROUP BY prefecture), r AS (SELECT d.prefecture, ROUND(COALESCE(n.w, 0) * 100.0 / d.munis, 1) cov, ROW_NUMBER() OVER (ORDER BY ROUND(COALESCE(n.w, 0) * 100.0 / d.munis, 1) DESC, d.prefecture) rn FROM d LEFT JOIN n USING (prefecture)) SELECT prefecture, cov FROM r WHERE rn <= 10 ORDER BY rn
+WITH base AS (SELECT * FROM mhlw.long_term_care.establishments WHERE city_code IS NOT NULL AND city_code <> ''), d AS (SELECT prefecture, COUNT(DISTINCT city_code) munis FROM base GROUP BY prefecture), n AS (SELECT prefecture, COUNT(DISTINCT city_code) w FROM base WHERE service_type = '定期巡回・随時対応型訪問介護看護' GROUP BY prefecture), r AS (SELECT d.prefecture, ROUND(COALESCE(n.w, 0) * 100.0 / d.munis, 1) cov, ROW_NUMBER() OVER (ORDER BY ROUND(COALESCE(n.w, 0) * 100.0 / d.munis, 1) DESC, d.prefecture) rn FROM d LEFT JOIN n USING (prefecture)) SELECT prefecture, cov FROM r WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=teiki_mid
-WITH base AS (SELECT * FROM mhlw.kaigo.establishment WHERE city_code IS NOT NULL AND city_code <> ''), d AS (SELECT prefecture, COUNT(DISTINCT city_code) munis FROM base GROUP BY prefecture), n AS (SELECT prefecture, COUNT(DISTINCT city_code) w FROM base WHERE service_type = '定期巡回・随時対応型訪問介護看護' GROUP BY prefecture), r AS (SELECT d.prefecture, ROUND(COALESCE(n.w, 0) * 100.0 / d.munis, 1) cov, ROW_NUMBER() OVER (ORDER BY ROUND(COALESCE(n.w, 0) * 100.0 / d.munis, 1) DESC, d.prefecture) rn FROM d LEFT JOIN n USING (prefecture)) SELECT prefecture, cov FROM r WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH base AS (SELECT * FROM mhlw.long_term_care.establishments WHERE city_code IS NOT NULL AND city_code <> ''), d AS (SELECT prefecture, COUNT(DISTINCT city_code) munis FROM base GROUP BY prefecture), n AS (SELECT prefecture, COUNT(DISTINCT city_code) w FROM base WHERE service_type = '定期巡回・随時対応型訪問介護看護' GROUP BY prefecture), r AS (SELECT d.prefecture, ROUND(COALESCE(n.w, 0) * 100.0 / d.munis, 1) cov, ROW_NUMBER() OVER (ORDER BY ROUND(COALESCE(n.w, 0) * 100.0 / d.munis, 1) DESC, d.prefecture) rn FROM d LEFT JOIN n USING (prefecture)) SELECT prefecture, cov FROM r WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=teiki_bottom
-WITH base AS (SELECT * FROM mhlw.kaigo.establishment WHERE city_code IS NOT NULL AND city_code <> ''), d AS (SELECT prefecture, COUNT(DISTINCT city_code) munis FROM base GROUP BY prefecture), n AS (SELECT prefecture, COUNT(DISTINCT city_code) w FROM base WHERE service_type = '定期巡回・随時対応型訪問介護看護' GROUP BY prefecture), r AS (SELECT d.prefecture, ROUND(COALESCE(n.w, 0) * 100.0 / d.munis, 1) cov, ROW_NUMBER() OVER (ORDER BY ROUND(COALESCE(n.w, 0) * 100.0 / d.munis, 1) DESC, d.prefecture) rn FROM d LEFT JOIN n USING (prefecture)) SELECT prefecture, cov FROM r WHERE rn > 37 ORDER BY rn
+WITH base AS (SELECT * FROM mhlw.long_term_care.establishments WHERE city_code IS NOT NULL AND city_code <> ''), d AS (SELECT prefecture, COUNT(DISTINCT city_code) munis FROM base GROUP BY prefecture), n AS (SELECT prefecture, COUNT(DISTINCT city_code) w FROM base WHERE service_type = '定期巡回・随時対応型訪問介護看護' GROUP BY prefecture), r AS (SELECT d.prefecture, ROUND(COALESCE(n.w, 0) * 100.0 / d.munis, 1) cov, ROW_NUMBER() OVER (ORDER BY ROUND(COALESCE(n.w, 0) * 100.0 / d.munis, 1) DESC, d.prefecture) rn FROM d LEFT JOIN n USING (prefecture)) SELECT prefecture, cov FROM r WHERE rn > 37 ORDER BY rn
 ```

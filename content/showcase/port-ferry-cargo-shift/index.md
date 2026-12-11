@@ -26,7 +26,7 @@ socialAnnounce: |
 
 全国の甲種港湾でフェリー（原典の区分では自動車航送船）が運んだ貨物は、2010年の4億6,972万トンから2023年の4億706万トンへ、6,266万トン（13.3%）減りました。減少の59.6%に当たる3,733万トンは、岡山県の宇野港と香川県の高松港の2港で起きています。2港のフェリー貨物は5,183万トンから1,450万トンになり、72.0%減っています。
 
-使ったのは、国土交通省の[港湾調査](https://www.e-stat.go.jp/statistics/00600280)のうち、甲種港湾の港別・年別の海上出入貨物トン数（`e_stat.port.cargo_tonnage_annual`）です。港ごとに輸出・輸入・移出・移入とその合計を持ち、この記事では合計（`flow_code` が 100）を使います。トン数は輸送形態で2つに分かれ、フェリー貨物（`ferry_tons`）とそれ以外の一般貨物（`general_tons`）の和が合計の `cargo_tons` にほぼ一致します。収録は2010〜2023年の13年で、2018年は原典の値が崩れているため含まれていません。乙種港湾も含まれません。以下の合計は、収録した港のトン数を足した値です。
+使ったのは、国土交通省の[港湾調査](https://www.e-stat.go.jp/statistics/00600280)のうち、甲種港湾の港別・年別の海上出入貨物トン数（`e_stat.port.cargo_tonnage_by_port_annual`）です。港ごとに輸出・輸入・移出・移入とその合計を持ち、この記事では合計（`flow_code` が 100）を使います。トン数は輸送形態で2つに分かれ、フェリー貨物（`ferry_tons`）とそれ以外の一般貨物（`general_tons`）の和が合計の `cargo_tons` にほぼ一致します。収録は2010〜2023年の13年で、2018年は原典の値が崩れているため含まれていません。乙種港湾も含まれません。以下の合計は、収録した港のトン数を足した値です。
 
 ## フェリー貨物の減少6,266万トンのうち、3,733万トンは宇野と高松の2港です
 
@@ -116,7 +116,7 @@ socialAnnounce: |
 ```sql
 SELECT year, ROUND(SUM(cargo_tons) / 1e4) AS total_man,
   ROUND(SUM(ferry_tons) / 1e4) AS ferry_man, ROUND(SUM(general_tons) / 1e4) AS general_man
-FROM e_stat.port.cargo_tonnage_annual
+FROM e_stat.port.cargo_tonnage_by_port_annual
 WHERE area_level = 3 AND flow_code = 100 AND port_name IN ('高松', '北九州')
 GROUP BY year ORDER BY year
 ```
@@ -130,7 +130,7 @@ GROUP BY year ORDER BY year
 国土交通省の[港湾調査](https://www.e-stat.go.jp/statistics/00600280)の甲種港湾の海上出入貨物（トン数総数表）を、e-Stat から取得したデータを2026-12-03時点で集計しています。数値はすべて年の値で、単位はトン（記事中は万トン）です。
 
 
-Queriaは、国土交通省の港湾調査の港別・年別のトン数を、列名・単位・年を揃えて公開しています。データを集めて加工する手間をかけずに、記事で使った[港別の海上出入貨物トン数のテーブル](/datasets/queria/e_stat/port/cargo_tonnage_annual)から、自社の航路の発着港の推移を確認できます。
+Queriaは、国土交通省の港湾調査の港別・年別のトン数を、列名・単位・年を揃えて公開しています。データを集めて加工する手間をかけずに、記事で使った[港別の海上出入貨物トン数のテーブル](/datasets/queria/e_stat/port/cargo_tonnage_by_port_annual)から、自社の航路の発着港の推移を確認できます。
 
 ```sql id=nation
 -- 全国（収録した甲種港湾の合計）の変化。単位は万トン
@@ -140,7 +140,7 @@ WITH t AS (
     SUM(ferry_tons) FILTER (WHERE port_name = '大阪') AS osaka,
     SUM(ferry_tons) FILTER (WHERE port_name = '北九州') AS kita,
     SUM(ferry_tons) FILTER (WHERE port_name NOT IN ('宇野', '高松', '大阪', '北九州')) AS rest
-  FROM e_stat.port.cargo_tonnage_annual
+  FROM e_stat.port.cargo_tonnage_by_port_annual
   WHERE area_level = 3 AND flow_code = 100
   GROUP BY year
 )
@@ -161,19 +161,19 @@ WHERE a.year = 2010 AND b.year = 2023
 ```sql id=rank
 -- 港別のフェリー貨物の増減（2010年→2023年、万トン）。減少の上位8港と増加の上位6港
 WITH p AS (
-  SELECT port_name, prefecture_name,
+  SELECT port_name, prefecture,
     COALESCE(SUM(ferry_tons) FILTER (WHERE year = 2010), 0) AS a,
     COALESCE(SUM(ferry_tons) FILTER (WHERE year = 2023), 0) AS b
-  FROM e_stat.port.cargo_tonnage_annual
+  FROM e_stat.port.cargo_tonnage_by_port_annual
   WHERE area_level = 3 AND flow_code = 100
   GROUP BY 1, 2
 ), d AS (
-  SELECT port_name, prefecture_name, ROUND(a / 1e4) AS ferry10, ROUND(b / 1e4) AS ferry23, ROUND((b - a) / 1e4) AS chg
+  SELECT port_name, prefecture, ROUND(a / 1e4) AS ferry10, ROUND(b / 1e4) AS ferry23, ROUND((b - a) / 1e4) AS chg
   FROM p WHERE a > 0 OR b > 0
 ), r AS (
   SELECT *, ROW_NUMBER() OVER (ORDER BY chg, port_name) AS rd, ROW_NUMBER() OVER (ORDER BY chg DESC, port_name) AS ru FROM d
 )
-SELECT port_name, prefecture_name, ferry10, ferry23, chg, CASE WHEN chg < 0 THEN '減少' ELSE '増加' END AS grp
+SELECT port_name, prefecture, ferry10, ferry23, chg, CASE WHEN chg < 0 THEN '減少' ELSE '増加' END AS grp
 FROM r
 WHERE rd <= 8 OR ru <= 6
 ORDER BY chg
@@ -184,7 +184,7 @@ ORDER BY chg
 SELECT CASE WHEN port_name IN ('宇野', '高松') THEN '宇野・高松' WHEN port_name = '大阪' THEN '大阪'
     WHEN port_name = '北九州' THEN '北九州' ELSE 'その他の港' END AS grp,
   year, ROUND(SUM(ferry_tons) / 1e4) AS ferry_man
-FROM e_stat.port.cargo_tonnage_annual
+FROM e_stat.port.cargo_tonnage_by_port_annual
 WHERE area_level = 3 AND flow_code = 100
 GROUP BY ALL
 ORDER BY grp, year
@@ -196,7 +196,7 @@ SELECT port_name AS '港', year AS '年',
   ROUND(cargo_tons / 1e4) AS '合計',
   ROUND(COALESCE(ferry_tons, 0) / 1e4) AS 'フェリー貨物',
   ROUND(COALESCE(general_tons, 0) / 1e4) AS '一般貨物'
-FROM e_stat.port.cargo_tonnage_annual
+FROM e_stat.port.cargo_tonnage_by_port_annual
 WHERE area_level = 3 AND flow_code = 100
   AND ((port_name IN ('宇野', '大阪') AND year IN (2010, 2022, 2023))
     OR (port_name = '高松' AND year IN (2010, 2015, 2016, 2022, 2023)))

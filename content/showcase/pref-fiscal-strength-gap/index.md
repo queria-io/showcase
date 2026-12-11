@@ -36,14 +36,14 @@ socialAnnounce: |-
 
 ## 2022年度の財政力指数は、東京都が島根県の約4.2倍
 
-データは e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別の行政基盤テーブル（`d_pref_administration`）から取っています。都道府県の普通会計について、次の指標が収録されています。
+データは e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別の行政基盤テーブル（`administrative_base_by_prefecture_annual`）から取っています。都道府県の普通会計について、次の指標が収録されています。
 
 ```sql id=coverage
 -- 都道府県財政（D21xx）の指標と収録年度
-SELECT cat01 AS "コード", regexp_replace(item_name, '^D[0-9]+_', '') AS "内容", min_year AS "最初の年度", max_year AS "最後の年度"
-FROM e_stat.ssds.series_coverage
-WHERE table_name = 'd_pref_administration' AND cat01 LIKE 'D21%'
-ORDER BY cat01
+SELECT item_code AS "コード", regexp_replace(item_name, '^D[0-9]+_', '') AS "内容", min_year AS "最初の年度", max_year AS "最後の年度"
+FROM e_stat.social_demographic_statistics.series_coverages
+WHERE table_name = 'administrative_base_by_prefecture_annual' AND item_code LIKE 'D21%'
+ORDER BY item_code
 ```
 
 ```sql id=table_1
@@ -172,10 +172,10 @@ SELECT * FROM coverage
 -- 2022年度の財政力指数と経常収支比率。順位は財政力指数の高い順と、経常収支比率の高い順
 WITH w AS (
   SELECT area_name,
-    MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2101') AS fs,
-    MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2103') AS cr
-  FROM e_stat.ssds.d_pref_administration
-  WHERE cat01 IN ('D2101', 'D2103') AND time_name = '2022年度' AND area_name != '全国'
+    MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'D2101') AS fs,
+    MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'D2103') AS cr
+  FROM e_stat.social_demographic_statistics.administrative_base_by_prefecture_annual
+  WHERE item_code IN ('D2101', 'D2103') AND time_name = '2022年度' AND area_name != '全国'
   GROUP BY 1
 )
 SELECT area_name, ROUND(fs, 3) AS fiscal_strength, ROUND(cr, 1) AS current_ratio,
@@ -304,12 +304,12 @@ SELECT * FROM corr_2022
 ```sql id=pref_yearly
 -- 東京都と全国を除く46道府県の、年度ごとの財政力指数・経常収支比率・一般財源・投資的経費
 SELECT area_name, year,
-  MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2101') AS fs,
-  MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2103') AS cr,
-  MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2109') AS general_revenue,
-  MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2110') AS investment
-FROM e_stat.ssds.d_pref_administration
-WHERE cat01 IN ('D2101', 'D2103', 'D2109', 'D2110') AND area_name NOT IN ('全国', '東京都')
+  MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'D2101') AS fs,
+  MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'D2103') AS cr,
+  MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'D2109') AS general_revenue,
+  MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'D2110') AS investment
+FROM e_stat.social_demographic_statistics.administrative_base_by_prefecture_annual
+WHERE item_code IN ('D2101', 'D2103', 'D2109', 'D2110') AND area_name NOT IN ('全国', '東京都')
   AND year BETWEEN 1975 AND 2022
 GROUP BY 1, 2
 ```
@@ -521,12 +521,12 @@ SELECT * FROM yearly_corr
 
 本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別の行政基盤データを2026-11-04時点で集計しています。元データは総務省の地方財政状況調査で、数値はすべて普通会計の年度の値です。
 
-Queriaは、e-Stat をはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の行政基盤テーブル](/datasets/queria/e_stat/ssds/d_pref_administration)から、自分の都道府県と財政力指数の近い都道府県の経常収支比率や、1975年度からの推移を確認できます。
+Queriaは、e-Stat をはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の行政基盤テーブル](/datasets/queria/e_stat/social_demographic_statistics/administrative_base_by_prefecture_annual)から、自分の都道府県と財政力指数の近い都道府県の経常収支比率や、1975年度からの推移を確認できます。
 
 ```sql id=fiscal_ranking
 SELECT area_name, ROUND(TRY_CAST(value AS DOUBLE), 3) AS fiscal_strength
-FROM e_stat.ssds.d_pref_administration
-WHERE cat01 = 'D2101' AND time_name = '2022年度' AND area_name != '全国'
+FROM e_stat.social_demographic_statistics.administrative_base_by_prefecture_annual
+WHERE item_code = 'D2101' AND time_name = '2022年度' AND area_name != '全国'
   AND TRY_CAST(value AS DOUBLE) IS NOT NULL
 ORDER BY fiscal_strength ASC, area_name
 ```
@@ -555,8 +555,8 @@ g AS (
 ),
 n AS (
   SELECT year, TRY_CAST(value AS DOUBLE) AS national
-  FROM e_stat.ssds.d_pref_administration
-  WHERE cat01 = 'D2103' AND area_name = '全国' AND year BETWEEN 1975 AND 2022
+  FROM e_stat.social_demographic_statistics.administrative_base_by_prefecture_annual
+  WHERE item_code = 'D2103' AND area_name = '全国' AND year BETWEEN 1975 AND 2022
 )
 SELECT g.year, ROUND(top10, 1) AS top10, ROUND(bottom10, 1) AS bottom10,
   ROUND(top10 - bottom10, 1) AS gap, ROUND(national, 1) AS national,
@@ -596,10 +596,10 @@ SELECT COUNT(*) AS "年度数", COUNT(*) FILTER (WHERE bottom10 > top10) AS "下
 -- 東京都の財政力指数の順位（高い順）と、経常収支比率の順位（低い順。1が最も低い）
 WITH w AS (
   SELECT area_name, year,
-    MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2101') AS fs,
-    MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'D2103') AS cr
-  FROM e_stat.ssds.d_pref_administration
-  WHERE cat01 IN ('D2101', 'D2103') AND area_name != '全国' AND year BETWEEN 1975 AND 2022
+    MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'D2101') AS fs,
+    MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'D2103') AS cr
+  FROM e_stat.social_demographic_statistics.administrative_base_by_prefecture_annual
+  WHERE item_code IN ('D2101', 'D2103') AND area_name != '全国' AND year BETWEEN 1975 AND 2022
   GROUP BY 1, 2
 ),
 r AS (

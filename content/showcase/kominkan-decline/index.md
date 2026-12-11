@@ -28,7 +28,7 @@ sources:
   - title: 令和2年国勢調査
     url: https://www.stat.go.jp/data/kokusei/2020/index.html
     publisher: 総務省統計局
-agentHint: e_stat.ssds.g_municipal_culture の公民館数（G1201）と図書館数（G1401）を、自分の県の市区町村別に2005年度から2021年度まで並べて出して。どの市区町村がいつ減らしたのか見たい
+agentHint: e_stat.social_demographic_statistics.culture_and_sports_by_city_annual の公民館数（G1201）と図書館数（G1401）を、自分の県の市区町村別に2005年度から2021年度まで並べて出して。どの市区町村がいつ減らしたのか見たい
 socialAnnounce: |-
   市区町村別の公民館数と図書館数を、2005年度から2021年度まで数えました。
 
@@ -42,7 +42,7 @@ socialAnnounce: |-
 
 ## 全国の公民館は1999年度から27.9%減り、図書館は1975年度の3.2倍になった
 
-このデータは e-Stat の[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の「G 文化・スポーツ」分野から取得しています。市区町村別のテーブル（`g_municipal_culture`）に収録されているのは次の2つで、どちらも1995年度から2021年度までです。
+このデータは e-Stat の[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の「G 文化・スポーツ」分野から取得しています。市区町村別のテーブル（`culture_and_sports_by_city_annual`）に収録されているのは次の2つで、どちらも1995年度から2021年度までです。
 
 | コード | 内容     |
 | ------ | -------- |
@@ -51,7 +51,7 @@ socialAnnounce: |-
 
 公民館数は社会教育法第21条の公民館の数で、[項目定義](https://www.e-stat.go.jp/koumoku/koumoku_teigi/G)にあるとおり分館も1館として計上されます。図書館数は図書館法第2条の図書館と同法第29条の図書館同種施設のうち、地方公共団体が設置したものの数です。こちらも分館を1館と数え、学校図書館・国立の図書館・企業内図書館は含みません。どちらも10月1日現在の数字です。
 
-都道府県別のテーブル（`g_pref_culture`）は同じ2つを1975年度から持ち、2005年度からの公民館類似施設数（`G1301`）をはじめ、この分野の指標をより幅広く収録しています。全国の推移は、こちらのテーブルから集計しました。
+都道府県別のテーブル（`culture_and_sports_by_prefecture_annual`）は同じ2つを1975年度から持ち、2005年度からの公民館類似施設数（`G1301`）をはじめ、この分野の指標をより幅広く収録しています。全国の推移は、こちらのテーブルから集計しました。
 
 ```spec
 {
@@ -136,7 +136,7 @@ socialAnnounce: |-
 
 会場を探すときは、全国の合計より、活動する市区町村にいくつ公民館が残っているかが必要です。市区町村ごとに集計しました。
 
-対象は東京23区を含む1,741市区町村です。このテーブルには政令指定都市の市の合計と行政区の両方、それに東京都の「特別区部」という合計行も入っていて、そのまま合計すると二重に集計することになります。標準地域コードのテーブル（`soumu.code.municipality`）の `is_municipality` で市区町村の行だけに絞っています。市区町村の数は2005年度から2021年度まで1,741で変わらないので、平成の大合併の前後を同じ単位で比較できます。
+対象は東京23区を含む1,741市区町村です。このテーブルには政令指定都市の市の合計と行政区の両方、それに東京都の「特別区部」という合計行も入っていて、そのまま合計すると二重に集計することになります。標準地域コードのテーブル（`soumu.code.municipalities`）の `is_municipality` で市区町村の行だけに絞っています。市区町村の数は2005年度から2021年度まで1,741で変わらないので、平成の大合併の前後を同じ単位で比較できます。
 
 ```spec
 {
@@ -190,7 +190,7 @@ socialAnnounce: |-
 市区町村を人口の増減で2つに分けて、公民館の増減を比較しました。人口は国勢調査の2005年と2020年、公民館と図書館は社会教育調査の2005年度と2021年度の値で、どちらも10月1日現在です。
 
 ```sql id=pop_split
-WITH fac AS (SELECT g.area, MAX(CASE WHEN g.cat01 = 'G1201' AND g.year = 2005 THEN TRY_CAST(g.value AS DOUBLE) END) AS k05, MAX(CASE WHEN g.cat01 = 'G1201' AND g.year = 2021 THEN TRY_CAST(g.value AS DOUBLE) END) AS k21, MAX(CASE WHEN g.cat01 = 'G1401' AND g.year = 2005 THEN TRY_CAST(g.value AS DOUBLE) END) AS l05, MAX(CASE WHEN g.cat01 = 'G1401' AND g.year = 2021 THEN TRY_CAST(g.value AS DOUBLE) END) AS l21 FROM e_stat.ssds.g_municipal_culture g JOIN soumu.code.municipality m ON g.area = m.area_code AND m.is_municipality WHERE g.year IN (2005, 2021) GROUP BY g.area), pop AS (SELECT p.area, MAX(CASE WHEN p.year = 2005 THEN TRY_CAST(p.value AS DOUBLE) END) AS p05, MAX(CASE WHEN p.year = 2020 THEN TRY_CAST(p.value AS DOUBLE) END) AS p20 FROM e_stat.ssds.a_municipal_population p JOIN soumu.code.municipality m ON p.area = m.area_code AND m.is_municipality WHERE p.cat01 = 'A1101' AND p.year IN (2005, 2020) GROUP BY p.area) SELECT CASE WHEN pop.p20 > pop.p05 THEN '人口が増えた市区町村' ELSE '人口が減った市区町村' END AS grp, COUNT(*) AS munis, ROUND((SUM(fac.k21) - SUM(fac.k05)) * 100.0 / SUM(fac.k05), 1) AS kominkan_pct, ROUND((SUM(fac.l21) - SUM(fac.l05)) * 100.0 / SUM(fac.l05), 1) AS library_pct FROM fac JOIN pop ON fac.area = pop.area WHERE fac.k05 IS NOT NULL AND fac.k21 IS NOT NULL AND fac.l05 IS NOT NULL AND fac.l21 IS NOT NULL AND pop.p05 IS NOT NULL AND pop.p20 IS NOT NULL GROUP BY 1 ORDER BY 1
+WITH fac AS (SELECT g.area_code, MAX(CASE WHEN g.item_code = 'G1201' AND g.year = 2005 THEN TRY_CAST(g.value AS DOUBLE) END) AS k05, MAX(CASE WHEN g.item_code = 'G1201' AND g.year = 2021 THEN TRY_CAST(g.value AS DOUBLE) END) AS k21, MAX(CASE WHEN g.item_code = 'G1401' AND g.year = 2005 THEN TRY_CAST(g.value AS DOUBLE) END) AS l05, MAX(CASE WHEN g.item_code = 'G1401' AND g.year = 2021 THEN TRY_CAST(g.value AS DOUBLE) END) AS l21 FROM e_stat.social_demographic_statistics.culture_and_sports_by_city_annual g JOIN soumu.code.municipalities m ON g.area_code = m.area_code AND m.is_municipality WHERE g.year IN (2005, 2021) GROUP BY g.area_code), pop AS (SELECT p.area_code, MAX(CASE WHEN p.year = 2005 THEN TRY_CAST(p.value AS DOUBLE) END) AS p05, MAX(CASE WHEN p.year = 2020 THEN TRY_CAST(p.value AS DOUBLE) END) AS p20 FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual p JOIN soumu.code.municipalities m ON p.area_code = m.area_code AND m.is_municipality WHERE p.item_code = 'A1101' AND p.year IN (2005, 2020) GROUP BY p.area_code) SELECT CASE WHEN pop.p20 > pop.p05 THEN '人口が増えた市区町村' ELSE '人口が減った市区町村' END AS grp, COUNT(*) AS munis, ROUND((SUM(fac.k21) - SUM(fac.k05)) * 100.0 / SUM(fac.k05), 1) AS kominkan_pct, ROUND((SUM(fac.l21) - SUM(fac.l05)) * 100.0 / SUM(fac.l05), 1) AS library_pct FROM fac JOIN pop ON fac.area_code = pop.area_code WHERE fac.k05 IS NOT NULL AND fac.k21 IS NOT NULL AND fac.l05 IS NOT NULL AND fac.l21 IS NOT NULL AND pop.p05 IS NOT NULL AND pop.p20 IS NOT NULL GROUP BY 1 ORDER BY 1
 ```
 
 ```sql id=pop_split_v
@@ -338,38 +338,38 @@ SELECT *, CASE "__series" WHEN 'kominkan_pct' THEN 0 WHEN 'library_pct' THEN 1 E
 
 ## データの出典
 
-本記事は e-Stat の[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)（総務省統計局）に収録された `e_stat.ssds.g_municipal_culture`・`e_stat.ssds.g_pref_culture`・`e_stat.ssds.a_municipal_population`・`soumu.code.municipality` を2026年9月13日時点で取得して集計しています。公民館数（G1201）と図書館数（G1401）のもとになっているのは文部科学省の[社会教育調査](https://www.mext.go.jp/b_menu/toukei/chousa02/shakai/index.htm)、総人口（A1101）は総務省の国勢調査（[平成17年](https://www.stat.go.jp/data/kokusei/2005/index.html)・[令和2年](https://www.stat.go.jp/data/kokusei/2020/index.html)）です。
+本記事は e-Stat の[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)（総務省統計局）に収録された `e_stat.social_demographic_statistics.culture_and_sports_by_city_annual`・`e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual`・`e_stat.social_demographic_statistics.population_and_households_by_city_annual`・`soumu.code.municipalities` を2026年9月13日時点で取得して集計しています。公民館数（G1201）と図書館数（G1401）のもとになっているのは文部科学省の[社会教育調査](https://www.mext.go.jp/b_menu/toukei/chousa02/shakai/index.htm)、総人口（A1101）は総務省の国勢調査（[平成17年](https://www.stat.go.jp/data/kokusei/2005/index.html)・[令和2年](https://www.stat.go.jp/data/kokusei/2020/index.html)）です。
 
-Queriaは、省庁ごとに別々に公表されるこれらのオープンデータを、列名・単位・文字コードを統一し、同じ地域コードで結合できる形で公開しています。本記事で使った[市区町村別の文化・スポーツテーブル](/datasets/queria/e_stat/ssds/g_municipal_culture)で担当エリアの公民館数の推移を確認したり、[市区町村別の人口テーブル](/datasets/queria/e_stat/ssds/a_municipal_population)と結合して人口あたりの館数を出したりできます。
+Queriaは、省庁ごとに別々に公表されるこれらのオープンデータを、列名・単位・文字コードを統一し、同じ地域コードで結合できる形で公開しています。本記事で使った[市区町村別の文化・スポーツテーブル](/datasets/queria/e_stat/social_demographic_statistics/culture_and_sports_by_city_annual)で担当エリアの公民館数の推移を確認したり、[市区町村別の人口テーブル](/datasets/queria/e_stat/social_demographic_statistics/population_and_households_by_city_annual)と結合して人口あたりの館数を出したりできます。
 
 ```sql id=g_categories
-SELECT 'g_municipal_culture' AS table_name, cat01, MAX(item_name) AS item_name, MIN(year) AS min_year, MAX(year) AS max_year FROM e_stat.ssds.g_municipal_culture GROUP BY cat01 UNION ALL SELECT 'g_pref_culture', cat01, MAX(item_name), MIN(year), MAX(year) FROM e_stat.ssds.g_pref_culture WHERE cat01 IN ('G1201', 'G1301', 'G1401') GROUP BY cat01 ORDER BY 1, 2
+SELECT 'culture_and_sports_by_city_annual' AS table_name, item_code, MAX(item_name) AS item_name, MIN(year) AS min_year, MAX(year) AS max_year FROM e_stat.social_demographic_statistics.culture_and_sports_by_city_annual GROUP BY item_code UNION ALL SELECT 'culture_and_sports_by_prefecture_annual', item_code, MAX(item_name), MIN(year), MAX(year) FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code IN ('G1201', 'G1301', 'G1401') GROUP BY item_code ORDER BY 1, 2
 ```
 
 ```sql id=similar_facilities
-SELECT year, TRY_CAST(value AS DOUBLE) AS similar_facilities FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G1301' AND area = '00000' AND value IS NOT NULL AND year <= 2021 ORDER BY year
+SELECT year, TRY_CAST(value AS DOUBLE) AS similar_facilities FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G1301' AND area_code = '00000' AND value IS NOT NULL AND year <= 2021 ORDER BY year
 ```
 
 ```sql id=national
-SELECT year, MAX(CASE WHEN cat01 = 'G1201' THEN TRY_CAST(value AS DOUBLE) END) AS kominkan, MAX(CASE WHEN cat01 = 'G1401' THEN TRY_CAST(value AS DOUBLE) END) AS library FROM e_stat.ssds.g_pref_culture WHERE area = '00000' AND cat01 IN ('G1201', 'G1401') AND value IS NOT NULL AND year <= 2021 GROUP BY year ORDER BY year
+SELECT year, MAX(CASE WHEN item_code = 'G1201' THEN TRY_CAST(value AS DOUBLE) END) AS kominkan, MAX(CASE WHEN item_code = 'G1401' THEN TRY_CAST(value AS DOUBLE) END) AS library FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE area_code = '00000' AND item_code IN ('G1201', 'G1401') AND value IS NOT NULL AND year <= 2021 GROUP BY year ORDER BY year
 ```
 
 ```sql id=zero_trend
-SELECT year, CAST(SUM(CASE WHEN TRY_CAST(g.value AS DOUBLE) = 0 THEN 1 ELSE 0 END) AS INTEGER) AS zero_munis, COUNT(*) AS munis FROM e_stat.ssds.g_municipal_culture g JOIN soumu.code.municipality m ON g.area = m.area_code AND m.is_municipality WHERE g.cat01 = 'G1201' AND g.year >= 2005 AND g.year <= 2021 GROUP BY year ORDER BY year
+SELECT year, CAST(SUM(CASE WHEN TRY_CAST(g.value AS DOUBLE) = 0 THEN 1 ELSE 0 END) AS INTEGER) AS zero_munis, COUNT(*) AS munis FROM e_stat.social_demographic_statistics.culture_and_sports_by_city_annual g JOIN soumu.code.municipalities m ON g.area_code = m.area_code AND m.is_municipality WHERE g.item_code = 'G1201' AND g.year >= 2005 AND g.year <= 2021 GROUP BY year ORDER BY year
 ```
 
 ```sql id=change_mix
-WITH fac AS (SELECT g.area, MAX(CASE WHEN g.cat01 = 'G1201' AND g.year = 2005 THEN TRY_CAST(g.value AS DOUBLE) END) AS k05, MAX(CASE WHEN g.cat01 = 'G1201' AND g.year = 2021 THEN TRY_CAST(g.value AS DOUBLE) END) AS k21, MAX(CASE WHEN g.cat01 = 'G1401' AND g.year = 2005 THEN TRY_CAST(g.value AS DOUBLE) END) AS l05, MAX(CASE WHEN g.cat01 = 'G1401' AND g.year = 2021 THEN TRY_CAST(g.value AS DOUBLE) END) AS l21 FROM e_stat.ssds.g_municipal_culture g JOIN soumu.code.municipality m ON g.area = m.area_code AND m.is_municipality WHERE g.year IN (2005, 2021) GROUP BY g.area) SELECT COUNT(*) AS munis, CAST(SUM(CASE WHEN k21 < k05 THEN 1 ELSE 0 END) AS INTEGER) AS kominkan_decreased, CAST(SUM(CASE WHEN k21 > k05 THEN 1 ELSE 0 END) AS INTEGER) AS kominkan_increased, CAST(SUM(CASE WHEN k21 = k05 THEN 1 ELSE 0 END) AS INTEGER) AS kominkan_unchanged, SUM(CASE WHEN k21 < k05 THEN k05 - k21 ELSE 0 END) AS halls_lost, SUM(CASE WHEN k21 > k05 THEN k21 - k05 ELSE 0 END) AS halls_added, CAST(SUM(CASE WHEN k05 > 0 AND k21 = 0 THEN 1 ELSE 0 END) AS INTEGER) AS became_zero, CAST(SUM(CASE WHEN k21 < k05 AND l21 > l05 THEN 1 ELSE 0 END) AS INTEGER) AS kominkan_down_library_up, CAST(SUM(CASE WHEN k21 = 0 AND l21 = 0 THEN 1 ELSE 0 END) AS INTEGER) AS neither_2021 FROM fac
+WITH fac AS (SELECT g.area_code, MAX(CASE WHEN g.item_code = 'G1201' AND g.year = 2005 THEN TRY_CAST(g.value AS DOUBLE) END) AS k05, MAX(CASE WHEN g.item_code = 'G1201' AND g.year = 2021 THEN TRY_CAST(g.value AS DOUBLE) END) AS k21, MAX(CASE WHEN g.item_code = 'G1401' AND g.year = 2005 THEN TRY_CAST(g.value AS DOUBLE) END) AS l05, MAX(CASE WHEN g.item_code = 'G1401' AND g.year = 2021 THEN TRY_CAST(g.value AS DOUBLE) END) AS l21 FROM e_stat.social_demographic_statistics.culture_and_sports_by_city_annual g JOIN soumu.code.municipalities m ON g.area_code = m.area_code AND m.is_municipality WHERE g.year IN (2005, 2021) GROUP BY g.area_code) SELECT COUNT(*) AS munis, CAST(SUM(CASE WHEN k21 < k05 THEN 1 ELSE 0 END) AS INTEGER) AS kominkan_decreased, CAST(SUM(CASE WHEN k21 > k05 THEN 1 ELSE 0 END) AS INTEGER) AS kominkan_increased, CAST(SUM(CASE WHEN k21 = k05 THEN 1 ELSE 0 END) AS INTEGER) AS kominkan_unchanged, SUM(CASE WHEN k21 < k05 THEN k05 - k21 ELSE 0 END) AS halls_lost, SUM(CASE WHEN k21 > k05 THEN k21 - k05 ELSE 0 END) AS halls_added, CAST(SUM(CASE WHEN k05 > 0 AND k21 = 0 THEN 1 ELSE 0 END) AS INTEGER) AS became_zero, CAST(SUM(CASE WHEN k21 < k05 AND l21 > l05 THEN 1 ELSE 0 END) AS INTEGER) AS kominkan_down_library_up, CAST(SUM(CASE WHEN k21 = 0 AND l21 = 0 THEN 1 ELSE 0 END) AS INTEGER) AS neither_2021 FROM fac
 ```
 
 ```sql id=pref_high
-WITH pref AS (SELECT area_name, MAX(CASE WHEN year = 2005 THEN TRY_CAST(value AS DOUBLE) END) AS k05, MAX(CASE WHEN year = 2021 THEN TRY_CAST(value AS DOUBLE) END) AS k21 FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G1201' AND year IN (2005, 2021) AND area <> '00000' GROUP BY area_name), ranked AS (SELECT area_name, k05, k21, ROUND((k21 - k05) * 100.0 / k05, 1) AS pct, ROW_NUMBER() OVER (ORDER BY (k21 - k05) / k05 DESC, area_name) AS rn FROM pref WHERE k05 > 0) SELECT area_name, k05, k21, pct FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH pref AS (SELECT area_name, MAX(CASE WHEN year = 2005 THEN TRY_CAST(value AS DOUBLE) END) AS k05, MAX(CASE WHEN year = 2021 THEN TRY_CAST(value AS DOUBLE) END) AS k21 FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G1201' AND year IN (2005, 2021) AND area_code <> '00000' GROUP BY area_name), ranked AS (SELECT area_name, k05, k21, ROUND((k21 - k05) * 100.0 / k05, 1) AS pct, ROW_NUMBER() OVER (ORDER BY (k21 - k05) / k05 DESC, area_name) AS rn FROM pref WHERE k05 > 0) SELECT area_name, k05, k21, pct FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=pref_mid
-WITH pref AS (SELECT area_name, MAX(CASE WHEN year = 2005 THEN TRY_CAST(value AS DOUBLE) END) AS k05, MAX(CASE WHEN year = 2021 THEN TRY_CAST(value AS DOUBLE) END) AS k21 FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G1201' AND year IN (2005, 2021) AND area <> '00000' GROUP BY area_name), ranked AS (SELECT area_name, k05, k21, ROUND((k21 - k05) * 100.0 / k05, 1) AS pct, ROW_NUMBER() OVER (ORDER BY (k21 - k05) / k05 DESC, area_name) AS rn FROM pref WHERE k05 > 0) SELECT area_name, k05, k21, pct FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH pref AS (SELECT area_name, MAX(CASE WHEN year = 2005 THEN TRY_CAST(value AS DOUBLE) END) AS k05, MAX(CASE WHEN year = 2021 THEN TRY_CAST(value AS DOUBLE) END) AS k21 FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G1201' AND year IN (2005, 2021) AND area_code <> '00000' GROUP BY area_name), ranked AS (SELECT area_name, k05, k21, ROUND((k21 - k05) * 100.0 / k05, 1) AS pct, ROW_NUMBER() OVER (ORDER BY (k21 - k05) / k05 DESC, area_name) AS rn FROM pref WHERE k05 > 0) SELECT area_name, k05, k21, pct FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=pref_low
-WITH pref AS (SELECT area_name, MAX(CASE WHEN year = 2005 THEN TRY_CAST(value AS DOUBLE) END) AS k05, MAX(CASE WHEN year = 2021 THEN TRY_CAST(value AS DOUBLE) END) AS k21 FROM e_stat.ssds.g_pref_culture WHERE cat01 = 'G1201' AND year IN (2005, 2021) AND area <> '00000' GROUP BY area_name), ranked AS (SELECT area_name, k05, k21, ROUND((k21 - k05) * 100.0 / k05, 1) AS pct, ROW_NUMBER() OVER (ORDER BY (k21 - k05) / k05 DESC, area_name) AS rn FROM pref WHERE k05 > 0) SELECT area_name, k05, k21, pct FROM ranked WHERE rn > 37 ORDER BY rn
+WITH pref AS (SELECT area_name, MAX(CASE WHEN year = 2005 THEN TRY_CAST(value AS DOUBLE) END) AS k05, MAX(CASE WHEN year = 2021 THEN TRY_CAST(value AS DOUBLE) END) AS k21 FROM e_stat.social_demographic_statistics.culture_and_sports_by_prefecture_annual WHERE item_code = 'G1201' AND year IN (2005, 2021) AND area_code <> '00000' GROUP BY area_name), ranked AS (SELECT area_name, k05, k21, ROUND((k21 - k05) * 100.0 / k05, 1) AS pct, ROW_NUMBER() OVER (ORDER BY (k21 - k05) / k05 DESC, area_name) AS rn FROM pref WHERE k05 > 0) SELECT area_name, k05, k21, pct FROM ranked WHERE rn > 37 ORDER BY rn
 ```

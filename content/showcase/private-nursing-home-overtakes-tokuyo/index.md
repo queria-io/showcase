@@ -24,7 +24,7 @@ sources:
   - title: 社会・人口統計体系
     url: https://www.e-stat.go.jp/statistics/00200502
     publisher: 総務省統計局
-agentHint: e_stat.welfare_facility.facility_statistics の有料老人ホームと e_stat.kaigo_service.insurance_facility の介護老人福祉施設の定員を、自分の県と隣接県について2014年から2024年まで並べて出して。75歳以上人口（e_stat.ssds.a_pref_population の A1419）あたりでも比べたい
+agentHint: e_stat.welfare_facility.facilities_by_type_and_prefecture_annual の有料老人ホームと e_stat.long_term_care_services.insurance_facilities_by_city_annual の介護老人福祉施設の定員を、自分の県と隣接県について2014年から2024年まで並べて出して。75歳以上人口（e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual の A1419）あたりでも比べたい
 socialAnnounce: |-
   有料老人ホームと特養の定員を、都道府県別に2014年から2024年まで比べました。
 
@@ -42,8 +42,8 @@ socialAnnounce: |-
 
 | テーブル                               | 使う区分                                                                                                 | 内容                                  |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `welfare_facility.facility_statistics` | 有料老人ホーム（サービス付き高齢者向け住宅以外）、有料老人ホーム（サービス付き高齢者向け住宅であるもの） | 2つを足して有料老人ホームの定員とする |
-| `kaigo_service.insurance_facility`     | 介護老人福祉施設                                                                                         | 定員30人以上の特養の定員              |
+| `welfare_facility.facilities_by_type_and_prefecture_annual` | 有料老人ホーム（サービス付き高齢者向け住宅以外）、有料老人ホーム（サービス付き高齢者向け住宅であるもの） | 2つを足して有料老人ホームの定員とする |
+| `long_term_care_services.insurance_facilities_by_city_annual` | 介護老人福祉施設                                                                                         | 定員30人以上の特養の定員              |
 
 どちらも、全施設から届く基本票の定員（`measure = 'capacity'`、`survey_form = '基本票'`）を使っています。有料老人ホームの定員には、介護職員が常駐する介護付きと、外部の介護サービスを使う住宅型の両方が入っていて、このデータでは分けられません。サービス付き高齢者向け住宅は、食事の提供などで有料老人ホームに当たるものだけが含まれます。
 
@@ -190,7 +190,7 @@ WITH yuryo AS (
     prefecture_code AS pc,
     SUM(value) AS cap,
     SUM(value) FILTER (WHERE facility_type = '有料老人ホーム（サービス付き高齢者向け住宅以外）') AS cap_ex
-  FROM e_stat.welfare_facility.facility_statistics
+  FROM e_stat.welfare_facility.facilities_by_type_and_prefecture_annual
   WHERE facility_type IN ('有料老人ホーム（サービス付き高齢者向け住宅以外）', '有料老人ホーム（サービス付き高齢者向け住宅であるもの）')
     AND measure = 'capacity' AND operator = '総数' AND survey_form = '基本票'
     -- 2017年までは政令指定都市・中核市の施設が県の行と別建てなので、県コードで足し合わせる
@@ -198,15 +198,15 @@ WITH yuryo AS (
     AND survey_year BETWEEN 2014 AND 2024
   GROUP BY ALL
 ), tokuyo AS (
-  SELECT survey_year AS yr, prefecture_code AS pc, prefecture_name AS pref, SUM(value) AS cap
-  FROM e_stat.kaigo_service.insurance_facility
+  SELECT survey_year AS yr, prefecture_code AS pc, prefecture AS pref, SUM(value) AS cap
+  FROM e_stat.long_term_care_services.insurance_facilities_by_city_annual
   WHERE facility_type = '介護老人福祉施設' AND measure = 'capacity' AND survey_form = '基本票'
     AND area_kind = 'prefecture' AND survey_year BETWEEN 2014 AND 2024
   GROUP BY ALL
 ), pop AS (
   SELECT year AS yr, area_name AS pref, TRY_CAST(value AS DOUBLE) AS pop75
-  FROM e_stat.ssds.a_pref_population
-  WHERE cat01 = 'A1419' AND area_name <> '全国' AND year BETWEEN 2014 AND 2024
+  FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual
+  WHERE item_code = 'A1419' AND area_name <> '全国' AND year BETWEEN 2014 AND 2024
 )
 SELECT t.yr AS year, t.pc AS prefecture_code, t.pref, CAST(y.cap AS DOUBLE) AS yuryo, CAST(y.cap_ex AS DOUBLE) AS yuryo_excl_sakoju, CAST(t.cap AS DOUBLE) AS tokuyo, p.pop75
 FROM tokuyo t
@@ -288,7 +288,7 @@ SELECT *, CASE "__series" WHEN 'yuryo_per_1000' THEN 0 WHEN 'tokuyo_per_1000' TH
 
 本記事は厚生労働省の[社会福祉施設等調査](https://www.mhlw.go.jp/toukei/saikin/hw/fukushi/24/index.html)・[介護サービス施設・事業所調査](https://www.mhlw.go.jp/toukei/saikin/hw/kaigo/service24/index.html)と、総務省統計局の[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別データを、2026-10-03時点で集計しています。施設の定員はいずれも各年10月1日現在の値です。
 
-Queriaは、有料老人ホームと特養の定員を収録した2つの調査と人口統計を、列名・単位を統一し、テーブルと列の説明を付けて公開しています。本記事で使った[社会福祉施設等調査のテーブル](/datasets/e_stat/welfare_facility/facility_statistics)と[介護保険施設のテーブル](/datasets/e_stat/kaigo_service/insurance_facility)から、開設を検討している県の定員の推移を確認したり、市区町村ごとに特養の定員を集計したりできます。
+Queriaは、有料老人ホームと特養の定員を収録した2つの調査と人口統計を、列名・単位を統一し、テーブルと列の説明を付けて公開しています。本記事で使った[社会福祉施設等調査のテーブル](/datasets/e_stat/welfare_facility/facilities_by_type_and_prefecture_annual)と[介護保険施設のテーブル](/datasets/e_stat/long_term_care_services/insurance_facilities_by_city_annual)から、開設を検討している県の定員の推移を確認したり、市区町村ごとに特養の定員を集計したりできます。
 
 ```sql id=cross_count
 SELECT

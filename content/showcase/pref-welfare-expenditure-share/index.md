@@ -36,7 +36,7 @@ socialAnnounce: |-
 
 ## 住民1人あたりの民生費の差は、1975年度の4.71倍から2022年度の1.80倍に縮んだ
 
-データは e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別の行政基盤テーブル（`d_pref_administration`）から取得しています。都道府県の普通会計の決算額で、単位は千円です。この記事では次の項目を使います。
+データは e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別の行政基盤テーブル（`administrative_base_by_prefecture_annual`）から取得しています。都道府県の普通会計の決算額で、単位は千円です。この記事では次の項目を使います。
 
 | コード   | 内容                         |
 | -------- | ---------------------------- |
@@ -48,15 +48,15 @@ socialAnnounce: |-
 | D3103034 | 生活保護費（都道府県財政）   |
 | D3103035 | 災害救助費（都道府県財政）   |
 
-民生費は、社会福祉費・老人福祉費・児童福祉費・生活保護費・災害救助費の5つの費目に分かれます。この記事の民生費は、民生費（`D310303`）から災害救助費（`D3103035`）を引いた額です。災害救助費は年度によって大きく増減し、2011〜2016年度は全国の民生費の構成比を0.7〜1.7ポイント押し上げているためです。住民1人あたりの額は、この民生費を同じ年の総人口（`a_pref_population` の `A1101`）で割って計算しています。収録年度は次の表のとおりで、2022年度が最新です。
+民生費は、社会福祉費・老人福祉費・児童福祉費・生活保護費・災害救助費の5つの費目に分かれます。この記事の民生費は、民生費（`D310303`）から災害救助費（`D3103035`）を引いた額です。災害救助費は年度によって大きく増減し、2011〜2016年度は全国の民生費の構成比を0.7〜1.7ポイント押し上げているためです。住民1人あたりの額は、この民生費を同じ年の総人口（`population_and_households_by_prefecture_annual` の `A1101`）で割って計算しています。収録年度は次の表のとおりで、2022年度が最新です。
 
 ```sql id=coverage
 -- 使った項目と収録年度
-SELECT table_name AS "テーブル", cat01 AS "コード", regexp_replace(item_name, '^[A-Z][0-9]+_', '') AS "内容", min_year AS "最初の年度", max_year AS "最後の年度"
-FROM e_stat.ssds.series_coverage
-WHERE (table_name = 'd_pref_administration' AND cat01 IN ('D3103', 'D310303', 'D320303', 'D3203035', 'D3103031', 'D3103032', 'D3103033', 'D3103034', 'D3103035'))
-  OR (table_name = 'a_pref_population' AND cat01 IN ('A1101', 'A1303'))
-ORDER BY table_name DESC, cat01
+SELECT table_name AS "テーブル", item_code AS "コード", regexp_replace(item_name, '^[A-Z][0-9]+_', '') AS "内容", min_year AS "最初の年度", max_year AS "最後の年度"
+FROM e_stat.social_demographic_statistics.series_coverages
+WHERE (table_name = 'administrative_base_by_prefecture_annual' AND item_code IN ('D3103', 'D310303', 'D320303', 'D3203035', 'D3103031', 'D3103032', 'D3103033', 'D3103034', 'D3103035'))
+  OR (table_name = 'population_and_households_by_prefecture_annual' AND item_code IN ('A1101', 'A1303'))
+ORDER BY table_name DESC, item_code
 ```
 
 ```sql id=table_1
@@ -120,23 +120,23 @@ SELECT * FROM coverage
 -- 災害救助費は広島県の1986年度だけ値が無いので0として扱う
 WITH f AS (
   SELECT year, area_name,
-    SUM(CASE WHEN cat01 = 'D3103' THEN TRY_CAST(value AS DOUBLE) END) AS total,
-    SUM(CASE WHEN cat01 = 'D310303' THEN TRY_CAST(value AS DOUBLE) END) AS minsei,
-    COALESCE(SUM(CASE WHEN cat01 = 'D3103035' THEN TRY_CAST(value AS DOUBLE) END), 0) AS disaster,
-    SUM(CASE WHEN cat01 = 'D3103031' THEN TRY_CAST(value AS DOUBLE) END) AS shakai,
-    SUM(CASE WHEN cat01 = 'D3103032' THEN TRY_CAST(value AS DOUBLE) END) AS rojin,
-    SUM(CASE WHEN cat01 = 'D3103033' THEN TRY_CAST(value AS DOUBLE) END) AS jido,
-    SUM(CASE WHEN cat01 = 'D3103034' THEN TRY_CAST(value AS DOUBLE) END) AS hogo
-  FROM e_stat.ssds.d_pref_administration
-  WHERE cat01 IN ('D3103', 'D310303', 'D3103031', 'D3103032', 'D3103033', 'D3103034', 'D3103035')
+    SUM(CASE WHEN item_code = 'D3103' THEN TRY_CAST(value AS DOUBLE) END) AS total,
+    SUM(CASE WHEN item_code = 'D310303' THEN TRY_CAST(value AS DOUBLE) END) AS minsei,
+    COALESCE(SUM(CASE WHEN item_code = 'D3103035' THEN TRY_CAST(value AS DOUBLE) END), 0) AS disaster,
+    SUM(CASE WHEN item_code = 'D3103031' THEN TRY_CAST(value AS DOUBLE) END) AS shakai,
+    SUM(CASE WHEN item_code = 'D3103032' THEN TRY_CAST(value AS DOUBLE) END) AS rojin,
+    SUM(CASE WHEN item_code = 'D3103033' THEN TRY_CAST(value AS DOUBLE) END) AS jido,
+    SUM(CASE WHEN item_code = 'D3103034' THEN TRY_CAST(value AS DOUBLE) END) AS hogo
+  FROM e_stat.social_demographic_statistics.administrative_base_by_prefecture_annual
+  WHERE item_code IN ('D3103', 'D310303', 'D3103031', 'D3103032', 'D3103033', 'D3103034', 'D3103035')
     AND area_name <> '全国' AND year BETWEEN 1975 AND 2022
   GROUP BY year, area_name
 ), p AS (
   SELECT year, area_name,
-    SUM(CASE WHEN cat01 = 'A1101' THEN TRY_CAST(value AS DOUBLE) END) AS pop,
-    SUM(CASE WHEN cat01 = 'A1303' THEN TRY_CAST(value AS DOUBLE) END) AS elderly
-  FROM e_stat.ssds.a_pref_population
-  WHERE cat01 IN ('A1101', 'A1303') AND area_name <> '全国' AND year BETWEEN 1975 AND 2022
+    SUM(CASE WHEN item_code = 'A1101' THEN TRY_CAST(value AS DOUBLE) END) AS pop,
+    SUM(CASE WHEN item_code = 'A1303' THEN TRY_CAST(value AS DOUBLE) END) AS elderly
+  FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual
+  WHERE item_code IN ('A1101', 'A1303') AND area_name <> '全国' AND year BETWEEN 1975 AND 2022
   GROUP BY year, area_name
 )
 SELECT year, area_name, total, minsei, disaster, minsei - disaster AS welfare, total - (minsei - disaster) AS other,
@@ -304,10 +304,10 @@ SELECT * FROM metro_2022
 -- 2022年度の、都道府県と市町村の民生費（どちらも災害救助費を除く）の住民1人あたりの額と順位。表には本文で触れた6府県を出す
 WITH m AS (
   SELECT area_name,
-    SUM(CASE WHEN cat01 = 'D320303' THEN TRY_CAST(value AS DOUBLE) END)
-      - COALESCE(SUM(CASE WHEN cat01 = 'D3203035' THEN TRY_CAST(value AS DOUBLE) END), 0) AS muni
-  FROM e_stat.ssds.d_pref_administration
-  WHERE cat01 IN ('D320303', 'D3203035') AND area_name <> '全国' AND year = 2022
+    SUM(CASE WHEN item_code = 'D320303' THEN TRY_CAST(value AS DOUBLE) END)
+      - COALESCE(SUM(CASE WHEN item_code = 'D3203035' THEN TRY_CAST(value AS DOUBLE) END), 0) AS muni
+  FROM e_stat.social_demographic_statistics.administrative_base_by_prefecture_annual
+  WHERE item_code IN ('D320303', 'D3203035') AND area_name <> '全国' AND year = 2022
   GROUP BY area_name
 ), v AS (
   SELECT b.area_name, b.welfare_pc, m.muni / b.pop / 10 AS muni_pc, (b.welfare + m.muni) / b.pop / 10 AS both_pc
@@ -346,7 +346,7 @@ SELECT * FROM combined_2022
 
 本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別の行政基盤データと人口データを2026年11月16日時点で集計しています。元データは総務省の地方財政状況調査と人口推計・国勢調査で、財政の値は普通会計の年度の決算額、人口は各年10月1日現在の値です。各項目の定義は[項目定義（D 行政基盤）](https://www.e-stat.go.jp/koumoku/koumoku_teigi/D)にあります。
 
-Queria は、社会・人口統計体系のデータを、列名・単位・文字コードを統一し、各列の意味の説明を付けて公開しています。本記事で使った[都道府県別の行政基盤テーブル](/datasets/queria/e_stat/ssds/d_pref_administration)から、自県と他県の民生費を、費目ごとの額や市町村の分を含めた額で、48年度分並べられます。
+Queria は、社会・人口統計体系のデータを、列名・単位・文字コードを統一し、各列の意味の説明を付けて公開しています。本記事で使った[都道府県別の行政基盤テーブル](/datasets/queria/e_stat/social_demographic_statistics/administrative_base_by_prefecture_annual)から、自県と他県の民生費を、費目ごとの額や市町村の分を含めた額で、48年度分並べられます。
 
 ```sql id=national
 -- 全国（47都道府県の合計）の構成比と住民1人あたり民生費。災害救助費を含めた構成比も並べる（プロットはしない）
@@ -375,9 +375,9 @@ ORDER BY measure, year
 
 ```sql id=municipal
 -- 47都道府県の合計で、市町村の民生費（D320303）が都道府県の民生費（D310303 から災害救助費を除く）の何倍か（プロットはしない）
-SELECT year, ROUND(SUM(CASE WHEN cat01 = 'D320303' THEN TRY_CAST(value AS DOUBLE) END) / (SUM(CASE WHEN cat01 = 'D310303' THEN TRY_CAST(value AS DOUBLE) END) - COALESCE(SUM(CASE WHEN cat01 = 'D3103035' THEN TRY_CAST(value AS DOUBLE) END), 0)), 2) AS municipal_to_pref
-FROM e_stat.ssds.d_pref_administration
-WHERE cat01 IN ('D310303', 'D3103035', 'D320303') AND area_name <> '全国' AND year BETWEEN 1975 AND 2022
+SELECT year, ROUND(SUM(CASE WHEN item_code = 'D320303' THEN TRY_CAST(value AS DOUBLE) END) / (SUM(CASE WHEN item_code = 'D310303' THEN TRY_CAST(value AS DOUBLE) END) - COALESCE(SUM(CASE WHEN item_code = 'D3103035' THEN TRY_CAST(value AS DOUBLE) END), 0)), 2) AS municipal_to_pref
+FROM e_stat.social_demographic_statistics.administrative_base_by_prefecture_annual
+WHERE item_code IN ('D310303', 'D3103035', 'D320303') AND area_name <> '全国' AND year BETWEEN 1975 AND 2022
 GROUP BY year ORDER BY year
 ```
 

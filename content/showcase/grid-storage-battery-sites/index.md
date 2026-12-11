@@ -41,7 +41,7 @@ socialAnnounce: |-
 大きな区分は水力・火力・原子力・新エネルギー等・その他の5つで、蓄電池は「新エネルギー等」の内訳として風力・太陽光・地熱と並んでいます。次の表の6行のうち、太陽光・風力・蓄電池はこの内訳にあたるので、水力・火力・原子力と合計しても都道府県の発電所総数にはなりません。蓄電池の収録は2023年4月分から始まり、それより前の月には欄そのものがありません。
 
 ```sql id=table_1
-SELECT '水力' AS '電源', SUM(hydro_plants) AS '箇所数', ROUND(SUM(hydro_capacity_kw)) AS '最大出力(kW)' FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month = '202606' UNION ALL SELECT '火力', SUM(thermal_plants), ROUND(SUM(thermal_capacity_kw)) FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month = '202606' UNION ALL SELECT '原子力', SUM(nuclear_plants), ROUND(SUM(nuclear_capacity_kw)) FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month = '202606' UNION ALL SELECT '太陽光', SUM(solar_plants), ROUND(SUM(solar_capacity_kw)) FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month = '202606' UNION ALL SELECT '風力', SUM(wind_plants), ROUND(SUM(wind_capacity_kw)) FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month = '202606' UNION ALL SELECT '蓄電池', SUM(storage_battery_plants), ROUND(SUM(storage_battery_capacity_kw)) FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month = '202606'
+SELECT '水力' AS '電源', SUM(hydro_plants) AS '箇所数', ROUND(SUM(hydro_capacity_kw)) AS '最大出力(kW)' FROM enecho.electric_power.power_plants_by_prefecture_monthly WHERE year_month = '202606' UNION ALL SELECT '火力', SUM(thermal_plants), ROUND(SUM(thermal_capacity_kw)) FROM enecho.electric_power.power_plants_by_prefecture_monthly WHERE year_month = '202606' UNION ALL SELECT '原子力', SUM(nuclear_plants), ROUND(SUM(nuclear_capacity_kw)) FROM enecho.electric_power.power_plants_by_prefecture_monthly WHERE year_month = '202606' UNION ALL SELECT '太陽光', SUM(solar_plants), ROUND(SUM(solar_capacity_kw)) FROM enecho.electric_power.power_plants_by_prefecture_monthly WHERE year_month = '202606' UNION ALL SELECT '風力', SUM(wind_plants), ROUND(SUM(wind_capacity_kw)) FROM enecho.electric_power.power_plants_by_prefecture_monthly WHERE year_month = '202606' UNION ALL SELECT '蓄電池', SUM(storage_battery_plants), ROUND(SUM(storage_battery_capacity_kw)) FROM enecho.electric_power.power_plants_by_prefecture_monthly WHERE year_month = '202606'
 ```
 
 ```spec
@@ -158,7 +158,7 @@ SELECT '水力' AS '電源', SUM(hydro_plants) AS '箇所数', ROUND(SUM(hydro_c
         "from": "pref_capacity"
       },
       "x": "mw",
-      "y": "pref_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -174,7 +174,7 @@ SELECT '水力' AS '電源', SUM(hydro_plants) AS '箇所数', ROUND(SUM(hydro_c
         "from": "pref_capacity"
       },
       "x": "mw",
-      "y": "pref_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -197,7 +197,7 @@ SELECT '水力' AS '電源', SUM(hydro_plants) AS '箇所数', ROUND(SUM(hydro_c
 この4道県の割合は、大きな設備が加わった2025年9〜10月を経て、10月から2026年4月までは66.9〜70.7%で推移していましたが、5月に66.3%、6月に60.2%へ下がりました。4月から6月の2か月で全国の最大出力は252,840kW増え、そのうち山口県が99,900kW、福島県が68,465kW、青森県が42,275kWを占めます。宮城県と北海道は、この2か月で出力がわずかに減っています。
 
 ```sql id=recent_change
-SELECT a.pref_name AS "都道府県", CAST(b.storage_battery_plants AS INTEGER) AS "箇所数（2026年4月）", CAST(a.storage_battery_plants AS INTEGER) AS "箇所数（2026年6月）", CAST(b.storage_battery_capacity_kw AS DOUBLE) AS "最大出力kW（2026年4月）", CAST(a.storage_battery_capacity_kw AS DOUBLE) AS "最大出力kW（2026年6月）", CAST(a.storage_battery_capacity_kw - b.storage_battery_capacity_kw AS DOUBLE) AS "増減kW" FROM enecho.electric_power.power_plants_by_prefecture a JOIN enecho.electric_power.power_plants_by_prefecture b ON a.pref_name = b.pref_name WHERE a.year_month = '202606' AND b.year_month = '202604' AND a.storage_battery_capacity_kw != b.storage_battery_capacity_kw ORDER BY "増減kW" DESC
+SELECT a.prefecture AS "都道府県", CAST(b.storage_battery_plants AS INTEGER) AS "箇所数（2026年4月）", CAST(a.storage_battery_plants AS INTEGER) AS "箇所数（2026年6月）", CAST(b.storage_battery_capacity_kw AS DOUBLE) AS "最大出力kW（2026年4月）", CAST(a.storage_battery_capacity_kw AS DOUBLE) AS "最大出力kW（2026年6月）", CAST(a.storage_battery_capacity_kw - b.storage_battery_capacity_kw AS DOUBLE) AS "増減kW" FROM enecho.electric_power.power_plants_by_prefecture_monthly a JOIN enecho.electric_power.power_plants_by_prefecture_monthly b ON a.prefecture = b.prefecture WHERE a.year_month = '202606' AND b.year_month = '202604' AND a.storage_battery_capacity_kw != b.storage_battery_capacity_kw ORDER BY "増減kW" DESC
 ```
 
 ```sql id=table_2
@@ -232,7 +232,7 @@ SELECT * FROM recent_change
         "from": "single_site"
       },
       "x": "kw",
-      "y": "pref_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -270,7 +270,7 @@ SELECT * FROM recent_change
       },
       "geometry": "geojson",
       "fill": "plants",
-      "label": "pref_name",
+      "label": "prefecture",
       "name": "箇所数"
     }
   ],
@@ -294,24 +294,24 @@ SELECT * FROM recent_change
 
 本記事は資源エネルギー庁の[電力調査統計](https://www.enecho.meti.go.jp/statistics/electric_power/ep002/)の都道府県別・電源種別の発電所数と最大出力を、2026年10月18日時点で集計しています。対象は蓄電池の収録が始まった2023年4月分から2026年6月分までで、数値は各月時点の記録です。
 
-Queriaは、電力調査統計の電源種別ごとの箇所数と最大出力を列にし、都道府県の境界データと結合できる形で、テーブルと列の説明をつけて公開しています。本記事で使った[都道府県別の発電所数・最大出力テーブル](/datasets/queria/enecho/electric_power/power_plants_by_prefecture)から、自分の自治体が属する県の推移を確認したり、近隣の県と比較したりできます。
+Queriaは、電力調査統計の電源種別ごとの箇所数と最大出力を列にし、都道府県の境界データと結合できる形で、テーブルと列の説明をつけて公開しています。本記事で使った[都道府県別の発電所数・最大出力テーブル](/datasets/queria/enecho/electric_power/power_plants_by_prefecture_monthly)から、自分の自治体が属する県の推移を確認したり、近隣の県と比較したりできます。
 
 ```sql id=trend
-SELECT CAST(year AS DOUBLE) + CAST(month - 1 AS DOUBLE) / 12 AS t, printf('%d年%d月', year, month) AS label, CAST(SUM(COALESCE(storage_battery_plants, 0)) AS INTEGER) AS plants, CAST(SUM(COALESCE(storage_battery_capacity_kw, 0)) AS DOUBLE) / 1000 AS mw, CAST(COUNT(*) FILTER (WHERE storage_battery_plants != 0) AS INTEGER) AS prefs_with_sites, ROUND(CAST(100 AS DOUBLE) * SUM(storage_battery_capacity_kw) FILTER (WHERE pref_name IN ('鹿児島県', '宮崎県', '宮城県', '北海道')) / SUM(storage_battery_capacity_kw), 1) AS top4_capacity_pct FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month BETWEEN '202304' AND '202606' GROUP BY t, label ORDER BY t
+SELECT CAST(year AS DOUBLE) + CAST(month - 1 AS DOUBLE) / 12 AS t, printf('%d年%d月', year, month) AS label, CAST(SUM(COALESCE(storage_battery_plants, 0)) AS INTEGER) AS plants, CAST(SUM(COALESCE(storage_battery_capacity_kw, 0)) AS DOUBLE) / 1000 AS mw, CAST(COUNT(*) FILTER (WHERE storage_battery_plants != 0) AS INTEGER) AS prefs_with_sites, ROUND(CAST(100 AS DOUBLE) * SUM(storage_battery_capacity_kw) FILTER (WHERE prefecture IN ('鹿児島県', '宮崎県', '宮城県', '北海道')) / SUM(storage_battery_capacity_kw), 1) AS top4_capacity_pct FROM enecho.electric_power.power_plants_by_prefecture_monthly WHERE year_month BETWEEN '202304' AND '202606' GROUP BY t, label ORDER BY t
 ```
 
 ```sql id=concentration
-WITH latest AS (SELECT pref_name, COALESCE(storage_battery_plants, 0) AS n, CAST(COALESCE(storage_battery_capacity_kw, 0) AS DOUBLE) AS kw FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month = '202606'), r AS (SELECT pref_name, n, kw, ROW_NUMBER() OVER (ORDER BY kw DESC, pref_name) AS rn FROM latest) SELECT CAST(COUNT(*) FILTER (WHERE n != 0) AS INTEGER) AS prefs_with_sites, CAST(COUNT(*) FILTER (WHERE n = 0 AND kw != 0) AS INTEGER) AS prefs_capacity_only, CAST(COUNT(*) FILTER (WHERE n = 0 AND kw = 0) AS INTEGER) AS prefs_none, CAST(SUM(n) AS INTEGER) AS total_plants, ROUND(SUM(kw), 0) AS total_kw, CAST(SUM(n) FILTER (WHERE rn BETWEEN 1 AND 4) AS INTEGER) AS top4_plants, ROUND(SUM(kw) FILTER (WHERE rn BETWEEN 1 AND 4), 0) AS top4_kw, ROUND(CAST(100 AS DOUBLE) * SUM(kw) FILTER (WHERE rn BETWEEN 1 AND 4) / SUM(kw), 1) AS top4_capacity_pct, ROUND(CAST(100 AS DOUBLE) * SUM(n) FILTER (WHERE rn BETWEEN 1 AND 4) / SUM(n), 1) AS top4_plants_pct FROM r
+WITH latest AS (SELECT prefecture, COALESCE(storage_battery_plants, 0) AS n, CAST(COALESCE(storage_battery_capacity_kw, 0) AS DOUBLE) AS kw FROM enecho.electric_power.power_plants_by_prefecture_monthly WHERE year_month = '202606'), r AS (SELECT prefecture, n, kw, ROW_NUMBER() OVER (ORDER BY kw DESC, prefecture) AS rn FROM latest) SELECT CAST(COUNT(*) FILTER (WHERE n != 0) AS INTEGER) AS prefs_with_sites, CAST(COUNT(*) FILTER (WHERE n = 0 AND kw != 0) AS INTEGER) AS prefs_capacity_only, CAST(COUNT(*) FILTER (WHERE n = 0 AND kw = 0) AS INTEGER) AS prefs_none, CAST(SUM(n) AS INTEGER) AS total_plants, ROUND(SUM(kw), 0) AS total_kw, CAST(SUM(n) FILTER (WHERE rn BETWEEN 1 AND 4) AS INTEGER) AS top4_plants, ROUND(SUM(kw) FILTER (WHERE rn BETWEEN 1 AND 4), 0) AS top4_kw, ROUND(CAST(100 AS DOUBLE) * SUM(kw) FILTER (WHERE rn BETWEEN 1 AND 4) / SUM(kw), 1) AS top4_capacity_pct, ROUND(CAST(100 AS DOUBLE) * SUM(n) FILTER (WHERE rn BETWEEN 1 AND 4) / SUM(n), 1) AS top4_plants_pct FROM r
 ```
 
 ```sql id=pref_capacity
-SELECT pref_name, CAST(storage_battery_plants AS INTEGER) AS plants, CAST(storage_battery_capacity_kw AS DOUBLE) / 1000 AS mw, CAST(storage_battery_plants AS VARCHAR) || 'か所' AS site_label FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month = '202606' AND storage_battery_plants != 0 ORDER BY mw ASC
+SELECT prefecture, CAST(storage_battery_plants AS INTEGER) AS plants, CAST(storage_battery_capacity_kw AS DOUBLE) / 1000 AS mw, CAST(storage_battery_plants AS VARCHAR) || 'か所' AS site_label FROM enecho.electric_power.power_plants_by_prefecture_monthly WHERE year_month = '202606' AND storage_battery_plants != 0 ORDER BY mw ASC
 ```
 
 ```sql id=single_site
-SELECT pref_name, CAST(storage_battery_capacity_kw AS DOUBLE) AS kw FROM enecho.electric_power.power_plants_by_prefecture WHERE year_month = '202606' AND storage_battery_plants = 1 ORDER BY kw ASC
+SELECT prefecture, CAST(storage_battery_capacity_kw AS DOUBLE) AS kw FROM enecho.electric_power.power_plants_by_prefecture_monthly WHERE year_month = '202606' AND storage_battery_plants = 1 ORDER BY kw ASC
 ```
 
 ```sql id=pref_map
-SELECT ST_AsGeoJSON(ST_Simplify(b.geometry, 0.01)) AS geojson, CAST(p.storage_battery_plants AS INTEGER) AS plants, b.prefecture_name AS pref_name FROM nlftp.boundary.prefecture b JOIN enecho.electric_power.power_plants_by_prefecture p ON b.prefecture_name = p.pref_name WHERE p.year_month = '202606' AND p.storage_battery_plants != 0
+SELECT ST_AsGeoJSON(ST_Simplify(b.geometry, 0.01)) AS geojson, CAST(p.storage_battery_plants AS INTEGER) AS plants, b.prefecture AS prefecture FROM nlftp.boundary.prefectures b JOIN enecho.electric_power.power_plants_by_prefecture_monthly p ON b.prefecture = p.prefecture WHERE p.year_month = '202606' AND p.storage_battery_plants != 0
 ```

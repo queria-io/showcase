@@ -41,14 +41,14 @@ socialAnnounce: |-
 
 ## 実質公債費比率は18%以上で地方債の発行に許可が要る
 
-データは e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の市区町村別の行政基盤テーブル（`d_municipal_administration`）から取っています。市区町村の財政について、次の指標が収録されています。
+データは e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の市区町村別の行政基盤テーブル（`administrative_base_by_city_annual`）から取っています。市区町村の財政について、次の指標が収録されています。
 
 ```sql id=coverage
 -- 市区町村財政（D22xx）の指標と収録年度
-SELECT cat01 AS "コード", regexp_replace(item_name, '^D[0-9]+_', '') AS "内容", min_year AS "最初の年度", max_year AS "最後の年度"
-FROM e_stat.ssds.series_coverage
-WHERE table_name = 'd_municipal_administration' AND cat01 LIKE 'D22%'
-ORDER BY cat01
+SELECT item_code AS "コード", regexp_replace(item_name, '^D[0-9]+_', '') AS "内容", min_year AS "最初の年度", max_year AS "最後の年度"
+FROM e_stat.social_demographic_statistics.series_coverages
+WHERE table_name = 'administrative_base_by_city_annual' AND item_code LIKE 'D22%'
+ORDER BY item_code
 ```
 
 ```sql id=table_1
@@ -134,12 +134,12 @@ SELECT * FROM coverage
 ```sql id=up_down
 -- 前年度と比べて実質公債費比率を上げた・変わらない・下げた団体の数（両年度に値がある団体）
 WITH base AS (
-  SELECT area, year, MAX(TRY_CAST(value AS DOUBLE)) AS v
-  FROM e_stat.ssds.d_municipal_administration
-  WHERE cat01 = 'D2211' AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'
-  GROUP BY area, year
+  SELECT area_code, year, MAX(TRY_CAST(value AS DOUBLE)) AS v
+  FROM e_stat.social_demographic_statistics.administrative_base_by_city_annual
+  WHERE item_code = 'D2211' AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'
+  GROUP BY area_code, year
 ), d AS (
-  SELECT year, v - LAG(v) OVER (PARTITION BY area ORDER BY year) AS dv
+  SELECT year, v - LAG(v) OVER (PARTITION BY area_code ORDER BY year) AS dv
   FROM base
   WHERE v IS NOT NULL
 )
@@ -222,16 +222,16 @@ SELECT year AS "年度", up AS "上げた", same AS "変わらない", down AS "
 ```sql id=quintile
 -- 2014年度の比率で5組に分け、2016年度から2021年度の変化と、比率を上げた団体の数を比べる
 WITH base AS (
-  SELECT area, year, MAX(TRY_CAST(value AS DOUBLE)) AS v
-  FROM e_stat.ssds.d_municipal_administration
-  WHERE cat01 = 'D2211' AND year IN (2014, 2016, 2021) AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'
-  GROUP BY area, year
+  SELECT area_code, year, MAX(TRY_CAST(value AS DOUBLE)) AS v
+  FROM e_stat.social_demographic_statistics.administrative_base_by_city_annual
+  WHERE item_code = 'D2211' AND year IN (2014, 2016, 2021) AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'
+  GROUP BY area_code, year
 ), w AS (
-  SELECT area, MAX(v) FILTER (WHERE year = 2014) AS v14, MAX(v) FILTER (WHERE year = 2016) AS v16, MAX(v) FILTER (WHERE year = 2021) AS v21
+  SELECT area_code, MAX(v) FILTER (WHERE year = 2014) AS v14, MAX(v) FILTER (WHERE year = 2016) AS v16, MAX(v) FILTER (WHERE year = 2021) AS v21
   FROM base
-  GROUP BY area
+  GROUP BY area_code
 ), g AS (
-  SELECT *, NTILE(5) OVER (ORDER BY v14, area) AS q
+  SELECT *, NTILE(5) OVER (ORDER BY v14, area_code) AS q
   FROM w
   WHERE v14 IS NOT NULL AND v16 IS NOT NULL AND v21 IS NOT NULL
 )
@@ -287,8 +287,8 @@ SELECT * FROM quintile
 
 ```sql id=yubari
 SELECT year, MAX(TRY_CAST(value AS DOUBLE)) AS ratio
-FROM e_stat.ssds.d_municipal_administration
-WHERE cat01 = 'D2211' AND year BETWEEN 2008 AND 2021 AND area_name = '北海道 夕張市'
+FROM e_stat.social_demographic_statistics.administrative_base_by_city_annual
+WHERE item_code = 'D2211' AND year BETWEEN 2008 AND 2021 AND area_name = '北海道 夕張市'
 GROUP BY year
 ORDER BY year
 ```
@@ -333,10 +333,10 @@ SELECT year AS "年度", ratio AS "夕張市の実質公債費比率(%)" FROM yu
 ```sql id=pref_base
 -- 都道府県ごとの市区町村の単純平均（2021年度）
 WITH base AS (
-  SELECT split_part(area_name, ' ', 1) AS pref, area, MAX(TRY_CAST(value AS DOUBLE)) AS v
-  FROM e_stat.ssds.d_municipal_administration
-  WHERE year = 2021 AND cat01 = 'D2211' AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'
-  GROUP BY pref, area
+  SELECT split_part(area_name, ' ', 1) AS pref, area_code, MAX(TRY_CAST(value AS DOUBLE)) AS v
+  FROM e_stat.social_demographic_statistics.administrative_base_by_city_annual
+  WHERE year = 2021 AND item_code = 'D2211' AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'
+  GROUP BY pref, area_code
 )
 SELECT pref, COUNT(v) AS n, ROUND(AVG(v), 2) AS v
 FROM base
@@ -367,14 +367,14 @@ SELECT * FROM pref_rank WHERE "順位" <= 5 OR "順位" >= 43
 ```sql id=fi_group
 -- 2021年度の財政力指数の区分ごとの実質公債費比率
 WITH d AS (
-  SELECT area, cat01, MAX(TRY_CAST(value AS DOUBLE)) AS v
-  FROM e_stat.ssds.d_municipal_administration
-  WHERE year = 2021 AND cat01 IN ('D2201', 'D2211') AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'
-  GROUP BY area, cat01
+  SELECT area_code, item_code, MAX(TRY_CAST(value AS DOUBLE)) AS v
+  FROM e_stat.social_demographic_statistics.administrative_base_by_city_annual
+  WHERE year = 2021 AND item_code IN ('D2201', 'D2211') AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'
+  GROUP BY area_code, item_code
 ), w AS (
-  SELECT area, MAX(v) FILTER (WHERE cat01 = 'D2201') AS fi, MAX(v) FILTER (WHERE cat01 = 'D2211') AS r
+  SELECT area_code, MAX(v) FILTER (WHERE item_code = 'D2201') AS fi, MAX(v) FILTER (WHERE item_code = 'D2211') AS r
   FROM d
-  GROUP BY area
+  GROUP BY area_code
 )
 SELECT CASE WHEN fi < 0.3 THEN '0.3未満' WHEN fi < 0.5 THEN '0.3以上0.5未満' WHEN fi < 0.7 THEN '0.5以上0.7未満' WHEN fi < 1.0 THEN '0.7以上1.0未満' ELSE '1.0以上' END AS "財政力指数",
   COUNT(*) AS "団体数", ROUND(AVG(r), 2) AS "実質公債費比率の平均(%)", ROUND(MEDIAN(r), 2) AS "中央値(%)"
@@ -428,14 +428,14 @@ SELECT * FROM fi_group
 ```sql id=stock
 -- 将来負担比率（D2212）に値が無く、同じ年度の実質公債費比率（D2211）には値がある団体を「算定されなかった団体」として数える
 WITH b AS (
-  SELECT area, year, cat01, MAX(TRY_CAST(value AS DOUBLE)) AS v
-  FROM e_stat.ssds.d_municipal_administration
-  WHERE cat01 IN ('D2211', 'D2212') AND year BETWEEN 2011 AND 2021 AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'
-  GROUP BY area, year, cat01
+  SELECT area_code, year, item_code, MAX(TRY_CAST(value AS DOUBLE)) AS v
+  FROM e_stat.social_demographic_statistics.administrative_base_by_city_annual
+  WHERE item_code IN ('D2211', 'D2212') AND year BETWEEN 2011 AND 2021 AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'
+  GROUP BY area_code, year, item_code
 ), w AS (
-  SELECT area, year, MAX(v) FILTER (WHERE cat01 = 'D2211') AS r, MAX(v) FILTER (WHERE cat01 = 'D2212') AS f
+  SELECT area_code, year, MAX(v) FILTER (WHERE item_code = 'D2211') AS r, MAX(v) FILTER (WHERE item_code = 'D2212') AS f
   FROM b
-  GROUP BY area, year
+  GROUP BY area_code, year
 )
 SELECT year, COUNT(*) AS n,
   COUNT(*) FILTER (WHERE f IS NULL AND r IS NOT NULL) AS no_burden,
@@ -469,15 +469,15 @@ SELECT year AS "年度", no_burden AS "算定されなかった団体", with_bur
 
 本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の市区町村別の行政基盤データを 2026-11-10 時点で集計しています。元データは総務省の地方財政状況調査で、数値はすべて年度の値です。2021年度に実質公債費比率が18%以上の市区町村が1団体であることは、[令和5年版 地方財政白書](https://www.soumu.go.jp/menu_seisaku/hakusyo/chihou/r05data/2023data/r05czb01-09.html)の記述と一致します。
 
-Queriaは、e-Statの社会・人口統計体系の列名・単位・文字コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[市区町村別の行政基盤テーブル](/datasets/queria/e_stat/ssds/d_municipal_administration)から、自分の市町村と財政力の近い団体の比率の推移を確認できます。
+Queriaは、e-Statの社会・人口統計体系の列名・単位・文字コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[市区町村別の行政基盤テーブル](/datasets/queria/e_stat/social_demographic_statistics/administrative_base_by_city_annual)から、自分の市町村と財政力の近い団体の比率の推移を確認できます。
 
 ```sql id=debt_trend
 -- 市区町村（政令市の行政区と特別区部の合計行を除く1,741団体）の実質公債費比率の平均・中央値と、18%以上・25%以上の団体数
 WITH base AS (
-  SELECT area, year, MAX(TRY_CAST(value AS DOUBLE)) AS v
-  FROM e_stat.ssds.d_municipal_administration
-  WHERE cat01 = 'D2211' AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'
-  GROUP BY area, year
+  SELECT area_code, year, MAX(TRY_CAST(value AS DOUBLE)) AS v
+  FROM e_stat.social_demographic_statistics.administrative_base_by_city_annual
+  WHERE item_code = 'D2211' AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'
+  GROUP BY area_code, year
 )
 SELECT year, COUNT(v) AS n, ROUND(AVG(v), 2) AS avg_ratio, ROUND(AVG(v) - LAG(AVG(v)) OVER (ORDER BY year), 2) AS change_from_prev, MEDIAN(v) AS median_ratio,
   COUNT(*) FILTER (WHERE v >= 18) AS n18, COUNT(*) FILTER (WHERE v >= 25) AS n25
@@ -488,9 +488,9 @@ ORDER BY year
 ```
 
 ```sql id=debt_map
-SELECT p.prefecture_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, a.v AS value
-FROM nlftp.boundary.prefecture p
-JOIN pref_base a ON p.prefecture_name = a.pref
+SELECT p.prefecture AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, a.v AS value
+FROM nlftp.boundary.prefectures p
+JOIN pref_base a ON p.prefecture = a.pref
 ```
 
 

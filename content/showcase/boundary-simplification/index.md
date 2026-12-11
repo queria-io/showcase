@@ -52,7 +52,7 @@ socialAnnounce: |-
 
 頂点を間引いた後の13MB の大部分は、間引いても残る大量の小島のポリゴン（各3〜4頂点）です。小島の除去を組み合わせると、13MB から3.6MB に減ります。
 
-次の地図は、頂点の間引きだけを適用したものです。本土の海岸線は滑らかになっていますが、小島や岩礁が大量の点として残っています。この比較では、間引きのみの `prefecture_thinned` と最終版の `prefecture` を同じ縮尺・同じ中心座標で並べ、差が処理の違いだけになるようにしています。
+次の地図は、頂点の間引きだけを適用したものです。本土の海岸線は滑らかになっていますが、小島や岩礁が大量の点として残っています。この比較では、間引きのみの `prefectures_thinned` と最終版の `prefecture` を同じ縮尺・同じ中心座標で並べ、差が処理の違いだけになるようにしています。
 
 ```spec
 {
@@ -137,7 +137,7 @@ socialAnnounce: |-
 
 ## 政令指定都市の区を市に統合したテーブルもある
 
-`nlftp.boundary.municipality` は、政令指定都市の区（横浜市鶴見区、横浜市神奈川区など）を個別に持っています。市の単位で集計したい場合のために、区を統合した `nlftp.boundary.designated_city` も提供しています。東京23区（特別区）は独立した地方公共団体なので統合していません。
+`nlftp.boundary.municipalities` は、政令指定都市の区（横浜市鶴見区、横浜市神奈川区など）を個別に持っています。市の単位で集計したい場合のために、区を統合した `nlftp.boundary.municipalities_wards_merged` も提供しています。東京23区（特別区）は独立した地方公共団体なので統合していません。
 
 ```spec
 {
@@ -165,13 +165,13 @@ socialAnnounce: |-
 - 頂点の間引き（ST_CoverageSimplify）で95%を削減し、小島の除去で残りの13MB を3.6MB にした
 - `ST_SimplifyPreserveTopology` は各ポリゴンを独立に簡素化するので、隣接する市区町村の共有境界がずれる。`ST_CoverageSimplify` を使い、共有境界を同じ形に保った
 - 海岸線の細部と極小の小島は除去しているので、面積の計算や海岸線に沿った空間分析には使えない。塗り分け地図には十分な精度で、原データ（raw/stg）はフル解像度で保持している
-- `nlftp.boundary.prefecture`（47都道府県）、`nlftp.boundary.municipality`（1,898市区町村、政令市の区を含む）、`nlftp.boundary.designated_city`（1,747市区町村、政令市の区を市に統合）として、すべての記事から参照できる
+- `nlftp.boundary.prefectures`（47都道府県）、`nlftp.boundary.municipalities`（1,898市区町村、政令市の区を含む）、`nlftp.boundary.municipalities_wards_merged`（1,747市区町村、政令市の区を市に統合）として、すべての記事から参照できる
 
 ## データの出典
 
 本記事は、国土交通省の国土数値情報[行政区域データ（N03）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html)を Queria が取り込んで簡素化した `nlftp.boundary` スキーマのテーブルを使っています。地図とサイズの数値は2026年7月11日時点のデータに基づいています。
 
-Queria は、小島の除去とカバレッジ簡素化を済ませた[市区町村の境界データ](/datasets/queria/nlftp/boundary/municipality)を、列の意味の説明を付けて公開しています。自分で簡素化の処理を組まずに、地図の塗り分けや空間集計に使えます。
+Queria は、小島の除去とカバレッジ簡素化を済ませた[市区町村の境界データ](/datasets/queria/nlftp/boundary/municipalities)を、列の意味の説明を付けて公開しています。自分で簡素化の処理を組まずに、地図の塗り分けや空間集計に使えます。
 
 ## 参考
 
@@ -179,17 +179,17 @@ Queria は、小島の除去とカバレッジ簡素化を済ませた[市区町
 - [smartnews-smri/japan-topography](https://github.com/smartnews-smri/japan-topography): TopoJSON の共有アーク構造で隣接境界の一貫性を保持。Queria では同じ考え方を DuckDB の `ST_CoverageSimplify` で再現した
 
 ```sql id=thinned_pref
-SELECT prefecture_name AS pref_name, ST_AsGeoJSON(geometry) AS geojson, 1 AS z_val FROM nlftp.boundary.prefecture_thinned
+SELECT prefecture AS pref_name, ST_AsGeoJSON(geometry) AS geojson, 1 AS z_val FROM nlftp.boundary.prefectures_thinned
 ```
 
 ```sql id=simplified_pref
-SELECT prefecture_name AS pref_name, ST_AsGeoJSON(geometry) AS geojson, 1 AS z_val FROM nlftp.boundary.prefecture
+SELECT prefecture AS pref_name, ST_AsGeoJSON(geometry) AS geojson, 1 AS z_val FROM nlftp.boundary.prefectures
 ```
 
 ```sql id=kanagawa_muni
-SELECT city_name AS name, ST_AsGeoJSON(geometry) AS geojson, 1 AS z_val FROM nlftp.boundary.municipality WHERE prefecture_code = '14'
+SELECT city_and_county AS name, ST_AsGeoJSON(geometry) AS geojson, 1 AS z_val FROM nlftp.boundary.municipalities WHERE prefecture_code = '14'
 ```
 
 ```sql id=kanagawa_designated
-SELECT city_name AS name, ST_AsGeoJSON(geometry) AS geojson, 1 AS z_val FROM nlftp.boundary.designated_city WHERE prefecture_code = '14'
+SELECT city_and_county AS name, ST_AsGeoJSON(geometry) AS geojson, 1 AS z_val FROM nlftp.boundary.municipalities_wards_merged WHERE prefecture_code = '14'
 ```

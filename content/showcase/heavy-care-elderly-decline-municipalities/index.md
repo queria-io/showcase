@@ -38,7 +38,7 @@ socialAnnounce: |-
 
 ## 全国の要介護3以上は、2024年度に初めて前年度を下回った
 
-介護保険事業状況報告は、保険者（市町村や、複数の市町村でつくる広域連合）ごとに、要介護認定を受けた人の数を年度末（翌年の3月末）時点で集計しています。Queria の[要介護認定者数のテーブル](/datasets/queria/e_stat/kaigo_insurance/certified_persons)では、認定者を次の区分で集計できます。
+介護保険事業状況報告は、保険者（市町村や、複数の市町村でつくる広域連合）ごとに、要介護認定を受けた人の数を年度末（翌年の3月末）時点で集計しています。Queria の[要介護認定者数のテーブル](/datasets/queria/e_stat/long_term_care_insurance/certified_persons_by_insurer_annual)では、認定者を次の区分で集計できます。
 
 | 列                 | 値                                                               |
 | ------------------ | ---------------------------------------------------------------- |
@@ -216,7 +216,7 @@ socialAnnounce: |-
 -- 単独で保険者を務め、2010〜2024年度の数字がすべてそろう市町村の、65歳以上の要介護3〜5の認定者数
 WITH c AS (
   SELECT area_code, fiscal_year, SUM(value) AS v
-  FROM e_stat.kaigo_insurance.certified_persons
+  FROM e_stat.long_term_care_insurance.certified_persons_by_insurer_annual
   WHERE insurer_kind = 'municipality' AND area_code IS NOT NULL
     AND insured_category = '第1号被保険者' AND age_group IS NULL
     AND care_level IN ('要介護3', '要介護4', '要介護5')
@@ -272,7 +272,7 @@ SELECT * FROM by_size
 SELECT city_code, year,
   SUM(population) FILTER (WHERE age_from >= 85) AS p85,
   SUM(population) FILTER (WHERE age_from BETWEEN 75 AND 84) AS p75
-FROM ipss.regional_projection.population
+FROM ipss.regional_projection.population_by_city
 WHERE area_level IN ('city', 'designated_city', 'town_village')
   OR (area_level = 'ward' AND designated_city_code IS NULL)
 GROUP BY city_code, year
@@ -281,15 +281,15 @@ GROUP BY city_code, year
 ```sql id=large_past
 -- 減った市町村のうち、最多の年度の人数が多い12
 SELECT
-  m.pref_name AS "都道府県",
-  COALESCE(m.municipality_name, m.designated_city_name) AS "市町村",
+  m.prefecture AS "都道府県",
+  COALESCE(m.city_and_county, m.designated_city) AS "市町村",
   p.peak_year AS "最多の年度",
   p.peak AS "最多の年度の人数",
   p.v2024 AS "2024年度",
   ROUND(100.0 * p.v2024 / p.peak - 100, 1) AS "増減（%）",
   ROUND(100.0 * f.a35 / f.a25 - 100, 1) AS "85歳以上の増減（2025→2035年、%）"
 FROM peak p
-JOIN soumu.code.municipality m ON m.area_code = p.area_code
+JOIN soumu.code.municipalities m ON m.area_code = p.area_code
 LEFT JOIN (
   SELECT city_code,
     MAX(p85) FILTER (WHERE year = 2025) AS a25,
@@ -338,7 +338,7 @@ SELECT * FROM large_past
 
 ## 860市町村では85歳以上が2022年度から減り、75〜84歳は2018年度から10.8%増えた
 
-減り始めた860市町村を合計して、要介護3〜5の人数と、介護保険に加入している65歳以上の人（第1号被保険者）の年齢別の人数を並べました。[被保険者数のテーブル](/datasets/queria/e_stat/kaigo_insurance/insured_persons)は2018年度から85歳以上を分けて集計しているので、2018年度を100とした指数で比較します。
+減り始めた860市町村を合計して、要介護3〜5の人数と、介護保険に加入している65歳以上の人（第1号被保険者）の年齢別の人数を並べました。[被保険者数のテーブル](/datasets/queria/e_stat/long_term_care_insurance/insured_persons_by_insurer_annual)は2018年度から85歳以上を分けて集計しているので、2018年度を100とした指数で比較します。
 
 ```spec
 {
@@ -450,7 +450,7 @@ SELECT * FROM large_past
 
 ## 851市町村の85歳以上は、2035年に2025年より25.6%増える推計
 
-社人研の[市区町村別の将来推計人口](/datasets/queria/ipss/regional_projection/population)で、同じ860市町村の85歳以上の人口の推計を集計しました。推計は2020年の国勢調査を起点に、5年ごとの10月1日時点の人口を男女・5歳階級別に出したもので、2025年以降は推計値です。市町村ごとの推計が無い福島県浜通りの9市町村を除いた851市町村を合計します。
+社人研の[市区町村別の将来推計人口](/datasets/queria/ipss/regional_projection/population_by_city)で、同じ860市町村の85歳以上の人口の推計を集計しました。推計は2020年の国勢調査を起点に、5年ごとの10月1日時点の人口を男女・5歳階級別に出したもので、2025年以降は推計値です。市町村ごとの推計が無い福島県浜通りの9市町村を除いた851市町村を合計します。
 
 ```spec
 {
@@ -602,7 +602,7 @@ SELECT * FROM large_past
 
 本記事は、厚生労働省の[介護保険事業状況報告](https://www.mhlw.go.jp/toukei/list/84-1.html)（年報）の保険者別の要介護認定者数と第1号被保険者数（2010〜2024年度、各年度末現在）、および国立社会保障・人口問題研究所の[日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)を、2026年10月29日時点で集計しています。将来推計人口の2025年以降は推計値です。
 
-Queria は、介護保険事業状況報告と将来推計人口を、列名・単位・地域コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[要介護認定者数](/datasets/queria/e_stat/kaigo_insurance/certified_persons)・[第1号被保険者数](/datasets/queria/e_stat/kaigo_insurance/insured_persons)・[将来推計人口](/datasets/queria/ipss/regional_projection/population)のテーブルから、自施設のある市町村や周辺の市町村の推移を確認できます。
+Queria は、介護保険事業状況報告と将来推計人口を、列名・単位・地域コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[要介護認定者数](/datasets/queria/e_stat/long_term_care_insurance/certified_persons_by_insurer_annual)・[第1号被保険者数](/datasets/queria/e_stat/long_term_care_insurance/insured_persons_by_insurer_annual)・[将来推計人口](/datasets/queria/ipss/regional_projection/population_by_city)のテーブルから、自施設のある市町村や周辺の市町村の推移を確認できます。
 
 ```sql id=national
 -- 全国の65歳以上（第1号被保険者）の要介護認定者数を、要介護度の3つのまとまりで数える
@@ -611,7 +611,7 @@ SELECT
   SUM(value) FILTER (WHERE care_level IN ('要介護3', '要介護4', '要介護5')) AS heavy,
   SUM(value) FILTER (WHERE care_level IN ('要介護1', '要介護2')) AS middle,
   SUM(value) FILTER (WHERE care_level IN ('要支援1', '要支援2')) AS support
-FROM e_stat.kaigo_insurance.certified_persons
+FROM e_stat.long_term_care_insurance.certified_persons_by_insurer_annual
 WHERE insurer_kind = 'nationwide' AND insured_category = '第1号被保険者' AND age_group IS NULL
   AND fiscal_year BETWEEN 2010 AND 2024
 GROUP BY fiscal_year
@@ -622,7 +622,7 @@ ORDER BY fiscal_year
 -- プロットはしない。2002年度以降で要介護3〜5が前年度を下回った年度と、2024年度の85歳以上の割合
 WITH h AS (
   SELECT fiscal_year, SUM(value) AS heavy
-  FROM e_stat.kaigo_insurance.certified_persons
+  FROM e_stat.long_term_care_insurance.certified_persons_by_insurer_annual
   WHERE insurer_kind = 'nationwide' AND insured_category = '第1号被保険者' AND age_group IS NULL
     AND care_level IN ('要介護3', '要介護4', '要介護5') AND fiscal_year <= 2024
   GROUP BY fiscal_year
@@ -630,7 +630,7 @@ WITH h AS (
   SELECT
     SUM(value) FILTER (WHERE age_group IN ('85歳以上90歳未満', '90歳以上')) AS age85,
     SUM(value) FILTER (WHERE age_group IS NULL) AS total
-  FROM e_stat.kaigo_insurance.certified_persons
+  FROM e_stat.long_term_care_insurance.certified_persons_by_insurer_annual
   WHERE insurer_kind = 'nationwide' AND insured_category = '第1号被保険者' AND fiscal_year = 2024
     AND care_level IN ('要介護3', '要介護4', '要介護5')
 )
@@ -678,13 +678,13 @@ FROM peak
 -- 市町村ごとの最多からの減少率。政令指定都市は市の値を各区に塗る
 SELECT
   ST_AsGeoJSON(ST_SimplifyPreserveTopology(b.geometry, 0.005)) AS geojson,
-  m.pref_name || COALESCE(m.designated_city_name, m.municipality_name) AS name,
+  m.prefecture || COALESCE(m.designated_city, m.city_and_county) AS name,
   ROUND(100 - 100.0 * p.v2024 / p.peak, 1) AS decline_pct
 FROM peak p
-JOIN soumu.code.municipality m
+JOIN soumu.code.municipalities m
   ON (m.area_code = p.area_code AND m.area_kind <> 'designated_city')
-  OR (m.municipality_code = p.area_code AND m.area_kind = 'ward')
-JOIN nlftp.boundary.municipality b ON b.lg_code = m.area_code
+  OR (m.city_code = p.area_code AND m.area_kind = 'ward')
+JOIN nlftp.boundary.municipalities b ON b.city_code = m.area_code
 ```
 
 ```sql id=all_trend
@@ -694,7 +694,7 @@ WITH h AS (
   FROM heavy_by_muni
 ), i AS (
   SELECT SUM(value) FILTER (WHERE fiscal_year = 2018) AS p18, SUM(value) FILTER (WHERE fiscal_year = 2024) AS p24
-  FROM e_stat.kaigo_insurance.insured_persons
+  FROM e_stat.long_term_care_insurance.insured_persons_by_insurer_annual
   WHERE insurer_kind = 'municipality' AND category = '85歳以上'
     AND area_code IN (SELECT DISTINCT area_code FROM heavy_by_muni)
 )
@@ -714,7 +714,7 @@ i AS (
   SELECT fiscal_year,
     SUM(value) FILTER (WHERE category = '85歳以上') AS p85,
     SUM(value) FILTER (WHERE category = '75歳以上85歳未満') AS p75
-  FROM e_stat.kaigo_insurance.insured_persons
+  FROM e_stat.long_term_care_insurance.insured_persons_by_insurer_annual
   WHERE insurer_kind = 'municipality' AND area_code IN (SELECT area_code FROM g)
     AND fiscal_year BETWEEN 2018 AND 2024
   GROUP BY fiscal_year

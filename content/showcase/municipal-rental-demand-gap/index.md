@@ -149,18 +149,18 @@ socialAnnounce: |-
 
 ## データの出典
 
-本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の市区町村別住宅データ（`h_municipal_housing`）を、2026年7月11日時点で取得して集計しています。元データは総務省統計局の[住宅・土地統計調査](https://www.stat.go.jp/data/jyutaku/index.html)の2023年（令和5年）調査で、調査は5年ごとに行われます。地図の境界は国土数値情報の行政区域データを使いました。
+本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の市区町村別住宅データ（`housing_by_city_annual`）を、2026年7月11日時点で取得して集計しています。元データは総務省統計局の[住宅・土地統計調査](https://www.stat.go.jp/data/jyutaku/index.html)の2023年（令和5年）調査で、調査は5年ごとに行われます。地図の境界は国土数値情報の行政区域データを使いました。
 
-Queriaは、e-Statの社会・人口統計体系を、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[市区町村別の住宅統計テーブル](/datasets/queria/e_stat/ssds/h_municipal_housing)から、関心のある市区町村・区の民営借家率を計算し、ほかの地域と比較できます。
+Queriaは、e-Statの社会・人口統計体系を、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[市区町村別の住宅統計テーブル](/datasets/queria/e_stat/social_demographic_statistics/housing_by_city_annual)から、関心のある市区町村・区の民営借家率を計算し、ほかの地域と比較できます。
 
 ```sql id=rank_top
-WITH d AS (SELECT DISTINCT cat01, area_name, value FROM e_stat.ssds.h_municipal_housing WHERE year = 2023 AND cat01 IN ('H1101','H1322') AND TRY_CAST(value AS DOUBLE) IS NOT NULL), r AS (SELECT area_name, MAX(value) FILTER (WHERE cat01='H1101') AS stock, MAX(value) FILTER (WHERE cat01='H1322') / MAX(value) FILTER (WHERE cat01='H1101') * 100 AS rate FROM d GROUP BY area_name) SELECT area_name, rate FROM (SELECT area_name, ROUND(rate, 1) AS rate FROM r WHERE stock >= 20000 ORDER BY rate DESC LIMIT 20) ORDER BY rate ASC
+WITH d AS (SELECT DISTINCT item_code, area_name, value FROM e_stat.social_demographic_statistics.housing_by_city_annual WHERE year = 2023 AND item_code IN ('H1101','H1322') AND TRY_CAST(value AS DOUBLE) IS NOT NULL), r AS (SELECT area_name, MAX(value) FILTER (WHERE item_code='H1101') AS stock, MAX(value) FILTER (WHERE item_code='H1322') / MAX(value) FILTER (WHERE item_code='H1101') * 100 AS rate FROM d GROUP BY area_name) SELECT area_name, rate FROM (SELECT area_name, ROUND(rate, 1) AS rate FROM r WHERE stock >= 20000 ORDER BY rate DESC LIMIT 20) ORDER BY rate ASC
 ```
 
 ```sql id=tokyo_ku
-WITH d AS (SELECT DISTINCT cat01, area, area_name, value FROM e_stat.ssds.h_municipal_housing WHERE year = 2023 AND cat01 IN ('H1101','H1322') AND area BETWEEN '13101' AND '13123' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT REPLACE(area_name, '東京都 ', '') AS ku, ROUND(MAX(value) FILTER (WHERE cat01='H1322') / MAX(value) FILTER (WHERE cat01='H1101') * 100, 1) AS rate FROM d GROUP BY area_name ORDER BY rate ASC
+WITH d AS (SELECT DISTINCT item_code, area_code, area_name, value FROM e_stat.social_demographic_statistics.housing_by_city_annual WHERE year = 2023 AND item_code IN ('H1101','H1322') AND area_code BETWEEN '13101' AND '13123' AND TRY_CAST(value AS DOUBLE) IS NOT NULL) SELECT REPLACE(area_name, '東京都 ', '') AS ku, ROUND(MAX(value) FILTER (WHERE item_code='H1322') / MAX(value) FILTER (WHERE item_code='H1101') * 100, 1) AS rate FROM d GROUP BY area_name ORDER BY rate ASC
 ```
 
 ```sql id=tokyo_map
-WITH d AS (SELECT DISTINCT cat01, area, area_name, value FROM e_stat.ssds.h_municipal_housing WHERE year = 2023 AND cat01 IN ('H1101','H1322') AND area LIKE '13%' AND TRY_CAST(value AS DOUBLE) IS NOT NULL), r AS (SELECT area, REPLACE(area_name, '東京都 ', '') AS muni_name, ROUND(MAX(value) FILTER (WHERE cat01='H1322') / MAX(value) FILTER (WHERE cat01='H1101') * 100, 1) AS rate FROM d GROUP BY area, area_name) SELECT r.muni_name AS pref_name, ST_AsGeoJSON(ST_Simplify(m.geometry, 0.0005)) AS geojson, r.rate AS value, ROW_NUMBER() OVER (ORDER BY r.area) - 1 AS row_id FROM r JOIN nlftp.boundary.municipality m ON r.area = m.lg_code
+WITH d AS (SELECT DISTINCT item_code, area_code, area_name, value FROM e_stat.social_demographic_statistics.housing_by_city_annual WHERE year = 2023 AND item_code IN ('H1101','H1322') AND area_code LIKE '13%' AND TRY_CAST(value AS DOUBLE) IS NOT NULL), r AS (SELECT area_code, REPLACE(area_name, '東京都 ', '') AS muni_name, ROUND(MAX(value) FILTER (WHERE item_code='H1322') / MAX(value) FILTER (WHERE item_code='H1101') * 100, 1) AS rate FROM d GROUP BY area_code, area_name) SELECT r.muni_name AS pref_name, ST_AsGeoJSON(ST_Simplify(m.geometry, 0.0005)) AS geojson, r.rate AS value, ROW_NUMBER() OVER (ORDER BY r.area_code) - 1 AS row_id FROM r JOIN nlftp.boundary.municipalities m ON r.area_code = m.city_code
 ```

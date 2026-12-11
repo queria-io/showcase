@@ -366,34 +366,34 @@ socialAnnounce: |-
 
 ## データの出典
 
-本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別福祉データ（`j_pref_welfare`）を 2026-08-04 時点で集計しています。定員数（`J2505`）・在所児数（`J2506`）・幼保連携型認定こども園在所児数（`J2545`）の元データは厚生労働省の[社会福祉施設等調査](https://www.mhlw.go.jp/toukei/list/23-22.html)、待機児童数（`J250502`）はこども家庭庁の[保育所等関連状況取りまとめ](https://www.cfa.go.jp/policies/hoiku/torimatome)で、数値はいずれも年度の値です。
+本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別福祉データ（`welfare_and_social_security_by_prefecture_annual`）を 2026-08-04 時点で集計しています。定員数（`J2505`）・在所児数（`J2506`）・幼保連携型認定こども園在所児数（`J2545`）の元データは厚生労働省の[社会福祉施設等調査](https://www.mhlw.go.jp/toukei/list/23-22.html)、待機児童数（`J250502`）はこども家庭庁の[保育所等関連状況取りまとめ](https://www.cfa.go.jp/policies/hoiku/torimatome)で、数値はいずれも年度の値です。
 
-Queriaは、e-Statの社会・人口統計体系の列名・単位・文字コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[都道府県別の福祉・保育データ](/datasets/queria/e_stat/ssds/j_pref_welfare)から、自分の都道府県の定員充足率や、対象変更でどれだけの子どもが統計から外れたかを確認できます。
+Queriaは、e-Statの社会・人口統計体系の列名・単位・文字コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[都道府県別の福祉・保育データ](/datasets/queria/e_stat/social_demographic_statistics/welfare_and_social_security_by_prefecture_annual)から、自分の都道府県の定員充足率や、対象変更でどれだけの子どもが統計から外れたかを確認できます。
 
 ```sql id=capacity
-SELECT year, value AS total FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J2505' AND area_name = '全国' AND value IS NOT NULL AND year <= 2022 ORDER BY year
+SELECT year, value AS total FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J2505' AND area_name = '全国' AND value IS NOT NULL AND year <= 2022 ORDER BY year
 ```
 
 ```sql id=enrollment
-SELECT year, value AS total FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J2506' AND area_name = '全国' AND value IS NOT NULL AND year <= 2022 ORDER BY year
+SELECT year, value AS total FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J2506' AND area_name = '全国' AND value IS NOT NULL AND year <= 2022 ORDER BY year
 ```
 
 ```sql id=enrollment_basis
-SELECT year, CASE WHEN year <= 2022 THEN MAX(CASE WHEN cat01 = 'J2506' THEN value END) END AS published, MAX(CASE WHEN cat01 = 'J2506' THEN value END) - COALESCE(MAX(CASE WHEN cat01 = 'J2545' THEN value END), 0) AS comparable FROM e_stat.ssds.j_pref_welfare WHERE area_name = '全国' AND cat01 IN ('J2506', 'J2545') AND year >= 2017 GROUP BY year ORDER BY year
+SELECT year, CASE WHEN year <= 2022 THEN MAX(CASE WHEN item_code = 'J2506' THEN value END) END AS published, MAX(CASE WHEN item_code = 'J2506' THEN value END) - COALESCE(MAX(CASE WHEN item_code = 'J2545' THEN value END), 0) AS comparable FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE area_name = '全国' AND item_code IN ('J2506', 'J2545') AND year >= 2017 GROUP BY year ORDER BY year
 ```
 
 ```sql id=yohoren_share
-SELECT area_name, ROUND(MAX(CASE WHEN cat01 = 'J2545' THEN value END) / MAX(CASE WHEN cat01 = 'J2506' THEN value END) * 100, 1) AS share_pct FROM e_stat.ssds.j_pref_welfare WHERE area_name != '全国' AND cat01 IN ('J2506', 'J2545') AND time_name = '2022年度' GROUP BY area_name ORDER BY share_pct DESC, area_name
+SELECT area_name, ROUND(MAX(CASE WHEN item_code = 'J2545' THEN value END) / MAX(CASE WHEN item_code = 'J2506' THEN value END) * 100, 1) AS share_pct FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE area_name != '全国' AND item_code IN ('J2506', 'J2545') AND time_name = '2022年度' GROUP BY area_name ORDER BY share_pct DESC, area_name
 ```
 
 ```sql id=utilization
-WITH capacity AS ( SELECT area_name, value AS cap FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J2505' AND area_name != '全国' AND value IS NOT NULL AND time_name = '2023年度' ), enrollment AS ( SELECT area_name, value AS enrolled FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J2506' AND area_name != '全国' AND value IS NOT NULL AND time_name = '2023年度' ) SELECT c.area_name, ROUND(e.enrolled / c.cap * 100, 1) AS utilization_rate FROM capacity c JOIN enrollment e ON c.area_name = e.area_name WHERE c.cap > 0 ORDER BY utilization_rate DESC, c.area_name
+WITH capacity AS ( SELECT area_name, value AS cap FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J2505' AND area_name != '全国' AND value IS NOT NULL AND time_name = '2023年度' ), enrollment AS ( SELECT area_name, value AS enrolled FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J2506' AND area_name != '全国' AND value IS NOT NULL AND time_name = '2023年度' ) SELECT c.area_name, ROUND(e.enrolled / c.cap * 100, 1) AS utilization_rate FROM capacity c JOIN enrollment e ON c.area_name = e.area_name WHERE c.cap > 0 ORDER BY utilization_rate DESC, c.area_name
 ```
 
 ```sql id=waiting_trend
-SELECT year, value AS waiting_children FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J250502' AND area_name = '全国' AND value IS NOT NULL ORDER BY year
+SELECT year, value AS waiting_children FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J250502' AND area_name = '全国' AND value IS NOT NULL ORDER BY year
 ```
 
 ```sql id=waiting_pref
-WITH y AS ( SELECT area_name, MAX(CASE WHEN time_name = '2024年度' THEN value END) AS w2024, MAX(CASE WHEN time_name = '2022年度' THEN value END) AS w2022 FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J250502' AND area_name != '全国' AND time_name IN ('2022年度', '2024年度') GROUP BY area_name ) SELECT area_name, w2024 AS waiting_children, w2022 AS waiting_2022 FROM y WHERE w2024 > 0 ORDER BY waiting_children DESC, area_name
+WITH y AS ( SELECT area_name, MAX(CASE WHEN time_name = '2024年度' THEN value END) AS w2024, MAX(CASE WHEN time_name = '2022年度' THEN value END) AS w2022 FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J250502' AND area_name != '全国' AND time_name IN ('2022年度', '2024年度') GROUP BY area_name ) SELECT area_name, w2024 AS waiting_children, w2022 AS waiting_2022 FROM y WHERE w2024 > 0 ORDER BY waiting_children DESC, area_name
 ```

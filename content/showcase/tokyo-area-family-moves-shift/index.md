@@ -32,7 +32,7 @@ socialAnnounce: |-
 
 ## 埼玉・千葉・神奈川の子どもの転入超過は、2022年から3年でほぼゼロになった
 
-使うのは総務省統計局の[住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/2025np/jissu/youyaku/index.html)の市区町村別・年齢5歳階級別の表で、e-Stat の `municipality_migration_age` に収録されています。住民票の異動届にもとづく実績で、1月から12月までの1年間に市区町村をまたいで住所を移した人を集計しています。同じ市区町村の中での引っ越しと、国外との出入りは入りません。
+使うのは総務省統計局の[住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/2025np/jissu/youyaku/index.html)の市区町村別・年齢5歳階級別の表で、e-Stat の `movers_by_age_and_city_annual` に収録されています。住民票の異動届にもとづく実績で、1月から12月までの1年間に市区町村をまたいで住所を移した人を集計しています。同じ市区町村の中での引っ越しと、国外との出入りは入りません。
 
 ここでは0〜4歳・5〜9歳・10〜14歳の3階級を合計して「子ども」とし、転入者数から転出者数を引いた転入超過数を集計します。子どもは親と一緒に移るので、子どもの転入超過は子育て世帯の移動の方向を表します。2014年から続いているのは日本人の移動だけなので、すべて日本人移動者の値です。東京都は、特別区部（23区）とそれ以外の市町村（多摩と島しょ）に分けました。島しょの町村は人口が少なく、合計への影響は小さいので、以下では多摩と呼びます。
 
@@ -221,16 +221,16 @@ socialAnnounce: |-
 ```sql id=kids_trend
 -- 0〜14歳（0〜4・5〜9・10〜14歳）の転入超過数を1都3県の地域別に年ごとに足す（日本人移動者・男女計・市区町村の粒度）
 SELECT year,
-  SUM(net_inflow) FILTER (WHERE area = '13100') AS ku23,
-  SUM(net_inflow) FILTER (WHERE LEFT(area, 2) = '13' AND area <> '13100') AS tama,
-  SUM(net_inflow) FILTER (WHERE LEFT(area, 2) = '11') AS saitama,
-  SUM(net_inflow) FILTER (WHERE LEFT(area, 2) = '12') AS chiba,
-  SUM(net_inflow) FILTER (WHERE LEFT(area, 2) = '14') AS kanagawa,
-  SUM(net_inflow) FILTER (WHERE LEFT(area, 2) IN ('11', '12', '14')) AS three_pref
-FROM e_stat.migration.municipality_migration_age
+  SUM(net_inflow) FILTER (WHERE area_code = '13100') AS ku23,
+  SUM(net_inflow) FILTER (WHERE LEFT(area_code, 2) = '13' AND area_code <> '13100') AS tama,
+  SUM(net_inflow) FILTER (WHERE LEFT(area_code, 2) = '11') AS saitama,
+  SUM(net_inflow) FILTER (WHERE LEFT(area_code, 2) = '12') AS chiba,
+  SUM(net_inflow) FILTER (WHERE LEFT(area_code, 2) = '14') AS kanagawa,
+  SUM(net_inflow) FILTER (WHERE LEFT(area_code, 2) IN ('11', '12', '14')) AS three_pref
+FROM e_stat.migration.movers_by_age_and_city_annual
 WHERE area_level = 'municipality' AND nationality_code = '61000' AND sex_code = '0'
   AND age_code IN ('201', '202', '203')
-  AND LEFT(area, 2) IN ('11', '12', '13', '14')
+  AND LEFT(area_code, 2) IN ('11', '12', '13', '14')
   AND year BETWEEN 2014 AND 2025
 GROUP BY year
 ORDER BY year
@@ -521,19 +521,19 @@ SELECT year AS 年, ku23 AS 東京23区, tama AS 多摩・島しょ, saitama AS 
 ```sql id=muni_change_table
 -- 1都3県の市区町村（23区は特別区部として1単位、政令市は市全体）の0〜14歳の転入超過数を2020〜2022年と2023〜2025年の3年合計で比べる。23区は除く
 WITH s AS (
-  SELECT area, ANY_VALUE(area_name) AS area_name,
+  SELECT area_code, ANY_VALUE(area_name) AS area_name,
     SUM(net_inflow) FILTER (WHERE year BETWEEN 2020 AND 2022) AS before_sum,
     SUM(net_inflow) FILTER (WHERE year BETWEEN 2023 AND 2025) AS after_sum
-  FROM e_stat.migration.municipality_migration_age
+  FROM e_stat.migration.movers_by_age_and_city_annual
   WHERE area_level = 'municipality' AND nationality_code = '61000' AND sex_code = '0'
     AND age_code IN ('201', '202', '203')
-    AND LEFT(area, 2) IN ('11', '12', '13', '14') AND area <> '13100'
-  GROUP BY area
+    AND LEFT(area_code, 2) IN ('11', '12', '13', '14') AND area_code <> '13100'
+  GROUP BY area_code
 )
-SELECT CASE LEFT(area, 2) WHEN '11' THEN '埼玉県' WHEN '12' THEN '千葉県' WHEN '13' THEN '東京都' ELSE '神奈川県' END || ' ' || area_name AS label,
+SELECT CASE LEFT(area_code, 2) WHEN '11' THEN '埼玉県' WHEN '12' THEN '千葉県' WHEN '13' THEN '東京都' ELSE '神奈川県' END || ' ' || area_name AS label,
   before_sum, after_sum, after_sum - before_sum AS diff
 FROM s
-ORDER BY diff, area
+ORDER BY diff, area_code
 ```
 
 ```sql id=table_2
@@ -556,18 +556,18 @@ SELECT label AS 市区町村, before_sum AS "2020〜2022年", after_sum AS "2023
 
 本記事は総務省統計局の[住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/2025np/jissu/youyaku/index.html)の市区町村別・年齢5歳階級別の転入者数・転出者数（日本人移動者、2014〜2025年）を、2026年10月17日時点で集計しています。
 
-Queriaは、住民基本台帳人口移動報告をはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[市区町村別・年齢別の人口移動テーブル](/datasets/queria/e_stat/migration/municipality_migration_age)から、自分の市と周辺の市の子どもや30〜44歳の転入超過を年ごとに確認できます。
+Queriaは、住民基本台帳人口移動報告をはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[市区町村別・年齢別の人口移動テーブル](/datasets/queria/e_stat/migration/movers_by_age_and_city_annual)から、自分の市と周辺の市の子どもや30〜44歳の転入超過を年ごとに確認できます。
 
 ```sql id=parents_trend
 -- 30〜44歳（30〜34・35〜39・40〜44歳）の転入超過数を地域別に年ごとに足す（日本人移動者・男女計）
 SELECT year,
-  SUM(net_inflow) FILTER (WHERE area = '13100') AS ku23,
-  SUM(net_inflow) FILTER (WHERE LEFT(area, 2) = '13' AND area <> '13100') AS tama,
-  SUM(net_inflow) FILTER (WHERE LEFT(area, 2) IN ('11', '12', '14')) AS three_pref
-FROM e_stat.migration.municipality_migration_age
+  SUM(net_inflow) FILTER (WHERE area_code = '13100') AS ku23,
+  SUM(net_inflow) FILTER (WHERE LEFT(area_code, 2) = '13' AND area_code <> '13100') AS tama,
+  SUM(net_inflow) FILTER (WHERE LEFT(area_code, 2) IN ('11', '12', '14')) AS three_pref
+FROM e_stat.migration.movers_by_age_and_city_annual
 WHERE area_level = 'municipality' AND nationality_code = '61000' AND sex_code = '0'
   AND age_code IN ('207', '208', '209')
-  AND LEFT(area, 2) IN ('11', '12', '13', '14')
+  AND LEFT(area_code, 2) IN ('11', '12', '13', '14')
   AND year BETWEEN 2014 AND 2025
 GROUP BY year
 ORDER BY year
@@ -576,10 +576,10 @@ ORDER BY year
 ```sql id=metro_compare
 -- 大都市の周辺の0〜14歳の転入超過数（日本人移動者）。関西は大阪市（27100）以外の大阪府と滋賀・京都・兵庫・奈良、中京は名古屋市（23100）以外の愛知県
 SELECT year,
-  SUM(net_inflow) FILTER (WHERE LEFT(area, 2) IN ('11', '12', '14')) AS tokyo_suburbs,
-  SUM(net_inflow) FILTER (WHERE (LEFT(area, 2) = '27' AND area <> '27100') OR LEFT(area, 2) IN ('25', '26', '28', '29')) AS osaka_suburbs,
-  SUM(net_inflow) FILTER (WHERE LEFT(area, 2) = '23' AND area <> '23100') AS nagoya_suburbs
-FROM e_stat.migration.municipality_migration_age
+  SUM(net_inflow) FILTER (WHERE LEFT(area_code, 2) IN ('11', '12', '14')) AS tokyo_suburbs,
+  SUM(net_inflow) FILTER (WHERE (LEFT(area_code, 2) = '27' AND area_code <> '27100') OR LEFT(area_code, 2) IN ('25', '26', '28', '29')) AS osaka_suburbs,
+  SUM(net_inflow) FILTER (WHERE LEFT(area_code, 2) = '23' AND area_code <> '23100') AS nagoya_suburbs
+FROM e_stat.migration.movers_by_age_and_city_annual
 WHERE area_level = 'municipality' AND nationality_code = '61000' AND sex_code = '0'
   AND age_code IN ('201', '202', '203')
   AND year BETWEEN 2014 AND 2025
@@ -590,7 +590,7 @@ ORDER BY year
 ```sql id=kids_moves_total
 -- 全国の市区町村の0〜14歳の転入者数（日本人移動者）。子どもの移動そのものの減り方を本文で示すための値で、プロットはしない
 SELECT year, SUM(inflow) AS kids_inflow
-FROM e_stat.migration.municipality_migration_age
+FROM e_stat.migration.movers_by_age_and_city_annual
 WHERE area_level = 'municipality' AND nationality_code = '61000' AND sex_code = '0'
   AND age_code IN ('201', '202', '203')
   AND year BETWEEN 2014 AND 2025
@@ -601,16 +601,16 @@ ORDER BY year
 ```sql id=muni_decline
 -- 3年合計の変化が最も小さい（最も減った）10市。図は上から増えた順に並べるので、減った側は減りの小さい順（rn の大きい順）に渡す
 WITH s AS (
-  SELECT area, ANY_VALUE(area_name) AS area_name,
+  SELECT area_code, ANY_VALUE(area_name) AS area_name,
     SUM(net_inflow) FILTER (WHERE year BETWEEN 2023 AND 2025) - SUM(net_inflow) FILTER (WHERE year BETWEEN 2020 AND 2022) AS diff
-  FROM e_stat.migration.municipality_migration_age
+  FROM e_stat.migration.movers_by_age_and_city_annual
   WHERE area_level = 'municipality' AND nationality_code = '61000' AND sex_code = '0'
     AND age_code IN ('201', '202', '203')
-    AND LEFT(area, 2) IN ('11', '12', '13', '14') AND area <> '13100'
-  GROUP BY area
+    AND LEFT(area_code, 2) IN ('11', '12', '13', '14') AND area_code <> '13100'
+  GROUP BY area_code
 ), r AS (
-  SELECT area_name || '（' || CASE LEFT(area, 2) WHEN '11' THEN '埼玉' WHEN '12' THEN '千葉' WHEN '13' THEN '東京' ELSE '神奈川' END || '）' AS label,
-    diff, ROW_NUMBER() OVER (ORDER BY diff, area) AS rn
+  SELECT area_name || '（' || CASE LEFT(area_code, 2) WHEN '11' THEN '埼玉' WHEN '12' THEN '千葉' WHEN '13' THEN '東京' ELSE '神奈川' END || '）' AS label,
+    diff, ROW_NUMBER() OVER (ORDER BY diff, area_code) AS rn
   FROM s
 )
 SELECT label, diff FROM r WHERE rn <= 10 ORDER BY rn DESC
@@ -619,16 +619,16 @@ SELECT label, diff FROM r WHERE rn <= 10 ORDER BY rn DESC
 ```sql id=muni_increase
 -- 3年合計の変化が最も大きい（最も増えた）10市。図の先頭に置き、増えた順（rn の小さい順）に渡す
 WITH s AS (
-  SELECT area, ANY_VALUE(area_name) AS area_name,
+  SELECT area_code, ANY_VALUE(area_name) AS area_name,
     SUM(net_inflow) FILTER (WHERE year BETWEEN 2023 AND 2025) - SUM(net_inflow) FILTER (WHERE year BETWEEN 2020 AND 2022) AS diff
-  FROM e_stat.migration.municipality_migration_age
+  FROM e_stat.migration.movers_by_age_and_city_annual
   WHERE area_level = 'municipality' AND nationality_code = '61000' AND sex_code = '0'
     AND age_code IN ('201', '202', '203')
-    AND LEFT(area, 2) IN ('11', '12', '13', '14') AND area <> '13100'
-  GROUP BY area
+    AND LEFT(area_code, 2) IN ('11', '12', '13', '14') AND area_code <> '13100'
+  GROUP BY area_code
 ), r AS (
-  SELECT area_name || '（' || CASE LEFT(area, 2) WHEN '11' THEN '埼玉' WHEN '12' THEN '千葉' WHEN '13' THEN '東京' ELSE '神奈川' END || '）' AS label,
-    diff, ROW_NUMBER() OVER (ORDER BY diff DESC, area) AS rn
+  SELECT area_name || '（' || CASE LEFT(area_code, 2) WHEN '11' THEN '埼玉' WHEN '12' THEN '千葉' WHEN '13' THEN '東京' ELSE '神奈川' END || '）' AS label,
+    diff, ROW_NUMBER() OVER (ORDER BY diff DESC, area_code) AS rn
   FROM s
 )
 SELECT label, diff FROM r WHERE rn <= 10 ORDER BY rn
@@ -637,24 +637,24 @@ SELECT label, diff FROM r WHERE rn <= 10 ORDER BY rn
 ```sql id=muni_summary
 -- 本文の件数・合計の裏付け（プロットはしない）。3県で変化がマイナスの市区町村数、減少上位5市の減少の合計、増加上位10の増加の合計
 WITH s AS (
-  SELECT area,
+  SELECT area_code,
     SUM(net_inflow) FILTER (WHERE year BETWEEN 2023 AND 2025) - SUM(net_inflow) FILTER (WHERE year BETWEEN 2020 AND 2022) AS diff
-  FROM e_stat.migration.municipality_migration_age
+  FROM e_stat.migration.movers_by_age_and_city_annual
   WHERE area_level = 'municipality' AND nationality_code = '61000' AND sex_code = '0'
     AND age_code IN ('201', '202', '203')
-    AND LEFT(area, 2) IN ('11', '12', '13', '14') AND area <> '13100'
-  GROUP BY area
+    AND LEFT(area_code, 2) IN ('11', '12', '13', '14') AND area_code <> '13100'
+  GROUP BY area_code
 ), r AS (
-  SELECT area, diff,
-    ROW_NUMBER() OVER (ORDER BY diff, area) AS rn_down,
-    ROW_NUMBER() OVER (ORDER BY diff DESC, area) AS rn_up
+  SELECT area_code, diff,
+    ROW_NUMBER() OVER (ORDER BY diff, area_code) AS rn_down,
+    ROW_NUMBER() OVER (ORDER BY diff DESC, area_code) AS rn_up
   FROM s
 )
 SELECT
-  COUNT(*) FILTER (WHERE LEFT(area, 2) IN ('11', '12', '14')) AS three_pref_units,
-  COUNT(*) FILTER (WHERE LEFT(area, 2) IN ('11', '12', '14') AND diff < 0) AS three_pref_decreased,
+  COUNT(*) FILTER (WHERE LEFT(area_code, 2) IN ('11', '12', '14')) AS three_pref_units,
+  COUNT(*) FILTER (WHERE LEFT(area_code, 2) IN ('11', '12', '14') AND diff < 0) AS three_pref_decreased,
   SUM(diff) FILTER (WHERE rn_down <= 5) AS top5_decline_sum,
   SUM(diff) FILTER (WHERE rn_up <= 10) AS top10_increase_sum,
-  COUNT(*) FILTER (WHERE rn_up <= 10 AND LEFT(area, 2) = '13') AS top10_increase_tokyo
+  COUNT(*) FILTER (WHERE rn_up <= 10 AND LEFT(area_code, 2) = '13') AS top10_increase_tokyo
 FROM r
 ```

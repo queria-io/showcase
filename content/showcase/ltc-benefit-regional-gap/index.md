@@ -35,7 +35,7 @@ socialAnnounce: |-
 
 ## 介護保険給付費は23年で3倍以上に増えた
 
-e-Stat「社会・人口統計体系」の都道府県別福祉データ（`j_pref_welfare`）には、介護保険給付の項目が3つあります。
+e-Stat「社会・人口統計体系」の都道府県別福祉データ（`welfare_and_social_security_by_prefecture_annual`）には、介護保険給付の項目が3つあります。
 
 | コード | 内容                   |
 | ------ | ---------------------- |
@@ -295,38 +295,38 @@ e-Stat「社会・人口統計体系」の都道府県別福祉データ（`j_pr
 
 ## データの出典
 
-本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview/prefectures)の都道府県別福祉データ（`j_pref_welfare`）と人口データ（`a_pref_population`）を、2026年7月11日時点で取得して集計しています。給付費の元データは厚生労働省の[介護保険事業状況報告](https://www.mhlw.go.jp/toukei/list/84-1.html)で、対象期間は2000年度から2023年度です。
+本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview/prefectures)の都道府県別福祉データ（`welfare_and_social_security_by_prefecture_annual`）と人口データ（`population_and_households_by_prefecture_annual`）を、2026年7月11日時点で取得して集計しています。給付費の元データは厚生労働省の[介護保険事業状況報告](https://www.mhlw.go.jp/toukei/list/84-1.html)で、対象期間は2000年度から2023年度です。
 
-Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の福祉統計テーブル](/datasets/queria/e_stat/ssds/j_pref_welfare)から、自社の対象地域の給付費と高齢者1人あたりの値を計算できます。
+Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の福祉統計テーブル](/datasets/queria/e_stat/social_demographic_statistics/welfare_and_social_security_by_prefecture_annual)から、自社の対象地域の給付費と高齢者1人あたりの値を計算できます。
 
 ```sql id=national_trend
-SELECT year AS fiscal_year, ROUND(MAX(TRY_CAST(value AS DOUBLE)) / 100000) AS benefit_oku FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J7102' AND area = '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 GROUP BY year ORDER BY year
+SELECT year AS fiscal_year, ROUND(MAX(TRY_CAST(value AS DOUBLE)) / 100000) AS benefit_oku FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J7102' AND area_code = '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2023 GROUP BY year ORDER BY year
 ```
 
 ```sql id=size_top
-WITH base AS ( SELECT area, area_name, MAX(TRY_CAST(value AS DOUBLE)) / 100000 AS val FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J7102' AND year = 2023 AND area <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area, area_name ), ranked AS ( SELECT area_name, ROUND(val) AS benefit_oku, ROW_NUMBER() OVER (ORDER BY val DESC, area_name) AS rn FROM base ) SELECT area_name, benefit_oku FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH base AS ( SELECT area_code, area_name, MAX(TRY_CAST(value AS DOUBLE)) / 100000 AS val FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J7102' AND year = 2023 AND area_code <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code, area_name ), ranked AS ( SELECT area_name, ROUND(val) AS benefit_oku, ROW_NUMBER() OVER (ORDER BY val DESC, area_name) AS rn FROM base ) SELECT area_name, benefit_oku FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=size_mid
-WITH base AS ( SELECT area, area_name, MAX(TRY_CAST(value AS DOUBLE)) / 100000 AS val FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J7102' AND year = 2023 AND area <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area, area_name ), ranked AS ( SELECT area_name, ROUND(val) AS benefit_oku, ROW_NUMBER() OVER (ORDER BY val DESC, area_name) AS rn FROM base ) SELECT area_name, benefit_oku FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH base AS ( SELECT area_code, area_name, MAX(TRY_CAST(value AS DOUBLE)) / 100000 AS val FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J7102' AND year = 2023 AND area_code <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code, area_name ), ranked AS ( SELECT area_name, ROUND(val) AS benefit_oku, ROW_NUMBER() OVER (ORDER BY val DESC, area_name) AS rn FROM base ) SELECT area_name, benefit_oku FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=size_bottom
-WITH base AS ( SELECT area, area_name, MAX(TRY_CAST(value AS DOUBLE)) / 100000 AS val FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J7102' AND year = 2023 AND area <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area, area_name ), ranked AS ( SELECT area_name, ROUND(val) AS benefit_oku, ROW_NUMBER() OVER (ORDER BY val DESC, area_name) AS rn FROM base ) SELECT area_name, benefit_oku FROM ranked WHERE rn > 37 ORDER BY rn
+WITH base AS ( SELECT area_code, area_name, MAX(TRY_CAST(value AS DOUBLE)) / 100000 AS val FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J7102' AND year = 2023 AND area_code <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code, area_name ), ranked AS ( SELECT area_name, ROUND(val) AS benefit_oku, ROW_NUMBER() OVER (ORDER BY val DESC, area_name) AS rn FROM base ) SELECT area_name, benefit_oku FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=per_elderly_top
-WITH ben AS ( SELECT area, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS v FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J7102' AND year = 2023 AND area <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area, area_name ), eld AS ( SELECT area, MAX(TRY_CAST(value AS DOUBLE)) AS e FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1303' AND year = 2023 AND area <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area ), ranked AS ( SELECT b.area_name, ROUND(b.v / e.e / 10, 1) AS per_elderly, ROW_NUMBER() OVER (ORDER BY b.v / e.e DESC, b.area_name) AS rn FROM ben b JOIN eld e ON b.area = e.area ) SELECT area_name, per_elderly FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH ben AS ( SELECT area_code, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS v FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J7102' AND year = 2023 AND area_code <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code, area_name ), eld AS ( SELECT area_code, MAX(TRY_CAST(value AS DOUBLE)) AS e FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1303' AND year = 2023 AND area_code <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code ), ranked AS ( SELECT b.area_name, ROUND(b.v / e.e / 10, 1) AS per_elderly, ROW_NUMBER() OVER (ORDER BY b.v / e.e DESC, b.area_name) AS rn FROM ben b JOIN eld e ON b.area_code = e.area_code ) SELECT area_name, per_elderly FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=per_elderly_mid
-WITH ben AS ( SELECT area, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS v FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J7102' AND year = 2023 AND area <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area, area_name ), eld AS ( SELECT area, MAX(TRY_CAST(value AS DOUBLE)) AS e FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1303' AND year = 2023 AND area <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area ), ranked AS ( SELECT b.area_name, ROUND(b.v / e.e / 10, 1) AS per_elderly, ROW_NUMBER() OVER (ORDER BY b.v / e.e DESC, b.area_name) AS rn FROM ben b JOIN eld e ON b.area = e.area ) SELECT area_name, per_elderly FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH ben AS ( SELECT area_code, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS v FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J7102' AND year = 2023 AND area_code <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code, area_name ), eld AS ( SELECT area_code, MAX(TRY_CAST(value AS DOUBLE)) AS e FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1303' AND year = 2023 AND area_code <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code ), ranked AS ( SELECT b.area_name, ROUND(b.v / e.e / 10, 1) AS per_elderly, ROW_NUMBER() OVER (ORDER BY b.v / e.e DESC, b.area_name) AS rn FROM ben b JOIN eld e ON b.area_code = e.area_code ) SELECT area_name, per_elderly FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=per_elderly_bottom
-WITH ben AS ( SELECT area, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS v FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J7102' AND year = 2023 AND area <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area, area_name ), eld AS ( SELECT area, MAX(TRY_CAST(value AS DOUBLE)) AS e FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1303' AND year = 2023 AND area <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area ), ranked AS ( SELECT b.area_name, ROUND(b.v / e.e / 10, 1) AS per_elderly, ROW_NUMBER() OVER (ORDER BY b.v / e.e DESC, b.area_name) AS rn FROM ben b JOIN eld e ON b.area = e.area ) SELECT area_name, per_elderly FROM ranked WHERE rn > 37 ORDER BY rn
+WITH ben AS ( SELECT area_code, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS v FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J7102' AND year = 2023 AND area_code <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code, area_name ), eld AS ( SELECT area_code, MAX(TRY_CAST(value AS DOUBLE)) AS e FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1303' AND year = 2023 AND area_code <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code ), ranked AS ( SELECT b.area_name, ROUND(b.v / e.e / 10, 1) AS per_elderly, ROW_NUMBER() OVER (ORDER BY b.v / e.e DESC, b.area_name) AS rn FROM ben b JOIN eld e ON b.area_code = e.area_code ) SELECT area_name, per_elderly FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=size_vs_elderly
-WITH ben AS ( SELECT area, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS v FROM e_stat.ssds.j_pref_welfare WHERE cat01 = 'J7102' AND year = 2023 AND area <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area, area_name ), eld AS ( SELECT area, MAX(TRY_CAST(value AS DOUBLE)) AS e FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1303' AND year = 2023 AND area <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area ) SELECT b.area_name AS pref_name, ROUND(e.e / 10000, 1) AS elderly_man, ROUND(b.v / 100000) AS benefit_oku FROM ben b JOIN eld e ON b.area = e.area
+WITH ben AS ( SELECT area_code, area_name, MAX(TRY_CAST(value AS DOUBLE)) AS v FROM e_stat.social_demographic_statistics.welfare_and_social_security_by_prefecture_annual WHERE item_code = 'J7102' AND year = 2023 AND area_code <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code, area_name ), eld AS ( SELECT area_code, MAX(TRY_CAST(value AS DOUBLE)) AS e FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1303' AND year = 2023 AND area_code <> '00000' AND TRY_CAST(value AS DOUBLE) IS NOT NULL GROUP BY area_code ) SELECT b.area_name AS pref_name, ROUND(e.e / 10000, 1) AS elderly_man, ROUND(b.v / 100000) AS benefit_oku FROM ben b JOIN eld e ON b.area_code = e.area_code
 ```

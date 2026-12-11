@@ -42,7 +42,7 @@ socialAnnounce: |-
 
 ## 全国の人口は、見通しより28万9,924人少なかった
 
-使うのは2つのデータです。1つは総務省統計局の[令和7年国勢調査](https://www.stat.go.jp/data/kokusei/2025/index.html)の人口等基本集計（`census_municipality_2025`）で、2025年10月1日現在の市区町村ごとの人口と、2020年の人口を2025年の市区町村の区域に組み替えた値を持っています。もう1つは国土交通省の[国土数値情報 1kmメッシュ別将来推計人口（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh1000r6.html)を市区町村ごとに集計した表（`future_population_municipality`）です。この推計は2020年の国勢調査と社人研の[日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)にもとづいていて、2020年から2070年まで5年ごとの人口を持っています。ここではその2025年の値を「見通し」と呼びます。
+使うのは2つのデータです。1つは総務省統計局の[令和7年国勢調査](https://www.stat.go.jp/data/kokusei/2025/index.html)の人口等基本集計（`population_and_households_by_city_2025`）で、2025年10月1日現在の市区町村ごとの人口と、2020年の人口を2025年の市区町村の区域に組み替えた値を持っています。もう1つは国土交通省の[国土数値情報 1kmメッシュ別将来推計人口（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh1000r6.html)を市区町村ごとに集計した表（`future_population_by_city`）です。この推計は2020年の国勢調査と社人研の[日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)にもとづいていて、2020年から2070年まで5年ごとの人口を持っています。ここではその2025年の値を「見通し」と呼びます。
 
 比較するのは2020年から2025年への増減率です。見通しの増減率は推計の2025年の値を推計の2020年の値で割って、実際の増減率は2025年の国勢調査の人口を2020年の人口で割って出しました。2つの差（ポイント）がマイナスなら、実際の人口は見通しより速く減ったことになります。
 
@@ -124,7 +124,7 @@ socialAnnounce: |-
 -- gap = 実際の増減率 − 見通しの増減率（ポイント）
 -- base_diff = 推計の2020年人口と国勢調査の2020年人口のずれ（%）
 SELECT
-  c.area,
+  c.area_code,
   c.area_name,
   c.area_level,
   c.population_2020 AS pop2020,
@@ -135,15 +135,15 @@ SELECT
   ROUND((f.population_2025 / f.population_2020 - 1) * 100, 2) AS projected_rate,
   ROUND(((c.population / c.population_2020) - (f.population_2025 / f.population_2020)) * 100, 2) AS gap,
   ABS(f.population_2020 / c.population_2020 - 1) * 100 AS base_diff
-FROM nlftp.population.future_population_municipality f
-JOIN e_stat.census.census_municipality_2025 c
-  ON c.area = f.city_code AND c.area_level IN ('city', 'ward', 'town_village')
-JOIN e_stat.census.census_municipality o ON o.area = c.area
+FROM nlftp.population.future_population_by_city f
+JOIN e_stat.census.population_and_households_by_city_2025 c
+  ON c.area_code = f.city_code AND c.area_level IN ('city', 'ward', 'town_village')
+JOIN e_stat.census.population_and_households_by_city_2020 o ON o.area_code = c.area_code
 ```
 
 ```sql id=muni_comparable
 -- 推計の2020年人口が国勢調査と2%以内の団体
-SELECT area, area_name, pop2020, gap FROM muni WHERE base_diff <= 2
+SELECT area_code, area_name, pop2020, gap FROM muni WHERE base_diff <= 2
 ```
 
 ```sql id=muni_comparable_v
@@ -335,7 +335,7 @@ SELECT * FROM (SELECT * FROM "muni_comparable") WHERE "gap" >= -8 AND "gap" <= 6
 
 本記事は、総務省統計局の[令和7年国勢調査](https://www.stat.go.jp/data/kokusei/2025/index.html)人口等基本集計と[令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)人口等基本集計、国土交通省の[国土数値情報 1kmメッシュ別将来推計人口（R6国政局推計）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh1000r6.html)を市区町村別に集計した表を、2026-11-03 時点で集計しています。
 
-Queria は、国勢調査と国土数値情報の将来推計を、どちらも同じ5桁の市区町村コードで結合できる形にし、列の意味や単位の説明を付けて公開しています。本記事で使った[2025年国勢調査の市区町村別人口](/datasets/queria/e_stat/census/census_municipality_2025)と[市区町村別の将来推計人口](/datasets/queria/nlftp/population/future_population_municipality)から、自分の市町村の見通しとの差を確認できます。
+Queria は、国勢調査と国土数値情報の将来推計を、どちらも同じ5桁の市区町村コードで結合できる形にし、列の意味や単位の説明を付けて公開しています。本記事で使った[2025年国勢調査の市区町村別人口](/datasets/queria/e_stat/census/population_and_households_by_city_2025)と[市区町村別の将来推計人口](/datasets/queria/nlftp/population/future_population_by_city)から、自分の市町村の見通しとの差を確認できます。
 
 ```sql id=nation
 -- 全国の見通しと実際（プロットはしない）
@@ -347,10 +347,10 @@ SELECT
   ROUND((f.p25 / f.p20 - 1) * 100, 2) AS projected_rate,
   ROUND((c.population / c.population_2020 - 1) * 100, 2) AS actual_rate,
   f.p25 - c.population AS shortfall
-FROM e_stat.census.census_municipality_2025 c
+FROM e_stat.census.population_and_households_by_city_2025 c
 CROSS JOIN (
   SELECT SUM(population_2020) AS p20, SUM(population_2025) AS p25
-  FROM nlftp.population.future_population_municipality
+  FROM nlftp.population.future_population_by_city
 ) f
 WHERE c.area_level = 'national'
 ```
@@ -362,12 +362,12 @@ SELECT
   ROUND((f.p25 / f.p20 - 1) * 100, 2) AS projected_rate,
   ROUND(((c.population / c.population_2020) - (f.p25 / f.p20)) * 100, 2) AS gap,
   RANK() OVER (ORDER BY ((c.population / c.population_2020) - (f.p25 / f.p20))) AS rank_below
-FROM e_stat.census.census_municipality_2025 c
+FROM e_stat.census.population_and_households_by_city_2025 c
 JOIN (
   SELECT prefecture_code, SUM(population_2020) AS p20, SUM(population_2025) AS p25
-  FROM nlftp.population.future_population_municipality
+  FROM nlftp.population.future_population_by_city
   GROUP BY prefecture_code
-) f ON f.prefecture_code = LEFT(c.area, 2)
+) f ON f.prefecture_code = LEFT(c.area_code, 2)
 WHERE c.area_level = 'prefecture'
 ORDER BY gap, c.area_name
 ```
@@ -418,13 +418,13 @@ FROM muni_comparable
 WITH m AS (
   SELECT
     *,
-    ROW_NUMBER() OVER (ORDER BY gap, area) AS rn_below,
-    ROW_NUMBER() OVER (ORDER BY gap DESC, area) AS rn_above
+    ROW_NUMBER() OVER (ORDER BY gap, area_code) AS rn_below,
+    ROW_NUMBER() OVER (ORDER BY gap DESC, area_code) AS rn_above
   FROM muni
   WHERE base_diff <= 2 AND pop2020 >= 5000
 )
 SELECT
-  area, area_name, gap, actual_rate, projected_rate, sex_ratio_2020, sex_ratio_2025,
+  area_code, area_name, gap, actual_rate, projected_rate, sex_ratio_2020, sex_ratio_2025,
   area_name || CASE WHEN gap < 0 THEN '（' ELSE '（+' END || CAST(gap AS VARCHAR) || '）' AS label,
   CASE WHEN rn_below <= 10 THEN 'below' ELSE 'above' END AS side,
   CASE WHEN rn_below <= 10 THEN rn_below ELSE 20 + 1 - rn_above END AS ord

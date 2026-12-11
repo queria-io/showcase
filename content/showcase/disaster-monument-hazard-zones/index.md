@@ -41,20 +41,20 @@ socialAnnounce: |-
 
 ## 全国の伝承碑は2,481基で、最も多いのは洪水を伝える碑
 
-使ったのは国土地理院の自然災害伝承碑のデータ（`gsi.main.disaster_lore_monument`）です。1行が碑1基で、位置（緯度経度）、碑が伝える災害の名称と種別、伝承の説明文が記録されています。災害の種別は7つの真偽値の列で記録され、地震と津波を伝える碑のように、1基の碑が複数の種別を持つことがあります。
+使ったのは国土地理院の自然災害伝承碑のデータ（`gsi.disaster.lore_monuments`）です。1行が碑1基で、位置（緯度経度）、碑が伝える災害の名称と種別、伝承の説明文が記録されています。災害の種別は7つの真偽値の列で記録され、地震と津波を伝える碑のように、1基の碑が複数の種別を持つことがあります。
 
 ```sql id=type_counts
 -- 災害種別ごとの碑の数。1基が複数の種別を持つので、合計は全体の基数を超える
 SELECT label AS 災害種別, col AS カラム, n AS 碑の数
 FROM (
-  SELECT 1 AS ord, '洪水' AS label, 'is_flood' AS col, COUNT(*) FILTER (WHERE is_flood) AS n FROM gsi.main.disaster_lore_monument
-  UNION ALL SELECT 2, '地震', 'is_earthquake', COUNT(*) FILTER (WHERE is_earthquake) FROM gsi.main.disaster_lore_monument
-  UNION ALL SELECT 3, '土砂災害', 'is_landslide', COUNT(*) FILTER (WHERE is_landslide) FROM gsi.main.disaster_lore_monument
-  UNION ALL SELECT 4, '津波', 'is_tsunami', COUNT(*) FILTER (WHERE is_tsunami) FROM gsi.main.disaster_lore_monument
-  UNION ALL SELECT 5, '高潮', 'is_storm_surge', COUNT(*) FILTER (WHERE is_storm_surge) FROM gsi.main.disaster_lore_monument
-  UNION ALL SELECT 6, 'その他', 'is_other', COUNT(*) FILTER (WHERE is_other) FROM gsi.main.disaster_lore_monument
-  UNION ALL SELECT 7, '火山災害', 'is_volcano', COUNT(*) FILTER (WHERE is_volcano) FROM gsi.main.disaster_lore_monument
-  UNION ALL SELECT 8, '全体（重複なし）', '', COUNT(*) FROM gsi.main.disaster_lore_monument
+  SELECT 1 AS ord, '洪水' AS label, 'is_flood' AS col, COUNT(*) FILTER (WHERE is_flood) AS n FROM gsi.disaster.lore_monuments
+  UNION ALL SELECT 2, '地震', 'is_earthquake', COUNT(*) FILTER (WHERE is_earthquake) FROM gsi.disaster.lore_monuments
+  UNION ALL SELECT 3, '土砂災害', 'is_landslide', COUNT(*) FILTER (WHERE is_landslide) FROM gsi.disaster.lore_monuments
+  UNION ALL SELECT 4, '津波', 'is_tsunami', COUNT(*) FILTER (WHERE is_tsunami) FROM gsi.disaster.lore_monuments
+  UNION ALL SELECT 5, '高潮', 'is_storm_surge', COUNT(*) FILTER (WHERE is_storm_surge) FROM gsi.disaster.lore_monuments
+  UNION ALL SELECT 6, 'その他', 'is_other', COUNT(*) FILTER (WHERE is_other) FROM gsi.disaster.lore_monuments
+  UNION ALL SELECT 7, '火山災害', 'is_volcano', COUNT(*) FILTER (WHERE is_volcano) FROM gsi.disaster.lore_monuments
+  UNION ALL SELECT 8, '全体（重複なし）', '', COUNT(*) FROM gsi.disaster.lore_monuments
 )
 ORDER BY ord
 ```
@@ -74,9 +74,9 @@ ORDER BY ord
 
 | 区域             | テーブル                             | 中身                                             |
 | ---------------- | ------------------------------------ | ------------------------------------------------ |
-| 津波浸水想定区域 | `nlftp.hazard.tsunami_inundation`    | 最大クラスの津波が悪条件下で起きた場合の浸水域   |
-| 洪水浸水想定区域 | `nlftp.hazard.flood_inundation`      | 河川ごとの想定最大規模の降雨による浸水域         |
-| 土砂災害警戒区域 | `nlftp.hazard.landslide_hazard_area` | 都道府県が指定した土砂災害警戒区域・特別警戒区域 |
+| 津波浸水想定区域 | `nlftp.hazard.tsunami_inundation_areas`    | 最大クラスの津波が悪条件下で起きた場合の浸水域   |
+| 洪水浸水想定区域 | `nlftp.hazard.flood_inundation_areas`      | 河川ごとの想定最大規模の降雨による浸水域         |
+| 土砂災害警戒区域 | `nlftp.hazard.landslide_hazard_areas` | 都道府県が指定した土砂災害警戒区域・特別警戒区域 |
 
 碑の位置がそれぞれの区域のポリゴンの中にあるかを判定し、碑の種別ごとに区域の中にある碑の割合を算出しました。津波と土砂災害の区域データは、オープンデータとして再配布できる都道府県の分だけが収録されています（津波は28道府県、土砂災害は41都道府県）。この2つは、区域データのある都道府県の碑だけを分母にしています。洪水は47都道府県すべてのデータがあります。
 
@@ -84,14 +84,14 @@ ORDER BY ord
 -- 碑の種別 × 想定区域の種別ごとに、区域の中にある碑の割合を出す
 -- 津波・土砂災害は区域データが収録されている都道府県の碑だけを分母にする（都道府県は申請した市区町村コードの先頭2桁）
 WITH m AS (
-  SELECT monument_id, LEFT(municipality_code, 2) AS pref, is_tsunami, is_flood, is_landslide, geometry
-  FROM gsi.main.disaster_lore_monument
+  SELECT monument_id, LEFT(city_code, 2) AS pref, is_tsunami, is_flood, is_landslide, geometry
+  FROM gsi.disaster.lore_monuments
 ),
-ts_pref AS (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation),
-ls_pref AS (SELECT DISTINCT prefecture_code FROM nlftp.hazard.landslide_hazard_area),
-ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation z ON ST_Intersects(z.geometry, m.geometry)),
-fl AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.flood_inundation z ON ST_Intersects(z.geometry, m.geometry)),
-ls AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.landslide_hazard_area z ON ST_Intersects(z.geometry, m.geometry)),
+ts_pref AS (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation_areas),
+ls_pref AS (SELECT DISTINCT prefecture_code FROM nlftp.hazard.landslide_hazard_areas),
+ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation_areas z ON ST_Intersects(z.geometry, m.geometry)),
+fl AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.flood_inundation_areas z ON ST_Intersects(z.geometry, m.geometry)),
+ls AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.landslide_hazard_areas z ON ST_Intersects(z.geometry, m.geometry)),
 flags AS (
   SELECT
     m.monument_id, m.is_tsunami, m.is_flood, m.is_landslide,
@@ -249,10 +249,10 @@ SELECT
   regexp_extract(address, '^(.+?[都道府県])', 1) AS 所在地,
   COUNT(*) AS 碑の数,
   left(arg_min(lore, monument_id), 90) || '…' AS 伝承文の書き出し
-FROM gsi.main.disaster_lore_monument
+FROM gsi.disaster.lore_monuments
 WHERE is_tsunami
   AND (disaster_name LIKE '%眉山崩壊%' OR disaster_name LIKE '%寛保津波%')
-  AND LEFT(municipality_code, 2) IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation)
+  AND LEFT(city_code, 2) IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation_areas)
 GROUP BY 1, 2
 ORDER BY 碑の数 DESC
 ```
@@ -309,13 +309,13 @@ ORDER BY 碑の数 DESC
 ```sql id=era_match
 -- 碑が伝える災害の発生年（disaster_name の最初の西暦）で時代を分け、同じ種類の区域の中にある碑の割合を出す
 WITH m AS (
-  SELECT monument_id, LEFT(municipality_code, 2) AS pref, disaster_name, is_tsunami, is_flood, is_landslide, geometry,
+  SELECT monument_id, LEFT(city_code, 2) AS pref, disaster_name, is_tsunami, is_flood, is_landslide, geometry,
     TRY_CAST(regexp_extract(disaster_name, '([0-9]{4})年', 1) AS INTEGER) AS disaster_year
-  FROM gsi.main.disaster_lore_monument
+  FROM gsi.disaster.lore_monuments
 ),
-ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation z ON ST_Intersects(z.geometry, m.geometry) WHERE m.is_tsunami),
-fl AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.flood_inundation z ON ST_Intersects(z.geometry, m.geometry) WHERE m.is_flood),
-ls AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.landslide_hazard_area z ON ST_Intersects(z.geometry, m.geometry) WHERE m.is_landslide),
+ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation_areas z ON ST_Intersects(z.geometry, m.geometry) WHERE m.is_tsunami),
+fl AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.flood_inundation_areas z ON ST_Intersects(z.geometry, m.geometry) WHERE m.is_flood),
+ls AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.landslide_hazard_areas z ON ST_Intersects(z.geometry, m.geometry) WHERE m.is_landslide),
 f AS (
   SELECT
     CASE
@@ -324,9 +324,9 @@ f AS (
       WHEN disaster_year < 2000 THEN 3
       ELSE 4
     END AS era_ord,
-    m.is_tsunami AND m.pref IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation) AS ts_target,
+    m.is_tsunami AND m.pref IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation_areas) AS ts_target,
     m.is_flood AS fl_target,
-    m.is_landslide AND m.pref IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.landslide_hazard_area) AS ls_target,
+    m.is_landslide AND m.pref IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.landslide_hazard_areas) AS ls_target,
     (m.disaster_name LIKE '%眉山崩壊%' OR m.disaster_name LIKE '%寛保津波%') AS is_collapse,
     ts.monument_id IS NOT NULL AS in_ts,
     fl.monument_id IS NOT NULL AS in_fl,
@@ -424,14 +424,14 @@ SELECT *, CASE "__series" WHEN 'ts_pct' THEN 0 WHEN 'fl_pct' THEN 1 WHEN 'ls_pct
 
 本記事は国土地理院の[自然災害伝承碑](https://www.gsi.go.jp/bousaichiri/denshouhi.html)のデータと、国土交通省の国土数値情報の[津波浸水想定データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A40-2024.html)・[洪水浸水想定区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A31a-2025.html)（2025年度）・[土砂災害警戒区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A33-2025.html)（2025年度）を、2026-10-11 時点で重ね合わせて集計しています。
 
-Queriaは、伝承碑や国土数値情報のような行政のオープンデータを、列名と文字コードを統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。本記事で使った[自然災害伝承碑テーブル](/datasets/gsi/main/disaster_lore_monument)や[津波浸水想定区域テーブル](/datasets/nlftp/hazard/tsunami_inundation)から、管内の碑の伝承文や区域の範囲を確認できます。
+Queriaは、伝承碑や国土数値情報のような行政のオープンデータを、列名と文字コードを統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。本記事で使った[自然災害伝承碑テーブル](/datasets/gsi/disaster/lore_monuments)や[津波浸水想定区域テーブル](/datasets/nlftp/hazard/tsunami_inundation_areas)から、管内の碑の伝承文や区域の範囲を確認できます。
 
 ```sql id=coverage
 -- 区域データが収録されている都道府県の数（プロットはしない）
 SELECT
-  (SELECT COUNT(DISTINCT prefecture_code) FROM nlftp.hazard.tsunami_inundation) AS tsunami_prefs,
-  (SELECT COUNT(DISTINCT region_code) FILTER (WHERE region_code < '50') FROM nlftp.hazard.flood_inundation) AS flood_prefs,
-  (SELECT COUNT(DISTINCT prefecture_code) FROM nlftp.hazard.landslide_hazard_area) AS landslide_prefs
+  (SELECT COUNT(DISTINCT prefecture_code) FROM nlftp.hazard.tsunami_inundation_areas) AS tsunami_prefs,
+  (SELECT COUNT(DISTINCT region_code) FILTER (WHERE region_code < '50') FROM nlftp.hazard.flood_inundation_areas) AS flood_prefs,
+  (SELECT COUNT(DISTINCT prefecture_code) FROM nlftp.hazard.landslide_hazard_areas) AS landslide_prefs
 ```
 
 ```sql id=tsunami_by_disaster
@@ -439,11 +439,11 @@ SELECT
 WITH m AS (
   SELECT monument_id, disaster_name, geometry,
     TRY_CAST(regexp_extract(disaster_name, '([0-9]{4})年', 1) AS INTEGER) AS disaster_year
-  FROM gsi.main.disaster_lore_monument
+  FROM gsi.disaster.lore_monuments
   WHERE is_tsunami
-    AND LEFT(municipality_code, 2) IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation)
+    AND LEFT(city_code, 2) IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation_areas)
 ),
-ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation z ON ST_Intersects(z.geometry, m.geometry)),
+ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation_areas z ON ST_Intersects(z.geometry, m.geometry)),
 named AS (
   -- 同じ災害でも日付の書き方が碑ごとに違うので、括弧書きを外した名前と発生年でまとめる
   SELECT monument_id, disaster_year, trim(regexp_replace(disaster_name, '\(.*?\)+', '', 'g')) AS name
@@ -472,11 +472,11 @@ ORDER BY pct DESC, n DESC, label
 -- 津波の碑の全体と、噴火・山の崩落による津波（眉山崩壊・寛保津波）を除いた場合（プロットはしない）
 WITH m AS (
   SELECT monument_id, disaster_name, geometry
-  FROM gsi.main.disaster_lore_monument
+  FROM gsi.disaster.lore_monuments
   WHERE is_tsunami
-    AND LEFT(municipality_code, 2) IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation)
+    AND LEFT(city_code, 2) IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation_areas)
 ),
-ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation z ON ST_Intersects(z.geometry, m.geometry)),
+ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation_areas z ON ST_Intersects(z.geometry, m.geometry)),
 f AS (
   SELECT m.*, ts.monument_id IS NOT NULL AS in_ts,
     (disaster_name LIKE '%眉山崩壊%' OR disaster_name LIKE '%寛保津波%') AS is_collapse
@@ -496,11 +496,11 @@ FROM f
 -- 津波浸水想定区域の中にある津波の碑
 WITH m AS (
   SELECT monument_id, monument_name, disaster_name, latitude, longitude, geometry
-  FROM gsi.main.disaster_lore_monument
+  FROM gsi.disaster.lore_monuments
   WHERE is_tsunami
-    AND LEFT(municipality_code, 2) IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation)
+    AND LEFT(city_code, 2) IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation_areas)
 ),
-ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation z ON ST_Intersects(z.geometry, m.geometry))
+ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation_areas z ON ST_Intersects(z.geometry, m.geometry))
 SELECT latitude, longitude, monument_name || '<br>' || disaster_name AS hover
 FROM m
 WHERE monument_id IN (SELECT monument_id FROM ts)
@@ -511,11 +511,11 @@ ORDER BY monument_id
 -- 津波浸水想定区域の外にある津波の碑
 WITH m AS (
   SELECT monument_id, monument_name, disaster_name, latitude, longitude, geometry
-  FROM gsi.main.disaster_lore_monument
+  FROM gsi.disaster.lore_monuments
   WHERE is_tsunami
-    AND LEFT(municipality_code, 2) IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation)
+    AND LEFT(city_code, 2) IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation_areas)
 ),
-ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation z ON ST_Intersects(z.geometry, m.geometry))
+ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation_areas z ON ST_Intersects(z.geometry, m.geometry))
 SELECT latitude, longitude, monument_name || '<br>' || disaster_name AS hover
 FROM m
 WHERE monument_id NOT IN (SELECT monument_id FROM ts)

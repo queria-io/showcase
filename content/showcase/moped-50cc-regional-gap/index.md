@@ -37,7 +37,7 @@ socialAnnounce: |-
 
 ## 全国では14年で327万台減った
 
-使うのは e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)の居住分野のテーブル（都道府県別の `h_pref_housing`、市区町村別の `h_municipal_housing`）です。元データは総務省の[市町村税課税状況等の調](https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran09_24.html)で、軽自動車税の賦課期日である各年度の4月1日時点の台数が入っています。原付は排気量などで次の区分に分かれています。
+使うのは e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)の居住分野のテーブル（都道府県別の `housing_by_prefecture_annual`、市区町村別の `housing_by_city_annual`）です。元データは総務省の[市町村税課税状況等の調](https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran09_24.html)で、軽自動車税の賦課期日である各年度の4月1日時点の台数が入っています。原付は排気量などで次の区分に分かれています。
 
 | コード  | 内容                                         |
 | ------- | -------------------------------------------- |
@@ -154,7 +154,7 @@ socialAnnounce: |-
 
 ## 人口あたりでは、和歌山県が北海道の10倍
 
-台数は人口が多いほど多くなるので、都道府県ごとに人口100人あたりの台数を計算します。分母は住民基本台帳の人口（社会・人口統計体系の `a_pref_population`、`A2301`）で、台数の時点（2024年4月1日）に最も近い2024年1月1日の値を使います。
+台数は人口が多いほど多くなるので、都道府県ごとに人口100人あたりの台数を計算します。分母は住民基本台帳の人口（社会・人口統計体系の `population_and_households_by_prefecture_annual`、`A2301`）で、台数の時点（2024年4月1日）に最も近い2024年1月1日の値を使います。
 
 ```spec
 {
@@ -310,7 +310,7 @@ socialAnnounce: |-
 人口の規模を問わずに並べると、上位は離島の町村です。
 
 ```sql id=muni_any
-WITH v AS (SELECT area, area_name, TRY_CAST(value AS DOUBLE) AS c50 FROM e_stat.ssds.h_municipal_housing WHERE cat01 = 'H720901' AND year = 2024 AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'), p AS (SELECT area, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.ssds.a_municipal_population WHERE cat01 = 'A2301' AND year = 2023), ranked AS (SELECT v.area_name, p.pop, v.c50, ROUND(v.c50 / p.pop * 100, 1) AS per100, ROW_NUMBER() OVER (ORDER BY v.c50 / p.pop DESC, v.area_name) AS rn FROM v JOIN p ON v.area = p.area) SELECT area_name, pop, c50, per100 FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH v AS (SELECT area_code, area_name, TRY_CAST(value AS DOUBLE) AS c50 FROM e_stat.social_demographic_statistics.housing_by_city_annual WHERE item_code = 'H720901' AND year = 2024 AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'), p AS (SELECT area_code, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE item_code = 'A2301' AND year = 2023), ranked AS (SELECT v.area_name, p.pop, v.c50, ROUND(v.c50 / p.pop * 100, 1) AS per100, ROW_NUMBER() OVER (ORDER BY v.c50 / p.pop DESC, v.area_name) AS rn FROM v JOIN p ON v.area_code = p.area_code) SELECT area_name, pop, c50, per100 FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=table_1
@@ -329,7 +329,7 @@ SELECT area_name AS 市区町村, pop AS 人口, c50 AS 台数50cc以下, per100
 14年間の増減でも、島の町村はほかと違う動きをしています。1,741市区町村のうち、50ccの台数が2010年度より減っていないのは7つだけで、市区町村ごとの増減率の中央値は−48.6%です。減っていない7つのうち4つは香川県直島町と東京都の利島村・御蔵島村・小笠原村で、ほかは沖縄県恩納村、東京都渋谷区、愛知県高浜市です。配達や貸し出しに使う事業者の車両も置き場所の市区町村で集計されるので、台数が少ない町村では、1つの事業者の動きで増減が決まることがあります。
 
 ```sql id=muni_not_decreased
-WITH v AS (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2010) AS c2010, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS c2024 FROM e_stat.ssds.h_municipal_housing WHERE cat01 = 'H720901' AND year IN (2010, 2024) AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%' GROUP BY area_name) SELECT area_name, c2010, c2024, ROUND((c2024 / c2010 - 1) * 100, 1) AS change_pct FROM v WHERE c2024 >= c2010 ORDER BY change_pct DESC, area_name
+WITH v AS (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2010) AS c2010, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS c2024 FROM e_stat.social_demographic_statistics.housing_by_city_annual WHERE item_code = 'H720901' AND year IN (2010, 2024) AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%' GROUP BY area_name) SELECT area_name, c2010, c2024, ROUND((c2024 / c2010 - 1) * 100, 1) AS change_pct FROM v WHERE c2024 >= c2010 ORDER BY change_pct DESC, area_name
 ```
 
 ```sql id=table_2
@@ -355,42 +355,42 @@ SELECT area_name AS 市区町村, c2010 AS 台数2010年度, c2024 AS 台数2024
 
 本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)の都道府県別・市区町村別データを2026年10月1日時点で集計しています。原付の台数の元データは総務省の[市町村税課税状況等の調](https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran09_24.html)（各年度4月1日時点）、人口の元データは総務省の[住民基本台帳に基づく人口、人口動態及び世帯数](https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html)（2024年1月1日時点）です。
 
-Queriaは官公庁の統計を、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[市区町村別の居住データ](/datasets/e_stat/ssds/h_municipal_housing)や[都道府県別の居住データ](/datasets/e_stat/ssds/h_pref_housing)から、自店の商圏に入る市区町村の50ccと50cc超の原付の台数を、2010年度から確認できます。
+Queriaは官公庁の統計を、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[市区町村別の居住データ](/datasets/e_stat/social_demographic_statistics/housing_by_city_annual)や[都道府県別の居住データ](/datasets/e_stat/social_demographic_statistics/housing_by_prefecture_annual)から、自店の商圏に入る市区町村の50ccと50cc超の原付の台数を、2010年度から確認できます。
 
 ```sql id=trend
-SELECT year, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'H720901') AS c50, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'H720902') AS c90, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'H720903') AS c125 FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H720901', 'H720902', 'H720903') AND area_name != '全国' AND year BETWEEN 2010 AND 2024 GROUP BY year ORDER BY year
+SELECT year, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'H720901') AS c50, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'H720902') AS c90, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'H720903') AS c125 FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE item_code IN ('H720901', 'H720902', 'H720903') AND area_name != '全国' AND year BETWEEN 2010 AND 2024 GROUP BY year ORDER BY year
 ```
 
 ```sql id=national
-WITH t AS (SELECT year, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'H720901') AS c50, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 IN ('H720902', 'H720903')) AS c_over50, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'H720903') AS c125 FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H720901', 'H720902', 'H720903') AND area_name != '全国' AND year IN (2010, 2024) GROUP BY year) SELECT a.c50 AS c50_2010, b.c50 AS c50_2024, ROUND((b.c50 / a.c50 - 1) * 100, 1) AS c50_change_pct, a.c50 - b.c50 AS c50_decrease, a.c125 AS c125_2010, b.c125 AS c125_2024, ROUND((b.c125 / a.c125 - 1) * 100, 1) AS c125_change_pct, a.c_over50 AS over50_2010, b.c_over50 AS over50_2024, b.c_over50 - a.c_over50 AS over50_increase FROM t a JOIN t b ON a.year = 2010 AND b.year = 2024
+WITH t AS (SELECT year, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'H720901') AS c50, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code IN ('H720902', 'H720903')) AS c_over50, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'H720903') AS c125 FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE item_code IN ('H720901', 'H720902', 'H720903') AND area_name != '全国' AND year IN (2010, 2024) GROUP BY year) SELECT a.c50 AS c50_2010, b.c50 AS c50_2024, ROUND((b.c50 / a.c50 - 1) * 100, 1) AS c50_change_pct, a.c50 - b.c50 AS c50_decrease, a.c125 AS c125_2010, b.c125 AS c125_2024, ROUND((b.c125 / a.c125 - 1) * 100, 1) AS c125_change_pct, a.c_over50 AS over50_2010, b.c_over50 AS over50_2024, b.c_over50 - a.c_over50 AS over50_increase FROM t a JOIN t b ON a.year = 2010 AND b.year = 2024
 ```
 
 ```sql id=pref_top
-WITH v AS (SELECT area_name, SUM(TRY_CAST(value AS DOUBLE)) AS c50 FROM e_stat.ssds.h_pref_housing WHERE cat01 = 'H720901' AND year = 2024 AND area_name != '全国' GROUP BY area_name), p AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A2301' AND year = 2023 AND area_name != '全国'), ranked AS (SELECT v.area_name, ROUND(v.c50 / p.pop * 100, 2) AS per100, ROW_NUMBER() OVER (ORDER BY v.c50 / p.pop DESC, v.area_name) AS rn FROM v JOIN p ON v.area_name = p.area_name) SELECT area_name, per100 FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH v AS (SELECT area_name, SUM(TRY_CAST(value AS DOUBLE)) AS c50 FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE item_code = 'H720901' AND year = 2024 AND area_name != '全国' GROUP BY area_name), p AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A2301' AND year = 2023 AND area_name != '全国'), ranked AS (SELECT v.area_name, ROUND(v.c50 / p.pop * 100, 2) AS per100, ROW_NUMBER() OVER (ORDER BY v.c50 / p.pop DESC, v.area_name) AS rn FROM v JOIN p ON v.area_name = p.area_name) SELECT area_name, per100 FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=pref_mid
-WITH v AS (SELECT area_name, SUM(TRY_CAST(value AS DOUBLE)) AS c50 FROM e_stat.ssds.h_pref_housing WHERE cat01 = 'H720901' AND year = 2024 AND area_name != '全国' GROUP BY area_name), p AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A2301' AND year = 2023 AND area_name != '全国'), ranked AS (SELECT v.area_name, ROUND(v.c50 / p.pop * 100, 2) AS per100, ROW_NUMBER() OVER (ORDER BY v.c50 / p.pop DESC, v.area_name) AS rn FROM v JOIN p ON v.area_name = p.area_name) SELECT area_name, per100 FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH v AS (SELECT area_name, SUM(TRY_CAST(value AS DOUBLE)) AS c50 FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE item_code = 'H720901' AND year = 2024 AND area_name != '全国' GROUP BY area_name), p AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A2301' AND year = 2023 AND area_name != '全国'), ranked AS (SELECT v.area_name, ROUND(v.c50 / p.pop * 100, 2) AS per100, ROW_NUMBER() OVER (ORDER BY v.c50 / p.pop DESC, v.area_name) AS rn FROM v JOIN p ON v.area_name = p.area_name) SELECT area_name, per100 FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=pref_bottom
-WITH v AS (SELECT area_name, SUM(TRY_CAST(value AS DOUBLE)) AS c50 FROM e_stat.ssds.h_pref_housing WHERE cat01 = 'H720901' AND year = 2024 AND area_name != '全国' GROUP BY area_name), p AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A2301' AND year = 2023 AND area_name != '全国'), ranked AS (SELECT v.area_name, ROUND(v.c50 / p.pop * 100, 2) AS per100, ROW_NUMBER() OVER (ORDER BY v.c50 / p.pop DESC, v.area_name) AS rn FROM v JOIN p ON v.area_name = p.area_name) SELECT area_name, per100 FROM ranked WHERE rn > 37 ORDER BY rn
+WITH v AS (SELECT area_name, SUM(TRY_CAST(value AS DOUBLE)) AS c50 FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE item_code = 'H720901' AND year = 2024 AND area_name != '全国' GROUP BY area_name), p AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A2301' AND year = 2023 AND area_name != '全国'), ranked AS (SELECT v.area_name, ROUND(v.c50 / p.pop * 100, 2) AS per100, ROW_NUMBER() OVER (ORDER BY v.c50 / p.pop DESC, v.area_name) AS rn FROM v JOIN p ON v.area_name = p.area_name) SELECT area_name, per100 FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=pref_national_rate
-WITH v AS (SELECT SUM(TRY_CAST(value AS DOUBLE)) AS c50 FROM e_stat.ssds.h_pref_housing WHERE cat01 = 'H720901' AND year = 2024 AND area_name != '全国'), p AS (SELECT SUM(TRY_CAST(value AS DOUBLE)) AS pop FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A2301' AND year = 2023 AND area_name != '全国') SELECT ROUND(v.c50 / p.pop * 100, 2) AS per100 FROM v, p
+WITH v AS (SELECT SUM(TRY_CAST(value AS DOUBLE)) AS c50 FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE item_code = 'H720901' AND year = 2024 AND area_name != '全国'), p AS (SELECT SUM(TRY_CAST(value AS DOUBLE)) AS pop FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A2301' AND year = 2023 AND area_name != '全国') SELECT ROUND(v.c50 / p.pop * 100, 2) AS per100 FROM v, p
 ```
 
 ```sql id=pref_scatter
-WITH v AS (SELECT area_name, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'H720901' AND year = 2024) AS c50, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 = 'H720901' AND year = 2010) AS c50_2010, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE cat01 IN ('H720902', 'H720903') AND year = 2024) AS c_over50 FROM e_stat.ssds.h_pref_housing WHERE cat01 IN ('H720901', 'H720902', 'H720903') AND year IN (2010, 2024) AND area_name != '全国' GROUP BY area_name), p AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A2301' AND year = 2023 AND area_name != '全国') SELECT v.area_name, ROUND(v.c50 / p.pop * 100, 2) AS per100, ROUND((v.c50 / v.c50_2010 - 1) * 100, 1) AS change_pct, ROUND(v.c_over50 / p.pop * 100, 2) AS over50_per100 FROM v JOIN p ON v.area_name = p.area_name ORDER BY v.area_name
+WITH v AS (SELECT area_name, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'H720901' AND year = 2024) AS c50, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code = 'H720901' AND year = 2010) AS c50_2010, SUM(TRY_CAST(value AS DOUBLE)) FILTER (WHERE item_code IN ('H720902', 'H720903') AND year = 2024) AS c_over50 FROM e_stat.social_demographic_statistics.housing_by_prefecture_annual WHERE item_code IN ('H720901', 'H720902', 'H720903') AND year IN (2010, 2024) AND area_name != '全国' GROUP BY area_name), p AS (SELECT area_name, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A2301' AND year = 2023 AND area_name != '全国') SELECT v.area_name, ROUND(v.c50 / p.pop * 100, 2) AS per100, ROUND((v.c50 / v.c50_2010 - 1) * 100, 1) AS change_pct, ROUND(v.c_over50 / p.pop * 100, 2) AS over50_per100 FROM v JOIN p ON v.area_name = p.area_name ORDER BY v.area_name
 ```
 
 ```sql id=muni_city
-WITH v AS (SELECT area, area_name, TRY_CAST(value AS DOUBLE) AS c50 FROM e_stat.ssds.h_municipal_housing WHERE cat01 = 'H720901' AND year = 2024 AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'), p AS (SELECT area, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.ssds.a_municipal_population WHERE cat01 = 'A2301' AND year = 2023), ranked AS (SELECT v.area_name, p.pop, v.c50, ROUND(v.c50 / p.pop * 100, 2) AS per100, ROW_NUMBER() OVER (ORDER BY v.c50 / p.pop DESC, v.area_name) AS rn FROM v JOIN p ON v.area = p.area WHERE p.pop >= 30000) SELECT area_name, pop, c50, per100 FROM ranked WHERE rn <= 20 ORDER BY rn
+WITH v AS (SELECT area_code, area_name, TRY_CAST(value AS DOUBLE) AS c50 FROM e_stat.social_demographic_statistics.housing_by_city_annual WHERE item_code = 'H720901' AND year = 2024 AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%'), p AS (SELECT area_code, TRY_CAST(value AS DOUBLE) AS pop FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE item_code = 'A2301' AND year = 2023), ranked AS (SELECT v.area_name, p.pop, v.c50, ROUND(v.c50 / p.pop * 100, 2) AS per100, ROW_NUMBER() OVER (ORDER BY v.c50 / p.pop DESC, v.area_name) AS rn FROM v JOIN p ON v.area_code = p.area_code WHERE p.pop >= 30000) SELECT area_name, pop, c50, per100 FROM ranked WHERE rn <= 20 ORDER BY rn
 ```
 
 ```sql id=muni_change
-WITH v AS (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2010) AS c2010, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS c2024 FROM e_stat.ssds.h_municipal_housing WHERE cat01 = 'H720901' AND year IN (2010, 2024) AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%' GROUP BY area_name) SELECT COUNT(*) AS municipalities, COUNT(*) FILTER (WHERE c2024 >= c2010) AS not_decreased, ROUND(MEDIAN((c2024 / c2010 - 1) * 100), 1) AS median_change_pct FROM v
+WITH v AS (SELECT area_name, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2010) AS c2010, MAX(TRY_CAST(value AS DOUBLE)) FILTER (WHERE year = 2024) AS c2024 FROM e_stat.social_demographic_statistics.housing_by_city_annual WHERE item_code = 'H720901' AND year IN (2010, 2024) AND area_name LIKE '% %' AND area_name NOT LIKE '% % %' AND area_name NOT LIKE '%特別区部%' GROUP BY area_name) SELECT COUNT(*) AS municipalities, COUNT(*) FILTER (WHERE c2024 >= c2010) AS not_decreased, ROUND(MEDIAN((c2024 / c2010 - 1) * 100), 1) AS median_change_pct FROM v
 ```
 
 

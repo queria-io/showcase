@@ -35,7 +35,7 @@ socialAnnounce: |-
 
 ## 集計の対象は、商業地として取引された更地の宅地
 
-不動産情報ライブラリの不動産取引価格情報（`reinfolib.main.mart_trade_prices`）は、宅地建物取引業者へのアンケート調査をもとに整備された、取引1件ごとの価格のデータです。アンケートに基づくので、すべての取引を収録しているわけではありません。物件種別と土地用途区分は次のとおりです。
+不動産情報ライブラリの不動産取引価格情報（`reinfolib.real_estate.trade_prices`）は、宅地建物取引業者へのアンケート調査をもとに整備された、取引1件ごとの価格のデータです。アンケートに基づくので、すべての取引を収録しているわけではありません。物件種別と土地用途区分は次のとおりです。
 
 | 物件種別         | region 区分                           |
 | ---------------- | ------------------------------------- |
@@ -366,44 +366,44 @@ socialAnnounce: |-
 
 本記事は国土交通省の[不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)が公表する不動産取引価格情報を、2026年7月11日時点で取得して集計しています。対象は2007年から2024年までに商業地として取引された宅地です。地図の境界には国土交通省の[国土数値情報 行政区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html)を使っています。
 
-Queriaは、不動産取引価格情報を列名・単位・文字コードを統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。本記事で使った[不動産取引価格テーブル](/datasets/queria/reinfolib/main/mart_trade_prices)から、候補の県の相場を取得したり、自社の出店計画と比較したりできます。
+Queriaは、不動産取引価格情報を列名・単位・文字コードを統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。本記事で使った[不動産取引価格テーブル](/datasets/queria/reinfolib/real_estate/trade_prices)から、候補の県の相場を取得したり、自社の出店計画と比較したりできます。
 
 ```sql id=national_trend
-SELECT year, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man FROM reinfolib.main.mart_trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND year BETWEEN 2007 AND 2024 GROUP BY year ORDER BY year
+SELECT year, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man FROM reinfolib.real_estate.trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND year BETWEEN 2007 AND 2024 GROUP BY year ORDER BY year
 ```
 
 ```sql id=rank_top
-WITH ranked AS (SELECT prefecture, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man, ROW_NUMBER() OVER (ORDER BY MEDIAN(unit_price) DESC, prefecture) AS rn FROM reinfolib.main.mart_trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND year = 2024 GROUP BY prefecture HAVING COUNT(*) >= 10) SELECT prefecture, unit_price_man FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH ranked AS (SELECT prefecture, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man, ROW_NUMBER() OVER (ORDER BY MEDIAN(unit_price) DESC, prefecture) AS rn FROM reinfolib.real_estate.trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND year = 2024 GROUP BY prefecture HAVING COUNT(*) >= 10) SELECT prefecture, unit_price_man FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=rank_mid
-WITH ranked AS (SELECT prefecture, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man, ROW_NUMBER() OVER (ORDER BY MEDIAN(unit_price) DESC, prefecture) AS rn FROM reinfolib.main.mart_trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND year = 2024 GROUP BY prefecture HAVING COUNT(*) >= 10) SELECT prefecture, unit_price_man FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH ranked AS (SELECT prefecture, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man, ROW_NUMBER() OVER (ORDER BY MEDIAN(unit_price) DESC, prefecture) AS rn FROM reinfolib.real_estate.trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND year = 2024 GROUP BY prefecture HAVING COUNT(*) >= 10) SELECT prefecture, unit_price_man FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=rank_bottom
-WITH ranked AS (SELECT prefecture, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man, ROW_NUMBER() OVER (ORDER BY MEDIAN(unit_price) DESC, prefecture) AS rn FROM reinfolib.main.mart_trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND year = 2024 GROUP BY prefecture HAVING COUNT(*) >= 10) SELECT prefecture, unit_price_man FROM ranked WHERE rn > 37 ORDER BY rn
+WITH ranked AS (SELECT prefecture, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man, ROW_NUMBER() OVER (ORDER BY MEDIAN(unit_price) DESC, prefecture) AS rn FROM reinfolib.real_estate.trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND year = 2024 GROUP BY prefecture HAVING COUNT(*) >= 10) SELECT prefecture, unit_price_man FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=price_map
-SELECT p.prefecture_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, ROUND(MEDIAN(r.unit_price) / 10000, 1) AS unit_price_man FROM nlftp.boundary.prefecture p JOIN reinfolib.main.mart_trade_prices r ON p.prefecture_name = r.prefecture WHERE r.property_type = '宅地(土地)' AND r.region = '商業地' AND r.unit_price > 0 AND r.year = 2024 GROUP BY p.prefecture_name, p.geometry HAVING COUNT(*) >= 10
+SELECT p.prefecture AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, ROUND(MEDIAN(r.unit_price) / 10000, 1) AS unit_price_man FROM nlftp.boundary.prefectures p JOIN reinfolib.real_estate.trade_prices r ON p.prefecture = r.prefecture WHERE r.property_type = '宅地(土地)' AND r.region = '商業地' AND r.unit_price > 0 AND r.year = 2024 GROUP BY p.prefecture, p.geometry HAVING COUNT(*) >= 10
 ```
 
 ```sql id=trend_tokyo
-SELECT year, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man FROM reinfolib.main.mart_trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND prefecture = '東京都' AND year BETWEEN 2007 AND 2024 GROUP BY year HAVING COUNT(*) >= 20 ORDER BY year
+SELECT year, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man FROM reinfolib.real_estate.trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND prefecture = '東京都' AND year BETWEEN 2007 AND 2024 GROUP BY year HAVING COUNT(*) >= 20 ORDER BY year
 ```
 
 ```sql id=trend_kanagawa
-SELECT year, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man FROM reinfolib.main.mart_trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND prefecture = '神奈川県' AND year BETWEEN 2007 AND 2024 GROUP BY year HAVING COUNT(*) >= 20 ORDER BY year
+SELECT year, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man FROM reinfolib.real_estate.trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND prefecture = '神奈川県' AND year BETWEEN 2007 AND 2024 GROUP BY year HAVING COUNT(*) >= 20 ORDER BY year
 ```
 
 ```sql id=trend_osaka
-SELECT year, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man FROM reinfolib.main.mart_trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND prefecture = '大阪府' AND year BETWEEN 2007 AND 2024 GROUP BY year HAVING COUNT(*) >= 20 ORDER BY year
+SELECT year, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man FROM reinfolib.real_estate.trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND prefecture = '大阪府' AND year BETWEEN 2007 AND 2024 GROUP BY year HAVING COUNT(*) >= 20 ORDER BY year
 ```
 
 ```sql id=trend_aichi
-SELECT year, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man FROM reinfolib.main.mart_trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND prefecture = '愛知県' AND year BETWEEN 2007 AND 2024 GROUP BY year HAVING COUNT(*) >= 20 ORDER BY year
+SELECT year, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man FROM reinfolib.real_estate.trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND prefecture = '愛知県' AND year BETWEEN 2007 AND 2024 GROUP BY year HAVING COUNT(*) >= 20 ORDER BY year
 ```
 
 ```sql id=trend_fukuoka
-SELECT year, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man FROM reinfolib.main.mart_trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND prefecture = '福岡県' AND year BETWEEN 2007 AND 2024 GROUP BY year HAVING COUNT(*) >= 20 ORDER BY year
+SELECT year, ROUND(MEDIAN(unit_price) / 10000, 1) AS unit_price_man FROM reinfolib.real_estate.trade_prices WHERE property_type = '宅地(土地)' AND region = '商業地' AND unit_price > 0 AND prefecture = '福岡県' AND year BETWEEN 2007 AND 2024 GROUP BY year HAVING COUNT(*) >= 20 ORDER BY year
 ```

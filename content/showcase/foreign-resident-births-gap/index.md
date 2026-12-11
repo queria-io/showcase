@@ -133,7 +133,7 @@ socialAnnounce: |-
         "from": "pref_top"
       },
       "x": "rate",
-      "y": "pref_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -148,7 +148,7 @@ socialAnnounce: |-
         "from": "pref_mid"
       },
       "x": "rate",
-      "y": "pref_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -163,7 +163,7 @@ socialAnnounce: |-
         "from": "pref_bottom"
       },
       "x": "rate",
-      "y": "pref_name",
+      "y": "prefecture",
       "sort": {
         "y": "data"
       },
@@ -323,32 +323,32 @@ socialAnnounce: |-
 
 本記事は総務省「[住民基本台帳に基づく人口、人口動態及び世帯数](https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html)」の全国・都道府県・市区町村別データを、2026年9月4日時点で集計しています。人口と世帯数は各年1月1日現在、出生数は前年1月から12月までの1年間の値です。
 
-Queriaは、年次ごとに分かれて公表されている住民基本台帳の集計を、列名・単位・地域コードを統一した1つのテーブルにして公開しています。本記事で使った[住民基本台帳人口テーブル](/datasets/queria/e_stat/resident_registry/population)から、自分の自治体の人口・世帯数・出生数を年ごとに確認したり、近隣の自治体と比較したりできます。
+Queriaは、年次ごとに分かれて公表されている住民基本台帳の集計を、列名・単位・地域コードを統一した1つのテーブルにして公開しています。本記事で使った[住民基本台帳人口テーブル](/datasets/queria/e_stat/resident_registry/population_by_city_annual)から、自分の自治体の人口・世帯数・出生数を年ごとに確認したり、近隣の自治体と比較したりできます。
 
 ```sql id=national
-SELECT year, population_total AS pop, households AS hh, ROUND(population_total::DOUBLE / households, 3) AS per_hh, births, ROUND(births * 1000.0 / population_total, 2) AS birth_rate FROM e_stat.resident_registry.population WHERE area_level = 'national' AND resident_kind = 'foreign' AND year >= 2014 AND year <= 2026 ORDER BY year
+SELECT year, population_total AS pop, households AS hh, ROUND(population_total::DOUBLE / households, 3) AS per_hh, births, ROUND(births * 1000.0 / population_total, 2) AS birth_rate FROM e_stat.resident_registry.population_by_city_annual WHERE area_level = 'national' AND resident_kind = 'foreign' AND year >= 2014 AND year <= 2026 ORDER BY year
 ```
 
 ```sql id=pref_top
-WITH ranked AS (SELECT pref_name, population_total AS pop, births, ROUND(births * 1000.0 / population_total, 1) AS rate, ROW_NUMBER() OVER (ORDER BY births * 1000.0 / population_total DESC, pref_name) AS rn FROM e_stat.resident_registry.population WHERE year = 2026 AND resident_kind = 'foreign' AND area_level = 'prefecture') SELECT pref_name, pop, births, rate FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH ranked AS (SELECT prefecture, population_total AS pop, births, ROUND(births * 1000.0 / population_total, 1) AS rate, ROW_NUMBER() OVER (ORDER BY births * 1000.0 / population_total DESC, prefecture) AS rn FROM e_stat.resident_registry.population_by_city_annual WHERE year = 2026 AND resident_kind = 'foreign' AND area_level = 'prefecture') SELECT prefecture, pop, births, rate FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=pref_mid
-WITH ranked AS (SELECT pref_name, population_total AS pop, births, ROUND(births * 1000.0 / population_total, 1) AS rate, ROW_NUMBER() OVER (ORDER BY births * 1000.0 / population_total DESC, pref_name) AS rn FROM e_stat.resident_registry.population WHERE year = 2026 AND resident_kind = 'foreign' AND area_level = 'prefecture') SELECT pref_name, pop, births, rate FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH ranked AS (SELECT prefecture, population_total AS pop, births, ROUND(births * 1000.0 / population_total, 1) AS rate, ROW_NUMBER() OVER (ORDER BY births * 1000.0 / population_total DESC, prefecture) AS rn FROM e_stat.resident_registry.population_by_city_annual WHERE year = 2026 AND resident_kind = 'foreign' AND area_level = 'prefecture') SELECT prefecture, pop, births, rate FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=pref_bottom
-WITH ranked AS (SELECT pref_name, population_total AS pop, births, ROUND(births * 1000.0 / population_total, 1) AS rate, ROW_NUMBER() OVER (ORDER BY births * 1000.0 / population_total DESC, pref_name) AS rn FROM e_stat.resident_registry.population WHERE year = 2026 AND resident_kind = 'foreign' AND area_level = 'prefecture') SELECT pref_name, pop, births, rate FROM ranked WHERE rn > 37 ORDER BY rn
+WITH ranked AS (SELECT prefecture, population_total AS pop, births, ROUND(births * 1000.0 / population_total, 1) AS rate, ROW_NUMBER() OVER (ORDER BY births * 1000.0 / population_total DESC, prefecture) AS rn FROM e_stat.resident_registry.population_by_city_annual WHERE year = 2026 AND resident_kind = 'foreign' AND area_level = 'prefecture') SELECT prefecture, pop, births, rate FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=top_trend
-WITH r AS (SELECT pref_name, ROW_NUMBER() OVER (ORDER BY births * 1000.0 / population_total DESC, pref_name) AS rn FROM e_stat.resident_registry.population WHERE year = 2026 AND resident_kind = 'foreign' AND area_level = 'prefecture') SELECT p.year, SUM(p.population_total) AS pop, SUM(p.births) AS births, ROUND(SUM(p.births) * 1000.0 / SUM(p.population_total), 2) AS rate FROM e_stat.resident_registry.population p JOIN r ON r.pref_name = p.pref_name WHERE r.rn <= 10 AND p.area_level = 'prefecture' AND p.resident_kind = 'foreign' AND p.year >= 2014 AND p.year <= 2026 GROUP BY p.year ORDER BY p.year
+WITH r AS (SELECT prefecture, ROW_NUMBER() OVER (ORDER BY births * 1000.0 / population_total DESC, prefecture) AS rn FROM e_stat.resident_registry.population_by_city_annual WHERE year = 2026 AND resident_kind = 'foreign' AND area_level = 'prefecture') SELECT p.year, SUM(p.population_total) AS pop, SUM(p.births) AS births, ROUND(SUM(p.births) * 1000.0 / SUM(p.population_total), 2) AS rate FROM e_stat.resident_registry.population_by_city_annual p JOIN r ON r.prefecture = p.prefecture WHERE r.rn <= 10 AND p.area_level = 'prefecture' AND p.resident_kind = 'foreign' AND p.year >= 2014 AND p.year <= 2026 GROUP BY p.year ORDER BY p.year
 ```
 
 ```sql id=bottom_trend
-WITH r AS (SELECT pref_name, ROW_NUMBER() OVER (ORDER BY births * 1000.0 / population_total DESC, pref_name) AS rn FROM e_stat.resident_registry.population WHERE year = 2026 AND resident_kind = 'foreign' AND area_level = 'prefecture') SELECT p.year, SUM(p.population_total) AS pop, SUM(p.births) AS births, ROUND(SUM(p.births) * 1000.0 / SUM(p.population_total), 2) AS rate FROM e_stat.resident_registry.population p JOIN r ON r.pref_name = p.pref_name WHERE r.rn > 37 AND p.area_level = 'prefecture' AND p.resident_kind = 'foreign' AND p.year >= 2014 AND p.year <= 2026 GROUP BY p.year ORDER BY p.year
+WITH r AS (SELECT prefecture, ROW_NUMBER() OVER (ORDER BY births * 1000.0 / population_total DESC, prefecture) AS rn FROM e_stat.resident_registry.population_by_city_annual WHERE year = 2026 AND resident_kind = 'foreign' AND area_level = 'prefecture') SELECT p.year, SUM(p.population_total) AS pop, SUM(p.births) AS births, ROUND(SUM(p.births) * 1000.0 / SUM(p.population_total), 2) AS rate FROM e_stat.resident_registry.population_by_city_annual p JOIN r ON r.prefecture = p.prefecture WHERE r.rn > 37 AND p.area_level = 'prefecture' AND p.resident_kind = 'foreign' AND p.year >= 2014 AND p.year <= 2026 GROUP BY p.year ORDER BY p.year
 ```
 
 ```sql id=band
-SELECT p.municipality_name AS name, m.pref_name, p.population_total AS pop, p.households AS hh, p.births, ROUND(p.population_total::DOUBLE / p.households, 2) AS per_hh, ROUND(p.births * 1000.0 / p.population_total, 1) AS rate FROM e_stat.resident_registry.population p JOIN soumu.code.municipality m ON m.area_code = p.area_code AND m.is_municipality WHERE p.year = 2026 AND p.resident_kind = 'foreign' AND p.area_level = 'municipality' AND p.population_total BETWEEN 3000 AND 5000 ORDER BY rate DESC, name
+SELECT p.city_and_county AS name, m.prefecture, p.population_total AS pop, p.households AS hh, p.births, ROUND(p.population_total::DOUBLE / p.households, 2) AS per_hh, ROUND(p.births * 1000.0 / p.population_total, 1) AS rate FROM e_stat.resident_registry.population_by_city_annual p JOIN soumu.code.municipalities m ON m.area_code = p.area_code AND m.is_municipality WHERE p.year = 2026 AND p.resident_kind = 'foreign' AND p.area_level = 'municipality' AND p.population_total BETWEEN 3000 AND 5000 ORDER BY rate DESC, name
 ```

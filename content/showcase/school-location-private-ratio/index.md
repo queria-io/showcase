@@ -20,7 +20,7 @@ sources:
   - title: 国土数値情報 行政区域データ
     url: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html
     publisher: 国土交通省
-agentHint: nlftp.boundary.municipality と nlftp.facility.school を ST_Contains で結合して、高等学校が1校も無い自治体を都道府県別に一覧して。そのうえで同じ自治体に中学校が何校あるかも並べて、中学校はあるのに高校が無い自治体を抽出して
+agentHint: nlftp.boundary.municipalities と nlftp.facility.schools を ST_Contains で結合して、高等学校が1校も無い自治体を都道府県別に一覧して。そのうえで同じ自治体に中学校が何校あるかも並べて、中学校はあるのに高校が無い自治体を抽出して
 socialAnnounce: |-
   学校の位置（点データ）と市区町村境界を空間結合して、高等学校が1校も無い自治体を数えました。
 
@@ -35,12 +35,12 @@ socialAnnounce: |-
 
 ## 学校データには、小学校19,330校、高等学校4,996校が収録されている
 
-使うのは国土数値情報の学校データ（`nlftp.facility.school`）です。全国の学校が緯度経度付きの点データとして収録されており、学校ごとに学校種別（`school_class`）、設置者の区分（`administrator`、国・都道府県・市区町村・民間など）、所在地（`address`）、所在地点（`geometry`）などの列があります。この記事では、設置者が「民間」の学校を私立として扱います。この区分は設置者を表すもので、学校教育法上の「私立学校」の定義と一致するとは限りません。
+使うのは国土数値情報の学校データ（`nlftp.facility.schools`）です。全国の学校が緯度経度付きの点データとして収録されており、学校ごとに学校種別（`school_class`）、設置者の区分（`administrator`、国・都道府県・市区町村・民間など）、所在地（`address`）、所在地点（`geometry`）などの列があります。この記事では、設置者が「民間」の学校を私立として扱います。この区分は設置者を表すもので、学校教育法上の「私立学校」の定義と一致するとは限りません。
 
 主な学校種別ごとの施設数と、そのうち私立（設置者が民間）の数です。
 
 ```sql id=table_1
-SELECT school_class AS 種別, COUNT(*) AS 施設数, COUNT(*) FILTER (WHERE administrator = '民間') AS うち私立 FROM nlftp.facility.school WHERE school_class IN ('小学校', '中学校', '高等学校', '幼稚園', '大学', '専修学校') GROUP BY school_class ORDER BY 施設数 DESC
+SELECT school_class AS 種別, COUNT(*) AS 施設数, COUNT(*) FILTER (WHERE administrator = '民間') AS うち私立 FROM nlftp.facility.schools WHERE school_class IN ('小学校', '中学校', '高等学校', '幼稚園', '大学', '専修学校') GROUP BY school_class ORDER BY 施設数 DESC
 ```
 
 ```spec
@@ -52,7 +52,7 @@ SELECT school_class AS 種別, COUNT(*) AS 施設数, COUNT(*) FILTER (WHERE adm
 
 小学校が19,330校、中学校が10,082校、高等学校が4,996校、大学が1,239校です。
 
-学校データの `admin_code`（所在する行政区域コード）は政令指定都市を市単位で持っており、たとえば札幌市の学校はすべて `01100` です。行政区域データは中央区 `01101`、北区 `01102` のように行政区ごとに分かれています。コードで結合すると政令市の学校がすべて除かれるので、`ST_Contains` で学校の点がどの市区町村ポリゴンの中にあるかを判定しています。
+学校データの `city_code`（所在する行政区域コード）は政令指定都市を市単位で持っており、たとえば札幌市の学校はすべて `01100` です。行政区域データは中央区 `01101`、北区 `01102` のように行政区ごとに分かれています。コードで結合すると政令市の学校がすべて除かれるので、`ST_Contains` で学校の点がどの市区町村ポリゴンの中にあるかを判定しています。
 
 ## 高校が無い自治体は444で、小学校が無い22、中学校が無い33より大幅に多い
 
@@ -316,38 +316,38 @@ SELECT school_class AS 種別, COUNT(*) AS 施設数, COUNT(*) FILTER (WHERE adm
 
 ## データの出典
 
-本記事は国土交通省の[国土数値情報 学校データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P29-v2_0.html)（`nlftp.facility.school`）と[行政区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html)の市区町村境界（`nlftp.boundary.municipality`）・都道府県境界（`nlftp.boundary.prefecture`）を、2026年9月26日時点で集計しています。学校の所在地点は1時点の値です。
+本記事は国土交通省の[国土数値情報 学校データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P29-v2_0.html)（`nlftp.facility.schools`）と[行政区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html)の市区町村境界（`nlftp.boundary.municipalities`）・都道府県境界（`nlftp.boundary.prefectures`）を、2026年9月26日時点で集計しています。学校の所在地点は1時点の値です。
 
-Queriaは、国土数値情報のオープンデータを、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[学校データ](/datasets/queria/nlftp/facility/school)と[市区町村境界データ](/datasets/queria/nlftp/boundary/municipality)を空間結合すると、関心のある地域で、どの自治体にどの種別の学校があるかを確認できます。
+Queriaは、国土数値情報のオープンデータを、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[学校データ](/datasets/queria/nlftp/facility/schools)と[市区町村境界データ](/datasets/queria/nlftp/boundary/municipalities)を空間結合すると、関心のある地域で、どの自治体にどの種別の学校があるかを確認できます。
 
 ```sql id=blank_by_level
-WITH m AS (SELECT lg_code, prefecture_code, prefecture_name, city_name, geometry, CASE WHEN ward_name IS NULL THEN lg_code ELSE prefecture_code || city_name END AS uk FROM nlftp.boundary.municipality WHERE lg_code NOT BETWEEN '01695' AND '01700'), j AS (SELECT m.uk, COUNT(*) FILTER (WHERE s.school_class = '小学校') AS es, COUNT(*) FILTER (WHERE s.school_class = '中学校') AS jhs, COUNT(*) FILTER (WHERE s.school_class = '高等学校') AS hs, COUNT(*) FILTER (WHERE s.school_class = '大学') AS univ, COUNT(*) FILTER (WHERE s.school_class = '義務教育学校') AS cs FROM m LEFT JOIN nlftp.facility.school s ON s.school_class IN ('小学校', '中学校', '高等学校', '大学', '義務教育学校') AND ST_Contains(m.geometry, s.geometry) GROUP BY 1), x AS (SELECT COUNT(*) FILTER (WHERE hs = 0 AND jhs > 0) AS hs0_jhs1, COUNT(*) FILTER (WHERE es = 0 AND cs = 0) AS es0_cs0, COUNT(*) FILTER (WHERE jhs = 0 AND cs = 0) AS jhs0_cs0 FROM j) SELECT * FROM (SELECT 1 AS ord, '小学校' AS level, COUNT(*) FILTER (WHERE es = 0) AS blank, COUNT(*) AS units, (SELECT hs0_jhs1 FROM x) AS hs0_jhs1, (SELECT es0_cs0 FROM x) AS es0_cs0, (SELECT jhs0_cs0 FROM x) AS jhs0_cs0 FROM j UNION ALL SELECT 2, '中学校', COUNT(*) FILTER (WHERE jhs = 0), COUNT(*), (SELECT hs0_jhs1 FROM x), (SELECT es0_cs0 FROM x), (SELECT jhs0_cs0 FROM x) FROM j UNION ALL SELECT 3, '高等学校', COUNT(*) FILTER (WHERE hs = 0), COUNT(*), (SELECT hs0_jhs1 FROM x), (SELECT es0_cs0 FROM x), (SELECT jhs0_cs0 FROM x) FROM j UNION ALL SELECT 4, '大学', COUNT(*) FILTER (WHERE univ = 0), COUNT(*), (SELECT hs0_jhs1 FROM x), (SELECT es0_cs0 FROM x), (SELECT jhs0_cs0 FROM x) FROM j) ORDER BY ord
+WITH m AS (SELECT city_code, prefecture_code, prefecture, city_and_county, geometry, CASE WHEN ward IS NULL THEN city_code ELSE prefecture_code || city_and_county END AS uk FROM nlftp.boundary.municipalities WHERE city_code NOT BETWEEN '01695' AND '01700'), j AS (SELECT m.uk, COUNT(*) FILTER (WHERE s.school_class = '小学校') AS es, COUNT(*) FILTER (WHERE s.school_class = '中学校') AS jhs, COUNT(*) FILTER (WHERE s.school_class = '高等学校') AS hs, COUNT(*) FILTER (WHERE s.school_class = '大学') AS univ, COUNT(*) FILTER (WHERE s.school_class = '義務教育学校') AS cs FROM m LEFT JOIN nlftp.facility.schools s ON s.school_class IN ('小学校', '中学校', '高等学校', '大学', '義務教育学校') AND ST_Contains(m.geometry, s.geometry) GROUP BY 1), x AS (SELECT COUNT(*) FILTER (WHERE hs = 0 AND jhs > 0) AS hs0_jhs1, COUNT(*) FILTER (WHERE es = 0 AND cs = 0) AS es0_cs0, COUNT(*) FILTER (WHERE jhs = 0 AND cs = 0) AS jhs0_cs0 FROM j) SELECT * FROM (SELECT 1 AS ord, '小学校' AS level, COUNT(*) FILTER (WHERE es = 0) AS blank, COUNT(*) AS units, (SELECT hs0_jhs1 FROM x) AS hs0_jhs1, (SELECT es0_cs0 FROM x) AS es0_cs0, (SELECT jhs0_cs0 FROM x) AS jhs0_cs0 FROM j UNION ALL SELECT 2, '中学校', COUNT(*) FILTER (WHERE jhs = 0), COUNT(*), (SELECT hs0_jhs1 FROM x), (SELECT es0_cs0 FROM x), (SELECT jhs0_cs0 FROM x) FROM j UNION ALL SELECT 3, '高等学校', COUNT(*) FILTER (WHERE hs = 0), COUNT(*), (SELECT hs0_jhs1 FROM x), (SELECT es0_cs0 FROM x), (SELECT jhs0_cs0 FROM x) FROM j UNION ALL SELECT 4, '大学', COUNT(*) FILTER (WHERE univ = 0), COUNT(*), (SELECT hs0_jhs1 FROM x), (SELECT es0_cs0 FROM x), (SELECT jhs0_cs0 FROM x) FROM j) ORDER BY ord
 ```
 
 ```sql id=blank_map
-WITH m AS (SELECT lg_code, prefecture_code, geometry, CASE WHEN ward_name IS NULL THEN lg_code ELSE prefecture_code || city_name END AS uk FROM nlftp.boundary.municipality WHERE lg_code NOT BETWEEN '01695' AND '01700'), j AS (SELECT m.uk, any_value(m.prefecture_code) AS pc, COUNT(*) FILTER (WHERE s.school_class = '高等学校') AS hs FROM m LEFT JOIN nlftp.facility.school s ON s.school_class = '高等学校' AND ST_Contains(m.geometry, s.geometry) GROUP BY 1), r AS (SELECT pc, COUNT(*) FILTER (WHERE hs = 0) AS blank, COUNT(*) AS units, ROUND(COUNT(*) FILTER (WHERE hs = 0) * 100.0 / COUNT(*), 1) AS pct FROM j GROUP BY 1) SELECT p.prefecture_name AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, r.pct, r.blank, r.units FROM r JOIN nlftp.boundary.prefecture p ON r.pc = p.prefecture_code
+WITH m AS (SELECT city_code, prefecture_code, geometry, CASE WHEN ward IS NULL THEN city_code ELSE prefecture_code || city_and_county END AS uk FROM nlftp.boundary.municipalities WHERE city_code NOT BETWEEN '01695' AND '01700'), j AS (SELECT m.uk, any_value(m.prefecture_code) AS pc, COUNT(*) FILTER (WHERE s.school_class = '高等学校') AS hs FROM m LEFT JOIN nlftp.facility.schools s ON s.school_class = '高等学校' AND ST_Contains(m.geometry, s.geometry) GROUP BY 1), r AS (SELECT pc, COUNT(*) FILTER (WHERE hs = 0) AS blank, COUNT(*) AS units, ROUND(COUNT(*) FILTER (WHERE hs = 0) * 100.0 / COUNT(*), 1) AS pct FROM j GROUP BY 1) SELECT p.prefecture AS pref_name, ST_AsGeoJSON(p.geometry) AS geojson, r.pct, r.blank, r.units FROM r JOIN nlftp.boundary.prefectures p ON r.pc = p.prefecture_code
 ```
 
 ```sql id=blank_dist
-WITH m AS (SELECT lg_code, prefecture_code, prefecture_name, city_name, geometry, CASE WHEN ward_name IS NULL THEN lg_code ELSE prefecture_code || city_name END AS uk FROM nlftp.boundary.municipality WHERE lg_code NOT BETWEEN '01695' AND '01700'), c AS (SELECT m.uk, COUNT(*) FILTER (WHERE s.school_class = '高等学校') AS hs FROM m LEFT JOIN nlftp.facility.school s ON s.school_class = '高等学校' AND ST_Contains(m.geometry, s.geometry) GROUP BY 1), b AS (SELECT m.uk, any_value(m.prefecture_name) AS pref, any_value(m.city_name) AS city, ST_Centroid(ST_Union_Agg(m.geometry)) AS ctr FROM m JOIN c ON c.uk = m.uk WHERE c.hs = 0 GROUP BY 1), d AS (SELECT b.uk, b.pref, b.city, MIN(ST_Distance_Sphere(ST_FlipCoordinates(b.ctr), ST_FlipCoordinates(s.geometry))) / 1000 AS km FROM b, nlftp.facility.school s WHERE s.school_class = '高等学校' GROUP BY 1, 2, 3), a AS (SELECT MEDIAN(km) AS med, COUNT(*) FILTER (WHERE km >= 10) AS n10, COUNT(*) FILTER (WHERE km >= 20) AS n20, COUNT(*) AS n FROM d) SELECT d.pref || ' ' || d.city AS name, ROUND(d.km, 1) AS km, ROUND(a.med, 1) AS median_km, a.n10, a.n20, a.n FROM d, a ORDER BY d.km DESC LIMIT 20
+WITH m AS (SELECT city_code, prefecture_code, prefecture, city_and_county, geometry, CASE WHEN ward IS NULL THEN city_code ELSE prefecture_code || city_and_county END AS uk FROM nlftp.boundary.municipalities WHERE city_code NOT BETWEEN '01695' AND '01700'), c AS (SELECT m.uk, COUNT(*) FILTER (WHERE s.school_class = '高等学校') AS hs FROM m LEFT JOIN nlftp.facility.schools s ON s.school_class = '高等学校' AND ST_Contains(m.geometry, s.geometry) GROUP BY 1), b AS (SELECT m.uk, any_value(m.prefecture) AS pref, any_value(m.city_and_county) AS city, ST_Centroid(ST_Union_Agg(m.geometry)) AS ctr FROM m JOIN c ON c.uk = m.uk WHERE c.hs = 0 GROUP BY 1), d AS (SELECT b.uk, b.pref, b.city, MIN(ST_Distance_Sphere(ST_FlipCoordinates(b.ctr), ST_FlipCoordinates(s.geometry))) / 1000 AS km FROM b, nlftp.facility.schools s WHERE s.school_class = '高等学校' GROUP BY 1, 2, 3), a AS (SELECT MEDIAN(km) AS med, COUNT(*) FILTER (WHERE km >= 10) AS n10, COUNT(*) FILTER (WHERE km >= 20) AS n20, COUNT(*) AS n FROM d) SELECT d.pref || ' ' || d.city AS name, ROUND(d.km, 1) AS km, ROUND(a.med, 1) AS median_km, a.n10, a.n20, a.n FROM d, a ORDER BY d.km DESC LIMIT 20
 ```
 
 ```sql id=level_mix
-SELECT school_class, ROUND(COUNT(*) FILTER (WHERE administrator = '民間') * 100.0 / COUNT(*), 1) AS private_pct, COUNT(*) AS total FROM nlftp.facility.school WHERE school_class IN ('小学校', '中学校', '高等学校', '幼稚園', '大学', '専修学校') GROUP BY school_class ORDER BY private_pct DESC
+SELECT school_class, ROUND(COUNT(*) FILTER (WHERE administrator = '民間') * 100.0 / COUNT(*), 1) AS private_pct, COUNT(*) AS total FROM nlftp.facility.schools WHERE school_class IN ('小学校', '中学校', '高等学校', '幼稚園', '大学', '専修学校') GROUP BY school_class ORDER BY private_pct DESC
 ```
 
 ```sql id=pref_scatter
-WITH m AS (SELECT lg_code, prefecture_code, prefecture_name, city_name, geometry, CASE WHEN ward_name IS NULL THEN lg_code ELSE prefecture_code || city_name END AS uk FROM nlftp.boundary.municipality WHERE lg_code NOT BETWEEN '01695' AND '01700'), j AS (SELECT m.uk, any_value(m.prefecture_name) AS pref, COUNT(*) FILTER (WHERE s.school_class = '高等学校') AS hs, COUNT(*) FILTER (WHERE s.school_class = '高等学校' AND s.administrator = '民間') AS hsp FROM m LEFT JOIN nlftp.facility.school s ON s.school_class = '高等学校' AND ST_Contains(m.geometry, s.geometry) GROUP BY 1), r AS (SELECT pref, ROUND(COUNT(*) FILTER (WHERE hs = 0) * 100.0 / COUNT(*), 1) AS blank_pct, ROUND(SUM(hsp) * 100.0 / SUM(hs), 1) AS private_pct, SUM(hs) AS hs_total FROM j GROUP BY 1) SELECT r.*, ROUND((SELECT corr(blank_pct, private_pct) FROM r), 3) AS corr_all FROM r ORDER BY blank_pct DESC
+WITH m AS (SELECT city_code, prefecture_code, prefecture, city_and_county, geometry, CASE WHEN ward IS NULL THEN city_code ELSE prefecture_code || city_and_county END AS uk FROM nlftp.boundary.municipalities WHERE city_code NOT BETWEEN '01695' AND '01700'), j AS (SELECT m.uk, any_value(m.prefecture) AS pref, COUNT(*) FILTER (WHERE s.school_class = '高等学校') AS hs, COUNT(*) FILTER (WHERE s.school_class = '高等学校' AND s.administrator = '民間') AS hsp FROM m LEFT JOIN nlftp.facility.schools s ON s.school_class = '高等学校' AND ST_Contains(m.geometry, s.geometry) GROUP BY 1), r AS (SELECT pref, ROUND(COUNT(*) FILTER (WHERE hs = 0) * 100.0 / COUNT(*), 1) AS blank_pct, ROUND(SUM(hsp) * 100.0 / SUM(hs), 1) AS private_pct, SUM(hs) AS hs_total FROM j GROUP BY 1) SELECT r.*, ROUND((SELECT corr(blank_pct, private_pct) FROM r), 3) AS corr_all FROM r ORDER BY blank_pct DESC
 ```
 
 ```sql id=univ_top
-WITH base AS (SELECT p.prefecture_name AS pref, s.n AS cnt FROM (SELECT substr(admin_code, 1, 2) AS pc, COUNT(*) AS n FROM nlftp.facility.school WHERE school_class = '大学' GROUP BY 1) s JOIN nlftp.boundary.prefecture p ON s.pc = p.prefecture_code), ranked AS (SELECT pref, cnt, ROW_NUMBER() OVER (ORDER BY cnt DESC, pref) AS rn FROM base) SELECT pref, cnt FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH base AS (SELECT p.prefecture AS pref, s.n AS cnt FROM (SELECT substr(city_code, 1, 2) AS pc, COUNT(*) AS n FROM nlftp.facility.schools WHERE school_class = '大学' GROUP BY 1) s JOIN nlftp.boundary.prefectures p ON s.pc = p.prefecture_code), ranked AS (SELECT pref, cnt, ROW_NUMBER() OVER (ORDER BY cnt DESC, pref) AS rn FROM base) SELECT pref, cnt FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=univ_mid
-WITH base AS (SELECT p.prefecture_name AS pref, s.n AS cnt FROM (SELECT substr(admin_code, 1, 2) AS pc, COUNT(*) AS n FROM nlftp.facility.school WHERE school_class = '大学' GROUP BY 1) s JOIN nlftp.boundary.prefecture p ON s.pc = p.prefecture_code), ranked AS (SELECT pref, cnt, ROW_NUMBER() OVER (ORDER BY cnt DESC, pref) AS rn FROM base) SELECT pref, cnt FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH base AS (SELECT p.prefecture AS pref, s.n AS cnt FROM (SELECT substr(city_code, 1, 2) AS pc, COUNT(*) AS n FROM nlftp.facility.schools WHERE school_class = '大学' GROUP BY 1) s JOIN nlftp.boundary.prefectures p ON s.pc = p.prefecture_code), ranked AS (SELECT pref, cnt, ROW_NUMBER() OVER (ORDER BY cnt DESC, pref) AS rn FROM base) SELECT pref, cnt FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=univ_bottom
-WITH base AS (SELECT p.prefecture_name AS pref, s.n AS cnt FROM (SELECT substr(admin_code, 1, 2) AS pc, COUNT(*) AS n FROM nlftp.facility.school WHERE school_class = '大学' GROUP BY 1) s JOIN nlftp.boundary.prefecture p ON s.pc = p.prefecture_code), ranked AS (SELECT pref, cnt, ROW_NUMBER() OVER (ORDER BY cnt DESC, pref) AS rn FROM base) SELECT pref, cnt FROM ranked WHERE rn > 37 ORDER BY rn
+WITH base AS (SELECT p.prefecture AS pref, s.n AS cnt FROM (SELECT substr(city_code, 1, 2) AS pc, COUNT(*) AS n FROM nlftp.facility.schools WHERE school_class = '大学' GROUP BY 1) s JOIN nlftp.boundary.prefectures p ON s.pc = p.prefecture_code), ranked AS (SELECT pref, cnt, ROW_NUMBER() OVER (ORDER BY cnt DESC, pref) AS rn FROM base) SELECT pref, cnt FROM ranked WHERE rn > 37 ORDER BY rn
 ```

@@ -37,7 +37,7 @@ socialAnnounce: |-
 
 ## 入院できる場所が無い市町村は、2014年以降は毎年増えている
 
-医療施設調査は、毎年10月1日現在の病院・診療所の数と病床数を集計する統計で、Queria の[医療施設数のテーブル](/datasets/queria/e_stat/medical_facility/municipality_facility)は2008年から2024年まで（2013年を除く16年分）の市区町村ごとの値を収録しています。この記事では次の列を使います。
+医療施設調査は、毎年10月1日現在の病院・診療所の数と病床数を集計する統計で、Queria の[医療施設数のテーブル](/datasets/queria/e_stat/medical_facility/medical_facilities_by_city_annual)は2008年から2024年まで（2013年を除く16年分）の市区町村ごとの値を収録しています。この記事では次の列を使います。
 
 | 列                          | 内容                               |
 | --------------------------- | ---------------------------------- |
@@ -56,7 +56,7 @@ SELECT
   count(*) FILTER (WHERE hospitals = 0 AND general_clinics_with_beds > 0) AS clinic_beds_only,
   count(*) FILTER (WHERE hospitals = 0) AS no_hospital,
   count(*) AS municipalities
-FROM e_stat.medical_facility.municipality_facility
+FROM e_stat.medical_facility.medical_facilities_by_city_annual
 WHERE area_level = 'municipality'
 GROUP BY survey_year
 ORDER BY survey_year
@@ -266,26 +266,26 @@ SELECT *, CASE "__series" WHEN 'no_bed' THEN 0 WHEN 'clinic_beds_only' THEN 1 EL
 -- 2024年の施設数と2025年国勢調査の人口・65歳以上人口を市区町村コードで結ぶ
 WITH f AS (
   SELECT area_code, hospitals, general_clinics_with_beds, general_clinics
-  FROM e_stat.medical_facility.municipality_facility
+  FROM e_stat.medical_facility.medical_facilities_by_city_annual
   WHERE area_level = 'municipality' AND survey_year = 2024
 ),
 c AS (
-  SELECT area, area_name, area_level, population
-  FROM e_stat.census.census_municipality_2025
+  SELECT area_code, area_name, area_level, population
+  FROM e_stat.census.population_and_households_by_city_2025
   WHERE area_level IN ('city', 'ward', 'town_village')
 ),
 pref AS (
-  SELECT area, area_name AS pref_name
-  FROM e_stat.census.census_municipality_2025
+  SELECT area_code, area_name AS pref_name
+  FROM e_stat.census.population_and_households_by_city_2025
   WHERE area_level = 'prefecture'
 ),
 age AS (
   SELECT
-    area,
+    area_code,
     sum(CASE WHEN age_from >= 65 THEN population ELSE 0 END) AS pop65,
     sum(CASE WHEN age_from IS NOT NULL THEN population ELSE 0 END) AS pop_known
-  FROM e_stat.census.census_municipality_age_2025
-  GROUP BY area
+  FROM e_stat.census.population_by_age_and_city_2025
+  GROUP BY area_code
 )
 SELECT
   f.area_code, pref.pref_name, c.area_name, c.area_level, c.population,
@@ -293,9 +293,9 @@ SELECT
   (f.hospitals + f.general_clinics_with_beds = 0) AS no_bed,
   age.pop65, age.pop_known
 FROM f
-JOIN c ON c.area = f.area_code
-JOIN age ON age.area = f.area_code
-JOIN pref ON pref.area = left(f.area_code, 2) || '000'
+JOIN c ON c.area_code = f.area_code
+JOIN age ON age.area_code = f.area_code
+JOIN pref ON pref.area_code = left(f.area_code, 2) || '000'
 ```
 
 ```sql id=big_towns
@@ -359,7 +359,7 @@ FROM big_towns
 
 本記事は厚生労働省の[医療施設調査](https://www.mhlw.go.jp/toukei/list/79-1.html)の市区町村別の病院数・一般診療所数（各年10月1日現在）と、総務省統計局の[令和7年国勢調査](https://www.stat.go.jp/data/kokusei/2025/index.html)の市区町村別人口・年齢別人口を、2026-11-05 時点で集計しています。施設は2024年、人口は2025年の値で、時点が1年異なります。
 
-Queriaは、医療施設調査や国勢調査を、列名・単位・地域コードを統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。本記事で使った[医療施設数のテーブル](/datasets/queria/e_stat/medical_facility/municipality_facility)と[2025年国勢調査の年齢別人口のテーブル](/datasets/queria/e_stat/census/census_municipality_age_2025)から、自分の町と近隣の町の病院・有床診療所の数の推移を確認できます。
+Queriaは、医療施設調査や国勢調査を、列名・単位・地域コードを統一したテーブルにし、テーブルと列の意味をメタデータに記載して公開しています。本記事で使った[医療施設数のテーブル](/datasets/queria/e_stat/medical_facility/medical_facilities_by_city_annual)と[2025年国勢調査の年齢別人口のテーブル](/datasets/queria/e_stat/census/population_by_age_and_city_2025)から、自分の町と近隣の町の病院・有床診療所の数の推移を確認できます。
 
 ```sql id=national
 -- 病院と有床の一般診療所の全国の数（都道府県の行の合計）と、2008年を100とした指数
@@ -369,7 +369,7 @@ WITH t AS (
     CAST(sum(hospitals) AS BIGINT) AS hospitals,
     CAST(sum(general_clinics_with_beds) AS BIGINT) AS bed_clinics,
     CAST(sum(general_clinic_beds) AS BIGINT) AS clinic_beds
-  FROM e_stat.medical_facility.municipality_facility
+  FROM e_stat.medical_facility.medical_facilities_by_city_annual
   WHERE area_level = 'prefecture'
   GROUP BY survey_year
 )
@@ -385,12 +385,12 @@ ORDER BY year
 -- 2010年と2024年の両方に同じコードで残る市区町村で、入院できる場所の有無の変化を数える（プロットはしない）
 WITH a AS (
   SELECT area_code, hospitals AS h, general_clinics_with_beds AS b
-  FROM e_stat.medical_facility.municipality_facility
+  FROM e_stat.medical_facility.medical_facilities_by_city_annual
   WHERE area_level = 'municipality' AND survey_year = 2010
 ),
 z AS (
   SELECT area_code, hospitals AS h, general_clinics_with_beds AS b
-  FROM e_stat.medical_facility.municipality_facility
+  FROM e_stat.medical_facility.medical_facilities_by_city_annual
   WHERE area_level = 'municipality' AND survey_year = 2024
 )
 SELECT
@@ -436,7 +436,7 @@ ORDER BY sort_key
 
 ```sql id=map_point
 -- 地図の中心にした広陵町の代表点（プロットはしない）
-SELECT pref_name, city_name, lng, lat
-FROM geocoder.main.city
-WHERE lg_code = '294268'
+SELECT prefecture, city, longitude, latitude
+FROM geocoder.address.cities
+WHERE local_government_code = '294268'
 ```

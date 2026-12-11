@@ -36,7 +36,7 @@ socialAnnounce: |-
 
 ## 年齢ごとに見ると、都心3区は30代後半から沖縄県を上回る
 
-[母の年齢別出生数のテーブル](/datasets/queria/e_stat/vital_statistics/births_by_mother_age)は、人口動態統計の出生数を、母の住所の市区町村ごとに母の年齢5歳階級別で2015年から2024年まで収録しています。数えているのは日本人の子どもの出生です。年齢の区分は次のとおりです。
+[母の年齢別出生数のテーブル](/datasets/queria/e_stat/vital_statistics/births_by_mother_age_and_city_annual)は、人口動態統計の出生数を、母の住所の市区町村ごとに母の年齢5歳階級別で2015年から2024年まで収録しています。数えているのは日本人の子どもの出生です。年齢の区分は次のとおりです。
 
 | 区分名   | コード（`mother_age_code`） |
 | -------- | --------------------------- |
@@ -51,7 +51,7 @@ socialAnnounce: |-
 | 50歳以上 | 00310                       |
 | 不詳     | 00450                       |
 
-この出生数を、[2025年国勢調査の年齢別人口のテーブル](/datasets/queria/e_stat/census/census_municipality_age_2025)にある日本人女性の同じ年齢の人口で割り、1,000人あたりの値にしました。双子は2人と数えるので、出産した女性の割合よりわずかに大きく出ます。14歳以下は15〜19歳に、50歳以上は45〜49歳に含めています。出生は2024年の1年間、人口は2025年10月1日時点で、1年あまりずれているため、女性が増えている区では値がやや小さめに出ます。国勢調査で年齢が分からない人は、その市区町村の年齢構成に合わせて各年齢に割り振りました。
+この出生数を、[2025年国勢調査の年齢別人口のテーブル](/datasets/queria/e_stat/census/population_by_age_and_city_2025)にある日本人女性の同じ年齢の人口で割り、1,000人あたりの値にしました。双子は2人と数えるので、出産した女性の割合よりわずかに大きく出ます。14歳以下は15〜19歳に、50歳以上は45〜49歳に含めています。出生は2024年の1年間、人口は2025年10月1日時点で、1年あまりずれているため、女性が増えている区では値がやや小さめに出ます。国勢調査で年齢が分からない人は、その市区町村の年齢構成に合わせて各年齢に割り振りました。
 
 ```spec title="母の年齢別の、女性1,000人あたりの出生数（2024年）"
 {
@@ -332,53 +332,53 @@ socialAnnounce: |-
 
 本記事は厚生労働省の[人口動態統計](https://www.mhlw.go.jp/toukei/list/81-1.html)の市区町村別・母の年齢別出生数（2024年）と、総務省統計局の[令和7年国勢調査](https://www.stat.go.jp/data/kokusei/2025/index.html)の市区町村別・年齢別の日本人女性の人口（2025年10月1日現在）を、2026-11-09 時点で集計しています。
 
-Queriaは、人口動態統計と国勢調査を、列名・単位・地域コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[母の年齢別出生数のテーブル](/datasets/queria/e_stat/vital_statistics/births_by_mother_age)と[2025年国勢調査の年齢別人口のテーブル](/datasets/queria/e_stat/census/census_municipality_age_2025)を市区町村コードで結合すると、開業候補地の市区町村の値を同じ方法で出せます。
+Queriaは、人口動態統計と国勢調査を、列名・単位・地域コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[母の年齢別出生数のテーブル](/datasets/queria/e_stat/vital_statistics/births_by_mother_age_and_city_annual)と[2025年国勢調査の年齢別人口のテーブル](/datasets/queria/e_stat/census/population_by_age_and_city_2025)を市区町村コードで結合すると、開業候補地の市区町村の値を同じ方法で出せます。
 
 ```sql id=curve
 -- 2024年の出生数（人口動態統計）を2025年国勢調査の日本人女性で割り、全国・沖縄県・都心3区の年齢別の値を出す
 WITH b AS (
-  SELECT area_code AS area, area_name, prefecture_code,
+  SELECT area_code AS area_code, area_name, prefecture_code,
     CASE
       WHEN mother_age_code = '00190' THEN 15
       WHEN mother_age_from >= 45 THEN 45
       ELSE mother_age_from
     END AS age_from,
     sum(births) AS births
-  FROM e_stat.vital_statistics.births_by_mother_age
+  FROM e_stat.vital_statistics.births_by_mother_age_and_city_annual
   WHERE year = 2024
     AND area_kind IN ('municipality', 'ward')
     AND mother_age_code <> '00450'
   GROUP BY ALL
 ), w_total AS (
-  SELECT area,
+  SELECT area_code,
     sum(population_japanese_female) AS total,
     sum(population_japanese_female) FILTER (WHERE age_from IS NOT NULL) AS known
-  FROM e_stat.census.census_municipality_age_2025
+  FROM e_stat.census.population_by_age_and_city_2025
   WHERE area_level IN ('city', 'ward', 'town_village')
-  GROUP BY area
+  GROUP BY area_code
 ), w AS (
-  SELECT c.area, c.age_from,
+  SELECT c.area_code, c.age_from,
     c.population_japanese_female * t.total / t.known AS women
-  FROM e_stat.census.census_municipality_age_2025 c
-  JOIN w_total t USING (area)
+  FROM e_stat.census.population_by_age_and_city_2025 c
+  JOIN w_total t USING (area_code)
   WHERE c.area_level IN ('city', 'ward', 'town_village')
     AND c.age_from BETWEEN 15 AND 45
     AND t.known > 0
 ), areas AS (
-  SELECT DISTINCT area, area_name, prefecture_code FROM b
+  SELECT DISTINCT area_code, area_name, prefecture_code FROM b
 ),
 rates AS (
-SELECT w.area, a.area_name, a.prefecture_code, w.age_from, w.women,
+SELECT w.area_code, a.area_name, a.prefecture_code, w.age_from, w.women,
   coalesce(b.births, 0) AS births
 FROM w
-JOIN areas a USING (area)
-LEFT JOIN b USING (area, age_from)
+JOIN areas a USING (area_code)
+LEFT JOIN b USING (area_code, age_from)
 WHERE w.women > 0
 ),
 grouped AS (
   SELECT
     CASE
-      WHEN area IN ('13101', '13102', '13103') THEN '都心3区'
+      WHEN area_code IN ('13101', '13102', '13103') THEN '都心3区'
       WHEN prefecture_code = '47' THEN '沖縄県'
     END AS grp,
     age_from, births, women
@@ -432,52 +432,52 @@ ORDER BY grp
 ```sql id=units
 -- 市区町村（政令指定都市は区）ごとの25〜29歳・35〜39歳・40〜44歳の値。2024年の出生数300人以上に絞る
 WITH b AS (
-  SELECT area_code AS area, area_name, prefecture_code,
+  SELECT area_code AS area_code, area_name, prefecture_code,
     CASE
       WHEN mother_age_code = '00190' THEN 15
       WHEN mother_age_from >= 45 THEN 45
       ELSE mother_age_from
     END AS age_from,
     sum(births) AS births
-  FROM e_stat.vital_statistics.births_by_mother_age
+  FROM e_stat.vital_statistics.births_by_mother_age_and_city_annual
   WHERE year = 2024
     AND area_kind IN ('municipality', 'ward')
     AND mother_age_code <> '00450'
   GROUP BY ALL
 ), w_total AS (
-  SELECT area,
+  SELECT area_code,
     sum(population_japanese_female) AS total,
     sum(population_japanese_female) FILTER (WHERE age_from IS NOT NULL) AS known
-  FROM e_stat.census.census_municipality_age_2025
+  FROM e_stat.census.population_by_age_and_city_2025
   WHERE area_level IN ('city', 'ward', 'town_village')
-  GROUP BY area
+  GROUP BY area_code
 ), w AS (
-  SELECT c.area, c.age_from,
+  SELECT c.area_code, c.age_from,
     c.population_japanese_female * t.total / t.known AS women
-  FROM e_stat.census.census_municipality_age_2025 c
-  JOIN w_total t USING (area)
+  FROM e_stat.census.population_by_age_and_city_2025 c
+  JOIN w_total t USING (area_code)
   WHERE c.area_level IN ('city', 'ward', 'town_village')
     AND c.age_from BETWEEN 15 AND 45
     AND t.known > 0
 ), areas AS (
-  SELECT DISTINCT area, area_name, prefecture_code FROM b
+  SELECT DISTINCT area_code, area_name, prefecture_code FROM b
 ),
 rates AS (
-SELECT w.area, a.area_name, a.prefecture_code, w.age_from, w.women,
+SELECT w.area_code, a.area_name, a.prefecture_code, w.age_from, w.women,
   coalesce(b.births, 0) AS births
 FROM w
-JOIN areas a USING (area)
-LEFT JOIN b USING (area, age_from)
+JOIN areas a USING (area_code)
+LEFT JOIN b USING (area_code, age_from)
 WHERE w.women > 0
 ),
 names AS (
-  SELECT DISTINCT area, area_name AS label
-  FROM e_stat.census.census_municipality_age_2025
+  SELECT DISTINCT area_code, area_name AS label
+  FROM e_stat.census.population_by_age_and_city_2025
   WHERE area_level IN ('city', 'ward', 'town_village')
 )
-SELECT r.area, n.label,
+SELECT r.area_code, n.label,
   CASE
-    WHEN r.area IN ('13101', '13102', '13103') THEN '都心3区'
+    WHEN r.area_code IN ('13101', '13102', '13103') THEN '都心3区'
     WHEN any_value(r.prefecture_code) = '47' THEN '沖縄県'
     ELSE 'その他'
   END AS grp,
@@ -485,10 +485,10 @@ SELECT r.area, n.label,
   round(1000 * sum(r.births) FILTER (WHERE r.age_from = 25) / sum(r.women) FILTER (WHERE r.age_from = 25), 1) AS r25,
   round(1000 * sum(r.births) FILTER (WHERE r.age_from = 35) / sum(r.women) FILTER (WHERE r.age_from = 35), 1) AS r35,
   round(1000 * sum(r.births) FILTER (WHERE r.age_from = 40) / sum(r.women) FILTER (WHERE r.age_from = 40), 1) AS r40
-FROM rates r JOIN names n USING (area)
-GROUP BY r.area, n.label
+FROM rates r JOIN names n USING (area_code)
+GROUP BY r.area_code, n.label
 HAVING sum(r.births) >= 300
-ORDER BY r.area
+ORDER BY r.area_code
 ```
 
 ```sql id=sc_other
@@ -532,8 +532,8 @@ SELECT count(*) AS units, sum(births) AS births FROM units
 -- 2025年国勢調査で年齢が「不詳」の日本人女性の割合（プロットはしない）
 SELECT area_name,
   round(100.0 * sum(population_japanese_female) FILTER (WHERE age_from IS NULL) / sum(population_japanese_female), 1) AS unknown_pct
-FROM e_stat.census.census_municipality_age_2025
-WHERE area IN ('13101', '13102', '13103', '13113')
+FROM e_stat.census.population_by_age_and_city_2025
+WHERE area_code IN ('13101', '13102', '13103', '13113')
 GROUP BY area_name
 ORDER BY area_name
 ```

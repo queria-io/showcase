@@ -41,7 +41,7 @@ socialAnnounce: |-
 レコード数は209,452件、サービス種類は29で、47都道府県すべての事業所が入っています。件数の多いサービス種類の上位は次のとおりです。
 
 ```sql id=table_1
-SELECT service_type AS サービス種類, COUNT(*) AS 事業所数 FROM mhlw.shougai.establishment GROUP BY service_type ORDER BY 事業所数 DESC LIMIT 8
+SELECT service_type AS サービス種類, COUNT(*) AS 事業所数 FROM mhlw.disability_welfare.establishments GROUP BY service_type ORDER BY 事業所数 DESC LIMIT 8
 ```
 
 ```spec
@@ -53,7 +53,7 @@ SELECT service_type AS サービス種類, COUNT(*) AS 事業所数 FROM mhlw.sh
 
 最も多いのは居宅介護（ホームヘルプ）の25,386件で、放課後等デイサービスが25,020件、重度訪問介護が21,153件、就労継続支援Ｂ型が20,783件と続きます。障害のある子ども向けの通所支援では、放課後等デイサービスと児童発達支援（16,993件）が上位にあります。放課後等デイサービスは主に就学児童（原則6〜18歳）を、児童発達支援は主に未就学児を対象にしています。
 
-以下では放課後等デイサービスに絞って、都道府県の差を比較します。事業所数をそのまま比較すると人口の多い都道府県が上位に来るので、15歳未満人口1万人あたりの事業所数（供給密度）を求めます。15歳未満人口は[社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview/prefectures)の都道府県データ（`a_pref_population`、指標コード `A1301`）の2024年の値です。放課後等デイサービスの対象は就学児童が中心なので、15歳未満人口は規模を統一するための基準として使っています。
+以下では放課後等デイサービスに絞って、都道府県の差を比較します。事業所数をそのまま比較すると人口の多い都道府県が上位に来るので、15歳未満人口1万人あたりの事業所数（供給密度）を求めます。15歳未満人口は[社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview/prefectures)の都道府県データ（`population_and_households_by_prefecture_annual`、指標コード `A1301`）の2024年の値です。放課後等デイサービスの対象は就学児童が中心なので、15歳未満人口は規模を統一するための基準として使っています。
 
 ## 九州・沖縄と北海道で供給密度が高い
 
@@ -205,21 +205,21 @@ SELECT service_type AS サービス種類, COUNT(*) AS 事業所数 FROM mhlw.sh
 Queriaは、障害福祉サービス等情報公表システムなどの行政のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[障害福祉サービス等事業所テーブル](/datasets/queria/mhlw/shougai/shougai_establishment)から、ほかの都道府県やサービス種類の供給密度を求めたり、緯度経度を使って市区町村ごとに集計したりできます。
 
 ```sql id=map_density
-WITH est AS (SELECT prefecture_code, COUNT(*) n FROM mhlw.shougai.establishment WHERE service_type = '放課後等デイサービス' GROUP BY 1), pop AS (SELECT LEFT(area, 2) pc, area_name, MAX(TRY_CAST(value AS DOUBLE)) child FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1301' AND year = 2024 AND area_name <> '全国' GROUP BY 1, 2), d AS (SELECT p.area_name, ROUND(e.n / (p.child / 10000.0), 2) v FROM pop p JOIN est e ON p.pc = e.prefecture_code) SELECT b.prefecture_name AS pref_name, ST_AsGeoJSON(b.geometry) AS geojson, d.v AS density FROM nlftp.boundary.prefecture b JOIN d ON b.prefecture_name = d.area_name
+WITH est AS (SELECT prefecture_code, COUNT(*) n FROM mhlw.disability_welfare.establishments WHERE service_type = '放課後等デイサービス' GROUP BY 1), pop AS (SELECT LEFT(area_code, 2) pc, area_name, MAX(TRY_CAST(value AS DOUBLE)) child FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1301' AND year = 2024 AND area_name <> '全国' GROUP BY 1, 2), d AS (SELECT p.area_name, ROUND(e.n / (p.child / 10000.0), 2) v FROM pop p JOIN est e ON p.pc = e.prefecture_code) SELECT b.prefecture AS pref_name, ST_AsGeoJSON(b.geometry) AS geojson, d.v AS density FROM nlftp.boundary.prefectures b JOIN d ON b.prefecture = d.area_name
 ```
 
 ```sql id=rank_top
-WITH est AS (SELECT prefecture_code, COUNT(*) n FROM mhlw.shougai.establishment WHERE service_type = '放課後等デイサービス' GROUP BY 1), pop AS (SELECT LEFT(area, 2) pc, area_name, MAX(TRY_CAST(value AS DOUBLE)) child FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1301' AND year = 2024 AND area_name <> '全国' GROUP BY 1, 2), d AS (SELECT p.area_name, e.n / (p.child / 10000.0) v FROM pop p JOIN est e ON p.pc = e.prefecture_code), ranked AS (SELECT area_name, ROUND(v, 2) v, ROW_NUMBER() OVER (ORDER BY v DESC, area_name) rn FROM d) SELECT area_name, v FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH est AS (SELECT prefecture_code, COUNT(*) n FROM mhlw.disability_welfare.establishments WHERE service_type = '放課後等デイサービス' GROUP BY 1), pop AS (SELECT LEFT(area_code, 2) pc, area_name, MAX(TRY_CAST(value AS DOUBLE)) child FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1301' AND year = 2024 AND area_name <> '全国' GROUP BY 1, 2), d AS (SELECT p.area_name, e.n / (p.child / 10000.0) v FROM pop p JOIN est e ON p.pc = e.prefecture_code), ranked AS (SELECT area_name, ROUND(v, 2) v, ROW_NUMBER() OVER (ORDER BY v DESC, area_name) rn FROM d) SELECT area_name, v FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=rank_mid
-WITH est AS (SELECT prefecture_code, COUNT(*) n FROM mhlw.shougai.establishment WHERE service_type = '放課後等デイサービス' GROUP BY 1), pop AS (SELECT LEFT(area, 2) pc, area_name, MAX(TRY_CAST(value AS DOUBLE)) child FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1301' AND year = 2024 AND area_name <> '全国' GROUP BY 1, 2), d AS (SELECT p.area_name, e.n / (p.child / 10000.0) v FROM pop p JOIN est e ON p.pc = e.prefecture_code), ranked AS (SELECT area_name, ROUND(v, 2) v, ROW_NUMBER() OVER (ORDER BY v DESC, area_name) rn FROM d) SELECT area_name, v FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
+WITH est AS (SELECT prefecture_code, COUNT(*) n FROM mhlw.disability_welfare.establishments WHERE service_type = '放課後等デイサービス' GROUP BY 1), pop AS (SELECT LEFT(area_code, 2) pc, area_name, MAX(TRY_CAST(value AS DOUBLE)) child FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1301' AND year = 2024 AND area_name <> '全国' GROUP BY 1, 2), d AS (SELECT p.area_name, e.n / (p.child / 10000.0) v FROM pop p JOIN est e ON p.pc = e.prefecture_code), ranked AS (SELECT area_name, ROUND(v, 2) v, ROW_NUMBER() OVER (ORDER BY v DESC, area_name) rn FROM d) SELECT area_name, v FROM ranked WHERE rn > 10 AND rn <= 37 ORDER BY rn
 ```
 
 ```sql id=rank_bottom
-WITH est AS (SELECT prefecture_code, COUNT(*) n FROM mhlw.shougai.establishment WHERE service_type = '放課後等デイサービス' GROUP BY 1), pop AS (SELECT LEFT(area, 2) pc, area_name, MAX(TRY_CAST(value AS DOUBLE)) child FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1301' AND year = 2024 AND area_name <> '全国' GROUP BY 1, 2), d AS (SELECT p.area_name, e.n / (p.child / 10000.0) v FROM pop p JOIN est e ON p.pc = e.prefecture_code), ranked AS (SELECT area_name, ROUND(v, 2) v, ROW_NUMBER() OVER (ORDER BY v DESC, area_name) rn FROM d) SELECT area_name, v FROM ranked WHERE rn > 37 ORDER BY rn
+WITH est AS (SELECT prefecture_code, COUNT(*) n FROM mhlw.disability_welfare.establishments WHERE service_type = '放課後等デイサービス' GROUP BY 1), pop AS (SELECT LEFT(area_code, 2) pc, area_name, MAX(TRY_CAST(value AS DOUBLE)) child FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1301' AND year = 2024 AND area_name <> '全国' GROUP BY 1, 2), d AS (SELECT p.area_name, e.n / (p.child / 10000.0) v FROM pop p JOIN est e ON p.pc = e.prefecture_code), ranked AS (SELECT area_name, ROUND(v, 2) v, ROW_NUMBER() OVER (ORDER BY v DESC, area_name) rn FROM d) SELECT area_name, v FROM ranked WHERE rn > 37 ORDER BY rn
 ```
 
 ```sql id=corr
-WITH pop AS (SELECT LEFT(area, 2) pc, area_name, MAX(TRY_CAST(value AS DOUBLE)) child FROM e_stat.ssds.a_pref_population WHERE cat01 = 'A1301' AND year = 2024 AND area_name <> '全国' GROUP BY 1, 2), hou AS (SELECT prefecture_code, COUNT(*) n FROM mhlw.shougai.establishment WHERE service_type = '放課後等デイサービス' GROUP BY 1), jid AS (SELECT prefecture_code, COUNT(*) n FROM mhlw.shougai.establishment WHERE service_type = '児童発達支援' GROUP BY 1) SELECT p.area_name AS pref, ROUND(h.n / (p.child / 10000.0), 2) houday, ROUND(j.n / (p.child / 10000.0), 2) jihatsu FROM pop p JOIN hou h ON p.pc = h.prefecture_code JOIN jid j ON p.pc = j.prefecture_code
+WITH pop AS (SELECT LEFT(area_code, 2) pc, area_name, MAX(TRY_CAST(value AS DOUBLE)) child FROM e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual WHERE item_code = 'A1301' AND year = 2024 AND area_name <> '全国' GROUP BY 1, 2), hou AS (SELECT prefecture_code, COUNT(*) n FROM mhlw.disability_welfare.establishments WHERE service_type = '放課後等デイサービス' GROUP BY 1), jid AS (SELECT prefecture_code, COUNT(*) n FROM mhlw.disability_welfare.establishments WHERE service_type = '児童発達支援' GROUP BY 1) SELECT p.area_name AS pref, ROUND(h.n / (p.child / 10000.0), 2) houday, ROUND(j.n / (p.child / 10000.0), 2) jihatsu FROM pop p JOIN hou h ON p.pc = h.prefecture_code JOIN jid j ON p.pc = j.prefecture_code
 ```

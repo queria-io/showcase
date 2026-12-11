@@ -29,12 +29,12 @@ agentHint: 2019年度から2024年度まで、毎年の最低賃金の引き上�
 
 ## 2021年度からは、東京都より多く引き上げた道府県が少なく引き上げた道府県を上回る
 
-使ったのは e-Stat「[社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)」の都道府県別労働データ（`f_pref_labor`）に入っている地域別最低賃金（`F6501`）です。単位は時間額の円で、2010年度から2024年度までの47都道府県と全国の値があります。各年度の値はその年度の秋に発効した改定後の額なので、前年度との差がその年の引き上げ額になります。都道府県ごとの額は、国の中央最低賃金審議会が示す引き上げ額の目安を参考に、各都道府県の審議会の審議を経て決まります。ここでは、全国で最も額の高い東京都を比較の基準にしています。
+使ったのは e-Stat「[社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)」の都道府県別労働データ（`labor_by_prefecture_annual`）に入っている地域別最低賃金（`F6501`）です。単位は時間額の円で、2010年度から2024年度までの47都道府県と全国の値があります。各年度の値はその年度の秋に発効した改定後の額なので、前年度との差がその年の引き上げ額になります。都道府県ごとの額は、国の中央最低賃金審議会が示す引き上げ額の目安を参考に、各都道府県の審議会の審議を経て決まります。ここでは、全国で最も額の高い東京都を比較の基準にしています。
 
 下の図は、各年度の引き上げ額が東京都より多かった県・同じだった県・少なかった県の数です。東京都を除く46道府県を集計しています。
 
 ```sql id=vs_tokyo
-WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6501' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024), d AS (SELECT a.area_name, a.year, a.v - b.v AS inc FROM w a JOIN w b ON a.area_name = b.area_name AND b.year = a.year - 1), t AS (SELECT year, inc AS tokyo_inc FROM d WHERE area_name = '東京都') SELECT d.year, t.tokyo_inc, MAX(d.inc) AS max_inc, MIN(d.inc) AS min_inc, COUNT(*) FILTER (WHERE d.inc > t.tokyo_inc) AS n_above, COUNT(*) FILTER (WHERE d.inc = t.tokyo_inc AND d.area_name != '東京都') AS n_equal, COUNT(*) FILTER (WHERE d.inc < t.tokyo_inc) AS n_below FROM d JOIN t ON d.year = t.year GROUP BY d.year, t.tokyo_inc ORDER BY d.year
+WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F6501' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024), d AS (SELECT a.area_name, a.year, a.v - b.v AS inc FROM w a JOIN w b ON a.area_name = b.area_name AND b.year = a.year - 1), t AS (SELECT year, inc AS tokyo_inc FROM d WHERE area_name = '東京都') SELECT d.year, t.tokyo_inc, MAX(d.inc) AS max_inc, MIN(d.inc) AS min_inc, COUNT(*) FILTER (WHERE d.inc > t.tokyo_inc) AS n_above, COUNT(*) FILTER (WHERE d.inc = t.tokyo_inc AND d.area_name != '東京都') AS n_equal, COUNT(*) FILTER (WHERE d.inc < t.tokyo_inc) AS n_below FROM d JOIN t ON d.year = t.year GROUP BY d.year, t.tokyo_inc ORDER BY d.year
 ```
 
 ```sql id=vs_tokyo_v
@@ -168,7 +168,7 @@ SELECT year AS 年度, tokyo_inc AS 東京都の上げ幅, max_inc AS 最大, mi
 2018→2024年度は反対に、期首の額が低い県ほど多く引き上げています（相関-0.57）。引き上げ額の最大は徳島県の214円で、島根県198円・鳥取県195円が続きます。最小は北海道・宮城県・奈良県・岡山県の175円で、東京都は178円でした。東京都を上回った25県には神奈川県・愛知県・千葉県・埼玉県も入っていて、額の低い県だけが多く引き上げたわけではありません。
 
 ```sql id=period_summary
-WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6501' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024), p AS (SELECT area_name, MAX(v) FILTER (WHERE year = 2010) AS w2010, MAX(v) FILTER (WHERE year = 2018) AS w2018, MAX(v) FILTER (WHERE year = 2024) AS w2024 FROM w GROUP BY area_name), t AS (SELECT w2018 - w2010 AS t1, w2024 - w2018 AS t2 FROM p WHERE area_name = '東京都') SELECT '2010→2018年度' AS "期間", MAX(t.t1) AS "東京都の上げ幅（円）", MAX(w2018 - w2010) AS "最大（円）", MIN(w2018 - w2010) AS "最小（円）", COUNT(*) FILTER (WHERE w2018 - w2010 > t.t1) AS "東京都を上回った県", COUNT(*) FILTER (WHERE w2018 - w2010 < t.t1) AS "東京都を下回った道府県", ROUND(CORR(w2010, w2018 - w2010), 2) AS "期首の額と上げ幅の相関" FROM p, t UNION ALL SELECT '2018→2024年度', MAX(t.t2), MAX(w2024 - w2018), MIN(w2024 - w2018), COUNT(*) FILTER (WHERE w2024 - w2018 > t.t2), COUNT(*) FILTER (WHERE w2024 - w2018 < t.t2), ROUND(CORR(w2018, w2024 - w2018), 2) FROM p, t
+WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F6501' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024), p AS (SELECT area_name, MAX(v) FILTER (WHERE year = 2010) AS w2010, MAX(v) FILTER (WHERE year = 2018) AS w2018, MAX(v) FILTER (WHERE year = 2024) AS w2024 FROM w GROUP BY area_name), t AS (SELECT w2018 - w2010 AS t1, w2024 - w2018 AS t2 FROM p WHERE area_name = '東京都') SELECT '2010→2018年度' AS "期間", MAX(t.t1) AS "東京都の上げ幅（円）", MAX(w2018 - w2010) AS "最大（円）", MIN(w2018 - w2010) AS "最小（円）", COUNT(*) FILTER (WHERE w2018 - w2010 > t.t1) AS "東京都を上回った県", COUNT(*) FILTER (WHERE w2018 - w2010 < t.t1) AS "東京都を下回った道府県", ROUND(CORR(w2010, w2018 - w2010), 2) AS "期首の額と上げ幅の相関" FROM p, t UNION ALL SELECT '2018→2024年度', MAX(t.t2), MAX(w2024 - w2018), MIN(w2024 - w2018), COUNT(*) FILTER (WHERE w2024 - w2018 > t.t2), COUNT(*) FILTER (WHERE w2024 - w2018 < t.t2), ROUND(CORR(w2018, w2024 - w2018), 2) FROM p, t
 ```
 
 ```sql id=table_2
@@ -285,7 +285,7 @@ SELECT * FROM period_summary
 同じ期間に全国の値は730円から1,055円になりました。この全国の値は47都道府県の単純平均ではなく、厚生労働省が公表する全国加重平均額です。
 
 ```sql id=gap_trend
-WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6501' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024) SELECT year, MAX(v) FILTER (WHERE area_name = '全国') AS national, MAX(v) FILTER (WHERE area_name != '全国') AS highest, MIN(v) FILTER (WHERE area_name != '全国') AS lowest, MAX(v) FILTER (WHERE area_name != '全国') - MIN(v) FILTER (WHERE area_name != '全国') AS gap, ROUND(MAX(v) FILTER (WHERE area_name != '全国') / MIN(v) FILTER (WHERE area_name != '全国'), 3) AS ratio FROM w GROUP BY year ORDER BY year
+WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F6501' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024) SELECT year, MAX(v) FILTER (WHERE area_name = '全国') AS national, MAX(v) FILTER (WHERE area_name != '全国') AS highest, MIN(v) FILTER (WHERE area_name != '全国') AS lowest, MAX(v) FILTER (WHERE area_name != '全国') - MIN(v) FILTER (WHERE area_name != '全国') AS gap, ROUND(MAX(v) FILTER (WHERE area_name != '全国') / MIN(v) FILTER (WHERE area_name != '全国'), 3) AS ratio FROM w GROUP BY year ORDER BY year
 ```
 
 ```sql id=table_3
@@ -354,12 +354,12 @@ SELECT year AS 年度, national AS 全国加重平均, highest AS 最高, lowest
 
 本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/regional-statistics/ssdsview)の都道府県別労働データを2026年9月26日時点で集計しています。元データは厚生労働省の[地域別最低賃金の全国一覧](https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/minimumichiran/)で、収録は2010年度から2024年度までです。
 
-Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の労働データのテーブル](/datasets/queria/e_stat/ssds/f_pref_labor)から、自県の最低賃金がどの年度にいくら上がったかを確認できます。
+Queriaは、e-Statをはじめとする官公庁のオープンデータを、列名・単位・文字コードを統一し、テーブルと列の説明を付けて公開しています。本記事で使った[都道府県別の労働データのテーブル](/datasets/queria/e_stat/social_demographic_statistics/labor_by_prefecture_annual)から、自県の最低賃金がどの年度にいくら上がったかを確認できます。
 
 ```sql id=period_points
-WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6501' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024), p AS (SELECT area_name, MAX(v) FILTER (WHERE year = 2010) AS w2010, MAX(v) FILTER (WHERE year = 2018) AS w2018, MAX(v) FILTER (WHERE year = 2024) AS w2024 FROM w GROUP BY area_name) SELECT area_name, w2010, w2018, w2024, w2018 - w2010 AS inc_2010_2018, w2024 - w2018 AS inc_2018_2024 FROM p ORDER BY area_name
+WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F6501' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year <= 2024), p AS (SELECT area_name, MAX(v) FILTER (WHERE year = 2010) AS w2010, MAX(v) FILTER (WHERE year = 2018) AS w2018, MAX(v) FILTER (WHERE year = 2024) AS w2024 FROM w GROUP BY area_name) SELECT area_name, w2010, w2018, w2024, w2018 - w2010 AS inc_2010_2018, w2024 - w2018 AS inc_2018_2024 FROM p ORDER BY area_name
 ```
 
 ```sql id=rank_2024
-WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.ssds.f_pref_labor WHERE cat01 = 'F6501' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year IN (2023, 2024)), r AS (SELECT area_name, year, v, RANK() OVER (PARTITION BY year ORDER BY v DESC) AS rnk FROM w), p AS (SELECT area_name, MAX(v) FILTER (WHERE year = 2023) AS w2023, MAX(v) FILTER (WHERE year = 2024) AS w2024, MAX(rnk) FILTER (WHERE year = 2023) AS rank_2023, MAX(rnk) FILTER (WHERE year = 2024) AS rank_2024 FROM r GROUP BY area_name) SELECT area_name, w2023, w2024, w2024 - w2023 AS inc, rank_2023, rank_2024, '前年度から+' || CAST(CAST(w2024 - w2023 AS INTEGER) AS VARCHAR) || '円・順位 ' || CAST(rank_2023 AS VARCHAR) || '位→' || CAST(rank_2024 AS VARCHAR) || '位' AS note FROM p ORDER BY w2024 DESC, area_name
+WITH w AS (SELECT area_name, year, TRY_CAST(value AS DOUBLE) AS v FROM e_stat.social_demographic_statistics.labor_by_prefecture_annual WHERE item_code = 'F6501' AND area_name != '全国' AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year IN (2023, 2024)), r AS (SELECT area_name, year, v, RANK() OVER (PARTITION BY year ORDER BY v DESC) AS rnk FROM w), p AS (SELECT area_name, MAX(v) FILTER (WHERE year = 2023) AS w2023, MAX(v) FILTER (WHERE year = 2024) AS w2024, MAX(rnk) FILTER (WHERE year = 2023) AS rank_2023, MAX(rnk) FILTER (WHERE year = 2024) AS rank_2024 FROM r GROUP BY area_name) SELECT area_name, w2023, w2024, w2024 - w2023 AS inc, rank_2023, rank_2024, '前年度から+' || CAST(CAST(w2024 - w2023 AS INTEGER) AS VARCHAR) || '円・順位 ' || CAST(rank_2023 AS VARCHAR) || '位→' || CAST(rank_2024 AS VARCHAR) || '位' AS note FROM p ORDER BY w2024 DESC, area_name
 ```
