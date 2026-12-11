@@ -65,18 +65,32 @@ SELECT n AS "件数", geocoded AS "緯度経度を補完できた件数" FROM (S
 
 緯度経度を補完したので、11件の指定緊急避難場所を地図に表示できます。
 
-```map
-type: map
-layers:
-  - from: tsukuba_boundary
-    geojson: geojson
-  - from: shelters
-    lng: longitude
-    lat: latitude
-    label: name
-lng: 140.09
-lat: 36.08
-zoom: 10
+```spec
+{
+  "map": [
+    {
+      "mark": "geo",
+      "data": {
+        "from": "tsukuba_boundary"
+      },
+      "geometry": "geojson",
+      "name": "つくば市"
+    },
+    {
+      "mark": "dot",
+      "data": {
+        "from": "shelters"
+      },
+      "lng": "longitude",
+      "lat": "latitude",
+      "label": "name",
+      "name": "指定緊急避難場所"
+    }
+  ],
+  "lng": 140.09,
+  "lat": 36.08,
+  "zoom": 10
+}
 ```
 
 市の中心部のほか、TX沿線地区、旧筑波町域、茎崎地区まで、市内の広い範囲に指定されています。

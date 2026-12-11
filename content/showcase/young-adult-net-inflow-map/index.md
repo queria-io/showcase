@@ -38,7 +38,7 @@ socialAnnounce: |-
 {
   "map": [
     {
-      "mark": "area_code",
+      "mark": "area",
       "data": {
         "from": "rate_map"
       },
