@@ -210,8 +210,8 @@ SELECT *, CASE "__series" WHEN 'corp_pct' THEN 0 WHEN 'npo_pct' THEN 1 WHEN 'sol
       "name": "会社以外の法人（%）"
     }
   ],
-  "lng": 137,
-  "lat": 36.5,
+  "longitude": 137,
+  "latitude": 36.5,
   "zoom": 4
 }
 ```

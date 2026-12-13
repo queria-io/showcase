@@ -76,8 +76,8 @@ SELECT REPLACE(b.city_and_county, '千葉市', '') AS 区, ROUND(SUM(CASE WHEN a
       "name": "高齢化率（%）"
     }
   ],
-  "lng": 140.11,
-  "lat": 35.61,
+  "longitude": 140.11,
+  "latitude": 35.61,
   "zoom": 10.2
 }
 ```

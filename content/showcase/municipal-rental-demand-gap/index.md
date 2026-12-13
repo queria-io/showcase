@@ -129,8 +129,8 @@ socialAnnounce: |-
       "name": "民営借家率（%）"
     }
   ],
-  "lng": 139.45,
-  "lat": 35.71,
+  "longitude": 139.45,
+  "latitude": 35.71,
   "zoom": 8.5
 }
 ```

@@ -126,8 +126,8 @@ SELECT key_code, prefecture, city_and_county, area_name, population, households,
       "name": "未割当"
     }
   ],
-  "lng": 141.02,
-  "lat": 38.32,
+  "longitude": 141.02,
+  "latitude": 38.32,
   "zoom": 12
 }
 ```

@@ -274,8 +274,8 @@ SELECT * FROM recent_change
       "name": "箇所数"
     }
   ],
-  "lng": 137.5,
-  "lat": 38,
+  "longitude": 137.5,
+  "latitude": 38,
   "zoom": 4
 }
 ```

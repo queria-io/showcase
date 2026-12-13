@@ -73,8 +73,8 @@ SELECT service_type AS サービス種類, COUNT(*) AS 事業所数 FROM mhlw.di
       "name": "事業所数 / 15歳未満1万人"
     }
   ],
-  "lng": 137,
-  "lat": 36.5,
+  "longitude": 137,
+  "latitude": 36.5,
   "zoom": 4
 }
 ```

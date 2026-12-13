@@ -307,8 +307,8 @@ SELECT * FROM rank_compare
       "name": "がん死亡率（人口10万対）"
     }
   ],
-  "lng": 137,
-  "lat": 36.5,
+  "longitude": 137,
+  "latitude": 36.5,
   "zoom": 4
 }
 ```

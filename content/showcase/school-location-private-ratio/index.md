@@ -109,8 +109,8 @@ SELECT school_class AS 種別, COUNT(*) AS 施設数, COUNT(*) FILTER (WHERE adm
       "name": "高校が無い自治体の割合（%）"
     }
   ],
-  "lng": 137,
-  "lat": 36.5,
+  "longitude": 137,
+  "latitude": 36.5,
   "zoom": 4
 }
 ```

@@ -73,8 +73,8 @@ SELECT medical_class AS 種別, COUNT(*) AS 施設数, SUM(bed_count) AS 病床�
       "name": "病床数 / 10万人"
     }
   ],
-  "lng": 137,
-  "lat": 36.5,
+  "longitude": 137,
+  "latitude": 36.5,
   "zoom": 4
 }
 ```

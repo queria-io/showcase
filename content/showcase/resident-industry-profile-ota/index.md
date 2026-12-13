@@ -149,8 +149,8 @@ WITH a AS (SELECT item_code, industry, value FROM e_stat.census.employed_persons
       "name": "知識産業比率（%）"
     }
   ],
-  "lng": 139.72,
-  "lat": 35.565,
+  "longitude": 139.72,
+  "latitude": 35.565,
   "zoom": 11.4
 }
 ```

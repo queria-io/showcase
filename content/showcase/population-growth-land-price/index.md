@@ -156,8 +156,8 @@ socialAnnounce: |-
       "data": {
         "from": "map_grow"
       },
-      "lng": "lon",
-      "lat": "lat",
+      "longitude": "lon",
+      "latitude": "lat",
       "name": "人口増（その他）"
     },
     {
@@ -165,14 +165,14 @@ socialAnnounce: |-
       "data": {
         "from": "map_target"
       },
-      "lng": "lon",
-      "lat": "lat",
+      "longitude": "lon",
+      "latitude": "lat",
       "label": "name",
       "name": "出遅れ（狙い目）"
     }
   ],
-  "lng": 136,
-  "lat": 35,
+  "longitude": 136,
+  "latitude": 35,
   "zoom": 4
 }
 ```

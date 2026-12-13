@@ -155,8 +155,8 @@ socialAnnounce: |-
       "name": "高齢化率（%）"
     }
   ],
-  "lng": 139.79,
-  "lat": 35.787,
+  "longitude": 139.79,
+  "latitude": 35.787,
   "zoom": 11.8
 }
 ```

@@ -66,8 +66,8 @@ socialAnnounce: |-
       "label": "pref_name"
     }
   ],
-  "lng": 128.8,
-  "lat": 32.8,
+  "longitude": 128.8,
+  "latitude": 32.8,
   "zoom": 9
 }
 ```
@@ -107,8 +107,8 @@ socialAnnounce: |-
       "label": "pref_name"
     }
   ],
-  "lng": 128.8,
-  "lat": 32.8,
+  "longitude": 128.8,
+  "latitude": 32.8,
   "zoom": 9
 }
 ```
@@ -129,8 +129,8 @@ socialAnnounce: |-
       "label": "name"
     }
   ],
-  "lng": 139.5,
-  "lat": 35.45,
+  "longitude": 139.5,
+  "latitude": 35.45,
   "zoom": 10
 }
 ```
@@ -151,8 +151,8 @@ socialAnnounce: |-
       "label": "name"
     }
   ],
-  "lng": 139.5,
-  "lat": 35.45,
+  "longitude": 139.5,
+  "latitude": 35.45,
   "zoom": 10
 }
 ```

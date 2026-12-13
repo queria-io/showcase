@@ -68,8 +68,8 @@ socialAnnounce: |-
       "name": "小売販売量に対する割合（%）"
     }
   ],
-  "lng": 137,
-  "lat": 36.5,
+  "longitude": 137,
+  "latitude": 36.5,
   "zoom": 4
 }
 ```

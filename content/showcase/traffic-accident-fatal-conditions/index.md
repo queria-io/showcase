@@ -187,15 +187,15 @@ SELECT accident_pattern AS '事故類型', COUNT(*) AS '件数', SUM(CASE WHEN a
       "data": {
         "from": "curve"
       },
-      "lng": "lng",
-      "lat": "lat",
+      "longitude": "lng",
+      "latitude": "lat",
       "fill": "事故類型",
       "label": "都道府県",
       "name": "カーブでの死亡事故"
     }
   ],
-  "lng": 137,
-  "lat": 36.5,
+  "longitude": 137,
+  "latitude": 36.5,
   "zoom": 4
 }
 ```
@@ -220,8 +220,8 @@ SELECT accident_pattern AS '事故類型', COUNT(*) AS '件数', SUM(CASE WHEN a
       "name": "死亡事故の割合（%）"
     }
   ],
-  "lng": 137,
-  "lat": 36.5,
+  "longitude": 137,
+  "latitude": 36.5,
   "zoom": 4
 }
 ```

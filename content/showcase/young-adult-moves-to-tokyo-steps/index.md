@@ -87,8 +87,8 @@ WITH __p AS (SELECT code, avg(x) AS x, avg(y) AS y FROM (SELECT left(local_gover
       "name": "移った20代（人）"
     }
   ],
-  "lng": 137.5,
-  "lat": 38.3,
+  "longitude": 137.5,
+  "latitude": 38.3,
   "zoom": 4
 }
 ```
@@ -199,8 +199,8 @@ WITH __p AS (SELECT code, avg(x) AS x, avg(y) AS y FROM (SELECT left(local_gover
       "name": "移った20代（人）"
     }
   ],
-  "lng": 130.8,
-  "lat": 32.6,
+  "longitude": 130.8,
+  "latitude": 32.6,
   "zoom": 6.3
 }
 ```

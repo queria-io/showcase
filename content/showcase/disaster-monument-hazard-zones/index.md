@@ -276,8 +276,8 @@ ORDER BY 碑の数 DESC
       "data": {
         "from": "tsunami_map_out"
       },
-      "lng": "longitude",
-      "lat": "latitude",
+      "longitude": "longitude",
+      "latitude": "latitude",
       "label": "hover",
       "name": "区域の外"
     },
@@ -286,14 +286,14 @@ ORDER BY 碑の数 DESC
       "data": {
         "from": "tsunami_map_in"
       },
-      "lng": "longitude",
-      "lat": "latitude",
+      "longitude": "longitude",
+      "latitude": "latitude",
       "label": "hover",
       "name": "区域の中"
     }
   ],
-  "lng": 137.5,
-  "lat": 37.5,
+  "longitude": 137.5,
+  "latitude": 37.5,
   "zoom": 4
 }
 ```

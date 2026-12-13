@@ -139,8 +139,8 @@ SELECT *, CASE "__series" WHEN 'rent_rate' THEN 0 WHEN 'own_rate' THEN 1 ELSE -1
       "name": "民営借家率（%）"
     }
   ],
-  "lng": 130.36,
-  "lat": 33.62,
+  "longitude": 130.36,
+  "latitude": 33.62,
   "zoom": 10.3
 }
 ```

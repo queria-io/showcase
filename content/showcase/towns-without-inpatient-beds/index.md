@@ -341,8 +341,8 @@ FROM big_towns
   "map": [
     {
       "select": "click",
-      "lng": "$map_1_lng",
-      "lat": "$map_1_lat",
+      "longitude": "$map_1_lng",
+      "latitude": "$map_1_lat",
       "radius": "$map_1_radius"
     }
   ]

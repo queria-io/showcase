@@ -196,8 +196,8 @@ SELECT * FROM (SELECT *, "__value" AS "__text" FROM (SELECT *, CASE "__series" W
       "name": "市区町村数"
     }
   ],
-  "lng": 137,
-  "lat": 36.5,
+  "longitude": 137,
+  "latitude": 36.5,
   "zoom": 4
 }
 ```
