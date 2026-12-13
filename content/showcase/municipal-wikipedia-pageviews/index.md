@@ -39,12 +39,13 @@ socialAnnounce: |-
 集計の対象は、Wikidata の[全国地方公共団体コード（P429）](https://www.wikidata.org/wiki/Property:P429)で日本語版 Wikipedia の記事に結び付く市区町村です。区を持つ政令指定都市の本体は区と二重になるので除きます。閲覧数は Wikimedia が公開する[ページビューデータ](https://dumps.wikimedia.org/other/pageviews/)の人のアクセスで、bot と判定されたアクセスを含みません。転送ページ経由の閲覧は転送先のページに含まれます。日付は UTC です。人口は[令和7年国勢調査](https://www.stat.go.jp/data/kokusei/2025/index.html)（2025年10月1日）の値です。
 
 ```sql id=muni
--- 市区町村ごとの72日間の累計・日別の中央値・最大の1日・急増日の分。Wikidata の全国地方公共団体コード（6桁）の先頭5桁で人口と結合する。区を持つ政令指定都市の本体は区と二重になるので除く。プロットはしない
+-- 市区町村ごとの72日間の累計・日別の中央値・最大の1日・急増日の分。Wikidata の全国地方公共団体コード（6桁）の先頭5桁で人口と結合する。1つのコードに複数の記事が付くときは、名前順で先頭の記事だけを使う。区を持つ政令指定都市の本体は区と二重になるので除く。プロットはしない
 WITH m AS (
-  SELECT DISTINCT LEFT(e.value, 5) AS code, REPLACE(s.title, ' ', '_') AS title
+  SELECT LEFT(e.value, 5) AS code, MIN(REPLACE(s.title, ' ', '_')) AS title
   FROM wikidata.items.external_ids e
   JOIN wikidata.items.sitelinks s ON s.id = e.id AND s.site = 'jawiki'
   WHERE e.property = 'P429'
+  GROUP BY 1
 ),
 pg AS (
   SELECT p.page_id, m.code
@@ -56,6 +57,7 @@ dd AS (
   SELECT pg.code, d.view_date, SUM(d.views) AS vw
   FROM wikipedia.pageviews.views_by_page_daily d
   JOIN pg USING (page_id)
+  WHERE d.view_date BETWEEN '2026-10-01' AND '2026-12-11'
   GROUP BY 1, 2
 ),
 dm AS (
@@ -196,7 +198,7 @@ SELECT
 FROM muni
 ```
 
-1,892件の累計は11,725,882回で、急増分はその6.3%です。急増分が累計の3割を超える市区町村は45件、5割を超えるのは13件です。累計が5,000回以上の市区町村のうち、急増分の割合が高い12件は次のとおりです。
+1,892件の累計は11,725,852回で、急増分はその6.3%です。急増分が累計の3割を超える市区町村は45件、5割を超えるのは13件です。累計が5,000回以上の市区町村のうち、急増分の割合が高い12件は次のとおりです。
 
 ```sql id=spike_top
 -- 累計5,000回以上の市区町村を、急増分の割合の高い順に12件
@@ -270,7 +272,7 @@ WITH daily AS (
   SELECT d.view_date, SUM(d.views) AS views
   FROM wikipedia.pageviews.views_by_page_daily d
   JOIN wikipedia.pageviews.pages p USING (page_id)
-  WHERE p.namespace = 0 AND p.title = '阿武町'
+  WHERE p.namespace = 0 AND REPLACE(p.title, '_', ' ') = '阿武町'
     AND d.view_date BETWEEN '2026-10-01' AND '2026-12-11'
   GROUP BY 1
 )
