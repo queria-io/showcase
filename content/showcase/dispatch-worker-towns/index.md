@@ -76,8 +76,8 @@ SELECT * FROM status_mix
       "name": "派遣社員の割合（%）"
     }
   ],
-  "lng": 137.5,
-  "lat": 36.3,
+  "longitude": 137.5,
+  "latitude": 36.3,
   "zoom": 4.4
 }
 ```

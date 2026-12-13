@@ -164,8 +164,8 @@ socialAnnounce: |-
       "name": "私立高校比率（％）"
     }
   ],
-  "lng": 137,
-  "lat": 36.5,
+  "longitude": 137,
+  "latitude": 36.5,
   "zoom": 4
 }
 ```

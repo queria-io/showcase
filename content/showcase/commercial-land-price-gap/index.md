@@ -183,8 +183,8 @@ socialAnnounce: |-
       "name": "㎡単価（万円）"
     }
   ],
-  "lng": 137,
-  "lat": 36.5,
+  "longitude": 137,
+  "latitude": 36.5,
   "zoom": 4
 }
 ```

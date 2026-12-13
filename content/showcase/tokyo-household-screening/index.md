@@ -278,8 +278,8 @@ SELECT *, CASE "__series" WHEN 'hh_g' THEN 0 WHEN 'pop_g' THEN 1 ELSE -1 END AS 
       "label": "label"
     }
   ],
-  "lng": 139.45,
-  "lat": 35.71,
+  "longitude": 139.45,
+  "latitude": 35.71,
   "zoom": 8.3
 }
 ```

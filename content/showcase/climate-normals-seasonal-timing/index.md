@@ -202,8 +202,8 @@ SELECT month, day, temp_avg_c, temp_max_c, temp_min_c, precipitation_mm FROM jma
       "data": {
         "from": "coldmap"
       },
-      "lng": "lon",
-      "lat": "lat",
+      "longitude": "lon",
+      "latitude": "lat",
       "fill": "doy",
       "label": "name",
       "name": "冷え込み到来日"
@@ -213,14 +213,14 @@ SELECT month, day, temp_avg_c, temp_max_c, temp_min_c, precipitation_mm FROM jma
       "data": {
         "from": "nowinter"
       },
-      "lng": "lon",
-      "lat": "lat",
+      "longitude": "lon",
+      "latitude": "lat",
       "label": "name",
       "name": "冬が来ない地点"
     }
   ],
-  "lng": 136,
-  "lat": 35,
+  "longitude": 136,
+  "latitude": 35,
   "zoom": 3.2
 }
 ```

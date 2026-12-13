@@ -159,8 +159,8 @@ SELECT * FROM coverage
       "name": "1時間以上（%）"
     }
   ],
-  "lng": 137,
-  "lat": 36.5,
+  "longitude": 137,
+  "latitude": 36.5,
   "zoom": 4
 }
 ```

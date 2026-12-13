@@ -122,8 +122,8 @@ SELECT *, CASE "__series" WHEN 'pct_n' THEN 0 WHEN 'pct_cap' THEN 1 ELSE -1 END 
       "name": "営利法人比率（%）"
     }
   ],
-  "lng": 139.5,
-  "lat": 35.72,
+  "longitude": 139.5,
+  "latitude": 35.72,
   "zoom": 9.2
 }
 ```

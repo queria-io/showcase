@@ -143,8 +143,8 @@ socialAnnounce: |-
       "name": "津波指定率（％）"
     }
   ],
-  "lng": 137,
-  "lat": 37.5,
+  "longitude": 137,
+  "latitude": 37.5,
   "zoom": 4
 }
 ```

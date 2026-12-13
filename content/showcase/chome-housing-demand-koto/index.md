@@ -61,8 +61,8 @@ socialAnnounce: |-
       "name": "世帯密度（世帯/km²）"
     }
   ],
-  "lng": 139.81,
-  "lat": 35.655,
+  "longitude": 139.81,
+  "latitude": 35.655,
   "zoom": 11.5
 }
 ```
@@ -119,8 +119,8 @@ socialAnnounce: |-
       "name": "㎡単価（万円）"
     }
   ],
-  "lng": 139.81,
-  "lat": 35.655,
+  "longitude": 139.81,
+  "latitude": 35.655,
   "zoom": 11.5
 }
 ```

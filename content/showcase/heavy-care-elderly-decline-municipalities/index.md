@@ -330,8 +330,8 @@ SELECT * FROM large_past
       "name": "減少率（%）"
     }
   ],
-  "lng": 137.5,
-  "lat": 37.5,
+  "longitude": 137.5,
+  "latitude": 37.5,
   "zoom": 4.3
 }
 ```
@@ -583,8 +583,8 @@ SELECT * FROM large_past
   "map": [
     {
       "select": "click",
-      "lng": "$map_2_lng",
-      "lat": "$map_2_lat",
+      "longitude": "$map_2_lng",
+      "latitude": "$map_2_lat",
       "radius": "$map_2_radius"
     }
   ]

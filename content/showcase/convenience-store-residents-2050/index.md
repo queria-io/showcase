@@ -152,8 +152,8 @@ socialAnnounce: |-
       "data": {
         "from": "osaka_up"
       },
-      "lng": "lon",
-      "lat": "lat",
+      "longitude": "lon",
+      "latitude": "lat",
       "label": "stores",
       "name": "住民が増える"
     },
@@ -162,8 +162,8 @@ socialAnnounce: |-
       "data": {
         "from": "osaka_mid"
       },
-      "lng": "lon",
-      "lat": "lat",
+      "longitude": "lon",
+      "latitude": "lat",
       "label": "stores",
       "name": "2割未満の減少"
     },
@@ -172,14 +172,14 @@ socialAnnounce: |-
       "data": {
         "from": "osaka_down"
       },
-      "lng": "lon",
-      "lat": "lat",
+      "longitude": "lon",
+      "latitude": "lat",
       "label": "stores",
       "name": "2割以上減る"
     }
   ],
-  "lng": 135.52,
-  "lat": 34.62,
+  "longitude": 135.52,
+  "latitude": 34.62,
   "zoom": 8.6
 }
 ```

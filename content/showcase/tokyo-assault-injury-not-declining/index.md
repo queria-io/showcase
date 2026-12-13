@@ -382,13 +382,13 @@ SELECT * FROM (SELECT *, "__value" AS "__text" FROM (SELECT *, CASE "__series" W
       "data": {
         "from": "map_2025"
       },
-      "lng": "lon",
-      "lat": "lat",
+      "longitude": "lon",
+      "latitude": "lat",
       "label": "name"
     }
   ],
-  "lng": 139.55,
-  "lat": 35.69,
+  "longitude": 139.55,
+  "latitude": 35.69,
   "zoom": 9.2
 }
 ```

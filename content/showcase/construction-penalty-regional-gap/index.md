@@ -80,8 +80,8 @@ ORDER BY per10k DESC, prefecture
       "name": "1万社あたりの処分件数"
     }
   ],
-  "lng": 137.5,
-  "lat": 38.3,
+  "longitude": 137.5,
+  "latitude": 38.3,
   "zoom": 4
 }
 ```

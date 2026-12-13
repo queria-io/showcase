@@ -113,8 +113,8 @@ SELECT *, list_extract(['#3b82f6', '#ec4899', '#22c55e', '#7c3aed', '#f97316', '
       "name": "10万人当たり<br>指定件数"
     }
   ],
-  "lng": 137,
-  "lat": 36.5,
+  "longitude": 137,
+  "latitude": 36.5,
   "zoom": 4
 }
 ```

@@ -295,14 +295,14 @@ socialAnnounce: |-
       "data": {
         "from": "units"
       },
-      "lng": "lng",
-      "lat": "lat",
+      "longitude": "lng",
+      "latitude": "lat",
       "fill": "night_day_ratio",
       "label": "route_name"
     }
   ],
-  "lng": 136.5,
-  "lat": 36.5,
+  "longitude": 136.5,
+  "latitude": 36.5,
   "zoom": 4.3
 }
 ```

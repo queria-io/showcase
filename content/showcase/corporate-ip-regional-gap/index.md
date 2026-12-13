@@ -211,8 +211,8 @@ WITH h AS (SELECT legal_entity_number, prefecture FROM houjin_bangou.legal_entit
       "name": "意匠を持つ会社の割合（%）"
     }
   ],
-  "lng": 137,
-  "lat": 36.5,
+  "longitude": 137,
+  "latitude": 36.5,
   "zoom": 4
 }
 ```

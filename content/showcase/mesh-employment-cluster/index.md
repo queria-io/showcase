@@ -193,8 +193,8 @@ WITH m AS (SELECT COALESCE(n.mesh_code, e.mesh_code) AS mesh_code, f.city_code, 
       "name": "該当メッシュ数"
     }
   ],
-  "lng": 137,
-  "lat": 36.5,
+  "longitude": 137,
+  "latitude": 36.5,
   "zoom": 4
 }
 ```

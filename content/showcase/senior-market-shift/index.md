@@ -85,8 +85,8 @@ SELECT * FROM national
       "name": "高齢者人口<br>2050年（万人）"
     }
   ],
-  "lng": 137,
-  "lat": 36.5,
+  "longitude": 137,
+  "latitude": 36.5,
   "zoom": 4
 }
 ```

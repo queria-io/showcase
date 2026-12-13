@@ -81,14 +81,14 @@ SELECT n AS "件数", geocoded AS "緯度経度を補完できた件数" FROM (S
       "data": {
         "from": "shelters"
       },
-      "lng": "longitude",
-      "lat": "latitude",
+      "longitude": "longitude",
+      "latitude": "latitude",
       "label": "name",
       "name": "指定緊急避難場所"
     }
   ],
-  "lng": 140.09,
-  "lat": 36.08,
+  "longitude": 140.09,
+  "latitude": 36.08,
   "zoom": 10
 }
 ```

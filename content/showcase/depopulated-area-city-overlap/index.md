@@ -73,8 +73,8 @@ socialAnnounce: |-
       "name": "区域数"
     }
   ],
-  "lng": 137.5,
-  "lat": 38.2,
+  "longitude": 137.5,
+  "latitude": 38.2,
   "zoom": 4.1
 }
 ```

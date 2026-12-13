@@ -107,14 +107,14 @@ SELECT strftime(origin_time, '%Y-%m-%d') AS 発生日, CASE region WHEN 'E OFF F
       "data": {
         "from": "quakemap"
       },
-      "lng": "lon",
-      "lat": "lat",
+      "longitude": "lon",
+      "latitude": "lat",
       "fill": "depth",
       "label": "mag"
     }
   ],
-  "lng": 140,
-  "lat": 37,
+  "longitude": 140,
+  "latitude": 37,
   "zoom": 3.6
 }
 ```

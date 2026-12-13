@@ -291,8 +291,8 @@ SELECT * FROM "groups" ORDER BY "grp"
       ]
     }
   ],
-  "lng": 137.5,
-  "lat": 37.5,
+  "longitude": 137.5,
+  "latitude": 37.5,
   "zoom": 4.3
 }
 ```

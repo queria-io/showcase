@@ -252,8 +252,8 @@ SELECT *, CASE "__series" WHEN 'wc_rate' THEN 0 WHEN 'baby_rate' THEN 1 WHEN 'os
       "data": {
         "from": "map_yes"
       },
-      "lng": "longitude",
-      "lat": "latitude",
+      "longitude": "longitude",
+      "latitude": "latitude",
       "label": "name",
       "name": "オストメイト対応あり"
     },
@@ -262,14 +262,14 @@ SELECT *, CASE "__series" WHEN 'wc_rate' THEN 0 WHEN 'baby_rate' THEN 1 WHEN 'os
       "data": {
         "from": "map_no"
       },
-      "lng": "longitude",
-      "lat": "latitude",
+      "longitude": "longitude",
+      "latitude": "latitude",
       "label": "name",
       "name": "オストメイト対応なし"
     }
   ],
-  "lng": 139.68,
-  "lat": 35.7,
+  "longitude": 139.68,
+  "latitude": 35.7,
   "zoom": 9.2
 }
 ```
