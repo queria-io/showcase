@@ -1,6 +1,6 @@
 ---
 format: 2
-title: 人口が150倍違う市町村でも、Wikipedia ページの日々の閲覧数は7.2倍しか違わない
+title: 市町村の Wikipedia ページは、人口の中央値が150倍違う規模どうしでも閲覧数の中央値は7.2倍しか違わない
 description: 日本語版 Wikipedia の市町村1,698件の72日間の閲覧数を人口の規模別に集計しました。人口の中央値が150倍違う規模どうしで、1日の閲覧数の中央値は35回と253.5回、差は7.2倍です。区は同じ規模の市町村より少なくなります。
 publishedAt: 2026-12-14
 author:
@@ -62,7 +62,7 @@ dm AS (
   SELECT *, MEDIAN(vw) OVER (PARTITION BY code) AS med
   FROM dd
 )
-SELECT dm.code, c.area_name, c.area_level, c.population,
+SELECT dm.code, c.area_name, c.area_level, CASE WHEN c.area_level = 'ward' THEN '区' ELSE '市町村' END AS kind, c.population,
   SUM(vw) AS total, COUNT(*) AS n_days, MIN(view_date) AS first_day, MAX(view_date) AS last_day,
   MAX(med) AS med_daily, MAX(vw) AS max_daily,
   SUM(CASE WHEN vw > 3 * med THEN vw - med ELSE 0 END) AS extra
@@ -76,9 +76,9 @@ WHERE c.area_level IN ('city', 'town_village', 'ward') AND c.population > 0
 GROUP BY ALL
 ```
 
-## 市町村は、人口が150倍違っても日々の閲覧数は7.2倍しか違わない
+## 市町村は、人口の中央値が150倍違う規模どうしでも日々の閲覧数は7.2倍しか違わない
 
-人口の規模を6つに分け、市町村と区に分けて、日別の閲覧数の中央値を集計しました。1,892件のうち、日別の中央値が0の市区町村はありません。
+人口の規模を6つに分け、市町村と区に分けて、日別の閲覧数の中央値を集計しました。
 
 ```sql id=band_summary
 -- 市町村（区以外）と区に分け、人口の規模で6つに分ける。市区町村ごとの日別の閲覧数の中央値を、区分ごとにさらに中央値にする
@@ -94,19 +94,19 @@ FROM (
   SELECT
     CASE WHEN area_level = 'ward' THEN '区' ELSE '市町村' END AS kind,
     CASE
-      WHEN population < 5000 THEN '1 5,000人未満'
-      WHEN population < 20000 THEN '2 5,000〜2万人'
-      WHEN population < 50000 THEN '3 2〜5万人'
-      WHEN population < 100000 THEN '4 5〜10万人'
-      WHEN population < 300000 THEN '5 10〜30万人'
-      ELSE '6 30万人以上'
+      WHEN population < 5000 THEN '5,000人未満'
+      WHEN population < 20000 THEN '5,000〜2万人'
+      WHEN population < 50000 THEN '2〜5万人'
+      WHEN population < 100000 THEN '5〜10万人'
+      WHEN population < 300000 THEN '10〜30万人'
+      ELSE '30万人以上'
     END AS band,
     med_daily,
     population
   FROM muni
 )
 GROUP BY kind, band
-ORDER BY CASE WHEN kind = '市町村' THEN 0 ELSE 1 END, band
+ORDER BY CASE WHEN kind = '市町村' THEN 0 ELSE 1 END, MIN(population)
 ```
 
 ```spec title="人口の規模別の、1日あたり閲覧数（規模別の中央値）"
@@ -145,11 +145,11 @@ SELECT kind AS '区分', band AS '人口の規模', n AS '件数', med_pop AS '�
 }
 ```
 
-自分の町の1日あたりの閲覧数が、同じ規模の市町村の4分の1の値と4分の3の値の間にあれば、同じ規模の中では平均的な水準です。
+自分の町の日別の閲覧数の中央値を、同じ規模の行の4分の1の値と4分の3の値と比べます。その間にあれば、同じ規模の市町村の中央の半分に入っていて、大きな差はありません。4分の1の値を下回れば、同じ規模の4分の3の市町村より閲覧が少なく、4分の3の値を上回れば、同じ規模の4分の3の市町村より多いことになります。区を持つ政令指定都市の本体（20市）は集計に含めていないので、その担当者は区の行や人口が近い市町村の行と比べます。
 
-## 区の閲覧数は、同じ規模の市町村の2.4分の1から2.9分の1
+## 区の閲覧数は、5〜30万人の規模では同じ規模の市町村の35%から42%
 
-東京23区と政令指定都市の区（194件）は、同じ人口の市町村より閲覧数が少なくなります。5〜10万人の規模は区42回、市町村100回、10〜30万人は区51回、市町村147.5回で、区は市町村の2.4分の1から2.9分の1です。30万人以上は区180.8回、市町村253.5回です。区の担当者は、市町村の目安ではなく、上の表の区の行と比べます。
+東京23区と政令指定都市の区（194件）は、同じ人口の市町村より閲覧数が少なくなります。5〜10万人の規模は区42回、市町村100回で42%、10〜30万人は区51回、市町村147.5回で35%です。2〜5万人は区が4件で46.8回（市町村68.5回の68%）、30万人以上は区20件で180.8回（市町村253.5回の71%）と、差は小さくなります。区の件数が多いのは5〜30万人の170件です。区は東京23区と政令指定都市の区をまとめた集計で、30万人以上の区の4分の1の値は92.3回、4分の3の値は213回と開きがあります。区の担当者は、市町村の行ではなく、上の表の区の行と比べます。
 
 ```spec title="市町村と区の散布図：人口と1日あたり閲覧数（日別の中央値）"
 {
@@ -160,7 +160,7 @@ SELECT kind AS '区分', band AS '人口の規模', n AS '件数', med_pop AS '�
       "x": "population",
       "y": "med_daily",
       "r": 2.5,
-      "fill": "area_level",
+      "fill": "kind",
       "fillOpacity": 0.5,
       "tip": true
     }
@@ -173,6 +173,8 @@ SELECT kind AS '区分', band AS '人口の規模', n AS '件数', med_pop AS '�
   "yGrid": true
 }
 ```
+
+市町村、区のどちらも、人口が増えると閲覧数は増えますが、増え方は緩やかです。同じ人口でも点の高さには1桁近い開きがあり、人口だけでは閲覧数の水準を決められません。
 
 ## 累計や平均ではなく中央値を使うのは、一部の日に閲覧が急増する市区町村があるため
 
@@ -261,15 +263,18 @@ SELECT area_name AS '市区町村', population AS '人口', total AS '72日の�
 
 ## 自分の町の日別の閲覧数を出して、同じ規模の分布と比べる
 
-次の SQL は、1つの市町村のページの日別の閲覧数を出します。`'阿武町'` を自分の町の記事名に替えて実行します。日別の値を小さい順に並べた真ん中の値が日別の中央値で、上の表の同じ規模の4分の1の値、中央値、4分の3の値と比べます。
+次の SQL は、1つの市町村のページについて、この記事と同じ72日間の日別の閲覧数の中央値と最大の1日を出します。`'阿武町'` を自分の町の記事名に替えて実行します。出た中央値を、上の表の同じ規模の4分の1の値、中央値、4分の3の値と比べます。
 
 ```sql
-SELECT d.view_date, SUM(d.views) AS views
-FROM wikipedia.pageviews.views_by_page_daily d
-JOIN wikipedia.pageviews.pages p USING (page_id)
-WHERE p.namespace = 0 AND p.title = '阿武町'
-GROUP BY 1
-ORDER BY 1
+WITH daily AS (
+  SELECT d.view_date, SUM(d.views) AS views
+  FROM wikipedia.pageviews.views_by_page_daily d
+  JOIN wikipedia.pageviews.pages p USING (page_id)
+  WHERE p.namespace = 0 AND p.title = '阿武町'
+    AND d.view_date BETWEEN '2026-10-01' AND '2026-12-11'
+  GROUP BY 1
+)
+SELECT COUNT(*) AS n_days, MEDIAN(views) AS med_daily, MAX(views) AS max_daily FROM daily
 ```
 
 ## データの出典
