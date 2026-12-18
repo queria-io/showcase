@@ -338,9 +338,9 @@ SELECT * FROM need_extremes
 }
 ```
 
-住民1人あたりの基準財政需要額は、島根県の719.2千円から神奈川県の299.7千円まで2.4倍の幅があり、可住地1平方キロあたり人口の対数との相関は-0.748です。人口密度が低い県ほど、同じ水準の行政サービスを提供するのに必要な額が大きく見積もられます。財源はこの需要額との差を埋めるように配られるので、住民1人あたりの財源が多い県で、行政サービスが手厚いとは言えません。
+住民1人あたりの基準財政需要額は、島根県の719.2千円から神奈川県の299.7千円まで2.4倍の幅があり、可住地1平方キロあたり人口の対数との相関は-0.748です。人口密度が低い県ほど、同じ水準の行政サービスを提供するのに必要な額が大きく見積もられます。国は、この需要額との差を地方交付税で埋めるので、住民1人あたりの財源が多い県で、行政サービスが手厚いとは言えません。
 
-所得の高い県は大都市圏に多く、行政の費用が多くかかる県は人口密度の低い県に多くあります。地方交付税は費用の多い県に多く配られるので、所得と財源の順位は38年間逆になっています。
+所得の高い県は大都市圏に多く、行政の費用が多くかかる県は人口密度の低い県に多くあります。国は地方交付税を費用の多い県ほど多く配るので、所得と財源の順位は38年間逆になっています。
 
 ## まとめ
 
@@ -353,7 +353,7 @@ SELECT * FROM need_extremes
 
 ## データの出典
 
-本記事は e-Stat [社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)（総務省統計局）の都道府県別の行財政・経済基盤・人口・自然環境のテーブルを2026年9月2日時点で集計しています。元データは総務省の[地方財政状況調査](https://www.soumu.go.jp/iken/jokyo_chousa_shiryo.html)と[市町村税課税状況等の調](https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran09.html)で、指標の定義は[項目定義](https://www.e-stat.go.jp/koumoku/koumoku_teigi/D)にあります。財政の系列は2022年度が最新のため、記事も2022年度までを対象にしています。
+本記事は e-Stat [社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)（総務省統計局）の都道府県別の行財政・経済基盤・人口・自然環境のテーブルを2026年9月2日時点で集計しています。元データは総務省の[地方財政状況調査](https://www.soumu.go.jp/iken/jokyo_chousa_shiryo.html)と[市町村税課税状況等の調](https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran09.html)で、指標の定義は[項目定義 C 経済基盤](https://www.e-stat.go.jp/koumoku/koumoku_teigi/C)・[項目定義 D 行政基盤](https://www.e-stat.go.jp/koumoku/koumoku_teigi/D)・[項目定義 A 人口・世帯](https://www.e-stat.go.jp/koumoku/koumoku_teigi/A)にあります。財政の系列は2022年度が最新のため、記事も2022年度までを対象にしています。
 
 Queria は、社会・人口統計体系のデータを、列名・単位・文字コードを統一し、各列の意味の説明を付けて公開しています。本記事で使った[都道府県別の行財政データのテーブル](/datasets/queria/e_stat/social_demographic_statistics/administrative_base_by_prefecture_annual)から、任意の都道府県の地方税・地方交付税・基準財政需要額を取り出せます。
 
