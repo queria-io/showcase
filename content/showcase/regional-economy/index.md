@@ -33,7 +33,7 @@ socialAnnounce: |-
 
 2022年度の都道府県データで、納税者1人あたりの課税対象所得と住民1人あたりの地方税の相関は+0.843でした。地方交付税を足すと相関は-0.562になり、順位どうしでは-0.802で、所得の順位と財源の順位はほぼ逆になります。所得の上位10の都府県のうち、住民1人あたりの財源でも上位10に入る都府県は0でした。この関係は1985年度から2022年度まで変わっていません。
 
-使うのは e-Stat の[社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)の2022年度の都道府県データです。住民の所得は、納税義務者（所得割）1人あたりの課税対象所得です。所得割の課税を受けない人は分子にも分母にも入らないので、県民の平均所得とは異なります。自治体の財源は、使い道を自治体が決められる地方税と地方交付税の合計で、2022年度の一般財源の95.5%を占めます。
+使うのは e-Stat の[社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)の2022年度の都道府県データです。住民の所得は、納税義務者（所得割）1人あたりの課税対象所得です。所得割の課税を受けない人は分子にも分母にも入らないので、県民の平均所得とは異なります。課税対象所得は7月1日現在の課税状況で、課税の対象は前年の所得です。財政の金額は年度の決算額で、都道府県分と市町村分を合計しています。自治体の財源は、使い道を自治体が決められる地方税と地方交付税の合計で、2022年度の一般財源の95.5%を占めます。
 
 ## 地方税は所得の高い県ほど多く、地方交付税を足すと所得の高い県ほど少なくなる
 
@@ -353,9 +353,7 @@ SELECT * FROM need_extremes
 
 ## データの出典
 
-本記事は e-Stat [社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)（総務省統計局）の `e_stat.social_demographic_statistics.administrative_base_by_prefecture_annual`、`e_stat.social_demographic_statistics.economic_base_by_prefecture_annual`、`e_stat.social_demographic_statistics.population_and_households_by_prefecture_annual`、`e_stat.social_demographic_statistics.natural_environment_by_prefecture_annual` を2026年9月2日時点で集計しています。使った分類コードは、地方税が D310101（都道府県財政）と D320101（市町村財政）、地方交付税が D310103 と D320108、基準財政需要額が D2106 と D2206、課税対象所得が C120110、納税義務者数（所得割）が C120120、総人口が A1101、可住地面積が B1103、割合の分母にした一般財源が D2109（都道府県財政）と D2209（市町村財政）です。金額の単位はいずれも千円で、都道府県分と市町村分を合計しています。
-
-元データは総務省の[地方財政状況調査](https://www.soumu.go.jp/iken/jokyo_chousa_shiryo.html)と[市町村税課税状況等の調](https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran09.html)です。指標の定義は[項目定義 C 経済基盤](https://www.e-stat.go.jp/koumoku/koumoku_teigi/C)・[項目定義 D 行政基盤](https://www.e-stat.go.jp/koumoku/koumoku_teigi/D)・[項目定義 A 人口・世帯](https://www.e-stat.go.jp/koumoku/koumoku_teigi/A)によります。財政の金額は年度の決算額、課税対象所得と納税義務者数は7月1日現在の課税状況（課税の対象は前年の所得）、総人口は10月1日現在の値です。財政の3系列は2022年度が最新で、課税対象所得は2024年度まで入っています。
+本記事は e-Stat [社会・人口統計体系](https://www.stat.go.jp/data/ssds/index.html)（総務省統計局）の都道府県別の行財政・経済基盤・人口・自然環境のテーブルを2026年9月2日時点で集計しています。元データは総務省の[地方財政状況調査](https://www.soumu.go.jp/iken/jokyo_chousa_shiryo.html)と[市町村税課税状況等の調](https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran09.html)で、指標の定義は[項目定義](https://www.e-stat.go.jp/koumoku/koumoku_teigi/D)にあります。財政の系列は2022年度が最新のため、記事も2022年度までを対象にしています。
 
 Queria は、社会・人口統計体系のデータを、列名・単位・文字コードを統一し、各列の意味の説明を付けて公開しています。本記事で使った[都道府県別の行財政データのテーブル](/datasets/queria/e_stat/social_demographic_statistics/administrative_base_by_prefecture_annual)から、任意の都道府県の地方税・地方交付税・基準財政需要額を取り出せます。
 
