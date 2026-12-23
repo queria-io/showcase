@@ -32,6 +32,8 @@ SITE = "https://queria.io"
 OWNER = "queria"
 BLUESKY_API = "https://bsky.social/xrpc"
 OG_WAIT_S = 10 * 60
+#: Where Queria puts the image of a report's first chart or map, a few minutes after it is saved
+FIGURE_IMAGE_PREFIX = "https://assets.queria.io/og/reports/"
 URL_RE = re.compile(r"https?://\S+")
 #: X counts a code point in these ranges as 1 and any other as 2 (twitter-text's
 #: weighted length). Arrows, ellipses and circled digits fall outside them.
@@ -57,20 +59,28 @@ def request(url: str, *, method: str = "GET", headers: dict | None = None, data:
 
 
 def og_image_url(article_url: str) -> str | None:
-    """The page's og:image, once the published report has one."""
+    """The page's og:image, once it shows the report's figure.
+
+    Until the figure is drawn the page has an emoji card, which is also the
+    fallback when the figure is not there in time.
+    """
     deadline = time.time() + OG_WAIT_S
+    fallback = None
     while True:
         try:
             with request(article_url) as res:
                 page = res.read().decode("utf-8", "replace")
             match = re.search(r'<meta property="og:image" content="([^"]+)"', page)
             if match:
-                return html.unescape(match.group(1))
+                url = html.unescape(match.group(1))
+                if url.startswith(FIGURE_IMAGE_PREFIX):
+                    return url
+                fallback = url
         except REQUEST_ERRORS as exc:
             print(f"page not ready ({exc})", file=sys.stderr)
         if time.time() > deadline:
-            print("no OGP image after 10 minutes; posting without one", file=sys.stderr)
-            return None
+            print("no figure image after 10 minutes; using what the page has", file=sys.stderr)
+            return fallback
         time.sleep(15)
 
 
