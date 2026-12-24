@@ -61,9 +61,11 @@ jobs:
           # 取り消された run の記事が二度と流れない。失敗した run の記事も次の run で拾い直す。
           # run 全体の成否で見ると、告知 (social) だけ落ちた run が起点から外れ、次の run が同じ記事を
           # また告知する (X は重複を 403 で弾くので、以降ずっと落ちる)。ページを上げた push ジョブで見る。
+          # 告知は OGP 画像を待って長く動く。終わった run だけを見ると、その間に始まった run が同じ記事を
+          # もう一度上げて告知するので、run の状態では絞らない
           # gh が落ちたら止める。黙って古い起点になると告知済みの記事をまた告知するので、一覧は代入で受ける
           runs=$(gh run list -R "$GITHUB_REPOSITORY" --workflow publish.yml --event push --branch main \
-            --status completed --limit 30 --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"')
+            --limit 30 --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"')
           base=""
           while read -r run sha; do
             [ -z "$run" ] && continue
