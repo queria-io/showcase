@@ -329,7 +329,7 @@ SELECT CASE industry WHEN '電子部品・デバイス・電子回路・電気�
 ```
 
 ```sql id=by_female_ratio
-SELECT CASE WHEN g.female_ratio < 20 THEN '20%未満' WHEN g.female_ratio < 40 THEN '20〜40%' WHEN g.female_ratio < 60 THEN '40〜60%' ELSE '60%以上' END AS band, COUNT(*) AS n, SUM(CASE WHEN c.women_in_management_pct = 0 THEN 1 ELSE 0 END) AS zero_n, ROUND(CAST(SUM(CASE WHEN c.women_in_management_pct = 0 THEN 1 ELSE 0 END) AS DOUBLE) * 100 / COUNT(*), 1) AS zero_pct FROM positive_ryouritsu.josei_katsuyaku.company c JOIN gbizinfo.corporate_activities.companies g ON c.legal_entity_number = g.legal_entity_number WHERE c.company_size = '101～300人' AND c.women_in_management_pct IS NOT NULL AND g.female_ratio IS NOT NULL GROUP BY 1 ORDER BY MIN(g.female_ratio)
+SELECT CASE WHEN g.female_ratio < 20 THEN '20%未満' WHEN g.female_ratio < 40 THEN '20〜40%' WHEN g.female_ratio < 60 THEN '40〜60%' ELSE '60%以上' END AS band, COUNT(*) AS n, SUM(CASE WHEN c.women_in_management_pct = 0 THEN 1 ELSE 0 END) AS zero_n, ROUND(CAST(SUM(CASE WHEN c.women_in_management_pct = 0 THEN 1 ELSE 0 END) AS DOUBLE) * 100 / COUNT(*), 1) AS zero_pct FROM positive_ryouritsu.josei_katsuyaku.company c JOIN gbizinfo.corporate_activities.companies g ON c.corporate_number = g.legal_entity_number WHERE c.company_size = '101～300人' AND c.women_in_management_pct IS NOT NULL AND g.female_ratio IS NOT NULL GROUP BY 1 ORDER BY MIN(g.female_ratio)
 ```
 
 ```sql id=by_kakaricho
