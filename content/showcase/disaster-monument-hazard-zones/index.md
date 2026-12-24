@@ -12,8 +12,8 @@ tags:
   - 自然災害伝承碑
   - ハザードマップ
 datasets:
-  - queria/gsi
-  - queria/nlftp
+  - queria/gsi@01a25abe-4a04-76fa-92aa-a8d646465016
+  - queria/nlftp@01a28d6f-311f-795b-b574-c3a9c455112e
 sources:
   - title: 自然災害伝承碑
     url: https://www.gsi.go.jp/bousaichiri/denshouhi.html

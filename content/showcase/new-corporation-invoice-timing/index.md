@@ -11,8 +11,8 @@ tags:
   - 経理
   - 取引先管理
 datasets:
-  - queria/houjin_bangou
-  - queria/invoice_issuers
+  - queria/houjin_bangou@01a2a559-1c73-717f-b502-1871a34233dc
+  - queria/invoice_issuers@01a2a6af-ad80-7fae-b677-33da9f2542ab
 sources:
   - title: 国税庁適格請求書発行事業者公表サイト
     url: https://www.invoice-kohyo.nta.go.jp/
