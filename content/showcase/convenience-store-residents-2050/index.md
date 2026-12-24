@@ -237,7 +237,7 @@ SELECT
   round(count(*) FILTER (WHERE b.change_pct <= -20) / count(*) * 100, 1) AS pct_down20
 FROM base AS b, range(b.stores)
 JOIN soumu.code.municipalities AS c ON c.area_code = b.city_code
-WHERE b.prefecture_code = '27' AND b.pop_2025 > 0
+WHERE b.pref_code = '27' AND b.pop_2025 > 0
 GROUP BY ALL
 ORDER BY stores_down20 DESC, city_name
 ```
@@ -364,7 +364,7 @@ SELECT
   count(*) FILTER (WHERE b.change_pct <= -20) AS stores_down20,
   round(count(*) FILTER (WHERE b.change_pct <= -20) / count(*) * 100, 1) AS pct_down20
 FROM base AS b, range(b.stores)
-JOIN soumu.code.municipalities AS p ON p.area_code = b.prefecture_code || '000'
+JOIN soumu.code.municipalities AS p ON p.area_code = b.pref_code || '000'
 WHERE b.pop_2025 > 0
 GROUP BY p.prefecture
 ORDER BY stores_down20 DESC, p.prefecture

@@ -185,7 +185,7 @@ SELECT
   round(100 * (sum(z.pop_2050) / sum(z.pop_2025) - 1), 1) AS pop_change_pct,
   round(100 * (sum(z.elderly_2050) / sum(z.elderly_2025) - 1), 1) AS elderly_change_pct
 FROM zone_city AS z
-JOIN soumu.code.municipalities AS p ON p.area_code = z.prefecture_code || '000'
+JOIN soumu.code.municipalities AS p ON p.area_code = z.pref_code || '000'
 WHERE z.in_zone
 GROUP BY p.prefecture
 ORDER BY elderly_change_pct DESC, p.prefecture

@@ -18,7 +18,7 @@ sources:
   - title: 調達ポータル（政府電子調達システム GEPS）
     url: https://www.p-portal.go.jp/
     publisher: デジタル庁
-agentHint: 特定の府省庁(ministry_name)の落札実績を入札方式別に、2020年度以降の推移で出して。一般競争の最低価格と総合評価で金額の比率がどう変わるかを比べて
+agentHint: 特定の府省庁(organization_name)の落札実績を入札方式別に、2020年度以降の推移で出して。一般競争の最低価格と総合評価で金額の比率がどう変わるかを比べて
 socialAnnounce: |-
   中央省庁の落札実績オープンデータを入札方式と落札企業で数えました。
 
@@ -81,7 +81,7 @@ socialAnnounce: |-
 一般競争入札は公告して広く参加者を募る方式で、新規の事業者も参加できます。総合評価は価格のほかに技術力で点数に差がつく方式で、随意契約は取引実績のある事業者が有利になりやすい方式です。件数の割合と金額の割合を並べました。
 
 ```sql id=method_share
-WITH g AS (SELECT CASE WHEN bidding_method_name = '一般競争入札・最低価格' THEN '一般競争・最低価格' WHEN bidding_method_name = '一般競争入札・総合評価' THEN '一般競争・総合評価' WHEN bidding_method_name LIKE '随意契約%' THEN '随意契約' ELSE 'その他' END AS method, award_price AS p FROM p_portal.main.procurement_award WHERE fiscal_year = 2025) SELECT method, ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 1) AS cnt_share, ROUND(SUM(p) * 100.0 / SUM(SUM(p)) OVER (), 1) AS amt_share FROM g GROUP BY method ORDER BY cnt_share DESC
+WITH g AS (SELECT CASE WHEN tender_type = '一般競争入札・最低価格' THEN '一般競争・最低価格' WHEN tender_type = '一般競争入札・総合評価' THEN '一般競争・総合評価' WHEN tender_type LIKE '随意契約%' THEN '随意契約' ELSE 'その他' END AS method, award_price AS p FROM p_portal.main.procurement_award WHERE fiscal_year = 2025) SELECT method, ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 1) AS cnt_share, ROUND(SUM(p) * 100.0 / SUM(SUM(p)) OVER (), 1) AS amt_share FROM g GROUP BY method ORDER BY cnt_share DESC
 ```
 
 ```sql id=method_share_v
@@ -141,7 +141,7 @@ SELECT *, CASE "__series" WHEN 'cnt_share' THEN 0 WHEN 'amt_share' THEN 1 ELSE -
 
 ## 上位10社が落札総額の30.2%を占める
 
-落札企業は法人番号で名寄せできるので、同じ企業の複数の落札をまとめて集計できます。2025年度の落札総額を企業別に合計し、上位15社を並べました。法人番号が入っていない案件は、同じ名前の別の事業者を1社として合計しないように除いています。集計は商号（`trade_name`）の単位なので、同じ法人番号でも商号の表記が違えば別の行になります。
+落札企業は法人番号で名寄せできるので、同じ企業の複数の落札をまとめて集計できます。2025年度の落札総額を企業別に合計し、上位15社を並べました。法人番号が入っていない案件は、同じ名前の別の事業者を1社として合計しないように除いています。集計は商号（`award_party`）の単位なので、同じ法人番号でも商号の表記が違えば別の行になります。
 
 ```spec
 {
@@ -191,9 +191,9 @@ SELECT fiscal_year AS year, ROUND(SUM(award_price) / 1e8) AS total_oku, COUNT(*)
 ```
 
 ```sql id=top_companies
-SELECT trade_name, ROUND(SUM(award_price) / 1e8, 1) AS oku FROM p_portal.main.procurement_award WHERE fiscal_year = 2025 AND corporate_number IS NOT NULL AND corporate_number <> '' GROUP BY trade_name ORDER BY oku DESC LIMIT 15
+SELECT award_party AS trade_name, ROUND(SUM(award_price) / 1e8, 1) AS oku FROM p_portal.main.procurement_award WHERE fiscal_year = 2025 AND legal_entity_number IS NOT NULL AND legal_entity_number <> '' GROUP BY award_party ORDER BY oku DESC LIMIT 15
 ```
 
 ```sql id=concentration
-WITH f AS (SELECT trade_name, SUM(award_price) AS s FROM p_portal.main.procurement_award WHERE fiscal_year = 2025 AND corporate_number IS NOT NULL AND corporate_number <> '' GROUP BY trade_name), r AS (SELECT s, SUM(s) OVER () AS tot, ROW_NUMBER() OVER (ORDER BY s DESC) AS rn FROM f) SELECT COUNT(*) AS winners, ROUND(SUM(CASE WHEN rn <= 3 THEN s ELSE 0 END) * 100.0 / MAX(tot), 1) AS top3_share, ROUND(SUM(CASE WHEN rn <= 10 THEN s ELSE 0 END) * 100.0 / MAX(tot), 1) AS top10_share FROM r
+WITH f AS (SELECT award_party AS trade_name, SUM(award_price) AS s FROM p_portal.main.procurement_award WHERE fiscal_year = 2025 AND legal_entity_number IS NOT NULL AND legal_entity_number <> '' GROUP BY award_party), r AS (SELECT s, SUM(s) OVER () AS tot, ROW_NUMBER() OVER (ORDER BY s DESC) AS rn FROM f) SELECT COUNT(*) AS winners, ROUND(SUM(CASE WHEN rn <= 3 THEN s ELSE 0 END) * 100.0 / MAX(tot), 1) AS top3_share, ROUND(SUM(CASE WHEN rn <= 10 THEN s ELSE 0 END) * 100.0 / MAX(tot), 1) AS top10_share FROM r
 ```
