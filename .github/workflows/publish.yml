@@ -13,7 +13,6 @@ on:
     branches: [main]
     paths:
       - "content/showcase/**"
-      - "public/og/**"
   workflow_dispatch:
     inputs:
       articles:
@@ -24,7 +23,7 @@ jobs:
   push:
     runs-on: ubuntu-latest
     # 続けてマージされたとき、同じページへの書き込みを並べない。
-    # 告知 (OG 画像を最長 10 分待つ) は外に置き、次の記事の反映を待たせない
+    # 告知 (OGP 画像を最長 10 分待つ) は外に置き、次の記事の反映を待たせない
     concurrency:
       group: publish-pages
       cancel-in-progress: false
@@ -88,12 +87,9 @@ jobs:
             exit 0
           fi
           echo "base=$base announce=$announce"
-          # 本文か図か OG 画像が変わった記事。消した記事は流さない (CLI はページを消さない)
-          slugs=$( { git diff --name-only "$base" HEAD -- content/showcase \
-              | sed -E -n 's#^content/showcase/([^/]+)/.*#\1#p'
-            git diff --name-only "$base" HEAD -- public/og \
-              | sed -E -n 's#^public/og/([^/]+)\.webp$#\1#p'
-            } \
+          # 本文か図が変わった記事。消した記事は流さない (CLI はページを消さない)
+          slugs=$(git diff --name-only "$base" HEAD -- content/showcase \
+            | sed -E -n 's#^content/showcase/([^/]+)/.*#\1#p' \
             | sort -u \
             | while read -r slug; do if [ -f "content/showcase/$slug/index.md" ]; then echo "$slug"; fi; done \
             | paste -sd, -)
@@ -117,11 +113,11 @@ jobs:
           python-version: "3.13"
 
       # 公開の CLI (PyPI の queria) で上げる。トークンは CLI がジョブの OIDC トークンを Queria で 1 時間の
-      # トークンに替えて取る (id-token: write)。本文の図と OGP の画像は CLI が本文より先に送る
+      # トークンに替えて取る (id-token: write)。本文の図は CLI が本文より先に送る
       - run: pip install "queria>=0.63"
         if: steps.articles.outputs.skip != 'true'
 
-      # 図表の結果は Queria がページの保存のあとに作る
+      # 図表の結果と OGP の画像は Queria がページの保存のあとに作る
       - name: Push pages
         if: steps.articles.outputs.skip != 'true'
         env:
@@ -138,8 +134,6 @@ jobs:
           failed=0
           for slug in $(echo "$SLUGS" | tr ',' ' '); do
             file="content/showcase/$slug/index.md"
-            # CLI は Markdown の隣の og.webp を OGP の画像として送る
-            if [ -f "public/og/$slug.webp" ]; then cp "public/og/$slug.webp" "content/showcase/$slug/og.webp"; fi
             if grep -qxF "queria/$slug" <<< "$existing"; then
               # 書き換えは何度送っても同じ状態になるので、一時的な失敗 (数百回に 1〜2 回の 500 など) は送り直す
               ok=0
