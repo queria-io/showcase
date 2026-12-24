@@ -27,8 +27,8 @@ jobs:
     concurrency:
       group: publish-pages
       cancel-in-progress: false
-    # 全件でも数分で終わる。ハングした run が既定の 6 時間ぶん課金されるのを止める
-    timeout-minutes: 15
+    # 全件で 12 分ほどかかる。ハングした run が既定の 6 時間ぶん課金されるのを止める
+    timeout-minutes: 30
     outputs:
       new: ${{ steps.articles.outputs.new }}
     permissions:
