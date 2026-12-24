@@ -80,18 +80,39 @@ ORDER BY ord
 
 碑の位置がそれぞれの区域のポリゴンの中にあるかを判定し、碑の種別ごとに区域の中にある碑の割合を算出しました。津波と土砂災害の区域データは、オープンデータとして再配布できる都道府県の分だけが収録されています（津波は28道府県、土砂災害は41都道府県）。この2つは、区域データのある都道府県の碑だけを分母にしています。洪水は47都道府県すべてのデータがあります。
 
+```sql id=in_tsunami
+-- 津波浸水想定区域の中にある碑。区域のポリゴンとの重ね合わせは時間がかかるので、ここで1回だけ計算し、下の集計で使い回す
+SELECT DISTINCT m.monument_id
+FROM gsi.disaster.lore_monuments m
+JOIN nlftp.hazard.tsunami_inundation_areas z ON ST_Intersects(z.geometry, m.geometry)
+```
+
+```sql id=in_flood
+-- 洪水浸水想定区域の中にある碑。区域のポリゴンとの重ね合わせは時間がかかるので、ここで1回だけ計算し、下の集計で使い回す
+SELECT DISTINCT m.monument_id
+FROM gsi.disaster.lore_monuments m
+JOIN nlftp.hazard.flood_inundation_areas z ON ST_Intersects(z.geometry, m.geometry)
+```
+
+```sql id=in_landslide
+-- 土砂災害警戒区域の中にある碑。区域のポリゴンとの重ね合わせは時間がかかるので、ここで1回だけ計算し、下の集計で使い回す
+SELECT DISTINCT m.monument_id
+FROM gsi.disaster.lore_monuments m
+JOIN nlftp.hazard.landslide_hazard_areas z ON ST_Intersects(z.geometry, m.geometry)
+```
+
 ```sql id=match_matrix
 -- 碑の種別 × 想定区域の種別ごとに、区域の中にある碑の割合を出す
 -- 津波・土砂災害は区域データが収録されている都道府県の碑だけを分母にする（都道府県は申請した市区町村コードの先頭2桁）
 WITH m AS (
-  SELECT monument_id, LEFT(city_code, 2) AS pref, is_tsunami, is_flood, is_landslide, geometry
+  SELECT monument_id, LEFT(city_code, 2) AS pref, is_tsunami, is_flood, is_landslide
   FROM gsi.disaster.lore_monuments
 ),
 ts_pref AS (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation_areas),
 ls_pref AS (SELECT DISTINCT prefecture_code FROM nlftp.hazard.landslide_hazard_areas),
-ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation_areas z ON ST_Intersects(z.geometry, m.geometry)),
-fl AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.flood_inundation_areas z ON ST_Intersects(z.geometry, m.geometry)),
-ls AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.landslide_hazard_areas z ON ST_Intersects(z.geometry, m.geometry)),
+ts AS (SELECT monument_id FROM in_tsunami),
+fl AS (SELECT monument_id FROM in_flood),
+ls AS (SELECT monument_id FROM in_landslide),
 flags AS (
   SELECT
     m.monument_id, m.is_tsunami, m.is_flood, m.is_landslide,
@@ -309,13 +330,13 @@ ORDER BY 碑の数 DESC
 ```sql id=era_match
 -- 碑が伝える災害の発生年（disaster_name の最初の西暦）で時代を分け、同じ種類の区域の中にある碑の割合を出す
 WITH m AS (
-  SELECT monument_id, LEFT(city_code, 2) AS pref, disaster_name, is_tsunami, is_flood, is_landslide, geometry,
+  SELECT monument_id, LEFT(city_code, 2) AS pref, disaster_name, is_tsunami, is_flood, is_landslide,
     TRY_CAST(regexp_extract(disaster_name, '([0-9]{4})年', 1) AS INTEGER) AS disaster_year
   FROM gsi.disaster.lore_monuments
 ),
-ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation_areas z ON ST_Intersects(z.geometry, m.geometry) WHERE m.is_tsunami),
-fl AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.flood_inundation_areas z ON ST_Intersects(z.geometry, m.geometry) WHERE m.is_flood),
-ls AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.landslide_hazard_areas z ON ST_Intersects(z.geometry, m.geometry) WHERE m.is_landslide),
+ts AS (SELECT monument_id FROM in_tsunami),
+fl AS (SELECT monument_id FROM in_flood),
+ls AS (SELECT monument_id FROM in_landslide),
 f AS (
   SELECT
     CASE
@@ -437,13 +458,13 @@ SELECT
 ```sql id=tsunami_by_disaster
 -- 津波の碑を伝える災害ごとにまとめ、津波浸水想定区域の中にある割合を出す（区域データのある道府県の碑・4基以上の災害）
 WITH m AS (
-  SELECT monument_id, disaster_name, geometry,
+  SELECT monument_id, disaster_name,
     TRY_CAST(regexp_extract(disaster_name, '([0-9]{4})年', 1) AS INTEGER) AS disaster_year
   FROM gsi.disaster.lore_monuments
   WHERE is_tsunami
     AND LEFT(city_code, 2) IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation_areas)
 ),
-ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation_areas z ON ST_Intersects(z.geometry, m.geometry)),
+ts AS (SELECT monument_id FROM in_tsunami),
 named AS (
   -- 同じ災害でも日付の書き方が碑ごとに違うので、括弧書きを外した名前と発生年でまとめる
   SELECT monument_id, disaster_year, trim(regexp_replace(disaster_name, '\(.*?\)+', '', 'g')) AS name
@@ -471,12 +492,12 @@ ORDER BY pct DESC, n DESC, label
 ```sql id=tsunami_summary
 -- 津波の碑の全体と、噴火・山の崩落による津波（眉山崩壊・寛保津波）を除いた場合（プロットはしない）
 WITH m AS (
-  SELECT monument_id, disaster_name, geometry
+  SELECT monument_id, disaster_name
   FROM gsi.disaster.lore_monuments
   WHERE is_tsunami
     AND LEFT(city_code, 2) IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation_areas)
 ),
-ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation_areas z ON ST_Intersects(z.geometry, m.geometry)),
+ts AS (SELECT monument_id FROM in_tsunami),
 f AS (
   SELECT m.*, ts.monument_id IS NOT NULL AS in_ts,
     (disaster_name LIKE '%眉山崩壊%' OR disaster_name LIKE '%寛保津波%') AS is_collapse
@@ -495,12 +516,12 @@ FROM f
 ```sql id=tsunami_map_in
 -- 津波浸水想定区域の中にある津波の碑
 WITH m AS (
-  SELECT monument_id, monument_name, disaster_name, latitude, longitude, geometry
+  SELECT monument_id, monument_name, disaster_name, latitude, longitude
   FROM gsi.disaster.lore_monuments
   WHERE is_tsunami
     AND LEFT(city_code, 2) IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation_areas)
 ),
-ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation_areas z ON ST_Intersects(z.geometry, m.geometry))
+ts AS (SELECT monument_id FROM in_tsunami)
 SELECT latitude, longitude, monument_name || '<br>' || disaster_name AS hover
 FROM m
 WHERE monument_id IN (SELECT monument_id FROM ts)
@@ -510,12 +531,12 @@ ORDER BY monument_id
 ```sql id=tsunami_map_out
 -- 津波浸水想定区域の外にある津波の碑
 WITH m AS (
-  SELECT monument_id, monument_name, disaster_name, latitude, longitude, geometry
+  SELECT monument_id, monument_name, disaster_name, latitude, longitude
   FROM gsi.disaster.lore_monuments
   WHERE is_tsunami
     AND LEFT(city_code, 2) IN (SELECT DISTINCT prefecture_code FROM nlftp.hazard.tsunami_inundation_areas)
 ),
-ts AS (SELECT DISTINCT m.monument_id FROM m JOIN nlftp.hazard.tsunami_inundation_areas z ON ST_Intersects(z.geometry, m.geometry))
+ts AS (SELECT monument_id FROM in_tsunami)
 SELECT latitude, longitude, monument_name || '<br>' || disaster_name AS hover
 FROM m
 WHERE monument_id NOT IN (SELECT monument_id FROM ts)
