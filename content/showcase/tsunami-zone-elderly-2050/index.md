@@ -13,8 +13,8 @@ tags:
   - 将来推計人口
   - 高齢化
 datasets:
-  - queria/nlftp
-  - queria/soumu
+  - queria/nlftp@01a28d6f-311f-795b-b574-c3a9c455112e
+  - queria/soumu@01a28d2e-4d76-769e-9bdf-619316e6075a
 sources:
   - title: 国土数値情報 津波浸水想定データ
     url: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A40-2024.html
