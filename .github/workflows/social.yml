@@ -21,8 +21,8 @@ jobs:
   post:
     runs-on: ubuntu-latest
     # ハングした run が既定の 6 時間ぶん課金されるのを止める。
-    # post_social.py は OGP 画像が出るまで最長 10 分待つので、セットアップと投稿のぶんを足す
-    timeout-minutes: 20
+    # post_social.py は 1 記事につき OGP 画像を最長 10 分待つ。まとめて告知する 5 記事ぶんとセットアップを見込む
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
