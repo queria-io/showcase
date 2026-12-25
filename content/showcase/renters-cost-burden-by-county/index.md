@@ -28,9 +28,9 @@ socialAnnounce: |-
 
 In Osceola County, Florida, 65.4% of renter households spend 30% or more of their income on rent and utilities. In San Francisco the share is 39.6%, although the median rent there is $2,476 a month against $1,746 in Osceola. Across the United States the share is 51.1%, and 25.9% of renter households spend half their income or more.
 
-Among the 393 counties with at least 20,000 renter households, seven of the ten with the highest share are in Florida. Counties where rent is high are not reliably the ones where renters are stretched. The share follows rent measured against local income much more closely than it follows rent in dollars.
+Among the 393 counties with at least 20,000 renter households, seven of the ten with the highest share are in Florida. Counties with high rent do not consistently have a high share of cost-burdened renters. The share is more strongly correlated with rent as a percentage of local income than with rent in dollars.
 
-The figures come from the Census Bureau's [American Community Survey](https://www.census.gov/programs-surveys/acs/data/summary-file.html) 5-year estimates for 2020 to 2024. The survey reports gross rent, which is contract rent plus utilities the renter pays, as a percentage of household income over the previous 12 months (table B25070). A household that spends 30% or more is called cost-burdened in this article, the threshold the Department of Housing and Urban Development uses. Households for which the percentage could not be computed, which are those paying no cash rent and those reporting no income or a net loss, are left out of the denominator. Puerto Rico is not included.
+The figures come from the Census Bureau's [American Community Survey](https://www.census.gov/programs-surveys/acs/data/summary-file.html) 5-year estimates for 2020 to 2024. The survey reports gross rent, which is contract rent plus utilities the renter pays, as a percentage of household income over the previous 12 months (table B25070). This article calls a household that spends 30% or more cost-burdened. The Department of Housing and Urban Development uses the same 30% threshold. Households for which the percentage could not be computed, which are those paying no cash rent and those reporting no income or a net loss, are left out of the denominator. Puerto Rico is not included.
 
 ## Seven of the ten counties with the highest share are in Florida
 
@@ -61,11 +61,11 @@ marginLeft: 230
 height: 640
 ```
 
-Osceola, St. Lucie, Broward and Miami-Dade counties are the top four, all between 64.4% and 65.4%. Of the 27 Florida counties in the comparison, 11 are at 60% or higher, out of 21 such counties nationwide. The lowest share in Florida is 49.9%, in Clay County.
+Osceola, St. Lucie, Broward and Miami-Dade counties are the top four, all between 64.4% and 65.4%. Gaps this small are within the survey's margins of error, so the order among the four is not firm. Of the 27 Florida counties in the comparison, 11 are at 60% or higher, out of 21 such counties nationwide. The lowest share in Florida is 49.9%, in Clay County.
 
-Alachua County in Florida, Brazos County in Texas and Monroe County in Indiana are home to large universities. Students who rent off campus and have little income count as cost-burdened households, which raises the share in counties like these.
+Alachua County in Florida, Brazos County in Texas and Monroe County in Indiana are home to large universities. Students who rent off campus and have little income are counted as cost-burdened households, so the share in such counties may be higher for that reason.
 
-At the other end, 32.7% of renters in Benton County, Arkansas, are cost-burdened, the lowest share of the 393. Eleven of the bottom 15 have a median rent under $1,300. San Francisco and Arlington County, Virginia, are also in the bottom 15, with median rents of $2,476 and $2,322.
+At the other end, 32.7% of renters in Benton County, Arkansas, are cost-burdened, the lowest share of the 393. Eleven of the bottom 15 in the chart have a median rent under $1,300. San Francisco and Arlington County, Virginia, are also in the bottom 15, with median rents of $2,476 and $2,322.
 
 ## High rent does not mean a high share of burdened renters
 
@@ -94,7 +94,7 @@ height: 420
 
 The correlation between the two is 0.28. Of the 34 counties where the median rent is $2,000 or more, 13 have fewer than half of renters cost-burdened. Of the 78 counties where it is under $1,100, 24 have half or more. San Francisco has the fourth-highest median rent of the 393 counties and the third-lowest share of cost-burdened renters. In Bronx County, New York, the median rent is $1,458 and the share is 60.1%.
 
-## Rent measured against local income follows the share more closely
+## The share is more strongly correlated with rent as a percentage of local income
 
 The next chart replaces rent in dollars with a year of median rent as a percentage of the county's median household income.
 
@@ -119,7 +119,7 @@ yGrid: true
 height: 420
 ```
 
-The correlation rises to 0.71. A year of median rent is 28.8% of median household income in Osceola County and 30.6% in Miami-Dade. In San Francisco it is 21.1%, because the median household income there is $140,970, and in Benton County it is 16.4%. The Bronx has the highest ratio of the counties named here, 35.9%, with a median household income of $48,676.
+The correlation rises to 0.71. A year of median rent is 28.8% of median household income in Osceola County and 30.6% in Miami-Dade. In San Francisco it is 21.1%, because the median household income there is $140,970, and in Benton County it is 16.4%. The Bronx has the highest ratio of the counties named in this article, 35.9%, with a median household income of $48,676.
 
 The income in this ratio is the median for all households in the county, owners included. It is not the income of renters, so the ratio is only a rough guide to what a typical renter pays. Rockland County, New York, shows the limit of the measure: its median household income is $109,959, yet 62.5% of its renters are cost-burdened.
 
@@ -132,7 +132,6 @@ from: counties
 
 - Compare your county with counties of similar rent. Among the counties with a median rent between $1,700 and $1,800, the share of cost-burdened renters ranges from 47.8% to 65.4%.
 - Report the share spending half or more of income alongside the 30% figure. In Osceola County it is 35.2%, and in Benton County 13.1%.
-- Check for a large student population before comparing a county with its neighbors.
 
 ## Data sources
 
@@ -192,7 +191,6 @@ SELECT
   count(*) FILTER (WHERE median_rent < 1100 AND burdened_pct >= 50) AS rent_under_1100_half_or_more,
   min(burdened_pct) FILTER (WHERE median_rent BETWEEN 1700 AND 1800) AS lowest_share_rent_1700_1800,
   max(burdened_pct) FILTER (WHERE median_rent BETWEEN 1700 AND 1800) AS highest_share_rent_1700_1800,
-  count(*) FILTER (WHERE median_rent < 1300 AND burdened_pct <= 42.1) AS bottom_15_rent_under_1300,
   round(corr(burdened_pct, median_rent), 2) AS corr_with_rent,
   round(corr(burdened_pct, rent_to_income_pct), 2) AS corr_with_rent_to_income
 FROM counties
