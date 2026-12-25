@@ -32,9 +32,9 @@ socialAnnounce: |-
 
 North Dakota produced $102,815 of GDP per person in 2024, the 7th highest among the 50 states and the District of Columbia. Its median household income is $76,657, which ranks 28th. Nebraska is 9th in GDP per person and 29th in household income, and New York is 2nd and 16th.
 
-Other states move the opposite way. Hawaii is 24th in GDP per person and 5th in household income. Idaho and Rhode Island each rank 20 places higher on household income than on GDP per person. In 19 of the 51 areas the two ranks differ by 10 places or more.
+Other states rank higher on household income than on GDP per person. Hawaii is 24th in GDP per person and 5th in household income. Idaho and Rhode Island each rank 20 places higher on household income than on GDP per person. In 19 of the 51 areas the two ranks differ by 10 places or more.
 
-GDP is the 2024 current-dollar figure from the Bureau of Economic Analysis's [GDP by state](https://www.bea.gov/data/gdp/gdp-state) accounts, divided by BEA's 2024 population. Household income is the median from the Census Bureau's [American Community Survey](https://www.census.gov/programs-surveys/acs/data/summary-file.html) 5-year estimates for 2020 to 2024, in 2024 dollars. The two measure different things. GDP per person is the value produced in a state divided by everyone who lives there, and it includes company profits, taxes on production and the wear on equipment as well as pay. Median household income is what the household in the middle of the distribution receives.
+GDP is the 2024 current-dollar figure from the Bureau of Economic Analysis's [GDP by state](https://www.bea.gov/data/gdp/gdp-state) accounts, divided by BEA's 2024 population. Household income is the median from the Census Bureau's [American Community Survey](https://www.census.gov/programs-surveys/acs/data/summary-file.html) 5-year estimates for 2020 to 2024, in 2024 dollars. The two measure different things. GDP per person is the value produced in a state divided by everyone who lives there, and it includes company profits, taxes on production and imports, and depreciation of equipment as well as pay. Median household income is what the household in the middle of the distribution receives.
 
 ## North Dakota and Nebraska rank about 20 places lower on household income than on GDP
 
@@ -68,7 +68,7 @@ North Dakota ranks 21 places lower on household income than on GDP per person, a
 
 At the other end, Idaho is 45th in GDP per person ($64,818) and 25th in household income ($77,800). Rhode Island is 35th and 15th, Hawaii 24th and 5th, Vermont 37th and 20th. Maryland is 16th in GDP per person and 3rd in household income, at $103,678.
 
-The District of Columbia is first on both measures, with GDP per person of $269,820 and a median household income of $109,870. GDP is counted where the work is done and population where people live, so the output of people who commute into the District counts in its GDP while they are not in its population.
+The District of Columbia is first on both measures, with GDP per person of $269,820 and a median household income of $109,870. GDP is counted where the work is done and population where people live, so the output of people who commute into the District counts in its GDP while they are not in its population. The same effect may raise GDP per person in states that draw commuters and lower it in states that send them.
 
 ## A state's GDP per person is a loose guide to what its households receive
 
@@ -97,9 +97,9 @@ height: 440
 
 The correlation between the two is 0.72 across the 50 states, and 0.60 when the District of Columbia is included. Mississippi is last on both measures. Between the extremes, states with similar GDP per person have quite different household incomes. Nebraska ($98,530) and Connecticut ($98,559) produce almost the same GDP per person, and the median household income is $76,475 in Nebraska and $95,781 in Connecticut.
 
-## States where less of GDP is paid as compensation have lower household income for their GDP
+## States where less of GDP is paid as compensation have lower household income relative to GDP per person
 
-BEA divides each state's GDP into compensation of employees, taxes on production, and gross operating surplus, which covers profits, proprietors' income and the wear on capital. The chart puts the share of GDP paid as compensation against median household income as a percentage of GDP per person.
+BEA divides each state's GDP into compensation of employees, taxes on production and imports less subsidies, and gross operating surplus, which covers profits, proprietors' income and depreciation of capital. The chart plots the share of GDP paid as compensation against median household income as a percentage of GDP per person.
 
 ```spec title="Compensation as a share of GDP, and median household income as a percentage of GDP per person, 50 states"
 plot:
@@ -122,7 +122,7 @@ yGrid: true
 height: 440
 ```
 
-The correlation is 0.70. Compensation is 39.8% of GDP in Delaware, 42.5% in Nebraska, 44.6% in South Dakota, 45.2% in North Dakota and 45.4% in Wyoming, the five lowest shares. All five rank at least 10 places lower on household income than on GDP per person. The highest share among the states is 56.4%, in Oregon.
+The correlation is 0.70. Both ratios have GDP in the denominator, so part of this correlation is built in. Compensation is 39.8% of GDP in Delaware, 42.5% in Nebraska, 44.6% in South Dakota, 45.2% in North Dakota and 45.4% in Wyoming, the five lowest shares. All five rank at least 10 places lower on household income than on GDP per person. The highest share among the states is 56.4%, in Oregon.
 
 This comparison does not show why the compensation share is low in those states, and other things separate the two measures as well. A median is not an average, and households differ in size from state to state.
 
@@ -133,8 +133,8 @@ from: states
 
 ## How to use this when you compare state economies
 
-- Name the measure when you rank states. North Dakota is in the top ten on GDP per person and in the bottom half on household income.
-- Use household income, not GDP per person, when the question is what residents have to spend.
+- Name the measure when you rank states. Nebraska and Connecticut are 9th and 8th on GDP per person, and 29th and 9th on household income.
+- Use household income, not GDP per person, when the question is what households receive before tax. Neither figure here is adjusted for state price levels.
 - Look at the compensation share of GDP before reading a high GDP per person as high pay.
 
 ## Data sources
@@ -187,7 +187,6 @@ SELECT
   round(corr(gdp_per_capita, median_household_income) FILTER (WHERE state <> 'District of Columbia'), 2) AS corr_50_states,
   round(corr(compensation_pct_of_gdp, income_pct_of_gdp_per_capita) FILTER (WHERE state <> 'District of Columbia'), 2) AS corr_compensation_50_states,
   count(*) FILTER (WHERE abs(places_gained) >= 10) AS moved_10_or_more,
-  count(*) FILTER (WHERE abs(places_gained) <= 3) AS moved_3_or_fewer,
   min(compensation_pct_of_gdp) AS lowest_compensation_pct,
   max(compensation_pct_of_gdp) FILTER (WHERE state <> 'District of Columbia') AS highest_compensation_pct_50_states
 FROM states
