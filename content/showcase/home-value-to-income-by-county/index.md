@@ -1,7 +1,7 @@
 ---
 format: 2
 title: The median home in Brooklyn is worth 11.3 times the median household income. In St. Lawrence County, New York, it is 1.9 times
-description: Across 615 US counties with 100,000 or more people, the median home value ranges from 1.9 to 11.3 times the median household income. The national figure is 4.1. Of the 59 counties at 6 or more, 24 are in California.
+description: Across 615 US counties with 100,000 or more people, the median home value ranges from 1.9 to 11.3 times the median household income. The national figure is 4.1. Of the 57 counties at 6 or more, 22 are in California.
 ogDescription: Home value is 11.3 times household income in Brooklyn and 1.9 times in St. Lawrence County, both in New York State. Nationally it is 4.1 times.
 publishedAt: 2026-12-25
 language: en
@@ -18,7 +18,7 @@ sources:
   - title: American Community Survey 5-Year Estimates, 2020-2024
     url: https://www.census.gov/programs-surveys/acs/data/summary-file.html
     publisher: U.S. Census Bureau
-agentHint: For the counties of one state, divide median home value (us_census acs.b25077) by median household income (acs.b19013) and list the counties by the ratio, with the share of homes that are owner-occupied (acs.b25003).
+agentHint: For the counties of one state, divide median home value (us_census acs.b25077) by median household income (acs.b19013) and list the counties by the ratio, with the share of households that own their home (acs.b25003).
 socialAnnounce: |-
   We divided median home value by median household income in 615 US counties.
 
@@ -28,7 +28,7 @@ socialAnnounce: |-
 
 In Kings County, New York, which is Brooklyn, the median owner-occupied home is valued at $905,000 and the median household income is $80,263, a ratio of 11.3. In St. Lawrence County, in the same state, the median home is valued at $121,900 and the ratio is 1.9. For the United States as a whole it is 4.1.
 
-Those two are the highest and lowest of the 615 counties with at least 100,000 people. The ratio is 6 or more in 59 counties, and 24 of them are in California. It is under 3 in 94 counties, 49 of which are in Illinois, Pennsylvania, Ohio or New York.
+Those two are the highest and lowest of the 615 counties with at least 100,000 people. The ratio is 6 or more in 57 counties, and 22 of them are in California. It is under 3 in 104 counties, 52 of which are in Illinois, Pennsylvania, Ohio or New York.
 
 Both figures come from the Census Bureau's [American Community Survey](https://www.census.gov/programs-surveys/acs/data/summary-file.html) 5-year estimates for 2020 to 2024. Home value is the owner's own estimate of what the home would sell for, for owner-occupied homes only (table B25077), and is not a sale price. Household income is the median for all households in the county, renters included (table B19013). Puerto Rico is not included.
 
@@ -65,7 +65,7 @@ Kings County (11.3), Bronx County (10.9) and New York County, which is Manhattan
 
 All 36 California counties in the comparison are above the national ratio. The lowest in the state is 4.6, in Kings and Tulare counties.
 
-Seven of the 15 lowest ratios are in Illinois and three are in New York State. In Macon County, Illinois, the median home is valued at $127,300 and the median household income is $62,666, a ratio of 2.0.
+Six of the 15 lowest ratios are in Illinois and three are in New York State. In Macon County, Illinois, the median home is valued at $127,300 and the median household income is $62,666, a ratio of 2.0.
 
 ## A high home value does not always mean a high ratio
 
@@ -92,11 +92,11 @@ yGrid: true
 height: 460
 ```
 
-The ratio is closely tied to home value, with a correlation of 0.87, and only loosely to income (0.37). Counties with similar home values can still have very different ratios. In Loudoun County, Virginia, the median home is valued at $743,800 and the median household income is $181,765, so the ratio is 4.1, the same as the national figure. In Los Angeles County the median home value is $834,200 and the median household income is $90,112, a ratio of 9.3.
+The ratio is closely tied to home value, with a correlation of 0.87, and only loosely to income (0.37). Counties with similar home values can still have very different ratios. In Loudoun County, Virginia, the median home is valued at $743,800 and the median household income is $181,765, so the ratio is 4.1, which rounds to the same figure as the national one. In Los Angeles County the median home value is $834,200 and the median household income is $90,112, a ratio of 9.3.
 
 ## Fewer households own their home where the ratio is high
 
-In the 59 counties with a ratio of 6 or more, the median share of homes that are owner-occupied is 59.8%. In the 94 counties under 3 it is 69.8%. In Brooklyn 29.5% of homes are owner-occupied, in the Bronx 20.1% and in Manhattan 25.1%.
+In the 57 counties with a ratio of 6 or more, the median share of households that own their home is 59.8%. In the 104 counties under 3 it is 70.0%. In Brooklyn 29.5% of households own their home, in the Bronx 20.1% and in Manhattan 25.1%.
 
 This matters for reading the ratio. Home value describes the homes of owners and income describes all households, so in a county where few households own, the two medians describe different groups of people.
 
@@ -107,8 +107,8 @@ from: counties
 
 ## How a lender or housing analyst can use this
 
-- Compare a county with the national ratio of 4.1 before comparing prices. Loudoun County's homes cost more than twice the national median and its ratio is the national one.
-- Check the ownership share next to the ratio. Where under a third of homes are owner-occupied, the ratio says little about the typical household.
+- Compare a county with the national ratio of 4.1 before comparing prices. Loudoun County's homes are valued at more than twice the national median, and its ratio rounds to the same 4.1.
+- Check the ownership share next to the ratio. In four of the 615 counties fewer than a third of households own their home, and there the home value describes a minority of households.
 - Use the same two tables for census tracts to see how the ratio varies inside a county.
 
 ## Data sources
@@ -125,6 +125,7 @@ SELECT
   h.B25077_001E AS median_home_value,
   i.B19013_001E AS median_household_income,
   round(h.B25077_001E * 1.0 / i.B19013_001E, 1) AS value_to_income,
+  h.B25077_001E * 1.0 / i.B19013_001E AS ratio_unrounded,
   round(100.0 * t.B25003_002E / t.B25003_001E, 1) AS owner_occupied_pct,
   CASE split_part(h.area_name, ', ', 2) WHEN 'California' THEN 'California' WHEN 'New York' THEN 'New York' ELSE 'Other states' END AS state_group
 FROM us_census.acs.b25077 h
@@ -135,19 +136,19 @@ WHERE h.area_level = 'county'
   AND h.state_code <> '72'
   AND p.B01003_001E >= 100000
   AND h.B25077_001E IS NOT NULL
-ORDER BY value_to_income DESC, county
+ORDER BY ratio_unrounded DESC
 ```
 
 ```sql id=ends
 SELECT county, state_group, value_to_income, median_home_value, median_household_income, owner_occupied_pct
 FROM (
   SELECT *,
-    row_number() OVER (ORDER BY value_to_income DESC, county) AS from_top,
-    row_number() OVER (ORDER BY value_to_income, county) AS from_bottom
+    row_number() OVER (ORDER BY ratio_unrounded DESC) AS from_top,
+    row_number() OVER (ORDER BY ratio_unrounded) AS from_bottom
   FROM counties
 )
 WHERE from_top <= 15 OR from_bottom <= 15
-ORDER BY value_to_income DESC, county
+ORDER BY ratio_unrounded DESC
 ```
 
 ```sql id=summary
@@ -155,18 +156,19 @@ ORDER BY value_to_income DESC, county
 SELECT
   count(*) AS counties,
   median(value_to_income) AS median_ratio,
-  count(*) FILTER (WHERE value_to_income >= 6) AS six_or_more,
-  count(*) FILTER (WHERE value_to_income >= 6 AND state = 'California') AS six_or_more_california,
+  count(*) FILTER (WHERE ratio_unrounded >= 6) AS six_or_more,
+  count(*) FILTER (WHERE ratio_unrounded >= 6 AND state = 'California') AS six_or_more_california,
   count(*) FILTER (WHERE state = 'California') AS california_counties,
   min(value_to_income) FILTER (WHERE state = 'California') AS lowest_ratio_california,
-  count(*) FILTER (WHERE value_to_income < 3) AS under_three,
-  count(*) FILTER (WHERE value_to_income < 3 AND state IN ('Illinois', 'Pennsylvania', 'Ohio', 'New York')) AS under_three_il_pa_oh_ny,
-  count(*) FILTER (WHERE value_to_income < 3 AND state = 'New York') AS under_three_new_york,
+  count(*) FILTER (WHERE ratio_unrounded < 3) AS under_three,
+  count(*) FILTER (WHERE ratio_unrounded < 3 AND state IN ('Illinois', 'Pennsylvania', 'Ohio', 'New York')) AS under_three_il_pa_oh_ny,
+  count(*) FILTER (WHERE ratio_unrounded < 3 AND state = 'New York') AS under_three_new_york,
+  count(*) FILTER (WHERE owner_occupied_pct < 33.3) AS owner_share_under_a_third,
   round(corr(value_to_income, median_home_value), 2) AS corr_ratio_home_value,
   round(corr(value_to_income, median_household_income), 2) AS corr_ratio_income,
   round(corr(value_to_income, owner_occupied_pct), 2) AS corr_ratio_owner_share,
-  round(median(owner_occupied_pct) FILTER (WHERE value_to_income >= 6), 1) AS median_owner_share_six_or_more,
-  round(median(owner_occupied_pct) FILTER (WHERE value_to_income < 3), 1) AS median_owner_share_under_three
+  round(median(owner_occupied_pct) FILTER (WHERE ratio_unrounded >= 6), 1) AS median_owner_share_six_or_more,
+  round(median(owner_occupied_pct) FILTER (WHERE ratio_unrounded < 3), 1) AS median_owner_share_under_three
 FROM counties
 ```
 
