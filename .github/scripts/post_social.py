@@ -3,7 +3,8 @@
 Usage: python post_social.py [--dry-run] <slug>
 
 The text is the article's `socialAnnounce` front matter and its URL. The link
-card uses the OGP image of the published report, read from its page.
+card uses the OGP image of the published report, read from its page. An article
+whose `language` front matter is not Japanese is skipped.
 
 Environment: X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_TOKEN_SECRET,
 BLUESKY_IDENTIFIER, BLUESKY_APP_PASSWORD. Prints `X: <url>` and
@@ -31,6 +32,8 @@ import yaml
 SITE = "https://queria.io"
 OWNER = "queria"
 BLUESKY_API = "https://bsky.social/xrpc"
+#: The language the X and Bluesky accounts post in. An article in another language is not announced there
+ACCOUNT_LANGUAGE = "ja"
 OG_WAIT_S = 10 * 60
 #: Where Queria puts the image of a report's first chart or map, a few minutes after it is saved
 FIGURE_IMAGE_PREFIX = "https://assets.queria.io/og/reports/"
@@ -181,6 +184,10 @@ def main(argv: list[str]) -> int:
         return 2
     slug = slugs[0]
     meta = front_matter(slug)
+    language = meta.get("language") or ACCOUNT_LANGUAGE
+    if language != ACCOUNT_LANGUAGE:
+        print(f"{slug}: written in {language}, not {ACCOUNT_LANGUAGE}, skipping")
+        return 0
     announce = (meta.get("socialAnnounce") or "").strip()
     if not announce:
         print(f"{slug}: no socialAnnounce, skipping")

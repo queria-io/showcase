@@ -4,6 +4,7 @@ title: A pound of ground chuck takes 12.5 minutes of work to buy in 2026, up fro
 description: We divided the average US price of 17 groceries, gasoline and electricity by average hourly earnings. From 2019 to 2026, hourly pay rose 37.8%. Eleven items rose faster, led by ground chuck at 71.4%, and eight take less work to buy than in 2019.
 ogDescription: US hourly pay rose 37.8% from 2019 to 2026. Ground chuck rose 71.4% and now takes 12.5 minutes of work a pound, up from 10.1. Bacon, chicken legs and bananas take less work than in 2019.
 publishedAt: 2026-12-25
+language: en
 author:
   name: UD
   url: https://udus.dev
