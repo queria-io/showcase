@@ -28,9 +28,9 @@ socialAnnounce: |-
 
 In Detroit, 20.1% of households have no car, truck or van, and 4.9% of the city's workers commute by public transit. Seattle has almost the same share of households without a vehicle, 19.0%, and 11.9% of its workers commute by transit. Nationally, 8.4% of households have no vehicle and 3.2% of workers commute by transit.
 
-Among the 91 US cities with at least 250,000 people, 22 have 15% or more of households without a vehicle. Fourteen of the 22 have a median household income below the national median of $80,734. In those 14 the median transit share of commuting is 7.6%, and in the other eight it is 15.6%.
+Among the 91 US cities with at least 250,000 people, 22 have 15% or more of households without a vehicle. Fourteen of the 22 have a median household income below the national median of $80,734. In those 14 the median transit share of commuting is 7.6%, and in the other eight it is 15.6%. New York, at $80,483, is in the lower-income group by a small margin.
 
-The figures come from the Census Bureau's [American Community Survey](https://www.census.gov/programs-surveys/acs/data/summary-file.html) 5-year estimates for 2020 to 2024. Vehicle availability is counted per household (table B25044), and the commuting figures are per worker aged 16 and over (table B08301). The two shares do not have the same base: a household without a vehicle may have no workers in it, and a worker who rides transit may live in a household that owns a car. Cities are incorporated places within their city limits, not metro areas, and Puerto Rico is not included.
+The figures come from the Census Bureau's [American Community Survey](https://www.census.gov/programs-surveys/acs/data/summary-file.html) 5-year estimates for 2020 to 2024. Vehicle availability is counted per household (table B25044), and the commuting figures are per worker aged 16 and over (table B08301). The two shares do not have the same base: a household without a vehicle may have no workers in it, and a worker who rides transit may live in a household that owns a car. Cities are census places within their own boundaries (incorporated cities, plus Urban Honolulu), not metro areas, and Puerto Rico is not included.
 
 ## New York is the only large city where most households have no vehicle
 
@@ -58,11 +58,11 @@ height: 520
 
 In New York, 55.3% of households have no vehicle. Jersey City (40.3%), Washington (36.0%), Newark (34.3%), Boston (33.3%) and San Francisco (30.2%) follow. At the other end of the 91 cities, eight have fewer than 5% of households without a vehicle, and the lowest share is 2.3%, in Gilbert, Arizona.
 
-The share of households without a vehicle is not related to a city's income. The correlation between the two across the 91 cities is -0.07. San Francisco, with a median household income of $140,970, and Cleveland, with $40,801, are both in the chart.
+The share of households without a vehicle shows almost no linear relationship with a city's income. The correlation between the two across the 91 cities is -0.07. San Francisco, with a median household income of $140,970, and Cleveland, with $40,801, are both in the chart.
 
-## In the lower-income cities, far fewer workers use transit
+## Among cities where many households lack a vehicle, the lower-income ones have about half the transit share
 
-Each dot is a city. New York is left out of this chart so that the others can be told apart. Its figures are 55.3% and 44.0%.
+Each dot is a city. New York is left out of this chart so the other cities are easier to see. Its figures are 55.3% and 44.0%.
 
 ```spec title="Households with no vehicle and workers commuting by public transit, cities of 250,000 or more, without New York"
 plot:
@@ -85,9 +85,9 @@ yGrid: true
 height: 440
 ```
 
-Across the 91 cities, the more households lack a vehicle, the more workers ride transit, with a correlation of 0.95, or 0.93 without New York. Within that pattern the lower-income cities sit lower. Baltimore (26.7% of households without a vehicle) has a transit share of 10.3%, Buffalo (22.6%) has 8.1%, Cleveland (22.0%) has 6.5% and Detroit (20.1%) has 4.9%. Among cities with income above the national median, Seattle (19.0%) has 11.9% and Oakland (16.2%) has 12.5%.
+Across the 91 cities, the more households lack a vehicle, the more workers ride transit, with a correlation of 0.95, or 0.93 without New York. At a similar share of households without a vehicle, the lower-income cities have lower transit shares. Baltimore (26.7% of households without a vehicle) has a transit share of 10.3%, Buffalo (22.6%) has 8.1%, Cleveland (22.0%) has 6.5% and Detroit (20.1%) has 4.9%. Among cities with income above the national median, Seattle (19.0% of households without a vehicle) has a transit share of 11.9% and Oakland (16.2%) has 12.5%.
 
-Driving alone shows the same split. In the 14 lower-income cities with at least 15% of households without a vehicle, the median share of workers who drive alone is 60.7%. In the eight higher-income cities it is 34.8%. In Detroit, 65.5% of workers drive alone.
+Driving alone is more common in the lower-income cities. In the 14 lower-income cities with at least 15% of households without a vehicle, the median share of workers who drive alone is 60.7%. In the eight higher-income cities it is 34.8%. In Detroit, 65.5% of workers drive alone.
 
 These figures do not show how people in households without a vehicle get around. The survey reports the commute of workers only, and it does not cross-tabulate commuting with vehicle ownership in these tables.
 
@@ -104,7 +104,7 @@ from: cities
 
 ## Data sources
 
-All figures are from the American Community Survey 5-year estimates for 2020 to 2024, published by the U.S. Census Bureau: table B25044 (tenure by vehicles available), B08301 (means of transportation to work), B19013 (median household income) and B01003 (total population). They were read from Queria on December 25, 2026. The estimates average five years that include 2020 and 2021.
+All figures are from the American Community Survey 5-year estimates for 2020 to 2024, published by the U.S. Census Bureau: table B25044 (tenure by vehicles available), B08301 (means of transportation to work), B19013 (median household income) and B01003 (total population). They were read from Queria on December 25, 2026.
 
 Queria publishes the tables with the same geography codes, so they join on one column. You can open the [vehicles available table](/datasets/queria/us_census/acs/b25044) and the [commuting table](/datasets/queria/us_census/acs/b08301) to check any figure here or to run the comparison for your own city's tracts.
 
