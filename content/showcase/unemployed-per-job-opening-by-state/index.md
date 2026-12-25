@@ -31,9 +31,9 @@ socialAnnounce: |-
 
 California had 1.63 unemployed people for every job opening in 2025, the highest ratio of any state and up from 1.04 in 2019. Mississippi had the highest ratio in 2019, 1.33, and was at 0.78 in 2025.
 
-In 2022 no state had more unemployed people than job openings, and the highest ratio was 0.77. In 2025, 17 of the 50 states and the District of Columbia did, led by California (1.63), Washington (1.50), Nevada (1.39) and Oregon (1.38). Compared with 2019, the ratio is higher in 42 of the 51 areas and lower in 9. BLS estimates state job openings with a model, so small differences between states may not be meaningful.
+In 2022 no state had more unemployed people than job openings, and the highest ratio was 0.77. In 2025, 17 of the 51 areas (the 50 states and the District of Columbia) did, led by California (1.63), Washington (1.50), Nevada (1.39) and Oregon (1.38). Compared with 2019, the ratio is higher in 42 of the 51 areas and lower in 9. BLS estimates state job openings with a model, so small differences between states may not be meaningful.
 
-Both series come from the Bureau of Labor Statistics. Job openings are the state estimates of the [Job Openings and Labor Turnover Survey](https://www.bls.gov/jlt/jlt_statedata.htm), and the number of unemployed people is from [Local Area Unemployment Statistics](https://www.bls.gov/lau/). Both are monthly and seasonally adjusted. The ratio for a year is the sum of the monthly counts of unemployed people divided by the sum of the monthly counts of job openings. A ratio above 1 means there were more people looking for work than openings. State data run through December 2025. BLS did not publish state unemployment for October 2025, so the 2025 figures cover the other eleven months.
+Both series come from the Bureau of Labor Statistics. Job openings are the state estimates of the [Job Openings and Labor Turnover Survey](https://www.bls.gov/jlt/jlt_statedata.htm), and the number of unemployed people is from [Local Area Unemployment Statistics](https://www.bls.gov/lau/). Both are monthly and seasonally adjusted. The ratio for a year is the sum of the monthly counts of unemployed people divided by the sum of the monthly counts of job openings. A ratio above 1 means there were more people looking for work than openings. State data run through December 2025. The table has no state unemployment value for October 2025, so the 2025 figures cover the other eleven months.
 
 ## The ratio rose most in Oregon, California, Washington and Colorado
 
@@ -120,13 +120,13 @@ yGrid: true
 height: 420
 ```
 
-All 51 areas had their highest ratio in 2020 and their lowest in 2022 or 2023. California went from 2.86 in 2020 to 0.66 in 2022 and was back above 1 in 2023. Mississippi reached 0.48 in 2023 and has risen in each of the two years since, while staying well below its 2019 level. The median state ratio was 0.76 in 2019, 0.47 in 2022 and 0.91 in 2025.
+All 51 areas had their highest ratio in 2020 and their lowest in 2022 or 2023. California went from 2.86 in 2020 to 0.66 in 2022 and was back above 1 in 2023. Mississippi reached 0.48 in 2023 and rose in each of the two years after, to 0.78 in 2025 against 1.33 in 2019. The median state ratio was 0.76 in 2019, 0.47 in 2022 and 0.91 in 2025.
 
 ## How a workforce agency or recruiter can use this
 
-- Look at the ratio together with its two parts. California's ratio is higher than in 2019 because it has both fewer openings and more unemployed people.
-- Compare with 2019, not with 2022. The ratio was at its lowest in 2022 in 49 of the 51 areas, so every state has a higher ratio in 2025 than in 2022.
-- Keep the measure's limits in mind. An opening and an unemployed person in the same state may be in different occupations or far apart.
+- Look at the ratio together with its two parts. In California both parts moved against job seekers, and in Mississippi both moved in their favor.
+- Compare with 2019, not with 2022. The ratio was higher in 2025 than in 2022 in all 51 areas, and 2022 was the lowest year in most of them.
+- Compute the monthly ratio for your own state from the table linked below, and keep the measure's limits in mind. An opening and an unemployed person in the same state may be in different occupations or far apart.
 
 ## Data sources
 
