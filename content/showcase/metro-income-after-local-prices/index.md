@@ -1,6 +1,6 @@
 ---
 format: 2
-title: Adjusted for local prices, Miami has the lowest household income of the 55 largest US metros
+title: Adjusted for local prices, Miami has the lowest median household income of the 55 largest US metros
 description: Median household income in the Miami metro is $76,527, 41st of the 55 US metros with a million or more people. Prices there run 14.2% above the national average, and after adjusting for them Miami ranks last at $67,016. Kansas City passes New York.
 ogDescription: Miami's median household income is $76,527, 41st of the 55 largest US metros. After adjusting for local prices it is $67,016, the lowest of the 55. Kansas City passes New York.
 publishedAt: 2026-12-25
@@ -31,9 +31,9 @@ socialAnnounce: |-
 
 Median household income in the Miami metro area is $76,527, which ranks 41st among the 55 US metro areas with at least a million people. Prices in Miami are 14.2% above the national average, the second-highest level of the 55 after San Francisco. Divide the income by the price level and Miami's median household has $67,016 of national-average buying power, the lowest of the 55. Memphis is next at $71,640.
 
-The same adjustment moves Kansas City from 28th to 17th and New York from 13th to 21st. Kansas City's adjusted income is $90,330 and New York's is $88,309. The top five metros (San Jose, San Francisco, Washington, Boston and Seattle) keep their places.
+The same adjustment moves Kansas City from 28th to 17th and New York from 13th to 21st. Kansas City's adjusted income is $90,330 and New York's is $88,309. The top five metros (San Jose, San Francisco, Washington, Boston and Seattle) keep their places. The 55 are in the 50 states and Washington, D.C. San Juan, Puerto Rico, is not included because BEA does not publish a price index for it.
 
-Two federal sources go into this. Income is the median household income from the Census Bureau's [American Community Survey](https://www.census.gov/programs-surveys/acs/data/summary-file.html) for 2020 to 2024, in 2024 dollars. Prices are the Bureau of Economic Analysis's [regional price parities](https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area) for 2024, an index of what households pay for goods, housing, utilities and other services in each metro, where 100 is the national average. Adjusted income here is income divided by that index. It is our calculation and not an official statistic.
+The figures come from two federal sources. Income is the median household income from the Census Bureau's [American Community Survey](https://www.census.gov/programs-surveys/acs/data/summary-file.html) for 2020 to 2024, in 2024 dollars. Prices are the Bureau of Economic Analysis's [regional price parities](https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area) for 2024, an index of what households pay for goods, housing, utilities and other services in each metro, where 100 is the national average. Adjusted income here is income divided by that index. It is our calculation and not an official statistic.
 
 ## Los Angeles falls 15 places and Kansas City gains 11
 
@@ -63,9 +63,9 @@ marginLeft: 150
 height: 560
 ```
 
-Los Angeles drops the furthest, from 17th to 32nd. Its median income of $95,958 becomes $84,356 after dividing by a price level 13.8% above the national average. St. Louis, where prices are 5.0% below average, ends up one place ahead at $84,444. The $88 between them is smaller than the survey's margin of error for either metro (±$332 for Los Angeles and ±$738 for St. Louis after adjustment), so the two are best read as level.
+Los Angeles drops the furthest, from 17th to 32nd. Its median income of $95,958 becomes $84,356 after dividing by a price level 13.8% above the national average. St. Louis, where prices are 5.0% below average, ends up one place ahead at $84,444. The $88 between them is smaller than the survey's margin of error for either metro (±$332 for Los Angeles and ±$738 for St. Louis after adjustment), so the two are effectively tied.
 
-The gap between Kansas City and New York is $2,021, and the margins of error are ±$899 and ±$434. The price index is an estimate too, and BEA does not publish a margin of error for it, so small gaps in the adjusted ranking should not be read as firm.
+The gap between Kansas City and New York is $2,021, and the margins of error are ±$899 and ±$434. The price index is an estimate too, and BEA does not publish a margin of error for it, so small gaps in the adjusted ranking may not be real differences.
 
 ## All 55 metros, before and after
 
@@ -136,7 +136,7 @@ marginLeft: 110
 height: 260
 ```
 
-Miami's goods index is 103.6 and its housing index is 155.6. In Memphis, the metro just above Miami in the adjusted ranking, housing is 79.8. A household that owns its home outright, or has a mortgage fixed years ago, does not pay current rents, so the overall index overstates what that household gives up by living in a high-rent metro. It fits renters and recent buyers more closely.
+Miami's goods index is 103.6 and its housing index is 155.6. In Memphis, the metro just above Miami in the adjusted ranking, housing is 79.8. A household that owns its home outright, or has a mortgage fixed years ago, does not pay current rents, so the overall index overstates what that household gives up by living in a high-rent metro. The index fits renters and recent buyers better.
 
 ## How a compensation team can use this
 
@@ -148,7 +148,7 @@ Miami's goods index is 103.6 and its housing index is 155.6. In Memphis, the met
 
 Income is table B19013 of the American Community Survey 5-year estimates for 2020 to 2024, published by the U.S. Census Bureau. Price levels are the 2024 regional price parities by metropolitan area from the U.S. Bureau of Economic Analysis, which last updated the table on December 10, 2026. Both were read from Queria on December 25, 2026.
 
-Pay comparisons across cities usually start from salaries alone, because the price data sits with a different agency in a different format. Queria publishes the Census Bureau and BEA tables with the same metro codes, so the join in this article is one line of SQL. You can open the [median household income table](/datasets/queria/us_census/acs/b19013) and the [BEA regional table](/datasets/queria/bea/regional/observations) to check any figure here or to look up the metros you hire in.
+The income figures and the price index come from different agencies in different formats. Queria publishes both with the same metro codes, so the two tables join on one column. You can open the [median household income table](/datasets/queria/us_census/acs/b19013) and the [BEA regional table](/datasets/queria/bea/regional/observations) to check any figure here or to look up the metros you hire in.
 
 ```sql id=metros
 -- One row per metro area that has both an income estimate and a 2024 price index
