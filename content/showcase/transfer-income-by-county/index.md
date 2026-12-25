@@ -26,7 +26,7 @@ agentHint: For the counties of one state, divide personal current transfer recei
 socialAnnounce: |-
   We computed the share of personal income that comes from government transfers in 2,360 US counties.
 
-  It is 59.5% in Martin County, Kentucky, and 18.2% nationally. The share follows low income much more than age.
+  It is 59.5% in Martin County, Kentucky, and 18.2% nationally. The share is higher where household income is lower, and only weakly related to median age.
   Queria publishes BEA and Census Bureau data as tables you can query together.
 ---
 
@@ -65,7 +65,7 @@ marginLeft: 220
 height: 520
 ```
 
-The nine highest are all in eastern Kentucky, from Martin County (59.5%) to Magoffin County (53.1%). Thirteen of the 20 are in Kentucky and two in West Virginia. The median age in these 20 counties ranges from 36.3 in Holmes County, Mississippi, to 57.6 in Sierra County, New Mexico, and the median household income is below $48,000 in every one.
+The eight highest are all in Kentucky, led by Martin County (59.5%). Magoffin County, Kentucky, and McDowell County, West Virginia, follow at 53.1%. Thirteen of the 20 are in Kentucky and two in West Virginia. The median age in these 20 counties ranges from 36.3 in Holmes County, Mississippi, to 57.6 in Sierra County, New Mexico, and the median household income is below $48,000 in every one.
 
 The dollar amounts are high as well. Transfers came to $23,266 per resident in Martin County and $25,453 in Harlan County, against $13,372 per person nationally. They are a large share because the rest of income is small: total personal income per person was $39,072 in Martin County.
 
@@ -100,7 +100,7 @@ In the 230 counties where median household income is under $50,000, the median t
 
 ## Older counties receive more dollars per person, and that does not always mean a higher share
 
-The same counties, placed by median age.
+This chart places the same counties by median age.
 
 ```spec title="Median age and transfers as a share of personal income, 2,360 counties"
 plot:
@@ -119,7 +119,7 @@ yGrid: true
 height: 420
 ```
 
-Counties with a median age of 45 or older have a median transfer share of 30.7%, and counties with a median age under 35 have 21.7%. Age matters more for dollars than for the share. The correlation between median age and transfers per person is 0.59, and the median county aged 45 or older received $17,079 per person against $11,897 in the median county under 35.
+Counties with a median age of 45 or older have a median transfer share of 30.7%, and counties with a median age under 35 have a median share of 21.7%. Median age is more closely correlated with dollars per person (0.59) than with the share (0.31). The median was $17,079 per person in counties with a median age of 45 or older and $11,897 in counties with a median age under 35.
 
 Sumter County, Florida, has the highest median age of the 2,360 counties, 68.5, and received $26,881 per person in transfers, twice the national figure. Its personal income per person was $81,107, so the share was 33.1%. Hidalgo County, Texas, received $11,372 per person, less than the national figure, and its personal income per person was $34,493, so the share was 33.0%.
 
@@ -130,13 +130,13 @@ from: counties
 
 ## How a county budget or economic development office can use this
 
-- Report dollars per person next to the share. Sumter and Hidalgo counties have the same share and very different amounts.
+- Report dollars per person next to the share. Sumter and Hidalgo counties have almost the same share and very different amounts.
 - Compare your county with counties of similar household income. Most of the variation in the share goes with income.
-- Use the share to see how much of local income does not come from local pay, business income, dividends or rent. In Martin County that is more than half.
+- Use the share to see how much of residents' income is transfers and not earnings, dividends, interest or rent. In Martin County it is more than half.
 
 ## Data sources
 
-Transfers, personal income and population are from table CAINC4 of the Bureau of Economic Analysis's county personal income accounts for 2024. Median age (table B01002) and median household income (B19013) are from the American Community Survey 5-year estimates for 2020 to 2024, published by the U.S. Census Bureau. Both were read from Queria on December 25, 2026. Counties with fewer than 10,000 people are left out because a few large incomes can move their figures. Areas that BEA reports under a combined code, such as some Virginia cities and their neighboring counties, do not match a Census Bureau county and are not in the comparison.
+Transfers, personal income and population are from table CAINC4 of the Bureau of Economic Analysis's county personal income accounts for 2024. Median age (table B01002) and median household income (B19013) are from the American Community Survey 5-year estimates for 2020 to 2024, published by the U.S. Census Bureau. Both were read from Queria on December 25, 2026. Counties with fewer than 10,000 people are left out. Areas that BEA reports under a combined code, such as some Virginia cities and their neighboring counties, do not match a Census Bureau county and are not in the comparison.
 
 Queria publishes the BEA and Census Bureau tables with the same county codes, so they join on one column. You can open the [BEA regional table](/datasets/queria/bea/regional/observations) and the [median age table](/datasets/queria/us_census/acs/b01002) to check any figure here or to look up your own county.
 
