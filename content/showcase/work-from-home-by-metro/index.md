@@ -1,7 +1,7 @@
 ---
 format: 2
 title: Austin has the highest work-from-home share of the 55 largest US metros at 26.8%, and Honolulu the lowest at 9.2%
-description: Across the 55 US metros with a million or more people, each 10 points in the share of adults with a bachelor's degree goes with 5.5 more points of workers at home. Phoenix and Tampa are 5 points above that line, Honolulu 7.5 below.
+description: Across the 55 US metros with a million or more people, a metro with 10 points more adults holding a bachelor's degree has a work-from-home share 5.5 points higher on average. Phoenix and Tampa are more than 5 points above that line, Honolulu 7.5 below.
 ogDescription: 26.8% of workers in the Austin metro work from home, the most of the 55 largest US metros. Phoenix, 42nd in college graduates, is 13th in working from home.
 publishedAt: 2026-12-25
 language: en
@@ -26,11 +26,11 @@ socialAnnounce: |-
   Queria publishes Census Bureau data as tables you can query together.
 ---
 
-In the Austin metro area, 26.8% of workers work from home, the highest share among the 55 US metro areas with at least a million people. Honolulu has the lowest, 9.2%. The national share is 15.1%.
+In the Austin metro area, 26.8% of workers work from home, the highest share among the 55 US metro areas with at least a million people, not counting Puerto Rico. Honolulu has the lowest, 9.2%. The national share is 15.1%.
 
-Most of the difference between metros goes with education. Across the 55 metros, a metro where the share of adults with a bachelor's degree is 10 points higher has, on average, 5.5 more points of its workers at home, and the correlation between the two shares is 0.83. Some metros sit well off that line. Phoenix ranks 42nd in the share of graduates and 13th in working from home. Honolulu ranks 25th in graduates and last in working from home.
+Metros with more college graduates have more people working from home. Across the 55 metros, a metro where the share of adults with a bachelor's degree is 10 points higher has, on average, a work-from-home share 5.5 points higher, and the correlation between the two shares is 0.83. Some metros sit well off that line. Phoenix ranks 42nd in the share of graduates and 13th in working from home. Honolulu ranks 25th in graduates and last in working from home.
 
-The figures come from the Census Bureau's [American Community Survey](https://www.census.gov/programs-surveys/acs/data/summary-file.html) 5-year estimates for 2020 to 2024. The survey asks how each worker aged 16 and over usually got to work in the previous week, and "worked from home" is one of the answers (table B08301). A person who works at home two days a week and commutes three is counted as a commuter. Education is the share of people aged 25 and over with a bachelor's degree or higher (table B15003). Because the estimates average five years that include 2020 and 2021, the shares are higher than a survey of the latest year alone would show.
+The figures come from the Census Bureau's [American Community Survey](https://www.census.gov/programs-surveys/acs/data/summary-file.html) 5-year estimates for 2020 to 2024. The survey asks how each worker aged 16 and over usually got to work in the previous week, and "worked from home" is one of the answers (table B08301). A person who works at home two days a week and commutes three is counted as a commuter. Education is the share of people aged 25 and over with a bachelor's degree or higher (table B15003). The estimates average five years that include 2020 and 2021.
 
 ## The work-from-home share is 5.5 points higher for every 10 points of college graduates
 
@@ -63,9 +63,9 @@ Austin (26.8%), Raleigh (26.2%), San Francisco (25.8%) and Washington (25.4%) ha
 
 The same relationship holds outside the large metros. Across all 387 metro areas the correlation is 0.82. This is a comparison of metros, so it does not show that a degree leads any one worker to work from home.
 
-## Phoenix and Tampa are 5 points above the line, Honolulu 7.5 below
+## Phoenix and Tampa are more than 5 points above the line, Honolulu 7.5 below
 
-The chart shows, for each metro, the share of workers at home minus the share the line gives for a metro with its share of graduates.
+The chart shows, for each metro, the share of workers at home minus the share the line predicts from that metro's share of graduates.
 
 ```spec title="Work-from-home share compared with the share expected from the metro's share of college graduates"
 plot:
@@ -93,7 +93,7 @@ height: 1000
 
 In Phoenix, 20.5% of workers work from home, 5.5 points more than the 15.0% the line gives for a metro where 35.3% of adults are graduates. Tampa is 5.4 points above, and Sacramento, Charlotte and Portland are about 4 points above. Austin's 26.8% is 3.3 points above its expected share.
 
-Honolulu is 7.5 points below the line, the largest gap in either direction. Oklahoma City (3.6 below), Grand Rapids (3.2), New York and Boston (3.1 each) follow. New York's share of workers at home is 16.7%, 31st of the 55, although it is 10th in graduates. Of the 55 metros, 44 are within 3 points of the line.
+Honolulu is 7.5 points below the line, the largest gap in either direction. Oklahoma City (3.6 below), Grand Rapids (3.2), New York and Boston (3.1 each) follow. New York's share of workers at home is 16.7%, 31st of the 55, although it is 10th in graduates. Of the 55 metros, 44 are 3 points or less from the line.
 
 The share of workers commuting by public transit is only weakly related to the share working from home. The correlation between the two is 0.20 across the 55 metros.
 
@@ -104,9 +104,9 @@ from: large
 
 ## How an office market analyst can use this
 
-- Start from education when estimating how many workers in a metro are at home. The share of graduates alone puts 44 of 55 large metros within 3 points.
-- Treat Phoenix, Tampa, Sacramento, Charlotte and Portland as metros where more people work at home than their share of graduates suggests, and Honolulu, New York and Boston as metros where fewer do.
-- Read the level with care. These are five-year averages that include 2020 and 2021, and they count only people who usually worked at home.
+- Use the line as a benchmark for smaller areas. The same two tables cover counties and census tracts, so you can check whether a submarket has more or fewer people at home than its share of graduates predicts.
+- Treat Phoenix, Tampa, Sacramento, Charlotte and Portland as metros where more people work at home than their share of graduates suggests, and Honolulu, Oklahoma City, Grand Rapids, New York and Boston as metros where fewer do.
+- Do not read office occupancy from these shares. A worker who is at home two days a week is counted as a commuter.
 
 ## Data sources
 
