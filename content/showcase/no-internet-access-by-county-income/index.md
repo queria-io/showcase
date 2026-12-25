@@ -1,7 +1,7 @@
 ---
 format: 2
-title: In US counties with a median household income under $50,000, 15.3% of households have no Internet access at home. At $100,000 or more it is 3.7%
-description: Across 1,597 US counties, the share of households with no Internet access at home falls as county income rises, from a median of 15.3% to 3.7%. Two of the three highest shares are in counties with incomes above $75,000.
+title: In the typical US county with a median household income under $50,000, 15.3% of households have no Internet access at home. At $100,000 or more it is 3.7%
+description: Across the 1,597 US counties with at least 10,000 households, the share of households with no Internet access at home falls as county income rises, from a median of 15.3% to 3.7%. Two of the three highest shares are in counties with incomes above $75,000.
 ogDescription: The typical county with a median household income under $50,000 has 15.3% of households with no Internet access at home. At $100,000 or more it is 3.7%.
 publishedAt: 2026-12-25
 language: en
@@ -22,17 +22,17 @@ agentHint: For the counties of one state, list the share of households with no I
 socialAnnounce: |-
   We compared home Internet access with household income in 1,597 US counties.
 
-  Where median income is under $50,000, 15.3% of households have no access at home. At $100,000 or more: 3.7%.
+  In the typical county with a median income under $50,000, 15.3% of households have no access at home. At $100,000 or more: 3.7%.
   Queria publishes Census Bureau data as tables you can query together.
 ---
 
-In the 74 US counties where the median household income is under $50,000, the median share of households with no Internet access at home is 15.3%. In the 149 counties where it is $100,000 or more, the median share is 3.7%. For the United States as a whole, 6.5% of households have no Internet access at home.
+Among US counties with at least 10,000 households, in the 74 where the median household income is under $50,000, the median share of households with no Internet access at home is 15.3%. In the 149 counties where it is $100,000 or more, the median share is 3.7%. For the United States as a whole, counties of every size included, 6.5% of households have no Internet access at home.
 
-Income does not account for every county. The three highest shares are in Apache County, Arizona (36.4%), Holmes County, Ohio (34.9%) and LaGrange County, Indiana (32.2%). The median household income is $41,438 in Apache County, $76,140 in Holmes County and $84,487 in LaGrange County, which is above the national median of $80,734.
+Some counties with high incomes have high shares. The three highest shares are in Apache County, Arizona (36.4%), Holmes County, Ohio (34.9%) and LaGrange County, Indiana (32.2%). The median household income is $41,438 in Apache County, $76,140 in Holmes County and $84,487 in LaGrange County, which is above the national median of $80,734.
 
 The figures come from the Census Bureau's [American Community Survey](https://www.census.gov/programs-surveys/acs/data/summary-file.html) 5-year estimates for 2020 to 2024. Table B28002 asks each household whether anyone there can use the Internet at home, and how. This article uses the answer "No Internet access". Households that use the Internet at home without paying for a subscription are a separate answer and are not counted here. The comparison covers the 1,597 counties with at least 10,000 households. Puerto Rico is not included.
 
-## The share with no access falls in every step up in county income
+## The share with no access falls with each step up in county income
 
 The chart groups the counties by median household income and shows the median county in each group.
 
@@ -68,7 +68,7 @@ Each figure is the median of the counties in the group. "Cellular data plan only
 
 The kind of connection changes with income as well. The median share of households that rely on a cellular data plan alone is 17.0% in the lowest income group and 8.8% in the highest.
 
-## Counties with similar incomes can differ by 30 points
+## Counties with similar incomes can differ by more than 25 points
 
 Each dot is a county, placed by its median household income and its share of households with no Internet access.
 
@@ -91,9 +91,9 @@ height: 460
 
 Across the 1,597 counties the correlation between the two is -0.67. The share is weakly related to the median age of the county, with a correlation of 0.15.
 
-The share is 20% or more in 21 counties. Ten of them have a median household income under $50,000 and two, Holmes County and LaGrange County, have one of $75,000 or more. The share is under 3% in 51 counties, and 39 of those have a median household income of $100,000 or more. The lowest share is 0.5%, in Summit County, Colorado.
+The share is 20% or more in 21 counties. Ten of them have a median household income under $50,000 and two, Holmes County and LaGrange County, have a median household income of $75,000 or more. The share is below 3.0% before rounding in 51 counties, and 39 of those have a median household income of $100,000 or more. The lowest share is 0.5%, in Summit County, Colorado.
 
-Holmes County and LaGrange County are in the same income group as 456 other counties, whose median share is 5.9%. Their shares, 34.9% and 32.2%, are about 30 points higher. These tables do not record why a household has no access, so the data here does not explain the difference.
+Holmes County and LaGrange County are in the same income group as 456 other counties, whose median share is 5.9%. Their shares, 34.9% and 32.2%, are 29 and 26 points higher. These tables do not record why a household has no access, so the data here does not explain the difference.
 
 ## The 20 counties with the highest shares are in 13 states
 
@@ -124,7 +124,9 @@ height: 520
 
 Four of the 20 are in Virginia, and Arizona, Louisiana, New Mexico and South Carolina have two each. Nine have a median household income under $50,000 and nine are between $50,000 and $74,999.
 
-Nineteen of the 20 have fewer than 22,000 households, so the survey samples are small. In Apache County the estimate is 7,682 households with no access out of 21,100. Check the margin of error before comparing two counties whose shares are close.
+Each estimate has a margin of error. In Apache County the estimate is 7,682 households with no access, plus or minus 404, out of 21,100 households. Check the margin of error before comparing two counties whose shares are close.
+
+The table lists all 1,597 counties.
 
 ```spec title="Internet access and household income in 1,597 counties"
 input: table
@@ -148,6 +150,8 @@ SELECT
   n.area_name AS county,
   split_part(n.area_name, ', ', 2) AS state,
   n.B28002_001E AS households,
+  n.B28002_013E AS no_access_households,
+  n.B28002_013M AS no_access_households_margin,
   round(100.0 * n.B28002_013E / n.B28002_001E, 1) AS no_access_pct,
   100.0 * n.B28002_013E / n.B28002_001E AS no_access_unrounded,
   round(100.0 * n.B28002_012E / n.B28002_001E, 1) AS access_without_subscription_pct,
@@ -181,7 +185,7 @@ ORDER BY min(median_household_income)
 ```
 
 ```sql id=top
-SELECT county, households, no_access_pct, cellular_only_pct, wired_broadband_pct, median_household_income, median_age, income_group
+SELECT county, households, no_access_households, no_access_households_margin, no_access_pct, cellular_only_pct, wired_broadband_pct, median_household_income, median_age, income_group
 FROM counties
 ORDER BY no_access_unrounded DESC
 LIMIT 20
