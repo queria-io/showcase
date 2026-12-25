@@ -1,8 +1,8 @@
 ---
 format: 2
-title: California had 1.49 unemployed people per job opening in 2025, up from 1.04 in 2019, while Mississippi went from 1.33 to 0.72
-description: In 2022 no state had more unemployed people than job openings. In 2025 seven did, led by California, Washington, Nevada and Oregon. The ratio is higher than in 2019 in 34 states and lower in 17.
-ogDescription: Unemployed people per job opening in 2025 were 1.49 in California and 0.72 in Mississippi. In 2019 Mississippi had the highest ratio of any state, 1.33.
+title: California had 1.63 unemployed people per job opening in 2025, up from 1.04 in 2019, while Mississippi went from 1.33 to 0.78
+description: In 2022 no state had more unemployed people than job openings. In 2025, 17 did, led by California, Washington, Nevada and Oregon. The ratio is higher than in 2019 in 42 of the 51 areas (50 states and the District of Columbia) and lower in 9.
+ogDescription: Unemployed people per job opening in 2025 were 1.63 in California and 0.78 in Mississippi. In 2019 Mississippi had the highest ratio of any state, 1.33.
 publishedAt: 2026-12-25
 language: en
 author:
@@ -25,17 +25,17 @@ agentHint: For one state, divide monthly unemployment (bls time_series.observati
 socialAnnounce: |-
   We divided the number of unemployed people by the number of job openings in every US state, 2019 to 2025.
 
-  California went from 1.04 to 1.49. Mississippi went from 1.33, the highest in 2019, to 0.72.
+  California went from 1.04 to 1.63. Mississippi went from 1.33, the highest in 2019, to 0.78.
   Queria publishes Bureau of Labor Statistics data as tables you can query together.
 ---
 
-California had 1.49 unemployed people for every job opening in 2025, the highest ratio of any state and up from 1.04 in 2019. Mississippi had the highest ratio in 2019, 1.33, and was at 0.72 in 2025.
+California had 1.63 unemployed people for every job opening in 2025, the highest ratio of any state and up from 1.04 in 2019. Mississippi had the highest ratio in 2019, 1.33, and was at 0.78 in 2025.
 
-In 2022 no state had more unemployed people than job openings, and the highest ratio was 0.77. In 2025 seven states did: California, Washington, Nevada, Oregon, New Jersey, Michigan and Illinois. Compared with 2019, the ratio is higher in 34 of the 50 states and the District of Columbia and lower in 17.
+In 2022 no state had more unemployed people than job openings, and the highest ratio was 0.77. In 2025, 17 of the 50 states and the District of Columbia did, led by California (1.63), Washington (1.50), Nevada (1.39) and Oregon (1.38). Compared with 2019, the ratio is higher in 42 of the 51 areas and lower in 9. BLS estimates state job openings with a model, so small differences between states may not be meaningful.
 
-Both series come from the Bureau of Labor Statistics. Job openings are the state estimates of the [Job Openings and Labor Turnover Survey](https://www.bls.gov/jlt/jlt_statedata.htm), and the number of unemployed people is from [Local Area Unemployment Statistics](https://www.bls.gov/lau/). Both are monthly and seasonally adjusted. The ratio for a year is the sum of the twelve monthly counts of unemployed people divided by the sum of the twelve monthly counts of job openings. A ratio above 1 means there were more people looking for work than openings. State data run through December 2025.
+Both series come from the Bureau of Labor Statistics. Job openings are the state estimates of the [Job Openings and Labor Turnover Survey](https://www.bls.gov/jlt/jlt_statedata.htm), and the number of unemployed people is from [Local Area Unemployment Statistics](https://www.bls.gov/lau/). Both are monthly and seasonally adjusted. The ratio for a year is the sum of the monthly counts of unemployed people divided by the sum of the monthly counts of job openings. A ratio above 1 means there were more people looking for work than openings. State data run through December 2025. BLS did not publish state unemployment for October 2025, so the 2025 figures cover the other eleven months.
 
-## The ratio rose most in Oregon, California, Colorado and Washington
+## The ratio rose most in Oregon, California, Washington and Colorado
 
 The chart shows each state's ratio in 2019 and in 2025.
 
@@ -79,13 +79,13 @@ marginLeft: 140
 height: 1000
 ```
 
-Oregon's ratio rose by 0.51, from 0.76 to 1.27, the largest increase. California follows (up 0.45), then Colorado (0.40, from 0.56 to 0.96), Washington (0.36, from 1.01 to 1.37) and Nevada (0.32, from 0.96 to 1.28).
+Oregon's ratio rose by 0.62, from 0.76 to 1.38, the largest increase. California follows (up 0.59), then Washington (0.49, from 1.01 to 1.50), Colorado (0.48, from 0.56 to 1.04) and Nevada (0.43, from 0.96 to 1.39).
 
-The largest decline is in Mississippi, down 0.61. Louisiana (down 0.26, from 1.06 to 0.80), West Virginia (0.24) and Georgia (0.22, from 0.80 to 0.58) follow. The lowest ratio in 2025 is 0.43, in South Dakota.
+The largest decline is in Mississippi, down 0.55. Louisiana (down 0.19, from 1.06 to 0.87), West Virginia (0.17) and Georgia (0.16, from 0.80 to 0.64) follow. The lowest ratio in 2025 is 0.47, in South Dakota.
 
 ## In California openings fell and unemployment rose. In Mississippi it was the reverse
 
-The ratio moves when either number moves. California averaged 766,333 job openings a month in 2019 and 667,417 in 2025, a fall of 12.9%. Its number of unemployed people rose 36.0%, from 797,202 to 1,084,395. In Mississippi, openings rose 19.5%, from 52,583 to 62,833, and the number of unemployed people fell 29.8%, from 70,125 to 49,231.
+The ratio moves when either number moves. California averaged 766,333 job openings a month in 2019 and 665,818 in 2025, a fall of 13.1%. Its number of unemployed people rose 36.0%, from 797,202 to 1,084,395. In Mississippi, openings rose 19.5%, from 52,583 to 62,818, and the number of unemployed people fell 29.8%, from 70,125 to 49,231.
 
 Job openings were lower in 2025 than in 2019 in 28 of the 51 areas. The table lists the change in both numbers for every state.
 
@@ -120,17 +120,17 @@ yGrid: true
 height: 420
 ```
 
-All 51 areas had their highest ratio in 2020 and their lowest in 2022 or 2023. California went from 2.86 in 2020 to 0.66 in 2022 and was back above 1 in 2023. Mississippi reached 0.48 in 2023 and has risen in each of the two years since, while staying well below its 2019 level. The median state ratio was 0.76 in 2019, 0.47 in 2022 and 0.83 in 2025.
+All 51 areas had their highest ratio in 2020 and their lowest in 2022 or 2023. California went from 2.86 in 2020 to 0.66 in 2022 and was back above 1 in 2023. Mississippi reached 0.48 in 2023 and has risen in each of the two years since, while staying well below its 2019 level. The median state ratio was 0.76 in 2019, 0.47 in 2022 and 0.91 in 2025.
 
 ## How a workforce agency or recruiter can use this
 
-- Look at the ratio together with its two parts. A rising ratio in California comes from both fewer openings and more unemployed people.
-- Compare with 2019, not with 2022. Every state has a higher ratio in 2025 than in 2022.
-- Keep the measure's limits in mind. An opening and an unemployed person in the same state may be in different occupations or far apart, and BLS estimates state job openings with a model, so small differences between states are not firm.
+- Look at the ratio together with its two parts. California's ratio is higher than in 2019 because it has both fewer openings and more unemployed people.
+- Compare with 2019, not with 2022. The ratio was at its lowest in 2022 in 49 of the 51 areas, so every state has a higher ratio in 2025 than in 2022.
+- Keep the measure's limits in mind. An opening and an unemployed person in the same state may be in different occupations or far apart.
 
 ## Data sources
 
-Job openings are the seasonally adjusted total nonfarm state series of the Job Openings and Labor Turnover Survey, and unemployment is the seasonally adjusted statewide series of Local Area Unemployment Statistics, both published by the Bureau of Labor Statistics. They were read from Queria on December 25, 2026, with state data through December 2025. BLS revises both series.
+Job openings are the seasonally adjusted total nonfarm state series of the Job Openings and Labor Turnover Survey, and unemployment is the seasonally adjusted statewide series of Local Area Unemployment Statistics, both published by the Bureau of Labor Statistics. They were read from Queria on December 25, 2026, with state data through December 2025 and no state unemployment figure for October 2025. BLS revises both series.
 
 Queria publishes all BLS series in one table with their codes, so the two surveys join on the state code and the month. You can open the [BLS observations table](/datasets/queria/bls/time_series/observations) to check any figure here or to compute the ratio for your state month by month.
 
@@ -153,6 +153,8 @@ WHERE j.survey_code = 'jt'
   AND d.code <> '00'
   AND j.frequency = 'monthly'
   AND j.period_start >= DATE '2019-01-01'
+  AND j.value IS NOT NULL
+  AND u.value IS NOT NULL
 ```
 
 ```sql id=yearly
