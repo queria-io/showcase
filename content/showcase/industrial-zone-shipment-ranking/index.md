@@ -76,8 +76,8 @@ socialAnnounce: |-
     }
   ],
   "longitude": 137,
-  "latitude": 36.5,
-  "zoom": 4
+  "latitude": 37.8,
+  "zoom": 3.7
 }
 ```
 
