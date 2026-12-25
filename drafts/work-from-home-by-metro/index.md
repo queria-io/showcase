@@ -70,11 +70,11 @@ The chart shows, for each metro, the share of workers at home minus the share th
 ```spec title="Work-from-home share compared with the share expected from the metro's share of college graduates"
 plot:
   - mark: barX
-    data: { from: large }
+    data: { from: gaps }
     x: gap
     y: metro
     sort: { y: data }
-    fill: { sql: "CASE WHEN gap >= 0 THEN 'Above the line' ELSE 'Below the line' END" }
+    fill: side
     tip: true
   - mark: ruleX
     data: [{}]
@@ -87,7 +87,7 @@ colorLabel: null
 xLabel: Percentage points above (+) or below (−) the expected share
 yLabel: null
 xGrid: true
-marginLeft: 270
+marginLeft: 150
 height: 1000
 ```
 
@@ -169,4 +169,14 @@ SELECT
   (SELECT round(corr(work_from_home_pct, transit_pct), 2) FROM large) AS corr_transit_large,
   (SELECT count(*) FROM large WHERE abs(gap) <= 3) AS within_3_points,
   (SELECT round(100.0 * B08301_021E / B08301_001E, 1) FROM us_census.acs.b08301 WHERE area_level = 'nation') AS us_work_from_home_pct
+```
+
+```sql id=gaps
+-- The first city of each metro name and its states, to keep the chart labels short.
+SELECT
+  split_part(split_part(metro, ', ', 1), '-', 1) || ', ' || split_part(metro, ', ', 2) AS metro,
+  gap,
+  CASE WHEN gap >= 0 THEN 'Above the line' ELSE 'Below the line' END AS side
+FROM large
+ORDER BY gap DESC, metro
 ```

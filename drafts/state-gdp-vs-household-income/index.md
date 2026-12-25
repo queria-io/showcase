@@ -43,11 +43,11 @@ The chart shows, for each area, its rank in GDP per person minus its rank in med
 ```spec title="Rank in GDP per person minus rank in median household income, 50 states and the District of Columbia"
 plot:
   - mark: barX
-    data: { from: states }
+    data: { from: rank_gaps }
     x: places_gained
     y: state
     sort: { y: data }
-    fill: { sql: "CASE WHEN places_gained >= 0 THEN 'Ranks higher on household income' ELSE 'Ranks higher on GDP per person' END" }
+    fill: side
     tip: true
   - mark: ruleX
     data: [{}]
@@ -190,4 +190,11 @@ SELECT
   min(compensation_pct_of_gdp) AS lowest_compensation_pct,
   max(compensation_pct_of_gdp) FILTER (WHERE state <> 'District of Columbia') AS highest_compensation_pct_50_states
 FROM states
+```
+
+```sql id=rank_gaps
+SELECT state, places_gained,
+  CASE WHEN places_gained >= 0 THEN 'Ranks higher on household income' ELSE 'Ranks higher on GDP per person' END AS side
+FROM states
+ORDER BY places_gained DESC, state
 ```

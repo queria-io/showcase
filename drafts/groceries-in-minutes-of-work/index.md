@@ -113,35 +113,35 @@ BLS publishes prices and earnings as separate downloads with different layouts. 
 ```sql id=monthly
 -- Price and hourly earnings for each item and month. Electricity is priced per 10 kWh
 SELECT
-  i.item,
+  CASE p.series_id
+    WHEN 'APU0000701111' THEN 'Flour, 1 lb'
+    WHEN 'APU0000701312' THEN 'Rice, 1 lb'
+    WHEN 'APU0000702111' THEN 'White bread, 1 lb'
+    WHEN 'APU0000702421' THEN 'Chocolate chip cookies, 1 lb'
+    WHEN 'APU0000703111' THEN 'Ground chuck, 1 lb'
+    WHEN 'APU0000703311' THEN 'Round roast, 1 lb'
+    WHEN 'APU0000703511' THEN 'Round steak, 1 lb'
+    WHEN 'APU0000704111' THEN 'Bacon, 1 lb'
+    WHEN 'APU0000706111' THEN 'Whole chicken, 1 lb'
+    WHEN 'APU0000706212' THEN 'Chicken legs, 1 lb'
+    WHEN 'APU0000708111' THEN 'Eggs, 1 dozen'
+    WHEN 'APU0000710411' THEN 'Ice cream, half gallon'
+    WHEN 'APU0000711211' THEN 'Bananas, 1 lb'
+    WHEN 'APU0000711412' THEN 'Lemons, 1 lb'
+    WHEN 'APU0000712311' THEN 'Tomatoes, 1 lb'
+    WHEN 'APU0000715211' THEN 'Sugar, 1 lb'
+    WHEN 'APU0000718311' THEN 'Potato chips, 16 oz'
+    WHEN 'APU000072610' THEN 'Electricity, 10 kWh'
+    WHEN 'APU000074714' THEN 'Gasoline, 1 gallon'
+  END AS item,
   p.period_start,
-  CASE WHEN i.item LIKE 'Electricity%' THEN p.value * 10 ELSE p.value END AS price,
+  CASE WHEN p.series_id = 'APU000072610' THEN p.value * 10 ELSE p.value END AS price,
   w.value AS wage,
-  CASE WHEN i.item LIKE 'Electricity%' THEN p.value * 10 ELSE p.value END / w.value * 60 AS minutes
+  CASE WHEN p.series_id = 'APU000072610' THEN p.value * 10 ELSE p.value END / w.value * 60 AS minutes
 FROM bls.time_series.observations p
-JOIN (VALUES
-  ('APU0000701111', 'Flour, 1 lb'),
-  ('APU0000701312', 'Rice, 1 lb'),
-  ('APU0000702111', 'White bread, 1 lb'),
-  ('APU0000702421', 'Chocolate chip cookies, 1 lb'),
-  ('APU0000703111', 'Ground chuck, 1 lb'),
-  ('APU0000703311', 'Round roast, 1 lb'),
-  ('APU0000703511', 'Round steak, 1 lb'),
-  ('APU0000704111', 'Bacon, 1 lb'),
-  ('APU0000706111', 'Whole chicken, 1 lb'),
-  ('APU0000706212', 'Chicken legs, 1 lb'),
-  ('APU0000708111', 'Eggs, 1 dozen'),
-  ('APU0000710411', 'Ice cream, half gallon'),
-  ('APU0000711211', 'Bananas, 1 lb'),
-  ('APU0000711412', 'Lemons, 1 lb'),
-  ('APU0000712311', 'Tomatoes, 1 lb'),
-  ('APU0000715211', 'Sugar, 1 lb'),
-  ('APU0000718311', 'Potato chips, 16 oz'),
-  ('APU000072610', 'Electricity, 10 kWh'),
-  ('APU000074714', 'Gasoline, 1 gallon')
-) AS i(series_id, item) ON i.series_id = p.series_id
 JOIN bls.time_series.observations w ON w.period_start = p.period_start
 WHERE p.survey_code = 'ap' AND p.frequency = 'monthly' AND p.value IS NOT NULL
+  AND p.series_id IN ('APU0000701111', 'APU0000701312', 'APU0000702111', 'APU0000702421', 'APU0000703111', 'APU0000703311', 'APU0000703511', 'APU0000704111', 'APU0000706111', 'APU0000706212', 'APU0000708111', 'APU0000710411', 'APU0000711211', 'APU0000711412', 'APU0000712311', 'APU0000715211', 'APU0000718311', 'APU000072610', 'APU000074714')
   AND w.survey_code = 'ce' AND w.series_id = 'CES0500000008'
   AND w.frequency = 'monthly' AND w.value IS NOT NULL
   AND p.period_start BETWEEN DATE '1980-01-01' AND DATE '2026-11-01'
