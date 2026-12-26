@@ -8,7 +8,7 @@
 
 英語の記事は週 1 本、水曜に公開します。
 
-1. 12/30（水） `metro-income-after-local-prices`（`content/showcase/` に置いてあります）
+1. 12/26（土） `metro-income-after-local-prices`（公開済み）
 2. 1/6（水） `renters-cost-burden-by-county`
 3. 1/13（水） `home-value-to-income-by-county`
 4. 1/20（水） `work-from-home-by-metro`

@@ -3,7 +3,7 @@ format: 2
 title: Adjusted for local prices, Miami has the lowest median household income of the 55 largest US metros
 description: Median household income in the Miami metro is $76,527, 41st of the 55 US metros with a million or more people. Prices there run 14.2% above the national average, and after adjusting for them Miami ranks last at $67,016. Kansas City passes New York.
 ogDescription: Miami's median household income is $76,527, 41st of the 55 largest US metros. After adjusting for local prices it is $67,016, the lowest of the 55. Kansas City passes New York.
-publishedAt: 2026-12-30
+publishedAt: 2026-12-26
 language: en
 author:
   name: UD
