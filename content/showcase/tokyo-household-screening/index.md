@@ -13,7 +13,7 @@ tags:
   - 世帯
   - 商圏分析
 datasets:
-  - queria/metro_tokyo
+  - queria/pref_tokyo
   - queria/e_stat
   - queria/nlftp
 sources:
@@ -29,7 +29,7 @@ sources:
   - title: 国土数値情報 行政区域データ
     url: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html
     publisher: 国土交通省
-agentHint: metro_tokyo.stats.resident_population から、2013年6月と2026年9月で人口が減って世帯数が増えた区市町村を出して、同じ条件を東京都以外の都道府県でも確かめて
+agentHint: pref_tokyo.stats.resident_population から、2013年6月と2026年9月で人口が減って世帯数が増えた区市町村を出して、同じ条件を東京都以外の都道府県でも確かめて
 socialAnnounce: |-
   候補地の絞り込みで「人口が減っている地域は外す」とすると、東京都では2013〜2026年に人口が減った20自治体が落ちます。
 
@@ -47,7 +47,7 @@ socialAnnounce: |-
 
 ```sql id=foreign_step
 -- 外国人の世帯が住民基本台帳に加わった2012年8月分の前後の、都全体（62区市町村の合計）の人口と世帯数
-SELECT year_month AS "月", SUM(population_total) AS "人口", SUM(household_total) AS "世帯数" FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month IN ('2012-07', '2012-08') GROUP BY year_month ORDER BY year_month
+SELECT year_month AS "月", SUM(population_total) AS "人口", SUM(household_total) AS "世帯数" FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month IN ('2012-07', '2012-08') GROUP BY year_month ORDER BY year_month
 ```
 
 ```sql id=table_1
@@ -166,7 +166,7 @@ SELECT * FROM foreign_step
 
 ```sql id=baseline_check
 -- 起点の月を2012年8月〜2014年12月で動かしたときの、2026年9月までの件数の幅
-WITH l AS (SELECT area_code, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09'), b AS (SELECT year_month, area_code, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month BETWEEN '2012-08' AND '2014-12'), per_month AS (SELECT b.year_month, COUNT(*) FILTER (WHERE l.p < b.p) AS pop_down, COUNT(*) FILTER (WHERE l.p < b.p AND l.h > b.h) AS flip, COUNT(*) FILTER (WHERE l.p < b.p AND l.h > b.h AND l.area_code < '13360') AS flip_mainland FROM b JOIN l ON l.area_code = b.area_code GROUP BY b.year_month) SELECT MIN(year_month) AS "起点の最初の月", MAX(year_month) AS "起点の最後の月", COUNT(*) AS "起点の月数", MIN(pop_down) || '〜' || MAX(pop_down) AS "人口が減った自治体", MIN(flip) || '〜' || MAX(flip) AS "うち世帯数が増えた自治体", MIN(flip_mainland) || '〜' || MAX(flip_mainland) AS "うち本土部" FROM per_month
+WITH l AS (SELECT area_code, population_total AS p, household_total AS h FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09'), b AS (SELECT year_month, area_code, population_total AS p, household_total AS h FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month BETWEEN '2012-08' AND '2014-12'), per_month AS (SELECT b.year_month, COUNT(*) FILTER (WHERE l.p < b.p) AS pop_down, COUNT(*) FILTER (WHERE l.p < b.p AND l.h > b.h) AS flip, COUNT(*) FILTER (WHERE l.p < b.p AND l.h > b.h AND l.area_code < '13360') AS flip_mainland FROM b JOIN l ON l.area_code = b.area_code GROUP BY b.year_month) SELECT MIN(year_month) AS "起点の最初の月", MAX(year_month) AS "起点の最後の月", COUNT(*) AS "起点の月数", MIN(pop_down) || '〜' || MAX(pop_down) AS "人口が減った自治体", MIN(flip) || '〜' || MAX(flip) AS "うち世帯数が増えた自治体", MIN(flip_mainland) || '〜' || MAX(flip_mainland) AS "うち本土部" FROM per_month
 ```
 
 ```sql id=table_2
@@ -188,7 +188,7 @@ SELECT * FROM baseline_check
 
 ```sql id=census_check
 -- 人口で落ちて世帯数が増えた14自治体の、住民基本台帳と国勢調査の世帯数の増減
-WITH b AS (SELECT area_code, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2013-06'), l AS (SELECT area_code, area_name, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09'), r AS (SELECT area_code, MAX(CASE WHEN year_month = '2015-10' THEN household_total END) AS h15, MAX(CASE WHEN year_month = '2020-10' THEN household_total END) AS h20 FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month IN ('2015-10', '2020-10') GROUP BY area_code), c AS (SELECT area_code, MAX(CASE WHEN year = 2010 THEN value END) AS h10, MAX(CASE WHEN year = 2015 THEN value END) AS h15, MAX(CASE WHEN year = 2020 THEN value END) AS h20 FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE item_code = 'A710101' AND year IN (2010, 2015, 2020) AND area_code LIKE '13%' GROUP BY area_code) SELECT l.area_name AS "自治体", CASE WHEN l.area_code < '13360' THEN '本土部' ELSE '島しょ部' END AS "地域", l.h - b.h AS "住基の世帯の増加（2013年6月→2026年9月）", ROUND((r.h20::DOUBLE / r.h15 - 1) * 100, 1) AS "住基の世帯数増減率（%・2015年10月→2020年10月）", ROUND((c.h20 / c.h15 - 1) * 100, 1) AS "国勢調査の一般世帯数増減率（%・2015年→2020年）", ROUND((c.h20 / c.h10 - 1) * 100, 1) AS "国勢調査の一般世帯数増減率（%・2010年→2020年）" FROM l JOIN b ON b.area_code = l.area_code JOIN r ON r.area_code = l.area_code JOIN c ON c.area_code = l.area_code WHERE l.p < b.p AND l.h > b.h ORDER BY 2 DESC, 3 DESC
+WITH b AS (SELECT area_code, population_total AS p, household_total AS h FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2013-06'), l AS (SELECT area_code, area_name, population_total AS p, household_total AS h FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09'), r AS (SELECT area_code, MAX(CASE WHEN year_month = '2015-10' THEN household_total END) AS h15, MAX(CASE WHEN year_month = '2020-10' THEN household_total END) AS h20 FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month IN ('2015-10', '2020-10') GROUP BY area_code), c AS (SELECT area_code, MAX(CASE WHEN year = 2010 THEN value END) AS h10, MAX(CASE WHEN year = 2015 THEN value END) AS h15, MAX(CASE WHEN year = 2020 THEN value END) AS h20 FROM e_stat.social_demographic_statistics.population_and_households_by_city_annual WHERE item_code = 'A710101' AND year IN (2010, 2015, 2020) AND area_code LIKE '13%' GROUP BY area_code) SELECT l.area_name AS "自治体", CASE WHEN l.area_code < '13360' THEN '本土部' ELSE '島しょ部' END AS "地域", l.h - b.h AS "住基の世帯の増加（2013年6月→2026年9月）", ROUND((r.h20::DOUBLE / r.h15 - 1) * 100, 1) AS "住基の世帯数増減率（%・2015年10月→2020年10月）", ROUND((c.h20 / c.h15 - 1) * 100, 1) AS "国勢調査の一般世帯数増減率（%・2015年→2020年）", ROUND((c.h20 / c.h10 - 1) * 100, 1) AS "国勢調査の一般世帯数増減率（%・2010年→2020年）" FROM l JOIN b ON b.area_code = l.area_code JOIN r ON r.area_code = l.area_code JOIN c ON c.area_code = l.area_code WHERE l.p < b.p AND l.h > b.h ORDER BY 2 DESC, 3 DESC
 ```
 
 ```sql id=table_3
@@ -205,7 +205,7 @@ SELECT * FROM census_check
 ## 人口が減って世帯数が増えた本土部の9市町は、すべて多摩地域にある
 
 ```sql id=q_flip
-WITH b AS (SELECT area_code, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2013-06'), l AS (SELECT area_code, area_name, population_total AS p, household_total AS h, ROW_NUMBER() OVER (ORDER BY household_total DESC) AS hh_rank FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT l.area_name, l.area_code, l.hh_rank, b.p AS pop13, l.p AS pop26, b.h AS hh13, l.h AS hh26, ROUND((l.p::DOUBLE / b.p - 1) * 100, 2) AS pop_g, ROUND((l.h::DOUBLE / b.h - 1) * 100, 2) AS hh_g, ROUND(b.p::DOUBLE / b.h, 2) AS pph13, ROUND(l.p::DOUBLE / l.h, 2) AS pph26, ROUND(((l.p::DOUBLE / l.h) / (b.p::DOUBLE / b.h) - 1) * 100, 1) AS pph_g FROM l JOIN b ON b.area_code = l.area_code WHERE l.p < b.p AND l.h > b.h ORDER BY hh_g DESC
+WITH b AS (SELECT area_code, population_total AS p, household_total AS h FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2013-06'), l AS (SELECT area_code, area_name, population_total AS p, household_total AS h, ROW_NUMBER() OVER (ORDER BY household_total DESC) AS hh_rank FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT l.area_name, l.area_code, l.hh_rank, b.p AS pop13, l.p AS pop26, b.h AS hh13, l.h AS hh26, ROUND((l.p::DOUBLE / b.p - 1) * 100, 2) AS pop_g, ROUND((l.h::DOUBLE / b.h - 1) * 100, 2) AS hh_g, ROUND(b.p::DOUBLE / b.h, 2) AS pph13, ROUND(l.p::DOUBLE / l.h, 2) AS pph26, ROUND(((l.p::DOUBLE / l.h) / (b.p::DOUBLE / b.h) - 1) * 100, 1) AS pph_g FROM l JOIN b ON b.area_code = l.area_code WHERE l.p < b.p AND l.h > b.h ORDER BY hh_g DESC
 ```
 
 ```sql id=q_flip_v
@@ -435,34 +435,34 @@ SELECT *, CASE "__series" WHEN 'hh_g' THEN 0 WHEN 'pop_g' THEN 1 ELSE -1 END AS 
 
 本記事は東京都の[住民基本台帳による世帯と人口](https://www.toukei.metro.tokyo.lg.jp/juukim/jm-index.htm)（毎月1日現在）、[令和2年国勢調査](https://www.stat.go.jp/data/kokusei/2020/index.html)の小地域の世帯の家族類型、e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の市区町村別の国勢調査の値、[国土数値情報の行政区域データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html)を、2026-11-06 時点で集計しています。
 
-Queriaは、東京都が月ごとに分けて公表している世帯と人口を1つのテーブルにまとめて公開しています。本記事で使った[東京都の世帯と人口テーブル](/datasets/queria/metro_tokyo/stats/resident_population)と[国勢調査の家族類型テーブル](/datasets/queria/e_stat/census/households_by_family_type_and_small_area)、[市区町村の人口・世帯テーブル](/datasets/queria/e_stat/social_demographic_statistics/population_and_households_by_city_annual)から、担当エリアの区市町村が人口の条件と世帯数の条件で候補に残るかを確認できます。
+Queriaは、東京都が月ごとに分けて公表している世帯と人口を1つのテーブルにまとめて公開しています。本記事で使った[東京都の世帯と人口テーブル](/datasets/queria/pref_tokyo/stats/resident_population)と[国勢調査の家族類型テーブル](/datasets/queria/e_stat/census/households_by_family_type_and_small_area)、[市区町村の人口・世帯テーブル](/datasets/queria/e_stat/social_demographic_statistics/population_and_households_by_city_annual)から、担当エリアの区市町村が人口の条件と世帯数の条件で候補に残るかを確認できます。
 
 ```sql id=q_up
-WITH b AS (SELECT area_name, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2013-06'), l AS (SELECT area_name, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT l.area_name, ROUND((l.p::DOUBLE / b.p - 1) * 100, 2) AS pop_g, ROUND((l.h::DOUBLE / b.h - 1) * 100, 2) AS hh_g, ROUND(b.p::DOUBLE / b.h, 2) AS pph13, ROUND(l.p::DOUBLE / l.h, 2) AS pph26 FROM l JOIN b ON b.area_name = l.area_name WHERE l.p >= b.p ORDER BY pop_g
+WITH b AS (SELECT area_name, population_total AS p, household_total AS h FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2013-06'), l AS (SELECT area_name, population_total AS p, household_total AS h FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT l.area_name, ROUND((l.p::DOUBLE / b.p - 1) * 100, 2) AS pop_g, ROUND((l.h::DOUBLE / b.h - 1) * 100, 2) AS hh_g, ROUND(b.p::DOUBLE / b.h, 2) AS pph13, ROUND(l.p::DOUBLE / l.h, 2) AS pph26 FROM l JOIN b ON b.area_name = l.area_name WHERE l.p >= b.p ORDER BY pop_g
 ```
 
 ```sql id=q_down
-WITH b AS (SELECT area_code, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2013-06'), l AS (SELECT area_code, area_name, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT l.area_name, l.area_code, ROUND((l.p::DOUBLE / b.p - 1) * 100, 2) AS pop_g, ROUND((l.h::DOUBLE / b.h - 1) * 100, 2) AS hh_g, ROUND(b.p::DOUBLE / b.h, 2) AS pph13, ROUND(l.p::DOUBLE / l.h, 2) AS pph26 FROM l JOIN b ON b.area_code = l.area_code WHERE l.p < b.p AND l.h <= b.h ORDER BY pop_g
+WITH b AS (SELECT area_code, population_total AS p, household_total AS h FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2013-06'), l AS (SELECT area_code, area_name, population_total AS p, household_total AS h FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT l.area_name, l.area_code, ROUND((l.p::DOUBLE / b.p - 1) * 100, 2) AS pop_g, ROUND((l.h::DOUBLE / b.h - 1) * 100, 2) AS hh_g, ROUND(b.p::DOUBLE / b.h, 2) AS pph13, ROUND(l.p::DOUBLE / l.h, 2) AS pph26 FROM l JOIN b ON b.area_code = l.area_code WHERE l.p < b.p AND l.h <= b.h ORDER BY pop_g
 ```
 
 ```sql id=map
-WITH b AS (SELECT area_code, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2013-06'), l AS (SELECT area_code, area_name, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT ST_AsGeoJSON(ST_Simplify(g.geometry, 0.002)) AS geojson, CASE WHEN l.p >= b.p THEN 0 WHEN l.h > b.h THEN 1 ELSE 2 END AS cat, CASE WHEN l.p >= b.p THEN '両方とも増加' WHEN l.h > b.h THEN '人口減・世帯増' ELSE '両方とも減少' END AS grp, l.area_name || '：人口 ' || ROUND((l.p::DOUBLE / b.p - 1) * 100, 1) || '%／世帯数 ' || ROUND((l.h::DOUBLE / b.h - 1) * 100, 1) || '%' AS label FROM nlftp.boundary.municipalities g JOIN l ON l.area_code = g.city_code JOIN b ON b.area_code = g.city_code WHERE g.prefecture_code = '13' AND g.city_code < '13360'
+WITH b AS (SELECT area_code, population_total AS p, household_total AS h FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2013-06'), l AS (SELECT area_code, area_name, population_total AS p, household_total AS h FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT ST_AsGeoJSON(ST_Simplify(g.geometry, 0.002)) AS geojson, CASE WHEN l.p >= b.p THEN 0 WHEN l.h > b.h THEN 1 ELSE 2 END AS cat, CASE WHEN l.p >= b.p THEN '両方とも増加' WHEN l.h > b.h THEN '人口減・世帯増' ELSE '両方とも減少' END AS grp, l.area_name || '：人口 ' || ROUND((l.p::DOUBLE / b.p - 1) * 100, 1) || '%／世帯数 ' || ROUND((l.h::DOUBLE / b.h - 1) * 100, 1) || '%' AS label FROM nlftp.boundary.municipalities g JOIN l ON l.area_code = g.city_code JOIN b ON b.area_code = g.city_code WHERE g.prefecture_code = '13' AND g.city_code < '13360'
 ```
 
 ```sql id=rank_top
-WITH ranked AS (SELECT area_name, ROUND(population_total::DOUBLE / household_total, 2) AS pph, ROW_NUMBER() OVER (ORDER BY population_total::DOUBLE / household_total DESC, area_name) AS rn FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT area_name, pph FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH ranked AS (SELECT area_name, ROUND(population_total::DOUBLE / household_total, 2) AS pph, ROW_NUMBER() OVER (ORDER BY population_total::DOUBLE / household_total DESC, area_name) AS rn FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT area_name, pph FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=rank_mid
-WITH ranked AS (SELECT area_name, ROUND(population_total::DOUBLE / household_total, 2) AS pph, ROW_NUMBER() OVER (ORDER BY population_total::DOUBLE / household_total DESC, area_name) AS rn FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT area_name, pph FROM ranked WHERE rn > 10 AND rn <= 52 ORDER BY rn
+WITH ranked AS (SELECT area_name, ROUND(population_total::DOUBLE / household_total, 2) AS pph, ROW_NUMBER() OVER (ORDER BY population_total::DOUBLE / household_total DESC, area_name) AS rn FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT area_name, pph FROM ranked WHERE rn > 10 AND rn <= 52 ORDER BY rn
 ```
 
 ```sql id=rank_bottom
-WITH ranked AS (SELECT area_name, ROUND(population_total::DOUBLE / household_total, 2) AS pph, ROW_NUMBER() OVER (ORDER BY population_total::DOUBLE / household_total DESC, area_name) AS rn FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT area_name, pph FROM ranked WHERE rn > 52 ORDER BY rn
+WITH ranked AS (SELECT area_name, ROUND(population_total::DOUBLE / household_total, 2) AS pph, ROW_NUMBER() OVER (ORDER BY population_total::DOUBLE / household_total DESC, area_name) AS rn FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT area_name, pph FROM ranked WHERE rn > 52 ORDER BY rn
 ```
 
 ```sql id=mix
-WITH cen AS (SELECT area_code, MAX(CASE WHEN item_code = '0010' THEN value END) AS total, MAX(CASE WHEN item_code = '0020' THEN value END) AS kinship, MAX(CASE WHEN item_code = '0090' THEN value END) AS elderly FROM e_stat.census.households_by_family_type_and_small_area WHERE length(area_code) = 5 AND area_code LIKE '13%' GROUP BY area_code), rp AS (SELECT area_code, area_name, population_total AS p, household_total AS h FROM metro_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT rp.area_name, rp.h AS hh, ROUND(rp.p::DOUBLE / rp.h, 2) AS pph, ROUND((cen.total - cen.kinship) / cen.total * 100, 1) AS nonkin_pct, ROUND(cen.elderly / cen.total * 100, 1) AS elderly_pct FROM rp JOIN cen ON cen.area_code = rp.area_code ORDER BY pph
+WITH cen AS (SELECT area_code, MAX(CASE WHEN item_code = '0010' THEN value END) AS total, MAX(CASE WHEN item_code = '0020' THEN value END) AS kinship, MAX(CASE WHEN item_code = '0090' THEN value END) AS elderly FROM e_stat.census.households_by_family_type_and_small_area WHERE length(area_code) = 5 AND area_code LIKE '13%' GROUP BY area_code), rp AS (SELECT area_code, area_name, population_total AS p, household_total AS h FROM pref_tokyo.stats.resident_population WHERE area_type = '区市町村' AND year_month = '2026-09') SELECT rp.area_name, rp.h AS hh, ROUND(rp.p::DOUBLE / rp.h, 2) AS pph, ROUND((cen.total - cen.kinship) / cen.total * 100, 1) AS nonkin_pct, ROUND(cen.elderly / cen.total * 100, 1) AS elderly_pct FROM rp JOIN cen ON cen.area_code = rp.area_code ORDER BY pph
 ```
 
 

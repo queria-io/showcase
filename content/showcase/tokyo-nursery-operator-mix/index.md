@@ -13,7 +13,7 @@ tags:
   - 東京都
   - オープンデータ
 datasets:
-  - queria/metro_tokyo
+  - queria/pref_tokyo
   - queria/nlftp
 sources:
   - title: 東京都オープンデータカタログサイト
@@ -47,7 +47,7 @@ socialAnnounce: |-
 施設数では営利法人が最も多く、全体の38.8%です。1園あたりの認可定員は営利法人が69.4人で最も小さく、社会福祉法人（99.2人）や公立（105.0人）とは30人以上の差があります。この規模の違いにより、施設数と定員では運営主体の順位が入れ替わります。
 
 ```sql id=mix
-WITH g AS (SELECT CASE WHEN establisher_type = '営利法人' THEN '営利法人' WHEN establisher_type = '社福法人' THEN '社会福祉法人' WHEN establisher_type = '区市町村' THEN '公立(区市町村)' ELSE 'その他' END AS grp, capacity FROM metro_tokyo.childcare.nursery_schools) SELECT grp, COUNT(*) AS n, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_n, ROUND(100.0 * SUM(capacity) / SUM(SUM(capacity)) OVER (), 1) AS pct_cap, ROUND(AVG(capacity), 1) AS avg_cap FROM g GROUP BY grp ORDER BY n DESC
+WITH g AS (SELECT CASE WHEN establisher_type = '営利法人' THEN '営利法人' WHEN establisher_type = '社福法人' THEN '社会福祉法人' WHEN establisher_type = '区市町村' THEN '公立(区市町村)' ELSE 'その他' END AS grp, capacity FROM pref_tokyo.childcare.nursery_schools) SELECT grp, COUNT(*) AS n, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_n, ROUND(100.0 * SUM(capacity) / SUM(SUM(capacity)) OVER (), 1) AS pct_cap, ROUND(AVG(capacity), 1) AS avg_cap FROM g GROUP BY grp ORDER BY n DESC
 ```
 
 ```sql id=mix_v
@@ -224,20 +224,20 @@ SELECT *, CASE "__series" WHEN 'pct_n' THEN 0 WHEN 'pct_cap' THEN 1 ELSE -1 END 
 
 本記事は[東京都オープンデータカタログサイト](https://portal.data.metro.tokyo.lg.jp/)が公開する東京都福祉局「社会福祉施設等一覧」（令和7年5月1日時点）の認可保育所3,581施設を、2026年7月17日時点で取得して集計しています。
 
-Queriaは、東京都などの行政のオープンデータを、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[認可保育所テーブル](/datasets/queria/metro_tokyo/childcare/nursery_schools)には、設置主体・認可定員に加えて施設ごとの緯度経度も含まれており、特定の自治体の園の一覧や、定員規模別の分布を集計したり、園の立地を地図で確認したりできます。
+Queriaは、東京都などの行政のオープンデータを、列名・単位・文字コードを統一し、テーブルや列の意味をメタデータとして付けて公開しています。本記事で使った[認可保育所テーブル](/datasets/queria/pref_tokyo/childcare/nursery_schools)には、設置主体・認可定員に加えて施設ごとの緯度経度も含まれており、特定の自治体の園の一覧や、定員規模別の分布を集計したり、園の立地を地図で確認したりできます。
 
 ```sql id=ward_map
-WITH j AS (SELECT b.city_and_county AS muni, n.establisher_type AS et FROM metro_tokyo.childcare.nursery_schools n JOIN nlftp.boundary.municipalities b ON b.prefecture = '東京都' AND CONTAINS(n.address, b.city_and_county)), agg AS (SELECT muni, COUNT(*) AS total, ROUND(100.0 * SUM((et = '営利法人')::INT) / COUNT(*), 1) AS pct FROM j GROUP BY muni HAVING COUNT(*) >= 10) SELECT agg.muni, ST_AsGeoJSON(ST_Simplify(b.geometry, 0.001)) AS geojson, agg.pct AS value, ROW_NUMBER() OVER (ORDER BY agg.muni) - 1 AS row_id FROM agg JOIN nlftp.boundary.municipalities b ON b.prefecture = '東京都' AND b.city_and_county = agg.muni
+WITH j AS (SELECT b.city_and_county AS muni, n.establisher_type AS et FROM pref_tokyo.childcare.nursery_schools n JOIN nlftp.boundary.municipalities b ON b.prefecture = '東京都' AND CONTAINS(n.address, b.city_and_county)), agg AS (SELECT muni, COUNT(*) AS total, ROUND(100.0 * SUM((et = '営利法人')::INT) / COUNT(*), 1) AS pct FROM j GROUP BY muni HAVING COUNT(*) >= 10) SELECT agg.muni, ST_AsGeoJSON(ST_Simplify(b.geometry, 0.001)) AS geojson, agg.pct AS value, ROW_NUMBER() OVER (ORDER BY agg.muni) - 1 AS row_id FROM agg JOIN nlftp.boundary.municipalities b ON b.prefecture = '東京都' AND b.city_and_county = agg.muni
 ```
 
 ```sql id=rank_top
-WITH j AS (SELECT b.city_and_county AS muni, n.establisher_type AS et FROM metro_tokyo.childcare.nursery_schools n JOIN nlftp.boundary.municipalities b ON b.prefecture = '東京都' AND CONTAINS(n.address, b.city_and_county)), agg AS (SELECT muni, COUNT(*) AS total, ROUND(100.0 * SUM((et = '営利法人')::INT) / COUNT(*), 1) AS pct FROM j GROUP BY muni HAVING COUNT(*) >= 10), ranked AS (SELECT muni, pct, ROW_NUMBER() OVER (ORDER BY pct DESC, muni) AS rn FROM agg) SELECT muni, pct FROM ranked WHERE rn <= 10 ORDER BY rn
+WITH j AS (SELECT b.city_and_county AS muni, n.establisher_type AS et FROM pref_tokyo.childcare.nursery_schools n JOIN nlftp.boundary.municipalities b ON b.prefecture = '東京都' AND CONTAINS(n.address, b.city_and_county)), agg AS (SELECT muni, COUNT(*) AS total, ROUND(100.0 * SUM((et = '営利法人')::INT) / COUNT(*), 1) AS pct FROM j GROUP BY muni HAVING COUNT(*) >= 10), ranked AS (SELECT muni, pct, ROW_NUMBER() OVER (ORDER BY pct DESC, muni) AS rn FROM agg) SELECT muni, pct FROM ranked WHERE rn <= 10 ORDER BY rn
 ```
 
 ```sql id=rank_mid
-WITH j AS (SELECT b.city_and_county AS muni, n.establisher_type AS et FROM metro_tokyo.childcare.nursery_schools n JOIN nlftp.boundary.municipalities b ON b.prefecture = '東京都' AND CONTAINS(n.address, b.city_and_county)), agg AS (SELECT muni, COUNT(*) AS total, ROUND(100.0 * SUM((et = '営利法人')::INT) / COUNT(*), 1) AS pct FROM j GROUP BY muni HAVING COUNT(*) >= 10), ranked AS (SELECT muni, pct, ROW_NUMBER() OVER (ORDER BY pct DESC, muni) AS rn FROM agg) SELECT muni, pct FROM ranked WHERE rn > 10 AND rn <= 39 ORDER BY rn
+WITH j AS (SELECT b.city_and_county AS muni, n.establisher_type AS et FROM pref_tokyo.childcare.nursery_schools n JOIN nlftp.boundary.municipalities b ON b.prefecture = '東京都' AND CONTAINS(n.address, b.city_and_county)), agg AS (SELECT muni, COUNT(*) AS total, ROUND(100.0 * SUM((et = '営利法人')::INT) / COUNT(*), 1) AS pct FROM j GROUP BY muni HAVING COUNT(*) >= 10), ranked AS (SELECT muni, pct, ROW_NUMBER() OVER (ORDER BY pct DESC, muni) AS rn FROM agg) SELECT muni, pct FROM ranked WHERE rn > 10 AND rn <= 39 ORDER BY rn
 ```
 
 ```sql id=rank_bottom
-WITH j AS (SELECT b.city_and_county AS muni, n.establisher_type AS et FROM metro_tokyo.childcare.nursery_schools n JOIN nlftp.boundary.municipalities b ON b.prefecture = '東京都' AND CONTAINS(n.address, b.city_and_county)), agg AS (SELECT muni, COUNT(*) AS total, ROUND(100.0 * SUM((et = '営利法人')::INT) / COUNT(*), 1) AS pct FROM j GROUP BY muni HAVING COUNT(*) >= 10), ranked AS (SELECT muni, pct, ROW_NUMBER() OVER (ORDER BY pct DESC, muni) AS rn FROM agg) SELECT muni, pct FROM ranked WHERE rn > 39 ORDER BY rn
+WITH j AS (SELECT b.city_and_county AS muni, n.establisher_type AS et FROM pref_tokyo.childcare.nursery_schools n JOIN nlftp.boundary.municipalities b ON b.prefecture = '東京都' AND CONTAINS(n.address, b.city_and_county)), agg AS (SELECT muni, COUNT(*) AS total, ROUND(100.0 * SUM((et = '営利法人')::INT) / COUNT(*), 1) AS pct FROM j GROUP BY muni HAVING COUNT(*) >= 10), ranked AS (SELECT muni, pct, ROW_NUMBER() OVER (ORDER BY pct DESC, muni) AS rn FROM agg) SELECT muni, pct FROM ranked WHERE rn > 39 ORDER BY rn
 ```
