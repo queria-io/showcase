@@ -12,7 +12,7 @@ tags:
   - 東京都
   - メタデータ
 datasets:
-  - queria/metro_tokyo
+  - queria/pref_tokyo
 sources:
   - title: 東京都オープンデータカタログサイト
     url: https://portal.data.metro.tokyo.lg.jp/
@@ -37,7 +37,7 @@ socialAnnounce: |-
 データセット（テーマごとのまとまり）とリソース（実際に配布されるファイル）は別の単位で、1つのデータセットが複数のファイルを持ちます。
 
 ```sql id=table_1
-SELECT 'データセット数' AS 項目, COUNT(*) AS 件数 FROM metro_tokyo.catalog.datasets UNION ALL SELECT 'リソース（ファイル）数', COUNT(*) FROM metro_tokyo.catalog.resources UNION ALL SELECT '公開組織数', COUNT(DISTINCT organization_title) FROM metro_tokyo.catalog.datasets UNION ALL SELECT '東京都の局（組織数）', COUNT(DISTINCT organization_title) FROM metro_tokyo.catalog.datasets WHERE organization_title LIKE '東京都%' UNION ALL SELECT '東京都の局（データセット数）', COUNT(*) FROM metro_tokyo.catalog.datasets WHERE organization_title LIKE '東京都%' UNION ALL SELECT '区市町村など（組織数）', COUNT(DISTINCT organization_title) FROM metro_tokyo.catalog.datasets WHERE organization_title NOT LIKE '東京都%' UNION ALL SELECT '区市町村など（データセット数）', COUNT(*) FROM metro_tokyo.catalog.datasets WHERE organization_title NOT LIKE '東京都%' UNION ALL SELECT 'CC BYで公開', COUNT(*) FROM metro_tokyo.catalog.datasets WHERE license_title = 'クリエイティブ・コモンズ 表示（CC BY）'
+SELECT 'データセット数' AS 項目, COUNT(*) AS 件数 FROM pref_tokyo.catalog.datasets UNION ALL SELECT 'リソース（ファイル）数', COUNT(*) FROM pref_tokyo.catalog.resources UNION ALL SELECT '公開組織数', COUNT(DISTINCT organization_title) FROM pref_tokyo.catalog.datasets UNION ALL SELECT '東京都の局（組織数）', COUNT(DISTINCT organization_title) FROM pref_tokyo.catalog.datasets WHERE organization_title LIKE '東京都%' UNION ALL SELECT '東京都の局（データセット数）', COUNT(*) FROM pref_tokyo.catalog.datasets WHERE organization_title LIKE '東京都%' UNION ALL SELECT '区市町村など（組織数）', COUNT(DISTINCT organization_title) FROM pref_tokyo.catalog.datasets WHERE organization_title NOT LIKE '東京都%' UNION ALL SELECT '区市町村など（データセット数）', COUNT(*) FROM pref_tokyo.catalog.datasets WHERE organization_title NOT LIKE '東京都%' UNION ALL SELECT 'CC BYで公開', COUNT(*) FROM pref_tokyo.catalog.datasets WHERE license_title = 'クリエイティブ・コモンズ 表示（CC BY）'
 ```
 
 ```spec
@@ -224,7 +224,7 @@ SELECT 'データセット数' AS 項目, COUNT(*) AS 件数 FROM metro_tokyo.ca
 1つのデータセットが数百のファイルを持つことがあるので、ファイル単位の割合は、ファイル数の多いデータセットの影響を強く受けます。ファイル数の多い順に並べると、上位は統計調査の報告書です。
 
 ```sql id=table_2
-SELECT d.title AS データセット, d.organization_title AS 提供組織, COUNT(*) AS ファイル数 FROM metro_tokyo.catalog.resources r JOIN metro_tokyo.catalog.datasets d ON d.package_id = r.package_id GROUP BY 1, 2 ORDER BY ファイル数 DESC LIMIT 5
+SELECT d.title AS データセット, d.organization_title AS 提供組織, COUNT(*) AS ファイル数 FROM pref_tokyo.catalog.resources r JOIN pref_tokyo.catalog.datasets d ON d.package_id = r.package_id GROUP BY 1, 2 ORDER BY ファイル数 DESC LIMIT 5
 ```
 
 ```spec
@@ -273,7 +273,7 @@ CSVを含むデータセットは6,192件で64.2%です。ファイル単位の�
 書き方は136通りでした。このうち「1年に1回程度の更新」を意味する書き方は28通りあり、合わせて2,211件のデータセットが該当します。「年」を含み、「月」「週」「日」「数」「行わない」と、2以上の数字や「半」を含まない書き方を抜き出しているので、「2年に1回」や「半年ごと」は含みませんが、この条件から漏れた書き方もある可能性があります。
 
 ```sql id=table_3
-SELECT '更新頻度の表記の種類' AS 項目, COUNT(DISTINCT update_frequency) AS 件数 FROM metro_tokyo.catalog.datasets WHERE update_frequency IS NOT NULL AND update_frequency <> '' UNION ALL SELECT '「年1回」を意味する表記の種類', COUNT(DISTINCT update_frequency) FROM metro_tokyo.catalog.datasets WHERE update_frequency LIKE '%年%' AND update_frequency NOT LIKE '%月%' AND update_frequency NOT LIKE '%週%' AND update_frequency NOT LIKE '%日%' AND update_frequency NOT LIKE '%数%' AND update_frequency NOT LIKE '%行わない%' AND NOT regexp_matches(update_frequency, '[2-9２-９二三四五六七八九半]') UNION ALL SELECT '「年1回」に該当するデータセット数', COUNT(*) FROM metro_tokyo.catalog.datasets WHERE update_frequency LIKE '%年%' AND update_frequency NOT LIKE '%月%' AND update_frequency NOT LIKE '%週%' AND update_frequency NOT LIKE '%日%' AND update_frequency NOT LIKE '%数%' AND update_frequency NOT LIKE '%行わない%' AND NOT regexp_matches(update_frequency, '[2-9２-９二三四五六七八九半]')
+SELECT '更新頻度の表記の種類' AS 項目, COUNT(DISTINCT update_frequency) AS 件数 FROM pref_tokyo.catalog.datasets WHERE update_frequency IS NOT NULL AND update_frequency <> '' UNION ALL SELECT '「年1回」を意味する表記の種類', COUNT(DISTINCT update_frequency) FROM pref_tokyo.catalog.datasets WHERE update_frequency LIKE '%年%' AND update_frequency NOT LIKE '%月%' AND update_frequency NOT LIKE '%週%' AND update_frequency NOT LIKE '%日%' AND update_frequency NOT LIKE '%数%' AND update_frequency NOT LIKE '%行わない%' AND NOT regexp_matches(update_frequency, '[2-9２-９二三四五六七八九半]') UNION ALL SELECT '「年1回」に該当するデータセット数', COUNT(*) FROM pref_tokyo.catalog.datasets WHERE update_frequency LIKE '%年%' AND update_frequency NOT LIKE '%月%' AND update_frequency NOT LIKE '%週%' AND update_frequency NOT LIKE '%日%' AND update_frequency NOT LIKE '%数%' AND update_frequency NOT LIKE '%行わない%' AND NOT regexp_matches(update_frequency, '[2-9２-９二三四五六七八九半]')
 ```
 
 ```spec
@@ -327,36 +327,36 @@ SELECT '更新頻度の表記の種類' AS 項目, COUNT(DISTINCT update_frequen
 
 本記事は[東京都オープンデータカタログサイト](https://portal.data.metro.tokyo.lg.jp/)のメタデータを、2026年7月18日時点で取得して集計しています。集計したのはカタログに登録された情報で、データファイルの中身は集計していません。
 
-Queria は、東京都オープンデータカタログのメタデータを、列名・単位・文字コードを統一し、各列の意味の説明を付けて公開しています。本記事で使った[データセット一覧テーブル](/datasets/queria/metro_tokyo/catalog/datasets)や[リソース一覧テーブル](/datasets/queria/metro_tokyo/catalog/resources)から、特定の区市町村が公開しているデータセットを一覧にしたり、探している分野にどの形式のファイルがあるかを確認したりできます。
+Queria は、東京都オープンデータカタログのメタデータを、列名・単位・文字コードを統一し、各列の意味の説明を付けて公開しています。本記事で使った[データセット一覧テーブル](/datasets/queria/pref_tokyo/catalog/datasets)や[リソース一覧テーブル](/datasets/queria/pref_tokyo/catalog/resources)から、特定の区市町村が公開しているデータセットを一覧にしたり、探している分野にどの形式のファイルがあるかを確認したりできます。
 
 ```sql id=yearly
-SELECT YEAR(metadata_created) AS year, COUNT(*) AS n FROM metro_tokyo.catalog.datasets WHERE YEAR(metadata_created) BETWEEN 2019 AND 2025 GROUP BY 1 ORDER BY 1
+SELECT YEAR(metadata_created) AS year, COUNT(*) AS n FROM pref_tokyo.catalog.datasets WHERE YEAR(metadata_created) BETWEEN 2019 AND 2025 GROUP BY 1 ORDER BY 1
 ```
 
 ```sql id=org_all
-WITH ranked AS (SELECT organization_title, COUNT(*) AS n, ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC, organization_title) AS rn FROM metro_tokyo.catalog.datasets GROUP BY 1) SELECT organization_title, n FROM ranked WHERE rn <= 20 ORDER BY rn
+WITH ranked AS (SELECT organization_title, COUNT(*) AS n, ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC, organization_title) AS rn FROM pref_tokyo.catalog.datasets GROUP BY 1) SELECT organization_title, n FROM ranked WHERE rn <= 20 ORDER BY rn
 ```
 
 ```sql id=org_pref
-WITH ranked AS (SELECT organization_title, COUNT(*) AS n, ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC, organization_title) AS rn FROM metro_tokyo.catalog.datasets GROUP BY 1) SELECT organization_title, n FROM ranked WHERE rn <= 20 AND organization_title LIKE '東京都%' ORDER BY rn
+WITH ranked AS (SELECT organization_title, COUNT(*) AS n, ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC, organization_title) AS rn FROM pref_tokyo.catalog.datasets GROUP BY 1) SELECT organization_title, n FROM ranked WHERE rn <= 20 AND organization_title LIKE '東京都%' ORDER BY rn
 ```
 
 ```sql id=org_city
-WITH ranked AS (SELECT organization_title, COUNT(*) AS n, ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC, organization_title) AS rn FROM metro_tokyo.catalog.datasets GROUP BY 1) SELECT organization_title, n FROM ranked WHERE rn <= 20 AND organization_title NOT LIKE '東京都%' ORDER BY rn
+WITH ranked AS (SELECT organization_title, COUNT(*) AS n, ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC, organization_title) AS rn FROM pref_tokyo.catalog.datasets GROUP BY 1) SELECT organization_title, n FROM ranked WHERE rn <= 20 AND organization_title NOT LIKE '東京都%' ORDER BY rn
 ```
 
 ```sql id=field
-SELECT g.title AS field_name, COUNT(DISTINCT dg.package_id) AS n FROM metro_tokyo.catalog.dataset_groups dg JOIN metro_tokyo.catalog.groups g ON g.group_code = dg.group_code GROUP BY 1 ORDER BY n DESC
+SELECT g.title AS field_name, COUNT(DISTINCT dg.package_id) AS n FROM pref_tokyo.catalog.dataset_groups dg JOIN pref_tokyo.catalog.groups g ON g.group_code = dg.group_code GROUP BY 1 ORDER BY n DESC
 ```
 
 ```sql id=fmt
-WITH f AS (SELECT UPPER(format) AS fmt, COUNT(*) AS n FROM metro_tokyo.catalog.resources WHERE format IS NOT NULL AND format <> '' GROUP BY 1), r AS (SELECT fmt, n, ROW_NUMBER() OVER (ORDER BY n DESC, fmt) AS rn FROM f) SELECT fmt, n FROM r WHERE rn <= 12 ORDER BY n DESC
+WITH f AS (SELECT UPPER(format) AS fmt, COUNT(*) AS n FROM pref_tokyo.catalog.resources WHERE format IS NOT NULL AND format <> '' GROUP BY 1), r AS (SELECT fmt, n, ROW_NUMBER() OVER (ORDER BY n DESC, fmt) AS rn FROM f) SELECT fmt, n FROM r WHERE rn <= 12 ORDER BY n DESC
 ```
 
 ```sql id=ds_fmt
-WITH d AS (SELECT package_id, BOOL_OR(UPPER(format) = 'CSV') AS has_csv, BOOL_OR(UPPER(format) IN ('XLS', 'XLSX')) AS has_excel FROM metro_tokyo.catalog.resources GROUP BY package_id) SELECT CASE WHEN has_csv THEN 'CSVを含む' WHEN has_excel THEN 'Excelのみ（CSVなし）' ELSE 'CSVもExcelも含まない' END AS category, COUNT(*) AS n FROM d GROUP BY 1 ORDER BY n DESC
+WITH d AS (SELECT package_id, BOOL_OR(UPPER(format) = 'CSV') AS has_csv, BOOL_OR(UPPER(format) IN ('XLS', 'XLSX')) AS has_excel FROM pref_tokyo.catalog.resources GROUP BY package_id) SELECT CASE WHEN has_csv THEN 'CSVを含む' WHEN has_excel THEN 'Excelのみ（CSVなし）' ELSE 'CSVもExcelも含まない' END AS category, COUNT(*) AS n FROM d GROUP BY 1 ORDER BY n DESC
 ```
 
 ```sql id=freq
-WITH y AS (SELECT update_frequency AS label, COUNT(*) AS n FROM metro_tokyo.catalog.datasets WHERE update_frequency LIKE '%年%' AND update_frequency NOT LIKE '%月%' AND update_frequency NOT LIKE '%週%' AND update_frequency NOT LIKE '%日%' AND update_frequency NOT LIKE '%数%' AND update_frequency NOT LIKE '%行わない%' AND NOT regexp_matches(update_frequency, '[2-9２-９二三四五六七八九半]') GROUP BY 1), r AS (SELECT label, n, ROW_NUMBER() OVER (ORDER BY n DESC, label) AS rn FROM y) SELECT label, n FROM r WHERE rn <= 12 ORDER BY n DESC
+WITH y AS (SELECT update_frequency AS label, COUNT(*) AS n FROM pref_tokyo.catalog.datasets WHERE update_frequency LIKE '%年%' AND update_frequency NOT LIKE '%月%' AND update_frequency NOT LIKE '%週%' AND update_frequency NOT LIKE '%日%' AND update_frequency NOT LIKE '%数%' AND update_frequency NOT LIKE '%行わない%' AND NOT regexp_matches(update_frequency, '[2-9２-９二三四五六七八九半]') GROUP BY 1), r AS (SELECT label, n, ROW_NUMBER() OVER (ORDER BY n DESC, label) AS rn FROM y) SELECT label, n FROM r WHERE rn <= 12 ORDER BY n DESC
 ```
