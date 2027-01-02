@@ -1,9 +1,9 @@
 ---
 format: 2
-title: 不登校の小中学生は32年で5.2倍の34.6万人になり、都道府県では宮城県が福井県の1.8倍
-description: 小中学校の不登校児童生徒数は1991年度からの32年間で約5.2倍に増え、2023年度は34.6万人で小中学生の3.76%です。都道府県別の不登校率は宮城県の4.73%から福井県の2.69%まで1.8倍の差があり、いじめ認知件数との相関は見られませんでした。
+title: 不登校の割合は2023年度に小中学生の3.72%で、都道府県別では宮城県の4.67%が最も高い
+description: 2023年度の不登校の割合は小中学生の3.72%（34.6万人）で、小学校が2.14%、中学校が6.71%です。都道府県別では宮城県の4.67%が最も高く、福井県の2.66%が最も低くなっています。1991年度からの推移と47都道府県の順位、長期欠席の理由の内訳を集計しました。
 publishedAt: 2026-02-28
-updatedAt: 2026-11-21
+updatedAt: 2026-12-30
 author:
   name: UD
   url: https://udus.dev
@@ -18,385 +18,351 @@ sources:
     url: https://www.e-stat.go.jp/statistics/00200502
     publisher: 総務省統計局
   - title: 児童生徒の問題行動・不登校等生徒指導上の諸課題に関する調査
-    url: https://www.mext.go.jp/b_menu/toukei/chousa01/shidou/1267646.htm
+    url: https://www.mext.go.jp/a_menu/shotou/seitoshidou/1302902.htm
     publisher: 文部科学省
-agentHint: 沖縄県の不登校率(cat01のE250802・E350502を在籍数E2501・E3501で割った値)を2003年から2023年まで年ごとに出して、全国平均とどれだけ開いていったか比べて
+  - title: 令和5年度 児童生徒の問題行動・不登校等生徒指導上の諸課題に関する調査結果
+    url: https://www.mext.go.jp/content/20241031-mxt_jidou02-100002753_1_2.pdf
+    publisher: 文部科学省
+  - title: 学校基本調査
+    url: https://www.mext.go.jp/b_menu/toukei/chousa01/kihon/1267995.htm
+    publisher: 文部科学省
+agentHint: 自分の都道府県の長期欠席を不登校・病気・その他に分けて、2003年度から2023年度まで年度ごとの割合を出し、全国と比較して
 ---
 
-2023年度に不登校とされた小中学生は346,482人で、1991年度の66,817人から32年間で5.2倍に増えました。同じ年度の小中学生の在籍数は9,227,193人なので、全体の3.76%、およそ27人に1人にあたります。都道府県別の不登校率は宮城県の4.73%が最も高く、福井県の2.69%の1.8倍です。
+2023年度の不登校の割合は、小中学生全体で3.72%、およそ27人に1人です。人数は346,482人で、1991年度の66,817人の5.2倍になりました。学校別の割合は小学校が2.14%、中学校が6.71%です。都道府県別では宮城県の4.67%が最も高く、福井県の2.66%が最も低く、1.8倍の差があります。
 
-教育委員会で指導主事やスクールカウンセラーの配置を検討するときは、自分の県の不登校の人数がどの水準にあり、どのくらいの速さで増えてきたかを確認する必要があります。この記事では、e-Stat「[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)」の都道府県別教育データ（`education_by_prefecture_annual`）を使い、1991年度から2023年度までの推移と都道府県間の差を集計しました。
+教育委員会で指導主事やスクールカウンセラーの配置を検討する人に向けて、e-Stat「[社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)」の都道府県別教育データから、不登校の推移と都道府県別の順位、長期欠席の理由の内訳を集計しました。このデータの不登校の人数は2023年度が最新です。2024年度と2025年度の人数は、文部科学省の[調査結果のページ](https://www.mext.go.jp/a_menu/shotou/seitoshidou/1302902.htm)で公表されています。
 
-## 不登校の小学生は10.3倍、中学生は4.0倍に増えた
+## 不登校の割合は2012年度の1.09%から2023年度の3.72%に上がった
 
-このテーブルには、長期欠席（年度間30日以上）の児童生徒数が理由別に収録されています。使うのは次のカテゴリです。
-
-| コード  | 内容                                   |
-| ------- | -------------------------------------- |
-| E2508   | 小学校長期欠席児童数（年度間30日以上） |
-| E250801 | 小学校長期欠席児童数（病気）           |
-| E250802 | 小学校長期欠席児童数（不登校）         |
-| E3505   | 中学校長期欠席生徒数（年度間30日以上） |
-| E350501 | 中学校長期欠席生徒数（病気）           |
-| E350502 | 中学校長期欠席生徒数（不登校）         |
-
-ここで扱う「不登校」は、長期欠席のうち病気や経済的理由を除いたもの、小学校長期欠席児童数（不登校）（`E250802`）と中学校長期欠席生徒数（不登校）（`E350502`）です。全国の推移を小学校・中学校別に並べました。
+不登校の人数には、小学校長期欠席児童数（不登校）（`E250802`）と中学校長期欠席生徒数（不登校）（`E350502`）を使います。1年度に30日以上欠席した小中学生のうち、病気や経済的理由による人を除き、心理的・社会的な要因などで登校しない、または登校したくてもできない状態の人が対象です。割合の分母は、小学校・中学校・義務教育学校・中等教育学校（前期課程）の在籍者数です。2006〜2014年度は中等教育学校の不登校の人数と在籍者数を、2016〜2018年度は義務教育学校の在籍者数を含まないので、文部科学省の公表値とわずかに違う年度があります。
 
 ```spec
 {
   "plot": [
     {
       "mark": "line",
-      "data": {
-        "from": "count_elem"
-      },
+      "data": { "from": "national_long" },
       "x": "year",
-      "y": "count",
-      "stroke": {
-        "sql": "'小学校'"
-      },
-      "tip": true
+      "y": "rate",
+      "stroke": "school"
     },
     {
       "mark": "dot",
-      "data": {
-        "from": "count_elem"
-      },
+      "data": { "from": "national_long" },
       "x": "year",
-      "y": "count",
-      "tip": true,
-      "fill": {
-        "sql": "'小学校'"
-      }
-    },
-    {
-      "mark": "line",
-      "data": {
-        "from": "count_middle"
-      },
-      "x": "year",
-      "y": "count",
-      "stroke": {
-        "sql": "'中学校'"
-      },
+      "y": "rate",
+      "fill": "school",
       "tip": true
     },
-    {
-      "mark": "dot",
-      "data": {
-        "from": "count_middle"
-      },
-      "x": "year",
-      "y": "count",
-      "tip": true,
-      "fill": {
-        "sql": "'中学校'"
-      }
-    },
-    {
-      "legend": "color"
-    }
+    { "legend": "color" }
   ],
-  "colorDomain": [
-    "小学校",
-    "中学校"
-  ],
-  "colorRange": [
-    "#3b82f6",
-    "#ec4899"
-  ],
+  "colorDomain": ["中学校", "小中学校の合計", "小学校"],
+  "colorRange": ["#ec4899", "#64748b", "#3b82f6"],
   "colorLabel": null,
   "xLabel": "年度",
   "xTickFormat": "d",
-  "yLabel": "不登校児童生徒数（人）",
+  "yLabel": "不登校の割合（%）",
   "yGrid": true
 }
 ```
 
-中学校の不登校は1991年度の54,172人から2023年度の216,112人へ4.0倍に、小学校は12,645人から130,370人へ10.3倍に増えました。合計では66,817人から346,482人で、32年間で5.2倍です。1997年度から1998年度にかけては、小学校が25%、中学校が20%増えています。小学校の前後の年の増加率は6.5%と0.1%で、この1年だけが大きく増えています。5.2倍にはこの1年の増加が含まれています。
+小中学生全体の割合は1991年度の0.47%から2001年度の1.23%まで上がり、その後は上がった年度もありますが、2012年度には1.09%まで下がりました。2013年度からは毎年上がり、2023年度は3.72%です。中学校は2012年度の2.57%から6.71%に、小学校は0.31%から2.14%になりました。中学校の6.71%は、35人の学級なら1学級に2人強にあたります。
 
-小学校・中学校とも、直近で最も少なかったのは2012年度（小学校21,243人、中学校91,249人）で、そこから増加に転じています。2013年度から2016年度までの3年間は小学校で26%増、中学校で8%増でしたが、2016年度から2023年度の7年間では小学校が4.3倍、中学校が2.1倍になりました。
+2020年度から2022年度の調査は、出席停止や忌引きなどの日数も含めて30日以上登校しなかった人を対象にしています。2023年度は、2019年度までと同じ欠席日数だけの数え方に戻りました（[令和5年度の調査結果](https://www.mext.go.jp/content/20241031-mxt_jidou02-100002753_1_2.pdf)）。数え方が同じ2019年度と2023年度を比較しても、割合は1.88%から3.72%に上がっています。
 
-## 中学校の不登校率は6.80%で、1991年度の6.5倍
-
-児童生徒数が少子化で減り続けているので、在籍数で割った不登校率でも推移を確認しました。分母には小学校児童数（`E2501`）と中学校生徒数（`E3501`）を使います。
+## 不登校の人数は34.6万人で、小学生は1991年度の10.3倍
 
 ```spec
 {
   "plot": [
     {
       "mark": "line",
-      "data": {
-        "from": "rate_elem"
-      },
+      "data": { "from": "national_long" },
       "x": "year",
-      "y": "rate",
-      "stroke": {
-        "sql": "'小学校'"
-      },
-      "tip": true
+      "y": "absent",
+      "stroke": "school"
     },
     {
       "mark": "dot",
-      "data": {
-        "from": "rate_elem"
-      },
+      "data": { "from": "national_long" },
       "x": "year",
-      "y": "rate",
-      "tip": true,
-      "fill": {
-        "sql": "'小学校'"
-      }
-    },
-    {
-      "mark": "line",
-      "data": {
-        "from": "rate_middle"
-      },
-      "x": "year",
-      "y": "rate",
-      "stroke": {
-        "sql": "'中学校'"
-      },
+      "y": "absent",
+      "fill": "school",
       "tip": true
     },
-    {
-      "mark": "dot",
-      "data": {
-        "from": "rate_middle"
-      },
-      "x": "year",
-      "y": "rate",
-      "tip": true,
-      "fill": {
-        "sql": "'中学校'"
-      }
-    },
-    {
-      "legend": "color"
-    }
+    { "legend": "color" }
   ],
-  "colorDomain": [
-    "小学校",
-    "中学校"
-  ],
-  "colorRange": [
-    "#3b82f6",
-    "#ec4899"
-  ],
+  "colorDomain": ["中学校", "小中学校の合計", "小学校"],
+  "colorRange": ["#ec4899", "#64748b", "#3b82f6"],
   "colorLabel": null,
+  "marginLeft": 60,
   "xLabel": "年度",
   "xTickFormat": "d",
-  "yLabel": "不登校率（%）",
+  "yLabel": "不登校の人数（人）",
   "yGrid": true
 }
 ```
 
-中学校の不登校率は1991年度の1.04%から2023年度の6.80%へ、6.5倍になりました。35人学級なら1クラスに2人強です。小学校は0.14%から2.15%で、15.4倍になりました。
+1991年度から2023年度までに、小学校は12,645人から130,370人へ10.3倍、中学校は54,172人から216,112人へ4.0倍に増えました。2012年度からの11年間でも、小学校は6.1倍、中学校は2.4倍です。
 
-不登校率は2001年度から2012年度にかけて横ばいから微減で推移し（中学校2.81%→2.57%、小学校0.36%→0.31%）、2013年度以降に再び上昇に転じています。この間、2013年9月に[いじめ防止対策推進法](https://www.mext.go.jp/a_menu/shotou/seitoshidou/1337278.htm)が施行され、2017年2月には教育機会確保法（[義務教育の段階における普通教育に相当する教育の機会の確保等に関する法律](https://laws.e-gov.go.jp/law/428AC1000000105)）が全面施行されました。文部科学省は2019年10月の[通知](https://www.mext.go.jp/a_menu/shotou/seitoshidou/1422155.htm)で、不登校を「問題行動」と判断してはならないと明示しています。統計上の増加が始まった時期は、学校が長期欠席をどう記録するかの前提が変わった時期と重なっています。
+## 2023年度の都道府県別の割合は宮城県・沖縄県・長野県・島根県の順に高い
 
-## 2023年度の不登校率は宮城県4.73%、福井県2.69%で、1.8倍の差がある
-
-2023年度の不登校率の上位・下位それぞれ10県を並べました。
+2023年度の不登校の割合を、47都道府県で高い順に並べました。破線は全国の3.72%です。
 
 ```spec
 {
   "plot": [
     {
       "mark": "barX",
-      "data": {
-        "from": "pref_rate_high"
-      },
+      "data": { "from": "pref_rank" },
       "x": "rate",
       "y": "area_name",
-      "sort": {
-        "y": "data"
-      },
-      "fill": {
-        "sql": "'上位（不登校率が高い）'"
-      },
+      "sort": { "y": "data" },
+      "fill": "grp",
       "tip": true
     },
-    {
-      "mark": "barX",
-      "data": {
-        "from": "pref_rate_low"
-      },
-      "x": "rate",
-      "y": "area_name",
-      "sort": {
-        "y": "data"
-      },
-      "fill": {
-        "sql": "'下位（不登校率が低い）'"
-      },
-      "tip": true
-    },
-    {
-      "legend": "color"
-    }
+    { "mark": "ruleX", "data": [3.72], "stroke": "#64748b", "strokeDasharray": "4 4" },
+    { "legend": "color" }
   ],
-  "colorDomain": [
-    "上位（不登校率が高い）",
-    "下位（不登校率が低い）"
-  ],
-  "colorRange": [
-    "#ef4444",
-    "#3b82f6"
-  ],
+  "colorDomain": ["上位10", "中間", "下位10"],
+  "colorRange": ["#3182bd", "#9ecae1", "#94a3b8"],
   "colorLabel": null,
-  "xLabel": "不登校率（%）",
+  "marginLeft": 70,
+  "xLabel": "不登校の割合（%）",
   "xGrid": true,
   "xZero": true,
-  "yLabel": "都道府県",
-  "yReverse": true,
-  "height": 380
+  "yLabel": null,
+  "height": 980
 }
 ```
 
-最も高いのは宮城県（4.73%）、最も低いのは福井県（2.69%）で、1.8倍の差があります。上位10県は宮城県・島根県・長野県・沖縄県・福岡県・静岡県・北海道・栃木県・熊本県・広島県で、東京都・大阪府・神奈川県・愛知県は含まれません。下位10県には千葉県（3.20%）と埼玉県（3.16%）が入っています。不登校率の高さは、大都市圏かどうかでは説明できません。
+4.5%を超えるのは宮城県（4.67%）、沖縄県（4.65%）、長野県（4.63%）、島根県（4.56%）の4県です。低いのは福井県（2.66%）、岡山県（2.87%）、岩手県（2.97%）の順で、この3県は3%を下回ります。
 
-最も低い4県（福井県2.69%、岡山県2.89%、岩手県3.00%、香川県3.04%）は3%前後で、最も高い宮城県との差は1.5ポイント以上あります。
+人口の多い愛知県・神奈川県・大阪府・東京都は上位10に入っていません。愛知県が3.98%で11位、神奈川県が3.68%で22位、大阪府が3.63%で26位、東京都が3.60%で27位です。千葉県（3.19%）と埼玉県（3.15%）は下位10に入ります。
 
-## 2003年度からの増加幅は沖縄県が+3.65ポイントで最も大きい
+## 2023年度の不登校の割合が46位の岡山県は、長期欠席の割合では13位
 
-2003年度と2023年度の不登校率を比較し、増加幅が大きかった都道府県を並べました。
-
-```sql id=rate_change
-WITH agg AS ( SELECT area_name, year, SUM(CASE WHEN item_code IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko, SUM(CASE WHEN item_code IN ('E2501', 'E3501') THEN value ELSE 0 END) AS students FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code IN ('E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year IN (2003, 2023) AND area_name != '全国' GROUP BY area_name, year ), changes AS ( SELECT area_name, MAX(CASE WHEN year = 2003 THEN ROUND(futoko / students * 100, 2) END) AS rate_2003, MAX(CASE WHEN year = 2023 THEN ROUND(futoko / students * 100, 2) END) AS rate_2023 FROM agg WHERE students > 0 GROUP BY area_name HAVING rate_2003 IS NOT NULL AND rate_2023 IS NOT NULL ), ranked AS ( SELECT *, ROUND(rate_2023 - rate_2003, 2) AS rate_change, ROUND(rate_2023 / rate_2003, 2) AS ratio, ROW_NUMBER() OVER (ORDER BY rate_2023 - rate_2003 DESC, area_name) AS rn FROM changes ) SELECT area_name, rate_2003, rate_2023, rate_change, ratio FROM ranked WHERE rn <= 15 ORDER BY rate_change DESC, area_name
-```
-
-```sql id=rate_change_v
-SELECT *, CASE "__series" WHEN 'rate_2003' THEN 0 WHEN 'rate_change' THEN 1 ELSE -1 END AS "__order" FROM (SELECT *, CASE "__series" WHEN 'rate_2003' THEN '2003年度' WHEN 'rate_change' THEN '2023年度増加分' END AS "__name" FROM (SELECT * FROM (UNPIVOT (SELECT * FROM "rate_change") ON "rate_2003", "rate_change" INTO NAME "__series" VALUE "__value")))
-```
+不登校は、長期欠席を理由で分けた区分の1つです。同じ県の長期欠席を不登校・病気・その他に分け、長期欠席の割合が高い順に並べました。病気は `E250801` と `E350501`、長期欠席の合計は `E2508` と `E3505` で、「経済的理由・その他」は合計から不登校と病気を引いた人数です。
 
 ```spec
 {
   "plot": [
     {
       "mark": "barX",
-      "data": {
-        "from": "rate_change_v"
-      },
-      "x": "__value",
+      "data": { "from": "pref_reason" },
+      "x": "value",
       "y": "area_name",
-      "sort": {
-        "y": "data"
-      },
-      "fill": "__name",
-      "order": [
-        "2003年度",
-        "2023年度増加分"
-      ],
+      "sort": { "y": "data" },
+      "fill": "reason",
+      "order": ["不登校", "病気", "経済的理由・その他"],
       "tip": true
     },
-    {
-      "legend": "color"
-    }
+    { "legend": "color" }
   ],
-  "colorDomain": [
-    "2003年度",
-    "2023年度増加分"
-  ],
-  "colorRange": [
-    "#94a3b8",
-    "#ef4444"
-  ],
+  "colorDomain": ["不登校", "病気", "経済的理由・その他"],
+  "colorRange": ["#3182bd", "#f59e0b", "#94a3b8"],
   "colorLabel": null,
-  "xLabel": "不登校率（%）",
+  "marginLeft": 70,
+  "xLabel": "小中学生に占める割合（%）",
   "xGrid": true,
   "xZero": true,
-  "yLabel": "都道府県",
-  "yReverse": true,
-  "height": 330
+  "yLabel": null,
+  "height": 980
 }
 ```
 
-変化幅が最も大きいのは沖縄県（1.00% → 4.65%、+3.65ポイント）で、20年間で不登校率が4.65倍になりました。宮城県（+3.58ポイント）、長野県（+3.47ポイント）、北海道（+3.36ポイント）が続きます。
+岡山県は不登校の割合が2.87%で46位ですが、長期欠席の割合は5.65%で13位です。長期欠席のうち不登校に分類された人は50.9%で、47都道府県で最も低くなっています。反対に島根県は不登校の割合が4位、長期欠席の割合は5.04%で25位で、長期欠席の90.5%が不登校に分類されています。長期欠席の順位のほうが10以上高いのは9府県で、差の大きい順に岡山県、高知県（不登校33位、長期欠席8位）、千葉県（40位、16位）、大阪府（26位、6位）、奈良県（19位、2位）、埼玉県（42位、26位）、茨城県（17位、3位）、鹿児島県（30位、17位）、滋賀県（34位、24位）です。
 
-この15県はいずれも+2.8ポイント以上の増加で、倍率は島根県の3.06倍から北海道の4.91倍までです。15県のうち13県は2003年度の不登校率が1.2%以下でした。当時から高かった島根県（1.54%）は、増加幅では15県中7位ですが、倍率では最小の3.06倍です。同じだけポイントが増えても、出発点が低い県ほど倍率は大きくなります。
+文部科学省の[令和5年度の調査結果](https://www.mext.go.jp/content/20241031-mxt_jidou02-100002753_1_2.pdf)の定義では、医療機関の指示がなくても、本人の周囲の人が適切と判断した自宅療養は「病気」に入ります。病気と不登校のどちらに分類するかは判断によって変わりうるので、県どうしの不登校の割合の差には、欠席する子どもの多さの差に加えて、分類の差が含まれている可能性があります。
 
-## いじめ認知件数と不登校率の相関係数は-0.001
+## 2003年度からの上がり幅は沖縄県の3.65ポイントが最も大きい
 
-不登校の要因として、いじめが議論されることがあります。同じテーブルには都道府県別いじめ認知件数（`E9502`、2013年度以降）が収録されているので、2023年度の値を小中学生100人あたりに直し、不登校率との関係を散布図にしました。認知件数は高等学校と特別支援学校を含む全学校種の合計で、分母は小中学生だけなので、この値は県ごとの比較に使うもので、小中学校のいじめ発生率ではありません。
+2003年度と2023年度の不登校の割合を比較し、上がり幅の大きい15道県を選び、2023年度の割合が高い順に並べました。
+
+```spec
+{
+  "plot": [
+    {
+      "mark": "barX",
+      "data": { "from": "rate_change_long" },
+      "x": "value",
+      "y": "area_name",
+      "sort": { "y": "data" },
+      "fill": "part",
+      "order": ["2003年度", "2023年度までの増加"],
+      "tip": true
+    },
+    { "legend": "color" }
+  ],
+  "colorDomain": ["2003年度", "2023年度までの増加"],
+  "colorRange": ["#94a3b8", "#3182bd"],
+  "colorLabel": null,
+  "marginLeft": 70,
+  "xLabel": "不登校の割合（%）",
+  "xGrid": true,
+  "xZero": true,
+  "yLabel": null,
+  "height": 360
+}
+```
+
+沖縄県は1.00%から4.65%へ3.65ポイント上がりました。宮城県（3.52ポイント）、長野県（3.43ポイント）、静岡県（3.32ポイント）、北海道（3.30ポイント）が続きます。2003年度の割合は沖縄県と静岡県が1.00%、北海道が0.86%で、当時の全国の1.15%より低い水準でした。
+
+## 小中学生あたりのいじめ認知件数が多い県ほど不登校の割合が高い、という関係は見られない
+
+都道府県別のいじめ認知件数（`E9502`）を小中学生100人あたりに直し、不登校の割合と並べました。認知件数には高等学校と特別支援学校の分も含まれるので、県どうしの比較にだけ使える値です。
 
 ```spec
 {
   "plot": [
     {
       "mark": "dot",
-      "data": {
-        "from": "ijime_vs_futoko"
-      },
-      "x": "ijime_rate",
-      "y": "futoko_rate",
-      "fill": "#8b5cf6",
-      "r": 5.6,
+      "data": { "from": "pref" },
+      "x": "bullying_rate",
+      "y": "rate",
+      "fill": "#3182bd",
+      "r": 5,
       "tip": true,
-      "channels": {
-        "area_name": "area_name"
-      }
+      "channels": { "都道府県": "area_name" }
     }
   ],
-  "xLabel": "小中学生100人あたりいじめ認知件数（件）",
+  "xLabel": "小中学生100人あたりのいじめ認知件数（件）",
   "xGrid": true,
-  "yLabel": "不登校率（%）",
+  "yLabel": "不登校の割合（%）",
   "yGrid": true
 }
 ```
 
-47都道府県での相関係数は-0.001で、両者の間に関係は見られません。認知件数が最も多い山形県（100人あたり16.5件）の不登校率は3.2%で下位に近く、最も少ない長崎県（2.4件）は3.6%と中位です。不登校率が最も高い宮城県（4.7%）の認知件数は8.9件で、47都道府県中16番目です。
+47都道府県の相関係数は-0.026で、ほぼ0です。認知件数は学校がいじめとして把握した件数なので、いじめの発生が多い県ほど不登校が多いかどうかは、この結果からは分かりません。100人あたりの認知件数が最も多い山形県（16.3件）の不登校の割合は3.17%で41位、最も少ない長崎県（2.4件）は3.63%で25位です。
 
-いじめの認知件数は、学校がどこまでをいじめとして把握し報告するかによって大きく変わります。都道府県別のこの2つの指標からは、いじめの多さで不登校率の県間の差を説明することはできません。
+## 教育委員会での使い方
 
-## まとめ
-
-- 不登校児童生徒数は1991年度の66,817人から2023年度の346,482人へ、32年間で5.2倍に増えた
-- 少子化で在籍数が減るなかで不登校率は上昇し、2023年度は小中学生の3.76%、およそ27人に1人にあたる
-- 都道府県間には最大1.8倍（宮城県4.73%、福井県2.69%）の差がある。2003年度からの増加幅が大きい15県でも、増加の倍率は3.06倍から4.91倍まで差がある
-- 都道府県別のいじめ認知件数と不登校率の相関係数は-0.001で、県間の差を説明しない
-
-増加が始まった2013年度以降は、いじめ防止対策推進法の施行（2013年）、教育機会確保法の全面施行（2017年）、不登校を問題行動と判断しないとする文部科学省通知（2019年）と、制度の変化が続いた時期にあたります。学校以外の学びの場が制度上認められたことで、報告される人数と実態の関係も変わってきました。増加の理由を考えるときは、子どもの状況の変化と、記録の仕方の変化の両方を考慮する必要があります。
+- 自分の県の不登校の割合を全国や近隣の県と比較するときは、長期欠席の割合も並べて確認します。岡山県や奈良県のように長期欠席の順位のほうが大幅に高い県では、「病気」に分類された児童生徒の中に不登校と同じ支援が必要な人がいないかを、教育委員会が学校に確認する根拠になります
+- スクールカウンセラーの配置を検討するときは、小学校と中学校を分けて推移を確認します。不登校の割合は中学校のほうが高い一方で、2012年度からの人数の増え方は小学校が6.1倍、中学校が2.4倍です。小学校への配置が今の人数に見合っているかを、教育委員会が見直す材料になります
 
 ## データの出典
 
-本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別教育データ（`education_by_prefecture_annual`）を 2026-07-30 時点で集計しています。元データは文部科学省の[児童生徒の問題行動・不登校等生徒指導上の諸課題に関する調査](https://www.mext.go.jp/b_menu/toukei/chousa01/shidou/1267646.htm)で、数値はすべて年度の値です。
+本記事は e-Stat [社会・人口統計体系](https://www.e-stat.go.jp/statistics/00200502)の都道府県別教育データ（`education_by_prefecture_annual`）を 2026-12-30 時点で集計しています。元データは文部科学省の[児童生徒の問題行動・不登校等生徒指導上の諸課題に関する調査](https://www.mext.go.jp/a_menu/shotou/seitoshidou/1302902.htm)と[学校基本調査](https://www.mext.go.jp/b_menu/toukei/chousa01/kihon/1267995.htm)です。
 
-Queriaは、e-Statの社会・人口統計体系の列名・単位・文字コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[都道府県別の教育データのテーブル](/datasets/queria/e_stat/social_demographic_statistics/education_by_prefecture_annual)から、自分の都道府県の不登校率を年度ごとに出し、全国や他の都道府県と比較できます。
+Queriaは、社会・人口統計体系の列名・単位・文字コードを統一し、テーブルと列の説明をつけて公開しています。本記事で使った[都道府県別の教育データのテーブル](/datasets/queria/e_stat/social_demographic_statistics/education_by_prefecture_annual)から、自分の都道府県の不登校と長期欠席の割合を年度ごとに出し、全国や他の都道府県と比較できます。
 
-```sql id=overview_2023
-WITH t AS ( SELECT SUM(CASE WHEN item_code IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko, SUM(CASE WHEN item_code IN ('E2501', 'E3501') THEN value ELSE 0 END) AS students FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code IN ('E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year = 2023 AND area_name != '全国' ) SELECT futoko AS futoko_total, students AS student_total, ROUND(futoko / students * 100, 2) AS futoko_rate, ROUND(students / futoko, 1) AS one_in FROM t
+```sql id=national
+-- 全国の不登校の人数と割合。分母は小学校・中学校・義務教育学校・中等教育学校前期課程の在籍者数
+-- 義務教育学校の在籍者数（E3905・E3906）は2019年度から収録されているので、2016〜2018年度の分母には入らない
+-- 中等教育学校前期課程の不登校は2015年度から中学校の人数に入るので、分母にも2015年度から加える
+WITH t AS (
+  SELECT
+    year,
+    SUM(value) FILTER (item_code = 'E250802') AS absent_elem,
+    SUM(value) FILTER (item_code = 'E350502') AS absent_middle,
+    SUM(value) FILTER (item_code IN ('E2501', 'E3905')) AS students_elem,
+    SUM(value) FILTER (item_code IN ('E3501', 'E3906') OR (item_code = 'E4805' AND year >= 2015)) AS students_middle
+  FROM e_stat.social_demographic_statistics.education_by_prefecture_annual
+  WHERE area_name = '全国' AND year BETWEEN 1991 AND 2023
+    AND item_code IN ('E250802', 'E350502', 'E2501', 'E3905', 'E3501', 'E3906', 'E4805')
+  GROUP BY year
+)
+SELECT
+  year, absent_elem, absent_middle, absent_elem + absent_middle AS absent_total,
+  students_elem, students_middle, students_elem + students_middle AS students_total,
+  ROUND(absent_elem / students_elem * 100, 2) AS rate_elem,
+  ROUND(absent_middle / students_middle * 100, 2) AS rate_middle,
+  ROUND((absent_elem + absent_middle) / (students_elem + students_middle) * 100, 2) AS rate_total
+FROM t
+ORDER BY year
 ```
 
-```sql id=count_elem
-SELECT year, SUM(value) AS count FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code = 'E250802' AND value IS NOT NULL AND year <= 2023 AND area_name != '全国' GROUP BY year ORDER BY year
+```sql id=national_long
+SELECT year, '中学校' AS school, absent_middle AS absent, rate_middle AS rate FROM national
+UNION ALL
+SELECT year, '小学校' AS school, absent_elem AS absent, rate_elem AS rate FROM national
+UNION ALL
+SELECT year, '小中学校の合計' AS school, absent_total AS absent, rate_total AS rate FROM national
+ORDER BY school, year
 ```
 
-```sql id=count_middle
-SELECT year, SUM(value) AS count FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code = 'E350502' AND value IS NOT NULL AND year <= 2023 AND area_name != '全国' GROUP BY year ORDER BY year
+```sql id=pref
+-- 2023年度の都道府県別の不登校・長期欠席。分母は national と同じ4種類の学校の在籍者数
+WITH t AS (
+  SELECT
+    area_name,
+    SUM(value) FILTER (item_code IN ('E250802', 'E350502')) AS absent,
+    SUM(value) FILTER (item_code IN ('E250801', 'E350501')) AS illness,
+    SUM(value) FILTER (item_code IN ('E2508', 'E3505')) AS long_absent,
+    SUM(value) FILTER (item_code = 'E9502') AS bullying,
+    SUM(value) FILTER (item_code IN ('E2501', 'E3501', 'E3905', 'E3906', 'E4805')) AS students
+  FROM e_stat.social_demographic_statistics.education_by_prefecture_annual
+  WHERE year = 2023 AND area_name != '全国'
+  GROUP BY area_name
+)
+SELECT
+  area_name, absent, students,
+  absent / students * 100 AS rate_raw,
+  ROUND(absent / students * 100, 2) AS rate,
+  RANK() OVER (ORDER BY absent / students DESC) AS rate_rank,
+  ROUND(long_absent / students * 100, 2) AS long_rate,
+  RANK() OVER (ORDER BY long_absent / students DESC) AS long_rank,
+  ROUND(illness / students * 100, 2) AS illness_rate,
+  ROUND((long_absent - absent - illness) / students * 100, 2) AS other_rate,
+  ROUND(absent / long_absent * 100, 1) AS absent_share,
+  bullying / students * 100 AS bullying_raw,
+  ROUND(bullying / students * 100, 1) AS bullying_rate,
+  RANK() OVER (ORDER BY bullying / students DESC) AS bullying_rank
+FROM t
+ORDER BY rate_rank, area_name
 ```
 
-```sql id=rate_elem
-WITH stats AS ( SELECT year, SUM(CASE WHEN item_code = 'E250802' THEN value ELSE 0 END) AS elem_futoko, SUM(CASE WHEN item_code = 'E2501' THEN value ELSE 0 END) AS elem_students FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code IN ('E250802', 'E2501') AND value IS NOT NULL AND year <= 2023 AND area_name != '全国' GROUP BY year ) SELECT year, ROUND(elem_futoko / elem_students * 100, 2) AS rate FROM stats WHERE elem_students > 0 AND elem_futoko > 0 ORDER BY year
+```sql id=pref_rank
+SELECT
+  area_name, rate, absent, rate_rank,
+  CASE WHEN rate_rank <= 10 THEN '上位10' WHEN rate_rank > 37 THEN '下位10' ELSE '中間' END AS grp
+FROM pref
+ORDER BY rate_raw DESC, area_name
 ```
 
-```sql id=rate_middle
-WITH stats AS ( SELECT year, SUM(CASE WHEN item_code = 'E350502' THEN value ELSE 0 END) AS middle_futoko, SUM(CASE WHEN item_code = 'E3501' THEN value ELSE 0 END) AS middle_students FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code IN ('E350502', 'E3501') AND value IS NOT NULL AND year <= 2023 AND area_name != '全国' GROUP BY year ) SELECT year, ROUND(middle_futoko / middle_students * 100, 2) AS rate FROM stats WHERE middle_students > 0 AND middle_futoko > 0 ORDER BY year
+```sql id=pref_reason
+SELECT area_name, long_rate, '不登校' AS reason, rate AS value FROM pref
+UNION ALL
+SELECT area_name, long_rate, '病気' AS reason, illness_rate AS value FROM pref
+UNION ALL
+SELECT area_name, long_rate, '経済的理由・その他' AS reason, other_rate AS value FROM pref
+ORDER BY long_rate DESC, area_name, reason
 ```
 
-```sql id=pref_rate_high
-WITH totals AS ( SELECT area_name, SUM(CASE WHEN item_code IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko, SUM(CASE WHEN item_code IN ('E2501', 'E3501') THEN value ELSE 0 END) AS students FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code IN ('E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year = 2023 AND area_name != '全国' GROUP BY area_name ), rates AS ( SELECT area_name, ROUND(futoko / students * 100, 2) AS rate FROM totals WHERE students > 0 ), ranked AS ( SELECT *, ROW_NUMBER() OVER (ORDER BY rate DESC, area_name) AS rn FROM rates ) SELECT area_name, rate FROM ranked WHERE rn <= 10 ORDER BY rate DESC, area_name
+```sql id=rate_change
+-- 2003年度と2023年度の不登校の割合の差（大きい15道県。差は表示する桁に丸めた割合どうしで計算し、並べ替えは丸める前の差で行う）
+WITH base AS (
+  SELECT
+    area_name,
+    SUM(value) FILTER (item_code IN ('E250802', 'E350502')) / SUM(value) FILTER (item_code IN ('E2501', 'E3501')) * 100 AS rate_2003
+  FROM e_stat.social_demographic_statistics.education_by_prefecture_annual
+  WHERE year = 2003 AND area_name != '全国'
+  GROUP BY area_name
+)
+SELECT
+  b.area_name,
+  ROUND(b.rate_2003, 2) AS rate_2003,
+  p.rate AS rate_2023,
+  ROUND(p.rate - ROUND(b.rate_2003, 2), 2) AS rate_change,
+  ROUND(p.rate_raw / b.rate_2003, 1) AS ratio
+FROM base b
+JOIN pref p ON p.area_name = b.area_name
+ORDER BY p.rate_raw - b.rate_2003 DESC, b.area_name
+LIMIT 15
 ```
 
-```sql id=pref_rate_low
-WITH totals AS ( SELECT area_name, SUM(CASE WHEN item_code IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko, SUM(CASE WHEN item_code IN ('E2501', 'E3501') THEN value ELSE 0 END) AS students FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code IN ('E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year = 2023 AND area_name != '全国' GROUP BY area_name ), rates AS ( SELECT area_name, ROUND(futoko / students * 100, 2) AS rate FROM totals WHERE students > 0 ), ranked AS ( SELECT *, ROW_NUMBER() OVER (ORDER BY rate ASC, area_name) AS rn FROM rates ) SELECT area_name, rate FROM ranked WHERE rn <= 10 ORDER BY rate DESC, area_name
+```sql id=rate_change_long
+SELECT area_name, '2003年度' AS part, rate_2003 AS value, rate_2023, 0 AS part_order FROM rate_change
+UNION ALL
+SELECT area_name, '2023年度までの増加' AS part, rate_change AS value, rate_2023, 1 AS part_order FROM rate_change
+ORDER BY rate_2023 DESC, area_name, part_order
 ```
 
-```sql id=ijime_vs_futoko
-WITH totals AS ( SELECT area_name, SUM(CASE WHEN item_code = 'E9502' THEN value ELSE 0 END) AS ijime_total, SUM(CASE WHEN item_code IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko_total, SUM(CASE WHEN item_code IN ('E2501', 'E3501') THEN value ELSE 0 END) AS student_total FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code IN ('E9502', 'E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year = 2023 AND area_name != '全国' GROUP BY area_name ) SELECT area_name, ROUND(ijime_total / student_total * 100, 1) AS ijime_rate, ROUND(futoko_total / student_total * 100, 1) AS futoko_rate FROM totals WHERE student_total > 0 ORDER BY area_name
-```
-
-```sql id=ijime_corr
-WITH totals AS ( SELECT area_name, SUM(CASE WHEN item_code = 'E9502' THEN value ELSE 0 END) AS ijime_total, SUM(CASE WHEN item_code IN ('E250802', 'E350502') THEN value ELSE 0 END) AS futoko_total, SUM(CASE WHEN item_code IN ('E2501', 'E3501') THEN value ELSE 0 END) AS student_total FROM e_stat.social_demographic_statistics.education_by_prefecture_annual WHERE item_code IN ('E9502', 'E250802', 'E350502', 'E2501', 'E3501') AND value IS NOT NULL AND year = 2023 AND area_name != '全国' GROUP BY area_name ), rates AS ( SELECT ROUND(ijime_total / student_total * 100, 1) AS ijime_rate, ROUND(futoko_total / student_total * 100, 1) AS futoko_rate FROM totals WHERE student_total > 0 ) SELECT COUNT(*) AS n_pref, ROUND(corr(ijime_rate, futoko_rate), 3) AS correlation FROM rates
+```sql id=correlations
+-- 47都道府県の相関係数（図には使わない）
+SELECT
+  COUNT(*) AS prefectures,
+  ROUND(CORR(bullying_raw, rate_raw), 3) AS corr_bullying
+FROM pref
 ```
